@@ -131,7 +131,7 @@
     id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
     acik: 'Ders, sınıf ve tarihi seçince o haftanın tema, konu, öğrenme çıktıları, değerler ve ölçme bilgileri MEB çerçeve planından otomatik dolar. Diğer bölümler için hazır öneri metni gelir; istediğin gibi düzenleyebilirsin.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); } },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },

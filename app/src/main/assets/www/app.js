@@ -292,6 +292,7 @@
     $('#icerik').innerHTML = html;
 
     s.alanlar.forEach(function (a) { alanBagla(a); });
+    serbestBagla($('#form'));
     planiYukle();
     var os = $('#okulSec');
     if (os) os.onchange = function () {
@@ -363,8 +364,7 @@
       case 'secim':
         if (typeof a.se === 'function') a = Object.assign({}, a, { se: a.se() });
         if (a.serbest) {
-          h += '<input id="' + id + '" list="dl_' + a.k + '" value="' + esc(deger) + '" autocomplete="off"><datalist id="dl_' + a.k + '">' +
-            a.se.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>';
+          h += serbestHtml(id, a.se, deger);
         } else {
           h += '<select id="' + id + '">' + a.se.map(function (o) {
             return '<option' + (o === deger ? ' selected' : '') + '>' + esc(o) + '</option>';
@@ -381,10 +381,29 @@
         break;
       default:
         var dl = a.k === 'ders' ? (P.dersler || []).concat(P.brans && (P.dersler || []).indexOf(P.brans) < 0 ? [P.brans] : []) : [];
-        h += '<input id="' + id + '" type="text" value="' + esc(deger) + '"' + (dl.length ? ' list="dl_' + a.k + '" autocomplete="off"' : '') + '>' +
-          (dl.length ? '<datalist id="dl_' + a.k + '">' + dl.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>' : '');
+        h += dl.length ? serbestHtml(id, dl, deger) : '<input id="' + id + '" type="text" value="' + esc(deger) + '">';
     }
     return h + '</div>';
+  }
+
+  // Listeden seçim + "kendim yazacağım" seçeneği (Android'de datalist yazılana göre süzüldüğü için açık liste kullanılır)
+  var BASKA = '✎ Listede yok, kendim yazacağım';
+  function serbestHtml(id, liste, deger) {
+    var var_ = liste.indexOf(deger) >= 0;
+    return '<select class="serbest-sec" data-hedef="' + id + '">' + (deger || !liste.length ? '' : '<option value="" selected>Seç</option>') +
+      liste.map(function (o) { return '<option' + (o === deger ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+      '<option value="__baska"' + (!var_ && deger ? ' selected' : '') + '>' + BASKA + '</option></select>' +
+      '<input id="' + id + '" type="text" class="serbest-yaz" value="' + esc(deger) + '" placeholder="Buraya yaz"' + (var_ || !deger ? ' hidden' : '') + '>';
+  }
+  function serbestBagla(kok) {
+    Array.prototype.forEach.call((kok || document).querySelectorAll('select.serbest-sec'), function (sel) {
+      sel.onchange = function () {
+        var inp = document.getElementById(sel.getAttribute('data-hedef'));
+        if (sel.value === '__baska') { inp.hidden = false; inp.value = ''; inp.focus(); }
+        else { inp.hidden = true; inp.value = sel.value; }
+        inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change'));
+      };
+    });
   }
 
   function maddeCiz(a) {

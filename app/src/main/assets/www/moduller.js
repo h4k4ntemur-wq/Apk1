@@ -141,13 +141,33 @@
 
   // ---------------- MEB çerçeve planları ----------------
   window.MEB_PLAN = window.MEB_PLAN || {};
+  // Branş / ders adını MEB plan listesindeki adla eşleştir (ör. "Bilişim Teknolojileri" -> "Bilişim Teknolojileri ve Yazılım")
+  var DERS_TAKMA = {
+    'bilişim teknolojileri': 'Bilişim Teknolojileri ve Yazılım', 'bilgisayar': 'Bilişim Teknolojileri ve Yazılım',
+    'beden eğitimi': 'Beden Eğitimi ve Spor', 'inkılap tarihi': 'T.C. İnkılap Tarihi ve Atatürkçülük',
+    'edebiyat': 'Türk Dili ve Edebiyatı', 'fen': 'Fen Bilimleri', 'sosyal': 'Sosyal Bilgiler', 'resim': 'Görsel Sanatlar',
+    'teknoloji tasarım': 'Teknoloji ve Tasarım', 'insan hakları': 'İnsan Hakları, Vatandaşlık ve Demokrasi'
+  };
+  function kucuk(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+  function dersEslestir(ders, g) {
+    var l = window.MEB_PLAN_LISTE || {}, dn = kucuk(ders);
+    if (!dn) return null;
+    var adaylar = Object.keys(l).filter(function (k) { return !g || l[k][g]; });
+    var tam = adaylar.filter(function (k) { return kucuk(k) === dn; })[0];
+    if (tam) return tam;
+    if (DERS_TAKMA[dn] && adaylar.indexOf(DERS_TAKMA[dn]) >= 0) return DERS_TAKMA[dn];
+    if (/beden/.test(dn)) { var b = adaylar.filter(function (k) { return /^beden/i.test(k); })[0]; if (b) return b; }
+    var bas = adaylar.filter(function (k) { var kk = kucuk(k); return kk.indexOf(dn) === 0 || dn.indexOf(kk) === 0; });
+    if (bas.length) return bas[0];
+    var ic = adaylar.filter(function (k) { var kk = kucuk(k); return kk.indexOf(dn) >= 0 || dn.indexOf(kk) >= 0; });
+    return ic[0] || null;
+  }
+  App.dersEslestir = function (d) { return dersEslestir(d, null) || d; };
   function planAnahtar(ders, sinif) {
     var g = String(sinif || '').match(/\d+/); g = g ? g[0] : '';
     var l = window.MEB_PLAN_LISTE || {};
-    if (l[ders] && l[ders][g]) return l[ders][g];
-    var dn = String(ders || '').toLocaleLowerCase('tr-TR').trim();
-    for (var k in l) if (k.toLocaleLowerCase('tr-TR') === dn && l[k][g]) return l[k][g];
-    return null;
+    var ad = dersEslestir(ders, g);
+    return ad && l[ad] && l[ad][g] ? l[ad][g] : null;
   }
   function planYukle(key, cb) {
     if (!key || window.MEB_PLAN[key]) return cb();
@@ -160,7 +180,9 @@
   App.planAnahtar = planAnahtar; App.planYukle = planYukle;
   function mebDersleri() {
     var meb = Object.keys(window.MEB_PLAN_LISTE || {}).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
-    var benim = (App.profil().dersler || []).slice();
+    var pr = App.profil(), benim = [];
+    var bE = pr.brans ? dersEslestir(pr.brans, null) : null;
+    (bE ? [bE] : []).concat(pr.dersler || []).forEach(function (d) { d = App.dersEslestir(d); if (benim.indexOf(d) < 0) benim.push(d); });
     return benim.concat(meb.filter(function (d) { return benim.indexOf(d) < 0; }));
   }
 
@@ -215,7 +237,7 @@
     id: 'yillik-plan', kat: 'Planlar', ad: 'Yıllık Plan',
     acik: 'Ders ve sınıfı seç: MEB’in 2026-2027 Maarif Modeli çerçeve yıllık planı (öğrenme çıktıları, süreç bileşenleri, ölçme, değerler, belirli gün ve haftalar) okul bilgilerinle hazır gelir. Planı olmayan dersler için “Kendi temalarım” seçeneğini kullan.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans || ''; } },
+      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans ? App.dersEslestir(p.brans) : ''; } },
       { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: SINIFLAR_12, v: '5. sınıf' },
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', se: ['MEB çerçeve planı', 'Kendi temalarım'], v: 'MEB çerçeve planı' },
       { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Tam plan (süreç bileşenleri dahil)', 'Sade plan (öğrenme çıktıları)'], v: 'Tam plan (süreç bileşenleri dahil)' },
