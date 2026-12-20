@@ -216,8 +216,9 @@
       case 'sayi':
         h += '<input id="' + id + '" type="number" inputmode="numeric" value="' + esc(deger) + '">'; break;
       case 'secim':
+        if (typeof a.se === 'function') a = Object.assign({}, a, { se: a.se() });
         if (a.serbest) {
-          h += '<input id="' + id + '" list="dl_' + a.k + '" value="' + esc(deger) + '"><datalist id="dl_' + a.k + '">' +
+          h += '<input id="' + id + '" list="dl_' + a.k + '" value="' + esc(deger) + '" autocomplete="off"><datalist id="dl_' + a.k + '">' +
             a.se.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>';
         } else {
           h += '<select id="' + id + '">' + a.se.map(function (o) {
@@ -300,7 +301,7 @@
   function otoBoyut(r) { Array.prototype.forEach.call((r || document).querySelectorAll('textarea'), boyut); }
 
   function belgeAdi(s, v) {
-    var ek = v.donem || v.sinif || v.kulup || v.ogrenci || '';
+    var ek = v.ders && v.sinif && s.id === 'yillik-plan' ? v.ders + ' ' + v.sinif : (v.donem || v.sinif || v.kulup || v.ogrenci || '');
     return s.ad + (ek ? ' - ' + ek : '');
   }
 
@@ -332,7 +333,7 @@
   }
   function tabloHtml(rows, o) {
     var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
-    var h = '<table class="b-tablo' + (o.cizgisiz ? ' cizgisiz' : '') + (o.ortala ? ' ortala' : '') + '"><colgroup>';
+    var h = '<table class="b-tablo' + (o.cizgisiz ? ' cizgisiz' : '') + (o.ortala ? ' ortala' : '') + (o.sz && o.sz < 18 ? ' kucuk-yazi' : '') + '"><colgroup>';
     for (var i = 0; i < cols; i++) h += '<col style="width:' + ((o.g && o.g[i]) || (100 / cols)) + '%">';
     h += '</colgroup>';
     rows.forEach(function (r, ri) {
@@ -363,7 +364,17 @@
 
   function onizleEkrani() {
     if (!durum.sablon) return git('#/');
+    if (durum.sablon.hazirla && !durum.hazir) {
+      ust('Önizleme', true);
+      $('#icerik').innerHTML = '<p class="bos">Plan hazırlanıyor…</p>';
+      durum.sablon.hazirla(durum.degerler, function () { durum.hazir = true; onizleEkrani(); durum.hazir = false; });
+      return;
+    }
     var bl = durum.sablon.olustur(durum.degerler, P);
+    var yatay = bl.some(function (b) { return b.t === 'ayar' && b.yatay; });
+    var ps = document.getElementById('sayfaYonu');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
+    ps.textContent = '@media print { @page { size: A4 ' + (yatay ? 'landscape' : 'portrait') + '; margin: ' + (yatay ? '1.2cm' : '2cm') + '; } }';
     ust('Önizleme', true);
     $('#icerik').innerHTML =
       '<div class="cikti-btn">' +
@@ -373,7 +384,7 @@
       '<button class="ikincil" id="wordKayBtn">İndir</button>' +
       '</div>' +
       '<p class="ipucu">PDF: yazdırma ekranında yazıcı olarak “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile açılır ve düzenlenebilir.</p>' +
-      '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa">' + bloklarHtml(bl) + '</div></div>' +
+      '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
       '<div class="altbar"><button class="ikincil" id="duzenleBtn">Düzenle</button></div>';
 
     olcekle();
@@ -390,7 +401,7 @@
 
   function olcekle() {
     var k = $('#sayfaKap'), s = $('#sayfa'); if (!k || !s) return;
-    var o = Math.min(1, k.clientWidth / 794);
+    var o = Math.min(1, k.clientWidth / (s.classList.contains('yatay-sayfa') ? 1123 : 794));
     s.style.zoom = o;
   }
   window.addEventListener('resize', olcekle);

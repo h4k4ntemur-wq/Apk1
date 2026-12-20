@@ -93,14 +93,20 @@
   };
   E.kazanim = function (p) {
     var sn = parseInt(p[1], 10) || 1;
-    App.ust(sn + '. sınıf dersleri', true);
-    var html = '<p class="acik">Öğrenme çıktıları ve çerçeve yıllık planlar Bakanlığın Türkiye Yüzyılı Maarif Modeli sitesinde yayımlanır. Derse dokunarak o ders için yıllık plan oluşturabilir, resmî programı açabilirsin.</p><div class="liste">';
-    (DERSLER[sn] || []).forEach(function (d) {
-      var on = encodeURIComponent(JSON.stringify({ ders: d, sinif: sn + '. sınıf' }));
-      html += '<div class="satir"><span class="ad">' + App.esc(d) + '</span><a class="kucuk" href="#/form/yillik-plan/yeni/' + on + '">Yıllık plan</a></div>';
+    App.ust(sn + '. sınıf', true);
+    var l = window.MEB_PLAN_LISTE || {}, mebVar = {};
+    Object.keys(l).forEach(function (d) { if (l[d][String(sn)]) mebVar[d] = true; });
+    var dersler = (DERSLER[sn] || []).slice();
+    Object.keys(mebVar).forEach(function (d) { if (dersler.indexOf(d) < 0) dersler.push(d); });
+    dersler = dersler.filter(function (d) { return !(d === 'Beden Eğitimi ve Spor' && mebVar['Beden Eğitimi ve Oyun'] && sn < 5) && !(d === 'Oyun ve Fiziki Etkinlikler' && mebVar['Beden Eğitimi ve Oyun']); });
+    var html = '<p class="acik">MEB 2026-2027 çerçeve yıllık planı olan derslerde plan tek dokunuşla hazırlanır; öğrenme çıktıları, süreç bileşenleri, ölçme-değerlendirme, değerler ve belirli gün ve haftalar dahil.</p><div class="liste">';
+    dersler.forEach(function (d) {
+      var on = encodeURIComponent(JSON.stringify({ ders: d, sinif: sn + '. sınıf', kaynak: mebVar[d] ? 'MEB çerçeve planı' : 'Kendi temalarım' }));
+      html += '<a class="satir" href="#/form/yillik-plan/yeni/' + on + '">' + App.ikon('Planlar') + '<span class="ad">' + App.esc(d) +
+        '<small>' + (mebVar[d] ? 'MEB çerçeve planı hazır' : 'Kendi temalarınla plan') + '</small></span>' + App.CHEV + '</a>';
     });
-    html += '</div><div class="yanyana"><a class="dugme ikincil" href="https://tymm.meb.gov.tr/ogretim-programlari">Öğretim programları (MEB)</a><a class="dugme ikincil" href="https://tymm.meb.gov.tr/taslak-cerceve-planlari">Çerçeve planlar (MEB)</a></div>' +
-      '<p class="ipucu">Not: Ders listesi haftalık ders çizelgesindeki zorunlu derslerdir; seçmeli dersleri yıllık plan ekranında ders adını yazarak ekleyebilirsin.</p>';
+    html += '</div><div class="yanyana"><a class="dugme ikincil" href="https://tymm.meb.gov.tr/ogretim-programlari">Öğretim programları</a><a class="dugme ikincil" href="https://tymm.meb.gov.tr/taslak-cerceve-planlari">Çerçeve planlar</a></div>' +
+      '<p class="ipucu">Kaynak: tymm.meb.gov.tr taslak çerçeve yıllık planları (2026-2027). Lise planları Anadolu lisesi sürümüdür.</p>';
     $('#icerik').innerHTML = html;
   };
 
@@ -132,50 +138,112 @@
   App.okulHaftalari = okulHaftalari;
   function kisaTarih(a) { return Y.tarih(a).slice(0, 5); }
 
-  // Yıllık plan şablonu: her tema içindeki her satır bir hafta
+
+  // ---------------- MEB çerçeve planları ----------------
+  window.MEB_PLAN = window.MEB_PLAN || {};
+  function planAnahtar(ders, sinif) {
+    var g = String(sinif || '').match(/\d+/); g = g ? g[0] : '';
+    var l = window.MEB_PLAN_LISTE || {};
+    if (l[ders] && l[ders][g]) return l[ders][g];
+    var dn = String(ders || '').toLocaleLowerCase('tr-TR').trim();
+    for (var k in l) if (k.toLocaleLowerCase('tr-TR') === dn && l[k][g]) return l[k][g];
+    return null;
+  }
+  function planYukle(key, cb) {
+    if (!key || window.MEB_PLAN[key]) return cb();
+    var s = document.createElement('script');
+    s.src = 'planlar/' + key + '.js';
+    s.onload = function () { cb(); };
+    s.onerror = function () { cb(); };
+    document.head.appendChild(s);
+  }
+  App.planAnahtar = planAnahtar; App.planYukle = planYukle;
+  function mebDersleri() { return Object.keys(window.MEB_PLAN_LISTE || {}).sort(function (a, b) { return a.localeCompare(b, 'tr'); }); }
+
+  function ciktiKisa(t) {
+    // e-Okul için: yalnızca kodlu öğrenme çıktısı satırlarını al (a), b) süreç bileşenlerini atla)
+    var l = Y.satirlar(t), out = [];
+    l.forEach(function (s) { if (!/^[a-zçğıöşü]\)\s/i.test(s)) out.push(s); });
+    return out.join('\n');
+  }
+
+  // Her okul haftası için plan satırı üretir: MEB planı veya öğretmenin kendi temaları
   function planSatirlari(v) {
-    var haftalar = okulHaftalari().filter(function (h) { return !h.tatil; });
+    var key = v.kaynak === 'Kendi temalarım' ? null : planAnahtar(v.ders, v.sinif);
+    var meb = key && window.MEB_PLAN[key];
     var siradaki = [];
-    (v.temalar || []).forEach(function (t) {
-      Y.satirlar(t.m).forEach(function (l) { siradaki.push({ tema: t.b, icerik: l }); });
-    });
+    if (meb) {
+      meb.forEach(function (w) {
+        if (w.tatil) return;
+        siradaki.push({ tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : (w.tema || ''), konu: w.konu || '', icerik: w.cikti || '', surec: w.surec || '',
+          olcme: w.olcme || '', sdb: w.sdb || '', deger: w.deger || '', okur: w.okur || '', gun: w.gun || '', saat: w.saat || '', otp: !!w.otp, yontem: w.yontem || '' });
+      });
+    } else {
+      (v.temalar || []).forEach(function (t) { Y.satirlar(t.m).forEach(function (l) { siradaki.push({ tema: t.b, icerik: l }); }); });
+    }
     var i = 0;
     return okulHaftalari().map(function (h) {
       if (h.tatil) return { h: h, tatil: true };
-      var x = siradaki[i++] || null;
-      return { h: h, tema: x ? x.tema : '', icerik: x ? x.icerik : '' };
+      var x = siradaki[i++] || {};
+      return { h: h, tema: x.tema || '', konu: x.konu || '', icerik: x.icerik || '', surec: x.surec || '', olcme: x.olcme || '', sdb: x.sdb || '',
+        deger: x.deger || '', okur: x.okur || '', gun: x.gun || '', saat: x.saat || '', otp: x.otp, meb: !!meb };
     });
   }
   App.planSatirlari = planSatirlari;
+  App.ciktiKisa = ciktiKisa;
 
+  var SINIFLAR_12 = ['1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf', '5. sınıf', '6. sınıf', '7. sınıf', '8. sınıf', '9. sınıf', '10. sınıf', '11. sınıf', '12. sınıf'];
   Sablonlar.ekle({
     id: 'yillik-plan', kat: 'Planlar', ad: 'Yıllık Plan',
-    acik: 'Temaları ve her haftanın öğrenme çıktısını/konusunu yaz (her satır bir hafta). Uygulama 2026-2027 okul haftalarına, tatillere ve belirli günlere göre tabloyu kendisi oluşturur. İçeriği Bakanlığın çerçeve planından alabilirsin.',
+    acik: 'Ders ve sınıfı seç: MEB’in 2026-2027 Maarif Modeli çerçeve yıllık planı (öğrenme çıktıları, süreç bileşenleri, ölçme, değerler, belirli gün ve haftalar) okul bilgilerinle hazır gelir. Planı olmayan dersler için “Kendi temalarım” seçeneğini kullan.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { return p.brans || ''; } },
-      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'yazi', v: '' },
-      { k: 'saat', l: 'Haftalık ders saati', tip: 'sayi', v: '4' },
-      { k: 'temalar', l: 'Temalar / üniteler (başlık: tema adı; açıklama: her satıra bir haftanın öğrenme çıktısı veya konusu)', tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
-        { b: '1. Tema', m: '1. hafta öğrenme çıktısı\n2. hafta öğrenme çıktısı' }, { b: 'Okul temelli planlama', m: 'Okul temelli planlama çalışmaları' }] },
-      { k: 'beceriler', l: 'Yıl boyunca öne çıkan beceriler, eğilimler ve değerler (isteğe bağlı)', tip: 'metin', v: '' },
+      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans || ''; } },
+      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: SINIFLAR_12, v: '5. sınıf' },
+      { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', se: ['MEB çerçeve planı', 'Kendi temalarım'], v: 'MEB çerçeve planı' },
+      { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Tam plan (süreç bileşenleri dahil)', 'Sade plan (öğrenme çıktıları)'], v: 'Tam plan (süreç bileşenleri dahil)' },
+      { k: 'temalar', l: 'Kendi temaların (yalnızca “Kendi temalarım” seçiliyse; başlık: tema, açıklama: her satır bir haftanın konusu)', tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
+        { b: '1. Tema', m: '1. hafta konusu\n2. hafta konusu' }] },
       { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.satirlar(p.zumre).join('\n') || ((p.ogretmen || 'Ad Soyad') + ' - ' + (p.brans || '') + ' Öğretmeni'); } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: '2026-09-14' }
     ],
+    hazirla: function (v, cb) { planYukle(planAnahtar(v.ders, v.sinif), cb); },
     olustur: function (v, p) {
-      var rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Öğrenme Çıktıları / Konular', 'Belirli Gün ve Haftalar / Açıklama']];
-      var sayilan = 0, toplam = 0;
-      planSatirlari(v).forEach(function (r) {
+      var satir = planSatirlari(v), meb = satir.some(function (r) { return r.meb; });
+      var tam = (v.ayrinti || '').indexOf('Tam') === 0;
+      var rows, g;
+      if (meb) {
+        rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Konu (İçerik Çerçevesi)', 'Öğrenme Çıktıları ve Süreç Bileşenleri', 'Ölçme ve Değerlendirme', 'Programlar Arası Bileşenler', 'Belirli Gün ve Haftalar']];
+        g = [6, 8, 4, 11, 12, 27, 11, 12, 9];
+      } else {
+        rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Öğrenme Çıktıları / Konular', 'Belirli Gün ve Haftalar']];
+        g = [8, 12, 5, 20, 35, 20];
+      }
+      var oncekiAy = '', toplam = 0, bos = 0, sonOlcme = null, sonPa = null;
+      satir.forEach(function (r) {
+        var ay = r.h.ay === oncekiAy ? '' : r.h.ay; oncekiAy = r.h.ay;
         var hafta = (r.h.no ? r.h.no + '. hafta\n' : '') + kisaTarih(r.h.bas) + '-' + kisaTarih(r.h.bit);
-        if (r.tatil) rows.push([r.h.ay, hafta, '', r.h.tatil, '', '']);
-        else { rows.push([r.h.ay, hafta, Y.bos(v.saat, ''), r.tema, r.icerik, r.h.not]); toplam++; if (r.icerik) sayilan++; }
+        if (r.tatil) { rows.push(meb ? [ay, hafta, '', r.h.tatil, '', '', '', '', ''] : [ay, hafta, '', r.h.tatil, '', '']); return; }
+        toplam++; if (!r.icerik && !r.otp) bos++;
+        var gun = [r.gun, r.h.not].filter(Boolean).join('\n');
+        if (meb) {
+          var pa = [r.sdb, r.deger, r.okur].filter(Boolean).join('\n');
+          var olc = r.olcme === sonOlcme ? '' : r.olcme; sonOlcme = r.olcme;
+          var pa2 = pa === sonPa ? '' : pa; sonPa = pa;
+          rows.push([ay, hafta, r.saat, r.tema, r.konu, tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : ciktiKisa(r.icerik), tam ? olc : '', tam ? pa2 : '', gun]);
+        } else {
+          rows.push([ay, hafta, '', r.tema, r.icerik, gun]);
+        }
       });
       var bl = [
-        { t: 'baslik', m: Y.ustBaslik(p, Y.bos(v.ders, '') + ' dersi ' + Y.bos(v.sinif, '') + ' ünitelendirilmiş yıllık planı') },
-        { t: 'tablo', bas: true, g: [9, 13, 6, 18, 34, 20], s: rows, sz: 18 }
+        { t: 'ayar', yatay: true },
+        { t: 'baslik', m: Y.ustBaslik(p, Y.bos(v.ders, '') + ' dersi ' + Y.bos(v.sinif, '') + ' yıllık planı') },
+        { t: 'tablo', bas: true, g: g, s: rows, sz: 14 }
       ];
-      if (v.beceriler) bl.push({ t: 'p', m: 'Beceriler, eğilimler ve değerler: ' + v.beceriler });
-      bl.push({ t: 'p', m: 'Toplam ' + toplam + ' eğitim-öğretim haftası. Bu plan Türkiye Yüzyılı Maarif Modeli öğretim programı ve Bakanlık çerçeve yıllık planı esas alınarak hazırlanmıştır.' });
-      bl.push({ t: 'imza', k: Y.kisiler(v.zumre), kolon: 3 }, Y.onay(p, v.tarih));
+      bl.push({ t: 'p', m: 'Toplam ' + toplam + ' eğitim-öğretim haftası. ' + (meb
+        ? 'Bu plan, Millî Eğitim Bakanlığı Türkiye Yüzyılı Maarif Modeli 2026-2027 taslak çerçeve yıllık planı esas alınarak hazırlanmıştır. Okul temelli planlama haftalarındaki çalışmalar zümre öğretmenler kurulunca belirlenir.'
+        : 'Bu plan Türkiye Yüzyılı Maarif Modeli öğretim programı esas alınarak hazırlanmıştır.') });
+      if (!meb && v.kaynak !== 'Kendi temalarım') bl.push({ t: 'p', m: 'Not: Seçilen ders ve sınıf için uygulamada MEB çerçeve planı bulunamadı; kendi temalarınızı girerek planı doldurabilirsiniz.', b: true });
+      bl.push({ t: 'imza', k: Y.kisiler(v.zumre), kolon: 4 }, Y.onay(p, v.tarih));
       return bl;
     }
   });
@@ -183,6 +251,9 @@
   // ---------------- Defter doldur ----------------
   E.defter = function (p) {
     App.ust('Defter Doldur', true);
+    var pl0 = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan'; });
+    var bekle = pl0.map(function (b) { return planAnahtar(b.degerler.ders, b.degerler.sinif); }).filter(function (k) { return k && !window.MEB_PLAN[k]; });
+    if (bekle.length) { var n = bekle.length; bekle.forEach(function (k) { planYukle(k, function () { if (--n === 0) E.defter(p); }); }); return; }
     var planlar = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan'; });
     if (!planlar.length) {
       $('#icerik').innerHTML = '<p class="bos">Önce bir yıllık plan oluşturup kaydet. Defter Doldur, yıllık planındaki o haftanın satırını e-Okul ders defterine yapıştırmaya hazır hâle getirir.</p><a class="dugme birincil genis" href="' + f('yillik-plan') + '">Yıllık plan oluştur</a>';
@@ -195,9 +266,9 @@
     satir.forEach(function (r, i) { if (r.h.bas <= bug) idx = i; });
     if (p[2] != null) idx = Math.max(0, Math.min(satir.length - 1, parseInt(p[2], 10) || 0));
     var r = satir[idx];
-    var metin = r ? (r.tema ? r.tema + '\n' : '') + (r.icerik || '(Bu hafta için planda içerik yok)') : '';
+    var metin = r ? [r.tema, r.konu, ciktiKisa(r.icerik)].filter(Boolean).join('\n') || '(Bu hafta için planda içerik yok)' : '';
     $('#icerik').innerHTML = '<div class="alan"><label>Yıllık plan</label><select id="planSec">' + planlar.map(function (b) {
-      return '<option value="' + b.id + '"' + (b.id === plan.id ? ' selected' : '') + '>' + App.esc(b.ad + (b.degerler.sinif ? ' ' + b.degerler.sinif : '')) + '</option>'; }).join('') + '</select></div>' +
+      return '<option value="' + b.id + '"' + (b.id === plan.id ? ' selected' : '') + '>' + App.esc(b.ad) + '</option>'; }).join('') + '</select></div>' +
       '<div class="gezgin"><button class="kucuk" id="onceki">&#8592; Önceki</button><b>' + (r ? r.h.no + '. hafta · ' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) : '') + '</b><button class="kucuk" id="sonraki">Sonraki &#8594;</button></div>' +
       '<div class="defter" id="defterMetin">' + App.esc(metin) + '</div>' +
       (r && r.h.not ? '<p class="ipucu">Bu hafta: ' + App.esc(r.h.not) + '</p>' : '') +

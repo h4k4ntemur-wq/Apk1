@@ -71,6 +71,7 @@
   }
 
   // ---- WordprocessingML ----
+  var TOPLAM = 9638;
   function x(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -99,7 +100,7 @@
     o = o || {};
     var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
     var widths = o.g || [];
-    var total = 9638; // A4, 2 cm kenar boşluğu (twip)
+    var total = TOPLAM; // A4 kullanılabilir genişlik (twip)
     var w = [];
     for (var i = 0; i < cols; i++) w.push(Math.round(total * (widths[i] || (100 / cols)) / 100));
     var border = o.cizgisiz ? 'nil' : 'single';
@@ -156,11 +157,14 @@
   }
 
   function makeDocx(blocks) {
+    var yatay = blocks.some(function (b) { return b.t === 'ayar' && b.yatay; });
+    TOPLAM = yatay ? 15138 : 9638;
     var body = blocksToXml(blocks);
     var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<w:body>' + body +
-      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>' +
+      (yatay ? '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr>'
+             : '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>') +
       '</w:body></w:document>';
     var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
