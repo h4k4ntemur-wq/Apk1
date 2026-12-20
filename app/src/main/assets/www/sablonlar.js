@@ -123,18 +123,47 @@
   }
 
   // ---------------- ŞÖK ----------------
+  function sokTur(v) { var d = String(v.donem || ''); return /sonu|Haziran/i.test(d) ? 'son' : /^2\./.test(d) ? 'iki' : 'bir'; }
   function sokGundem(p, v) {
-    return [
-      { b: 'Açılış ve yoklama', m: 'Kurul, ' + ((kisiler(v.baskan)[0] || {}).ad ? kisiler(v.baskan)[0].ad + ' başkanlığında' : 'okul müdürü başkanlığında') + ' toplandı. Şubede ders okutan öğretmenler ile sınıf rehber öğretmeninin hazır bulunduğu görüldü.' }
-    ].concat(/^1\./.test(v.donem || '') ? [] : [{ b: 'Bir önceki kurul kararlarının değerlendirilmesi', m: 'Bir önceki şube öğretmenler kurulunda alınan kararlar okundu ve uygulanma durumları değerlendirildi.' }]).concat([
-      { b: 'Şubenin genel başarı durumunun görüşülmesi', m: (v.sinif || 'Şube') + ' şubesinin derslere göre başarı durumu incelendi.' },
-      { b: 'Devam-devamsızlık durumu', m: 'Devamsızlığı fazla olan öğrenciler belirlendi; velileriyle iletişime geçilmesine karar verildi.' },
-      { b: 'Öğrencilerin davranış ve tutumları', m: 'Şubenin genel davranış durumu ve sınıf içi uyum değerlendirildi.' },
-      { b: 'Başarısı düşük öğrenciler ve alınacak önlemler', m: 'Birden fazla dersten başarısı düşük olan öğrenciler belirlendi. Bu öğrenciler için ortak önlemler görüşüldü.' },
-      { b: 'Özel eğitim gereksinimli öğrenciler ve rehberlik ihtiyacı', m: 'Kaynaştırma öğrencileri ile rehberlik servisine yönlendirilmesi gereken öğrenciler görüşüldü.' },
-      { b: 'Öğrencilerin güvenliği ve okul ortamı', m: 'Öğrencilerin okul içi ve çevresindeki güvenliği ile sınıf ortamına ilişkin konular görüşüldü.' },
-      { b: 'Dilek ve temenniler', m: 'Başka görüşülecek konu olmadığından toplantı kurul başkanı tarafından kapatıldı.' }
-    ]);
+    var t = sokTur(v), sb = v.sinif || 'Şube', bk = (kisiler(v.baskan)[0] || {}).ad;
+    var ac = { b: 'Açılış ve yoklama', m: 'Kurul, ' + (bk ? bk + ' başkanlığında' : 'okul müdürü başkanlığında') + ' toplandı. Şubede ders okutan öğretmenler ile sınıf rehber öğretmeninin hazır bulunduğu görüldü.' };
+    var once = { b: 'Bir önceki kurul kararlarının değerlendirilmesi', m: 'Bir önceki şube öğretmenler kurulunda alınan kararlar okundu ve uygulanma durumları değerlendirildi.' };
+    var son = { b: 'Dilek ve temenniler', m: 'Başka görüşülecek konu olmadığından toplantı kurul başkanı tarafından kapatıldı.' };
+    if (t === 'bir') return [ac,
+      { b: 'Şubenin genel durumu ve öğrencilerin okula uyumu', m: sb + ' şubesindeki öğrencilerin okula ve sınıfa uyumu, öğrenci bilgi formlarından elde edilen bilgiler ve hazırbulunuşlukları görüşüldü.' },
+      { b: 'Eğitim-öğretim yılı hedefleri ve ortak tutum', m: 'Şubede ders okutan öğretmenlerin sınıf kuralları, ödev, ölçme-değerlendirme ve davranış konularında ortak tutum sergilemesi kararlaştırıldı.' },
+      { b: 'Devam-devamsızlık durumu', m: 'Ders yılı başından bu yana devamsızlık yapan öğrenciler belirlendi; velileriyle iletişime geçilmesine karar verildi.' },
+      { b: 'Özel eğitim gereksinimli ve desteğe ihtiyaç duyan öğrenciler', m: 'Kaynaştırma/bütünleştirme öğrencileri için BEP hazırlanması ve öğrenme eksikliği olan öğrencilerin destekleme ve yetiştirme kurslarına yönlendirilmesi görüşüldü.' },
+      { b: 'Rehberlik ihtiyacı ve sınıf risk haritası', m: 'Rehberlik ihtiyacı olan öğrenciler ile sınıf risk haritası çalışmaları görüşüldü.' },
+      { b: 'Öğrencilerin güvenliği ve okul ortamı', m: 'Öğrencilerin okul içi ve çevresindeki güvenliği ile sınıf ortamına ilişkin konular görüşüldü.' }, son];
+    if (t === 'iki') return [ac, once,
+      { b: 'Birinci dönem başarı durumunun değerlendirilmesi', m: sb + ' şubesinin birinci dönem derslere göre başarı durumu, ortak sınav ve performans sonuçları incelendi. Başarıyı olumsuz etkileyen nedenler görüşüldü.' },
+      { b: 'Başarısı düşük öğrenciler ve alınacak önlemler', m: 'Birinci dönemde birden fazla dersten başarısız olan öğrenciler belirlendi. Bu öğrenciler için bireysel destek, ödev takibi ve destekleme ve yetiştirme kursuna yönlendirme kararlaştırıldı.' },
+      { b: 'Devam-devamsızlık ve davranış durumu', m: 'Birinci dönem devamsızlık ve davranış durumları değerlendirildi; özürsüz devamsızlığı fazla olan öğrencilerin velileriyle görüşülmesine karar verildi.' },
+      { b: 'Özel eğitim gereksinimli öğrencilerin gelişimi', m: 'Kaynaştırma öğrencilerinin BEP hedeflerine ulaşma durumları değerlendirildi; ikinci dönem hedefleri gözden geçirildi.' },
+      { b: 'Öğrencilerin güvenliği ve rehberlik ihtiyacı', m: 'Rehberlik servisine yönlendirilmesi gereken öğrenciler ve okul güvenliğine ilişkin konular görüşüldü.' }, son];
+    return [ac, once,
+      { b: 'Ders yılı sonu başarı durumunun değerlendirilmesi', m: sb + ' şubesinin ders yılı sonu başarı durumu derslere göre incelendi; birinci döneme göre değişim değerlendirildi.' },
+      { b: 'Sınıf geçme ve sorumluluk durumları', m: 'Yıl sonu puanlarına göre doğrudan sınıf geçen, sorumlu olarak geçen ve devamsızlık ya da başarısızlık nedeniyle sınıf tekrarı durumunda olan öğrenciler görüşüldü.' },
+      { b: 'Teşekkür ve takdir belgeleri', m: 'Yıl sonu ortalamalarına ve davranış durumlarına göre teşekkür ve takdir belgesi alacak öğrenciler belirlendi.' },
+      { b: 'Devam-devamsızlık ve davranış durumunun genel değerlendirmesi', m: 'Yıl boyunca devam ve davranış durumları değerlendirildi; gelecek yıl için alınacak önlemler görüşüldü.' },
+      { b: 'Yaz tatili ve gelecek yıla yönelik öneriler', m: 'Öğrencilere yaz tatilinde kitap okuma ve eksik öğrenmelerini tamamlamaya yönelik önerilerde bulunulmasına karar verildi.' }, son];
+  }
+  function sokKararlar(p, v) {
+    var t = sokTur(v);
+    if (t === 'bir') return ['Şubede ders okutan öğretmenler sınıf kuralları ve ödev konusunda ortak tutum sergileyecektir.',
+      'Devamsızlık yapan öğrencilerin velileriyle iletişime geçilecektir.',
+      'Öğrenme eksikliği olan öğrenciler destekleme ve yetiştirme kurslarına yönlendirilecektir.',
+      'Kaynaştırma öğrencileri için BEP’ler hazırlanacaktır.',
+      'Rehberlik ihtiyacı olan öğrenciler okul rehberlik servisine bildirilecektir.'].join('\n');
+    if (t === 'iki') return ['Birinci dönemde başarısı düşük olan öğrenciler için bireysel destek verilecek ve velileriyle görüşülecektir.',
+      'Bu öğrenciler destekleme ve yetiştirme kurslarına yönlendirilecektir.',
+      'Özürsüz devamsızlığı fazla olan öğrencilerin velileri okula davet edilecektir.',
+      'Kaynaştırma öğrencilerinin BEP hedefleri ikinci dönem için güncellenecektir.'].join('\n');
+    return ['Teşekkür ve takdir belgesi alacak öğrenciler belirlenerek okul idaresine bildirilecektir.',
+      'Sorumlu geçen öğrencilerin velilerine sorumluluk sınavları hakkında bilgi verilecektir.',
+      'Öğrencilere yaz tatili için okuma listesi ve tekrar çalışmaları önerilecektir.',
+      'Gelecek yıl için alınacak önlemler sene başı kurulunda değerlendirilecektir.'].join('\n');
   }
 
   // ---------------- VELİ TOPLANTISI ----------------
@@ -283,10 +312,7 @@
       { k: 'katilimcilar', l: 'Şubeye giren öğretmenler (her satıra "Ad Soyad - Ders"; ilk satır sınıf rehber öğretmeni)', tip: 'metin',
         v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - Sınıf Rehber Öğretmeni'; } },
       { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: sokGundem, bagli: ['sinif', 'donem', 'baskan'] },
-      { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: [
-        'Devamsızlığı fazla olan öğrencilerin velileri ile görüşülecektir.',
-        'Başarısı düşük öğrenciler için derslerde bireysel destek verilecek, gerekirse destekleme kursuna yönlendirilecektir.',
-        'Rehberlik ihtiyacı olan öğrenciler okul rehberlik servisine bildirilecektir.'].join('\n') }
+      { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: sokKararlar, bagli: ['donem'] }
     ],
     olustur: function (v, p) {
       var k = kisiler(v.katilimcilar), bk = kisiler(v.baskan)[0];
@@ -316,10 +342,9 @@
     acik: 'Dönem başı sınıf veli toplantısı. Gündem 1. ve 2. döneme göre dolar.',
     alanlar: [
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { return p.rehberSinif || siniflar(p)[0] || ''; } },
-      { k: 'donem', l: 'Toplantı', tip: 'secim', se: sokDonemleri, v: sokDonemV },
+      { k: 'donem', l: 'Toplantı', tip: 'secim', se: ['1. dönem', '2. dönem'], v: function () { var m = ayNo(); return m >= 8 || m <= 1 ? '1. dönem' : '2. dönem'; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '15:00' },
-      { k: 'baskan', l: 'Kurul başkanı (okul müdürü veya müdür yardımcısı)', tip: 'yazi', v: function (p) { return bos(p.mudur, '') ? p.mudur + ' - Okul Müdürü' : ''; }, hatirla: 'sok_baskan' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Sınıf' },
       { k: 'veliSayisi', l: 'Katılan veli sayısı', tip: 'sayi', v: '' },
       { k: 'temsilci', l: 'Sınıf veli temsilcisi (seçildiyse)', tip: 'yazi', v: '' },
@@ -571,23 +596,32 @@
     acik: 'Kulübün ilk toplantısı (yönetim kurulu seçimi) veya dönem toplantıları için.',
     alanlar: [
       kulupAlan,
+      { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci ve yönetim kurulu seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu genel kurul toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci ve yönetim kurulu seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu genel kurul toplantısı'; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
       { k: 'uyeler', hatirla: 'kulup_ogrenciler', l: 'Toplantıya katılan öğrenciler (her satıra "Ad Soyad - Sınıf")', tip: 'metin', v: '' },
       { k: 'baskan', hatirla: 'kulup_baskan', l: 'Seçilen başkan', tip: 'yazi', v: '' },
       { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı', tip: 'yazi', v: '' },
       { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter', tip: 'yazi', v: '' },
       { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman', tip: 'yazi', v: '' },
-      { k: 'gundem', l: 'Gündem ve görüşmeler', tip: 'maddeler', v: function (p, v) { return [
-        { b: 'Açılış ve yoklama', m: 'Toplantı danışman öğretmen tarafından açıldı, yoklama yapıldı.' },
-        { b: 'Kulübün amaç ve çalışma alanlarının tanıtılması', m: (v.kulup || 'Kulüp') + ' çalışmalarının amacı ve kapsamı üyelere açıklandı.' },
-        { b: 'Yönetim kurulu seçimi', m: 'Gizli oyla yapılan seçim sonucunda kulüp yönetim kurulu belirlendi.' },
-        { b: 'Yıllık çalışma planının görüşülmesi', m: 'Yıllık çalışma planı ve toplum hizmeti çalışmaları görüşüldü.' },
-        { b: 'Dilek ve temenniler', m: 'Toplantı iyi dileklerle sona erdi.' }]; }, bagli: ['kulup'] }
+      { k: 'gundem', l: 'Gündem ve görüşmeler', tip: 'maddeler', v: function (p, v) {
+        var k = v.kulup || 'Kulüp', th = thAd(p), ac = { b: 'Açılış ve yoklama', m: 'Toplantı danışman öğretmen tarafından açıldı, yoklama yapıldı.' }, son = { b: 'Dilek ve temenniler', m: 'Toplantı iyi dileklerle sona erdi.' };
+        if (/dönem/i.test(v.tur || '')) return [ac,
+          { b: 'Birinci dönem çalışmalarının değerlendirilmesi', m: k + ' tarafından birinci dönemde yapılan çalışmalar ve belirli gün ve haftalara katılım değerlendirildi.' },
+          { b: th.charAt(0).toUpperCase() + th.slice(1) + ' hazırlıkları', m: 'Üyelerin küçük gruplara ayrılması ve ikinci dönemde uygulanacak etkinlik/proje fikirleri görüşüldü.' },
+          { b: 'İkinci dönem çalışma takvimi', m: 'İkinci dönemde yapılacak çalışmalar ve görev dağılımı belirlendi.' }, son];
+        if (/yıl sonu/i.test(v.tur || '')) return [ac,
+          { b: 'Yıl içinde yapılan çalışmaların değerlendirilmesi', m: k + ' tarafından yıl boyunca yapılan çalışmalar ve ' + th + ' etkinlikleri değerlendirildi.' },
+          { b: 'Yıl sonu etkinlik haftası', m: 'Kulüp çalışmalarının yıl sonu etkinlik haftasında sergilenmesi görüşüldü.' },
+          { b: 'Gelecek yıl için öneriler', m: 'Üyelerin gelecek yıl kulüp çalışmalarına ilişkin önerileri alındı.' }, son];
+        return [ac,
+          { b: 'Kulübün amaç ve çalışma alanlarının tanıtılması', m: k + ' çalışmalarının amacı ve kapsamı üyelere açıklandı.' },
+          { b: 'Öğrenci kulübü temsilcisi ve yönetim kurulu seçimi', m: 'Gizli oyla yapılan seçim sonucunda öğrenci kulübü temsilcisi ve yönetim kurulu belirlendi.' },
+          { b: 'Yıllık çalışma planının görüşülmesi', m: 'Yıllık çalışma planı ve ' + th + ' görüşüldü.' }, son]; }, bagli: ['kulup', 'tur'] }
     ],
     olustur: function (v, p) {
       var uyeler = kisiler(v.uyeler, 'Üye');
       var bl = [
-        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' toplantı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' ' + String(v.tur || 'toplantı').replace(/\s*\(.*\)/, '').replace(/ toplantısı$/, '') + ' toplantı tutanağı') },
         { t: 'p', m: 'Toplantı tarihi: ' + tarih(v.tarih), h: 'l' },
         { t: 'bas2', m: 'GÜNDEM' }, gundemListesi(v.gundem),
         { t: 'bas2', m: 'GÖRÜŞMELER' }

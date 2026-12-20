@@ -26,6 +26,7 @@
 
   // ---------- İkonlar ----------
   var KAT_IK = {
+    'Belirli Gün ve Haftalar': 'bayrak',
     'Toplantılar': 'zumre', 'Görüşme Formları': 'sohbet', 'Sınıf Rehberliği': 'pusula', 'Kulüp Evrakları': 'bayrak',
     'Maarif Evrakları': 'maarif', 'Planlar': 'yillik', 'Evraklar': 'belgelerim', 'Sınıf İşlemleri': 'sinif',
     'Takvim ve Diğer': 'takvim', 'Dilekçeler': 'kalem', 'Aday Öğretmenlik': 'fidan', 'Diğer Evraklar': 'klasor',
@@ -70,6 +71,7 @@
     ic.className = ''; void ic.offsetWidth; ic.className = 'anim-' + yon;
     document.body.classList.toggle('onizleme-modu', ekran === 'onizle');
     cekmeceIsaretle(h);
+    if (ekran === 'gunler') return gunlerEkrani();
     if (ekran === 'form') return formEkrani(parca[1], parca[2], parca[3]);
     if (ekran === 'onizle') return onizleEkrani();
     if (ekran === 'belgeler') return belgelerEkrani();
@@ -120,7 +122,7 @@
     $('#cekUst').onclick = function () { git('#/profil'); };
     var l = [
       ['#/', 'ev', 'Ana sayfa'], ['#/belgeler', 'belgelerim', 'Belgelerim'], ['#/takvim', 'takvim', 'Takvim ve ajanda'],
-      ['#/siniflar', 'sinif', 'Sınıflarım'], ['#/grup/kulup', 'bayrak', 'Kulüp evrakları'], ['#/program', 'program', 'Ders programım'], ['#/profil', 'profil', 'Profil ve okul bilgileri']
+      ['#/siniflar', 'sinif', 'Sınıflarım'], ['#/grup/kulup', 'bayrak', 'Kulüp evrakları'], ['#/gunler', 'takvim', 'Belirli gün ve haftalar'], ['#/program', 'program', 'Ders programım'], ['#/profil', 'profil', 'Profil ve okul bilgileri']
     ];
     var h = l.map(function (x) { return '<a href="' + x[0] + '" data-h="' + x[0] + '">' + window.ikonSvg(x[1]) + x[2] + '</a>'; }).join('');
     h += '<div class="cek-baslik">EVRAK BÖLÜMLERİ</div>';
@@ -278,6 +280,10 @@
       L.push({ id: 'kulup-aylik', ad: ad + ' ayı kulüp çalışma raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay sonunda kulüp çalışmaları raporlanır.' });
       L.push({ id: 'aylik-rapor', ad: ad + ' ayı Maarif raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay içinde işlenen tema ve çıktılar MEB planından dolar.' });
     });
+    (window.BELIRLI_GUNLER || []).forEach(function (g) {
+      var d = new Date(g.d + 'T00:00:00');
+      L.push({ id: 'belirli-gun', yakin: true, ad: g.ad, on: { gun: g.ad }, b: new Date(d.getTime() - 4 * 864e5), s: new Date((g.s || g.d) + 'T00:00:00'), n: g.kural + ' · program, plan veya rapor hazırla.' });
+    });
     return L.filter(function (g) { return Sablonlar.bul(g.id); });
   }
   function gorevYapildi(g) {
@@ -288,7 +294,7 @@
   }
   function asistanHtml() {
     var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
-    var L = gorevListesi(), simdi = L.filter(function (g) { return g.b.getTime() - 10 * 864e5 <= bugun && bugun <= g.s; });
+    var L = gorevListesi(), simdi = L.filter(function (g) { return g.b.getTime() - (g.yakin ? 0 : 10) * 864e5 <= bugun && bugun <= g.s; });
     var sonra = L.filter(function (g) { return g.b > bugun; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 2);
     var goster = simdi.length ? simdi : sonra;
     if (!goster.length) return '';
@@ -305,6 +311,20 @@
   }
   function arNorm(x) {
     return String(x || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, function (c) { return { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[c]; });
+  }
+
+  // Belirli gün ve haftalar: aylara göre liste, her biri için evrak
+  function gunlerEkrani() {
+    ust('Belirli Gün ve Haftalar');
+    var b = Y.bugun(), AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], son = '', h = '<p class="acik">Gün veya haftaya dokun: kutlama/anma programı, etkinlik planı ya da etkinlik raporu hazır gelir.</p>';
+    (window.BELIRLI_GUNLER || []).forEach(function (g) {
+      var ay = AY[+g.d.slice(5, 7) - 1];
+      if (ay !== son) { h += (son ? '</div>' : '') + '<div class="bolum">' + ay + '</div><div class="liste">'; son = ay; }
+      var gecti = (g.s || g.d) < b;
+      h += '<a class="satir' + (gecti ? ' tamam' : '') + '" href="#/form/belirli-gun/yeni/' + encodeURIComponent(JSON.stringify({ gun: g.ad })) + '">' + window.ikonSvg(g.t === 'bayram' ? 'bayrak' : g.t === 'anma' ? 'kalp' : 'takvim') +
+        '<span class="ad">' + esc(g.ad) + '<small>' + esc(g.kural) + '</small></span>' + CHEV + '</a>';
+    });
+    $('#icerik').innerHTML = '<div class="kademeli">' + h + (son ? '</div>' : '') + '</div>';
   }
 
   function bolumEkrani(i) {

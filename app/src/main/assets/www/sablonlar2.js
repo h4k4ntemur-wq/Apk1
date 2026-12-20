@@ -609,6 +609,64 @@
     }
   });
 
+  // ================= BELİRLİ GÜN VE HAFTALAR =================
+  function BG() { return window.BELIRLI_GUNLER || []; }
+  function bgBul(ad) { return BG().filter(function (g) { return g.ad === ad; })[0] || BG()[0] || { ad: '', t: 'gun', a: '' }; }
+  function bgSiradaki() {
+    var b = Y.bugun(), l = BG().filter(function (g) { return (g.s || g.d) >= b; });
+    return (l[0] || BG()[0] || {}).ad || '';
+  }
+  function bgProgram(g, tur) {
+    if (/rapor|tutanak/i.test(tur)) return [
+      g.ad + ' kapsamında okulumuzda planlanan etkinlikler gerçekleştirildi.',
+      'Program saygı duruşu ve İstiklâl Marşı ile başladı.',
+      'Günün anlam ve önemini belirten konuşma yapıldı.',
+      'Öğrencilerin hazırladığı şiir, kompozisyon ve gösteriler sunuldu.',
+      'Sınıflarda konuyla ilgili etkinlikler yapıldı; okul panosu hazırlandı.',
+      'Etkinliklere öğrencilerin istekli katılımı sağlandı.'].join('\n');
+    if (g.t === 'bayram') return ['Saygı duruşu ve İstiklâl Marşı', 'Günün anlam ve önemini belirten konuşma', 'Öğrencilerin hazırladığı şiirlerin okunması', 'Koro, halk oyunları ve öğrenci gösterileri', 'Resim, şiir ve kompozisyon çalışmalarında dereceye giren öğrencilerin ödüllendirilmesi', 'Kapanış'].join('\n');
+    if (g.t === 'anma') return [/Atatürk Haftası/.test(g.ad) ? 'Saat 09.05’te saygı duruşu ve İstiklâl Marşı (bayrak yarıya indirilir)' : 'Saygı duruşu ve İstiklâl Marşı', 'Günün anlam ve önemini belirten konuşma', 'Şiirlerin okunması', 'Konuyla ilgili kısa film veya sunum gösterimi', 'Okul panosunun hazırlanması', 'Kapanış'].join('\n');
+    return ['Okul ve sınıf panolarının hazırlanması', 'Haftanın / günün anlam ve önemini belirten konuşma veya sunum', 'Sınıflarda konuyla ilgili etkinlik ve tartışma', 'Afiş, resim, şiir ve kompozisyon çalışmaları', 'Öğrenci ürünlerinin sergilenmesi'].join('\n');
+  }
+  ekle({
+    id: 'belirli-gun', kat: 'Belirli Gün ve Haftalar', ad: 'Belirli Gün ve Hafta Evrakı',
+    acik: 'Belirli gün veya haftayı seç: kutlama/anma programı, etkinlik planı ya da etkinlik raporu; anlam ve önemi, amaç ve program akışı dolu gelir.',
+    alanlar: [
+      { k: 'gun', l: 'Belirli gün / hafta', tip: 'secim', se: function () { return BG().map(function (g) { return g.ad; }); }, v: bgSiradaki },
+      { k: 'tur', l: 'Belge türü', tip: 'secim', se: ['Kutlama / anma programı', 'Etkinlik planı', 'Etkinlik raporu (tutanak)'], v: 'Kutlama / anma programı' },
+      { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', bagli: ['gun'], v: function (p, v) { return bgBul(v.gun).d || bugun(); } },
+      { k: 'yer', l: 'Yeri', tip: 'yazi', bagli: ['gun'], v: function (p, v) { var t = bgBul(v.gun).t; return t === 'bayram' || t === 'anma' ? 'Okul bahçesi / çok amaçlı salon' : 'Sınıflar ve okul panosu'; } },
+      { k: 'katilim', l: 'Katılan sınıflar', tip: 'yazi', v: function (p) { return Y.siniflar(p).join(', ') || 'Tüm sınıflar'; } },
+      { k: 'sorumlu', l: 'Sorumlu öğretmenler (her satıra "Ad Soyad - Branş")', tip: 'metin', v: function (p) { return bos(p.ogretmen, '..............................') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } },
+      { k: 'anlam', l: 'Anlam ve önemi', tip: 'metin', bagli: ['gun'], v: function (p, v) { return bgBul(v.gun).a; } },
+      { k: 'amac', l: 'Amaç', tip: 'metin', bagli: ['gun'], v: function (p, v) {
+        var t = bgBul(v.gun).t;
+        return t === 'bayram' ? 'Öğrencilerde millî bilinç, Atatürk sevgisi ve vatanseverlik duygularını geliştirmek; bayram coşkusunu birlikte yaşamak.'
+          : t === 'anma' ? 'Öğrencilerin tarihî olayların anlam ve önemini kavramalarını, millî ve manevi değerlere bağlılıklarını güçlendirmek.'
+            : 'Öğrencilerde ' + bgBul(v.gun).ad.replace(/\s*\(.*\)/, '') + ' konusunda farkındalık oluşturmak, bilgi ve duyarlılık kazandırmak.';
+      } },
+      { k: 'akis', l: 'Program akışı / yapılanlar (her satıra bir)', tip: 'metin', bagli: ['gun', 'tur'], v: function (p, v) { return bgProgram(bgBul(v.gun), v.tur || ''); } },
+      { k: 'degerler', l: 'İlişkili değerler', tip: 'yazi', bagli: ['gun'], v: function (p, v) { var t = bgBul(v.gun).t; return t === 'bayram' || t === 'anma' ? 'D19. Vatanseverlik, D14. Saygı, D16. Sorumluluk' : 'D16. Sorumluluk, D5. Duyarlılık, D20. Yardımseverlik'; } },
+      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var g = bgBul(v.gun), rapor = /rapor/i.test(v.tur || ''), prog = /program/i.test(v.tur || '');
+      var baslik = g.ad + (rapor ? ' etkinlik raporu' : prog ? (g.t === 'anma' ? ' anma programı' : g.t === 'bayram' ? ' kutlama programı' : ' etkinlik programı') : ' etkinlik planı');
+      var akis = satirlar(v.akis);
+      var bl = [
+        { t: 'baslik', m: Y.ustBaslik(p, baslik) },
+        bilgiTablosu([['Belirli gün / hafta', g.ad + (g.kural ? ' (' + g.kural + ')' : '')], ['Tarih', tarih(v.gunu)], ['Yeri', bos(v.yer)], ['Katılan sınıflar', bos(v.katilim)], ['İlişkili değerler', bos(v.degerler)]]),
+        { t: 'bas2', m: 'ANLAM VE ÖNEMİ' }, { t: 'p', m: bos(v.anlam) },
+        { t: 'bas2', m: 'AMAÇ' }, { t: 'p', m: bos(v.amac) },
+        { t: 'bas2', m: rapor ? 'YAPILAN ÇALIŞMALAR' : 'PROGRAM AKIŞI' }
+      ];
+      if (rapor) bl.push({ t: 'liste', m: akis });
+      else { var rows = [['Sıra', 'Etkinlik']]; akis.forEach(function (a, i) { rows.push([String(i + 1), a]); }); bl.push({ t: 'tablo', bas: true, g: [10, 90], s: rows }); }
+      bl.push({ t: 'imza', k: Y.kisiler(v.sorumlu, 'Öğretmen'), kolon: 3 }, Y.onay(p, v.tarih));
+      return bl;
+    }
+  });
+
   // ================= ADAY ÖĞRETMEN =================
   ekle({
     id: 'aday-gozlem', kat: 'Aday Öğretmenlik', ad: 'Ders Gözlem Formu',
