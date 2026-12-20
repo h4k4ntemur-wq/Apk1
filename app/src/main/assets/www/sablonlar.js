@@ -521,7 +521,7 @@
   });
 
   // ===== KULÜP =====
-  var kulupAlan = { k: 'kulup', l: 'Kulüp', tip: 'secim', se: KULUPLER, serbest: true, v: function (p) { return p.kulup || KULUPLER[0]; } };
+  var kulupAlan = { k: 'kulup', l: 'Danışmanı olduğun kulüp', tip: 'secim', se: KULUPLER, serbest: true, hatirla: 'kulup', v: function (p) { return p.kulup || ''; } };
   S.push({
     id: 'kulup-plan', kat: 'Kulüp Evrakları', ad: 'Kulüp Yıllık Çalışma Planı',
     acik: 'Sosyal etkinlikler kapsamında öğrenci kulübü yıllık planı. Aylara göre örnek çalışmalarla dolar.',
@@ -605,6 +605,122 @@
         { t: 'bas2', m: 'TOPLUM HİZMETİ ÇALIŞMALARI' }, { t: 'p', m: bos(v.toplum) },
         { t: 'bas2', m: 'GENEL DEĞERLENDİRME' }, { t: 'p', m: bos(v.degerlendirme) },
         { t: 'bas2', m: 'ÖNERİLER' }, { t: 'p', m: bos(v.oneriler) },
+        { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }], kolon: 1 },
+        onay(p, v.tarih)
+      ];
+    }
+  });
+
+  // Kulüp aylık çalışma raporu
+  var AYLAR_OKUL = ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
+  function buAy() {
+    var a = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][new Date().getMonth()];
+    return AYLAR_OKUL.indexOf(a) >= 0 ? a : 'Eylül';
+  }
+  function ayPlani(p, v, ay) {
+    var m = kulupPlani(p, v).filter(function (x) { return x.b === ay; })[0];
+    return m ? m.m : '';
+  }
+  S.push({
+    id: 'kulup-aylik', kat: 'Kulüp Evrakları', ad: 'Kulüp Aylık Çalışma Raporu',
+    acik: 'Her ay sonunda kulübün o ay yaptığı çalışmaların raporu. Seçilen aya göre yıllık plandaki çalışmalar hazır gelir.',
+    alanlar: [
+      kulupAlan,
+      { k: 'ay', l: 'Rapor ayı', tip: 'secim', se: AYLAR_OKUL, v: buAy },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
+      { k: 'toplantiSayisi', l: 'Bu ay yapılan kulüp toplantısı / etkinlik sayısı', tip: 'sayi', v: '2' },
+      { k: 'katilim', hatirla: 'kulup_katilim', l: 'Çalışmalara katılan öğrenci sayısı', tip: 'sayi', v: '' },
+      { k: 'calismalar', l: 'Bu ay yapılan çalışmalar', tip: 'maddeler', baslikEtiketi: 'Çalışma', bagli: ['ay', 'kulup'], v: function (p, v) {
+        return satirlar(ayPlani(p, v, v.ay || buAy())).map(function (s) { return { b: s, m: 'Planlandığı şekilde yapıldı.' }; });
+      } },
+      { k: 'toplum', l: 'Toplum hizmeti çalışmaları', tip: 'metin', v: '' },
+      { k: 'aksayan', l: 'Yapılamayan / aksayan çalışmalar ve nedeni', tip: 'metin', v: 'Yoktur.' },
+      { k: 'sonraki', l: 'Gelecek ay yapılacak çalışmalar', tip: 'metin', bagli: ['ay', 'kulup'], v: function (p, v) {
+        var i = AYLAR_OKUL.indexOf(v.ay || buAy()); return i >= 0 && i < AYLAR_OKUL.length - 1 ? ayPlani(p, v, AYLAR_OKUL[i + 1]) : '';
+      } },
+      { k: 'baskan', hatirla: 'kulup_baskan', l: 'Kulüp başkanı (öğrenci)', tip: 'yazi', v: '' }
+    ],
+    olustur: function (v, p) {
+      var rows = [['S.No', 'Yapılan Çalışma', 'Açıklama / Sonuç']];
+      (v.calismalar || []).forEach(function (m, i) { rows.push([String(i + 1), m.b || '', m.m || '']); });
+      if (rows.length === 1) rows.push(['1', '', '']);
+      var imza = [{ ad: bos(v.baskan, ''), unvan: 'Kulüp Başkanı' }, { ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }];
+      return [
+        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' ' + U(v.ay || '') + ' ayı çalışma raporu') },
+        { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Rapor ayı', bos(v.ay)], ['Danışman öğretmen', bos(p.ogretmen)],
+          ['Toplantı / etkinlik sayısı', bos(v.toplantiSayisi, '....')], ['Katılan öğrenci sayısı', bos(v.katilim, '....')]] },
+        { t: 'bas2', m: 'BU AY YAPILAN ÇALIŞMALAR' },
+        { t: 'tablo', bas: true, g: [8, 46, 46], s: rows },
+        { t: 'bas2', m: 'TOPLUM HİZMETİ ÇALIŞMALARI' }, { t: 'p', m: bos(v.toplum, 'Bu ay toplum hizmeti çalışması yapılmamıştır.') },
+        { t: 'bas2', m: 'YAPILAMAYAN / AKSAYAN ÇALIŞMALAR' }, { t: 'p', m: bos(v.aksayan) },
+        { t: 'bas2', m: 'GELECEK AY YAPILACAK ÇALIŞMALAR' }, { t: 'liste', m: satirlar(v.sonraki) },
+        { t: 'bosluk' },
+        { t: 'imza', k: imza, kolon: 2 },
+        onay(p, v.tarih)
+      ];
+    }
+  });
+
+  // Kulüp öğrenci listesi ve yönetim kurulu
+  var GOREVLER = [['baskan', 'Başkan'], ['baskanYrd', 'Başkan Yardımcısı'], ['sekreter', 'Sekreter (Yazman)'], ['sayman', 'Sayman'], ['uye', 'Yönetim Kurulu Üyesi']];
+  function ogrenciAyristir(s) {
+    return satirlar(s).map(function (l) {
+      var p = l.split(/\s+[-–]\s+|\t|;/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var no = '', ad = '', sn = '';
+      if (p.length >= 3) { no = p[0]; ad = p[1]; sn = p[2]; }
+      else {
+        var t = l.trim().split(/\s+/);
+        if (/^\d+$/.test(t[0])) no = t.shift();
+        if (t.length > 1 && /^\d{1,2}\s*[\/.-]?\s*[A-ZÇĞİÖŞÜa-zçğıöşü]$/.test(t[t.length - 1])) sn = t.pop();
+        ad = t.join(' ');
+      }
+      return { no: no, ad: ad, sinif: sn };
+    });
+  }
+  S.push({
+    id: 'kulup-liste', kat: 'Kulüp Evrakları', ad: 'Kulüp Öğrenci Listesi ve Yönetim Kurulu',
+    acik: 'Kulübe kayıtlı öğrenciler, yönetim kurulu (başkan, başkan yardımcısı, sekreter, sayman) ve imza listesi. Öğrencileri her satıra “No Ad Soyad Sınıf” şeklinde yaz (ör. 245 Ayşe Kaya 6/A).',
+    alanlar: [
+      kulupAlan,
+      { k: 'tarih', l: 'Liste tarihi', tip: 'tarih', v: bugun },
+      { k: 'ogrenciler', hatirla: 'kulup_ogrenciler', l: 'Kulüp üyesi öğrenciler (her satıra: No Ad Soyad Sınıf)', tip: 'metin', v: '' },
+      { k: 'baskan', hatirla: 'kulup_baskan', l: 'Kulüp başkanı', tip: 'yazi', v: '' },
+      { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı', tip: 'yazi', v: '' },
+      { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter (yazman)', tip: 'yazi', v: '' },
+      { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman', tip: 'yazi', v: '' },
+      { k: 'uye', hatirla: 'kulup_uye', l: 'Diğer yönetim kurulu üyeleri (virgülle)', tip: 'yazi', v: '' },
+      { k: 'temsilci', hatirla: 'kulup_temsilci', l: 'Okul öğrenci temsilcileri kuruluna seçilen öğrenci (varsa)', tip: 'yazi', v: '' },
+      { k: 'secimTarihi', hatirla: 'kulup_secimTarihi', l: 'Yönetim kurulu seçim tarihi', tip: 'tarih', v: '' },
+      { k: 'gunSaat', hatirla: 'kulup_gunSaat', l: 'Kulüp çalışma günü / saati', tip: 'yazi', v: 'Her ayın son haftası, ders sonrası' }
+    ],
+    olustur: function (v, p) {
+      var ogr = ogrenciAyristir(v.ogrenciler);
+      var gorev = {};
+      GOREVLER.forEach(function (g) {
+        String(v[g[0]] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (ad) {
+          gorev[ad.toLocaleLowerCase('tr-TR')] = g[1];
+          var var_ = ogr.some(function (o) { return o.ad.toLocaleLowerCase('tr-TR') === ad.toLocaleLowerCase('tr-TR'); });
+          if (!var_) ogr.push({ no: '', ad: ad, sinif: '' });
+        });
+      });
+      // Yönetim kurulu üstte, diğer üyeler altta
+      var sira = function (o) { var g = gorev[o.ad.toLocaleLowerCase('tr-TR')]; var i = GOREVLER.map(function (x) { return x[1]; }).indexOf(g); return i < 0 ? 99 : i; };
+      ogr.sort(function (a, b) { return sira(a) - sira(b); });
+      var rows = [['S.No', 'Okul No', 'Adı Soyadı', 'Sınıfı', 'Kulüpteki Görevi', 'İmza']];
+      ogr.forEach(function (o, i) { rows.push([String(i + 1), o.no, o.ad, o.sinif, gorev[o.ad.toLocaleLowerCase('tr-TR')] || 'Üye', '']); });
+      for (var b = ogr.length; b < Math.max(ogr.length, 10); b++) rows.push([String(b + 1), '', '', '', '', '']);
+      var yk = [['Görev', 'Adı Soyadı']];
+      GOREVLER.forEach(function (g) { yk.push([g[1], bos(v[g[0]], '')]); });
+      if (v.temsilci) yk.push(['Öğrenci temsilcileri kurulu', v.temsilci]);
+      return [
+        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' öğrenci listesi') },
+        { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Danışman öğretmen', bos(p.ogretmen)], ['Üye sayısı', String(ogr.length || '....')],
+          ['Çalışma günü / saati', bos(v.gunSaat)], ['Yönetim kurulu seçim tarihi', v.secimTarihi ? tarih(v.secimTarihi) : '....']] },
+        { t: 'bas2', m: 'KULÜP YÖNETİM KURULU' },
+        { t: 'tablo', bas: true, solBaslik: true, g: [40, 60], s: yk },
+        { t: 'bas2', m: 'KULÜP ÜYESİ ÖĞRENCİLER' },
+        { t: 'tablo', bas: true, g: [7, 12, 33, 10, 20, 18], s: rows },
+        { t: 'bosluk' },
         { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }], kolon: 1 },
         onay(p, v.tarih)
       ];

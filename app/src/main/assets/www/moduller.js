@@ -12,7 +12,7 @@
   // ---------------- Gruplar ----------------
   var GRUPLAR = {
     bep: { ad: 'BEP Planları', ids: ['bep-plan', 'kaba-degerlendirme'] },
-    kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-plan', 'kulup-toplanti', 'kulup-rapor'] },
+    kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-liste', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'] },
     veli: { ad: 'Veli Toplantı Tutanakları', ids: ['veli-toplanti', 'veli-katilim'] },
     aday: { ad: 'Aday Öğretmenlik Dosyası', ids: ['aday-gozlem', 'aday-etkinlik', 'gunluk-plan'] },
     rehberlik: { ad: 'Rehberlik Raporları', ids: ['rehberlik-plan', 'rehberlik-rapor', 'risk-haritasi'] },

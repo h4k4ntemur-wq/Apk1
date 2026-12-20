@@ -120,7 +120,7 @@
     $('#cekUst').onclick = function () { git('#/profil'); };
     var l = [
       ['#/', 'ev', 'Ana sayfa'], ['#/belgeler', 'belgelerim', 'Belgelerim'], ['#/takvim', 'takvim', 'Takvim ve ajanda'],
-      ['#/siniflar', 'sinif', 'Sınıflarım'], ['#/program', 'program', 'Ders programım'], ['#/profil', 'profil', 'Profil ve okul bilgileri']
+      ['#/siniflar', 'sinif', 'Sınıflarım'], ['#/grup/kulup', 'bayrak', 'Kulüp evrakları'], ['#/program', 'program', 'Ders programım'], ['#/profil', 'profil', 'Profil ve okul bilgileri']
     ];
     var h = l.map(function (x) { return '<a href="' + x[0] + '" data-h="' + x[0] + '">' + window.ikonSvg(x[1]) + x[2] + '</a>'; }).join('');
     h += '<div class="cek-baslik">EVRAK BÖLÜMLERİ</div>';
@@ -255,7 +255,10 @@
   }
 
   // ---------- Form ----------
+  // Belgelerde girilen bazı bilgiler (kulüp adı, kulüp öğrencileri vb.) bir sonraki belge için hatırlanır
+  var HATIRA = oku('oe_hatira', {});
   function varsayilan(alan, v) {
+    if (alan.hatirla && HATIRA[alan.hatirla] != null && HATIRA[alan.hatirla] !== '') return HATIRA[alan.hatirla];
     var d = alan.v;
     if (typeof d === 'function') d = d(aktifP(v), v);
     if (alan.tip === 'maddeler') return (d || []).map(function (m) { return { b: m.b, m: m.m }; });
@@ -482,6 +485,8 @@
 
   function kaydet() {
     var s = durum.sablon, v = durum.degerler, simdi = new Date().toISOString();
+    (s.alanlar || []).forEach(function (a) { if (a.hatirla && v[a.k] != null && v[a.k] !== '') HATIRA[a.hatirla] = v[a.k]; });
+    yaz('oe_hatira', HATIRA);
     if (durum.belgeId) {
       BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.ad = belgeAdi(s, v); b.guncel = simdi; } });
     } else {
@@ -675,7 +680,6 @@
     { ad: 'Sınıfların ve zümren', ik: 'sinif', alanlar: [
       { k: 'siniflar', l: 'Girdiğin sınıflar', ph: '5/A, 6/B' },
       { k: 'rehberSinif', l: 'Rehber öğretmeni olduğun sınıf', ph: 'ör. 7/A' },
-      { k: 'kulup', l: 'Danışmanı olduğun kulüp' },
       { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Branş Öğretmeni", ilk satır zümre başkanı)', metin: true }] },
     { ad: 'Dilekçe bilgileri', ik: 'kalem', alanlar: [
       { k: 'telefon', l: 'Telefon', tel: 1 },
@@ -831,7 +835,7 @@
       if (ilkKurulum || yigin.length < 2) { ilkKurulum = false; yigin = []; location.replace('#/'); } else history.back();
     };
     $('#yedekAl').onclick = function () {
-      var veri = JSON.stringify({ surum: 1, profil: P, belgeler: BELGELER, takvim: OZEL, ayar: AYAR });
+      var veri = JSON.stringify({ surum: 1, profil: P, belgeler: BELGELER, takvim: OZEL, ayar: AYAR, hatira: HATIRA });
       var b64 = Docx.toBase64(new TextEncoder().encode(veri));
       var ad = 'ogretmen-evrak-yedek-' + Y.bugun() + '.json';
       if (A) A.saveFile(ad, b64, 'application/json'); else indir(ad, b64, 'application/json');
@@ -843,7 +847,7 @@
         try {
           var d = JSON.parse(r.result);
           if (!d.profil) throw new Error();
-          P = d.profil; BELGELER = d.belgeler || []; OZEL = d.takvim || []; AYAR = d.ayar || AYAR;
+          P = d.profil; BELGELER = d.belgeler || []; HATIRA = d.hatira || HATIRA; yaz('oe_hatira', HATIRA); OZEL = d.takvim || []; AYAR = d.ayar || AYAR;
           yaz('oe_profil', P); yaz('oe_belgeler', BELGELER); yaz('oe_takvim', OZEL); yaz('oe_ayar', AYAR);
           hatirlatmalariKur(); bildir('Yedek yüklendi'); profilEkrani();
         } catch (e) { bildir('Bu dosya geçerli bir yedek değil'); }
