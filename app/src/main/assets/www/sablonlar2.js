@@ -520,25 +520,76 @@
     }
   });
 
+  // Ders dışı egzersiz çalışmaları: spor, sanat, kültür ve bilim alanları
+  var EGZ = {
+    'Spor': { dal: ['Futbol', 'Voleybol', 'Basketbol', 'Hentbol', 'Atletizm', 'Masa tenisi', 'Güreş', 'Badminton', 'Taekwondo', 'Bocce', 'Dart', 'Okçuluk'],
+      amac: 'Öğrencilerin fiziksel uygunluk düzeylerini geliştirmek, spor dalının temel teknik ve taktiklerini kazandırmak, takım ruhu ve centilmenlik değerlerini pekiştirmek, okul sporları müsabakalarına hazırlamak.',
+      ay: ['Öğrenci seçmeleri, sağlık durumu bilgilerinin alınması, genel kondisyon', 'Temel teknik çalışmalar, dayanıklılık', 'Teknik-taktik çalışmalar, hazırlık maçları',
+        'Takım oyunu, il/ilçe müsabakalarına hazırlık', 'Dönem değerlendirmesi, esneklik ve kuvvet', 'Kondisyon tazeleme, teknik tekrar',
+        'Müsabaka hazırlığı', 'Okul sporları müsabakaları', 'Müsabakalar ve değerlendirme', 'Yıl sonu değerlendirmesi'] },
+    'Müzik': { dal: ['Koro', 'Bağlama', 'Gitar', 'Blok flüt', 'Keman', 'Ritim / Orff', 'Türk halk müziği', 'Türk sanat müziği', 'Mehter / bando'],
+      amac: 'Öğrencilerin müzikal işitme, ses ve çalgı becerilerini geliştirmek, millî ve kültürel müzik mirasımızı tanıtmak, belirli gün ve haftalarda sahne almalarını sağlamak.',
+      ay: ['Öğrenci seçmeleri, ses ve kulak tespiti, çalgı tanıtımı', 'Doğru duruş, nefes ve ses açma çalışmaları; İstiklal Marşı ve okul marşı', '24 Kasım Öğretmenler Günü programına hazırlık; basit ezgiler',
+        'İki sesli çalışmalar; temel ritim kalıpları', 'Repertuvar çalışmaları; dönem sonu küçük konser', 'Ses ve çalgı tekniği tekrarı; yeni eserler',
+        '18 Mart Çanakkale programına hazırlık', '23 Nisan programına hazırlık; toplu icra', '19 Mayıs ve yıl sonu konserine hazırlık', 'Yıl sonu konseri ve değerlendirme'] },
+    'Görsel sanatlar': { dal: ['Resim', 'Ebru', 'Hat', 'Tezhip', 'Seramik', 'El sanatları', 'Karikatür', 'Fotoğraf'],
+      amac: 'Öğrencilerin estetik algı ve yaratıcılıklarını geliştirmek, farklı teknik ve malzemeleri tanıyıp kullanmalarını sağlamak, geleneksel sanatlarımızı tanıtmak ve okulda sergi düzenlemek.',
+      ay: ['Öğrenci seçmeleri, malzeme tanıtımı ve atölye kuralları', 'Çizgi, nokta, doku çalışmaları', 'Renk bilgisi; 24 Kasım Öğretmenler Günü panosu',
+        'Boyama teknikleri ve kompozisyon', 'Dönem sonu küçük sergi', 'Geleneksel sanatlarla tanışma (ebru, hat, tezhip)',
+        'Doğadan çizim ve gözlem; perspektif', 'Yarışmalara eser hazırlığı; 23 Nisan panosu', 'Yıl sonu sergisi için eser tamamlama', 'Yıl sonu sergisi ve değerlendirme'] },
+    'Halk oyunları': { dal: ['Halay', 'Zeybek', 'Horon', 'Bar', 'Kaşık oyunları', 'Teke'],
+      amac: 'Öğrencilere yöresel halk oyunlarımızı öğretmek, ritim ve koordinasyon becerilerini geliştirmek, kültürel mirasımıza sahip çıkma bilincini kazandırmak.',
+      ay: ['Öğrenci seçmeleri, yöre ve oyun tanıtımı', 'Temel adımlar, ritim ve figür çalışmaları', 'Birinci oyunun figürleri; 24 Kasım Öğretmenler Günü gösterisi',
+        'Birinci oyunun bütünü ve sahne düzeni', 'Dönem değerlendirmesi, kostüm ve müzik tanıtımı', 'İkinci oyunun figürleri',
+        'Sahne düzeni ve geçişler', '23 Nisan gösterisine hazırlık; il/ilçe yarışmaları', '19 Mayıs gösterisi', 'Yıl sonu gösterisi ve değerlendirme'] },
+    'Satranç ve akıl oyunları': { dal: ['Satranç', 'Mangala', 'Go', 'Zekâ oyunları'],
+      amac: 'Öğrencilerin analitik düşünme, problem çözme, planlama ve odaklanma becerilerini geliştirmek; sabır ve kurallara uyma değerlerini pekiştirmek, turnuvalara hazırlamak.',
+      ay: ['Öğrenci seçmeleri, tahta ve taşların tanıtımı, kurallar', 'Taşların hareketleri, şah-mat kavramı', 'Temel matlar ve taktik motifler',
+        'Açılış prensipleri; okul içi turnuva', 'Dönem değerlendirmesi, oyun analizi', 'Oyun sonları ve kombinasyonlar',
+        'Orta oyun planlaması', 'İl/ilçe turnuvalarına hazırlık', 'Turnuvalar ve oyun analizi', 'Yıl sonu turnuvası ve değerlendirme'] },
+    'Bilim ve teknoloji': { dal: ['Kodlama', 'Robotik', 'Bilim deneyleri', 'Matematik', 'Maket ve tasarım', 'TÜBİTAK proje hazırlığı'],
+      amac: 'Öğrencilerin bilimsel düşünme, algoritmik düşünme, tasarım ve problem çözme becerilerini geliştirmek; proje ve yarışmalara ürünle katılmalarını sağlamak.',
+      ay: ['Öğrenci seçmeleri, çalışma kuralları ve güvenlik', 'Temel kavramlar, basit uygulamalar', 'Algoritma / deney tasarımı çalışmaları',
+        'Takım hâlinde küçük projeler', 'Dönem sonu ürün paylaşımı', 'Proje fikri belirleme ve araştırma',
+        'Proje geliştirme ve test', 'Yarışmalara / bilim fuarına hazırlık', 'Bilim fuarı ve sunumlar', 'Yıl sonu değerlendirmesi'] },
+    'Drama ve tiyatro': { dal: ['Yaratıcı drama', 'Tiyatro', 'Kukla', 'Diksiyon ve sunuculuk', 'Şiir dinletisi'],
+      amac: 'Öğrencilerin kendini ifade etme, doğru ve etkili konuşma, empati ve iş birliği becerilerini geliştirmek; okul etkinliklerinde sahne almalarını sağlamak.',
+      ay: ['Öğrenci seçmeleri, ısınma ve tanışma oyunları', 'Beden dili, ses ve nefes çalışmaları', '24 Kasım Öğretmenler Günü için kısa skeç',
+        'Doğaçlama ve canlandırma', 'Dönem değerlendirmesi, metin seçimi', 'Rol dağılımı ve okuma provaları',
+        'Sahne çalışmaları; 18 Mart programı', '23 Nisan gösterisine hazırlık', 'Yıl sonu oyununun provaları', 'Yıl sonu gösterisi ve değerlendirme'] },
+    'Kültür ve değerler': { dal: ['Kur’an-ı Kerim', 'Hafızlık hazırlık', 'Siyer', 'Okuma kültürü', 'Yabancı dil konuşma', 'Münazara'],
+      amac: 'Öğrencilerin ilgi alanlarına göre bilgi ve becerilerini derinleştirmek, okuma ve konuşma kültürünü geliştirmek, millî ve manevi değerlerimizi pekiştirmek.',
+      ay: ['Öğrenci tespiti ve seviye belirleme', 'Temel bilgi ve beceriler', 'Konu ve metin çalışmaları',
+        'Uygulama ve tekrar', 'Dönem değerlendirmesi', 'Yeni konu ve metinler',
+        'Uygulama ve sunumlar', 'Yarışmalara / programlara hazırlık', 'Program ve yarışmalar', 'Yıl sonu değerlendirmesi'] }
+  };
+  function egzAlanV(p) {
+    var b = String(p.brans || '') + ' ' + (p.dersler || []).join(' ');
+    if (/beden|spor/i.test(b)) return 'Spor'; if (/müzik/i.test(b)) return 'Müzik'; if (/görsel|resim/i.test(b)) return 'Görsel sanatlar';
+    if (/bilişim|fen|matematik|teknoloji/i.test(b)) return 'Bilim ve teknoloji'; if (/din|kur|arap|siyer/i.test(b)) return 'Kültür ve değerler';
+    if (/türkçe|edebiyat|drama/i.test(b)) return 'Drama ve tiyatro';
+    return 'Spor';
+  }
   ekle({
-    id: 'egzersiz-plan', kat: 'Planlar', ad: 'Egzersiz Planı (Okul Sporları)',
-    acik: 'Beden eğitimi öğretmenleri için egzersiz / takım çalışması yıllık planı.',
+    id: 'egzersiz-plan', kat: 'Planlar', ad: 'Egzersiz Çalışma Planı',
+    acik: 'Ders dışı egzersiz çalışmaları için yıllık plan: spor, müzik, görsel sanatlar, halk oyunları, satranç, bilim ve teknoloji, drama, kültür ve değerler.',
     alanlar: [
-      { k: 'brans', l: 'Spor dalı', tip: 'yazi', v: '' },
-      { k: 'grup', l: 'Kategori / grup (ör. Küçük erkek)', tip: 'yazi', v: '' },
-      { k: 'gunSaat', l: 'Çalışma günleri ve saatleri', tip: 'yazi', v: '' },
-      { k: 'aylar', l: 'Aylara göre çalışmalar', tip: 'maddeler', baslikEtiketi: 'Ay', v: AYLAR.map(function (a, i) {
-        var m = ['Takım seçmeleri, sağlık taraması, genel kondisyon', 'Temel teknik çalışmalar, dayanıklılık', 'Teknik-taktik çalışmalar, hazırlık maçları',
-          'Takım oyunu, il/ilçe müsabakalarına hazırlık', 'Dönem değerlendirmesi, esneklik ve kuvvet', 'Kondisyon tazeleme, teknik tekrar',
-          'Müsabaka hazırlığı', 'Okul sporları müsabakaları', 'Müsabakalar ve değerlendirme', 'Yıl sonu değerlendirmesi'][i];
-        return { b: a, m: m };
-      }) },
+      { k: 'alan', l: 'Egzersiz alanı', tip: 'secim', se: Object.keys(EGZ), v: egzAlanV, hatirla: 'egz_alan' },
+      { k: 'brans', l: 'Dalı / çalışma adı', tip: 'secim', serbest: true, bagli: ['alan'], se: function (p, v) { return (EGZ[(v && v.alan) || 'Spor'] || EGZ.Spor).dal; }, v: function (p, v) { return (EGZ[v.alan] || EGZ.Spor).dal[0]; }, hatirla: 'egz_dal' },
+      { k: 'grup', l: 'Öğrenci grubu (ör. 5-6. sınıflar, küçük erkek)', tip: 'yazi', v: function (p) { var g = []; Y.siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; }, hatirla: 'egz_grup' },
+      { k: 'gunSaat', l: 'Çalışma günleri ve saatleri', tip: 'yazi', v: 'Hafta içi ders sonrası, haftada 2 saat', hatirla: 'egz_gun' },
+      { k: 'yer', l: 'Çalışma yeri', tip: 'yazi', bagli: ['alan'], v: function (p, v) { return { 'Spor': 'Okul spor salonu / bahçesi', 'Müzik': 'Müzik sınıfı', 'Görsel sanatlar': 'Görsel sanatlar atölyesi', 'Bilim ve teknoloji': 'Bilişim teknolojileri sınıfı / fen laboratuvarı' }[v.alan] || 'Okul çok amaçlı salonu'; } },
+      { k: 'amac', l: 'Amaç', tip: 'metin', bagli: ['alan'], v: function (p, v) { return (EGZ[v.alan] || EGZ.Spor).amac; } },
+      { k: 'aylar', l: 'Aylara göre çalışmalar', tip: 'maddeler', baslikEtiketi: 'Ay', bagli: ['alan'], v: function (p, v) {
+        var m = (EGZ[v.alan] || EGZ.Spor).ay; return AYLAR.map(function (a, i) { return { b: a, m: m[i] || '' }; });
+      } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
       return [
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.brans, '') + ' egzersiz çalışma planı') },
-        bilgiTablosu([['Spor dalı', bos(v.brans)], ['Kategori', bos(v.grup)], ['Çalışma günleri / saatleri', bos(v.gunSaat)], ['Sorumlu öğretmen', bos(p.ogretmen)]]),
+        bilgiTablosu([['Egzersiz alanı', bos(v.alan)], ['Dalı', bos(v.brans)], ['Öğrenci grubu', bos(v.grup)], ['Çalışma günleri / saatleri', bos(v.gunSaat)], ['Çalışma yeri', bos(v.yer)], ['Sorumlu öğretmen', bos(p.ogretmen)]]),
+        { t: 'bas2', m: 'AMAÇ' }, { t: 'p', m: bos(v.amac) },
         maddeTablosu(['Ay', 'Çalışmalar'], v.aylar), ogretmenImza(p), Y.onay(p, v.tarih)
       ];
     }

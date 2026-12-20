@@ -478,6 +478,12 @@
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
       if (b.tip === 'maddeler') maddeCiz(b);
+      else if (b.tip === 'secim' && typeof b.se === 'function' && b.serbest) {
+        var ss = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]'), sl2 = b.se(P, durum.degerler), dv = durum.degerler[b.k], inp = $('#f_' + b.k);
+        if (ss) ss.innerHTML = sl2.map(function (o) { return '<option' + (o === dv ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+          '<option value="__baska"' + (sl2.indexOf(dv) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
+        if (inp) { inp.value = dv; inp.hidden = sl2.indexOf(dv) >= 0; }
+      }
       else if (b.tip === 'secim' && typeof b.se === 'function' && !b.serbest) {
         var sl = $('#f_' + b.k), li = b.se(P, durum.degerler);
         if (li.indexOf(durum.degerler[b.k]) < 0) durum.degerler[b.k] = li[0] || '';
