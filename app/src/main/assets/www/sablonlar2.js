@@ -224,12 +224,28 @@
     }
   });
 
+  // MEB Destekleme ve Yetiştirme Kursları: kurs açılabilen dersler (kademeye göre)
+  var DYK_ORTA = ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'T.C. İnkılap Tarihi ve Atatürkçülük', 'İngilizce', 'Din Kültürü ve Ahlak Bilgisi'];
+  var DYK_IHO = ['Arapça', 'Kur’an-ı Kerim'];
+  var DYK_LISE = ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'T.C. İnkılap Tarihi ve Atatürkçülük', 'Coğrafya', 'Felsefe', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Almanca'];
+  function dykTum(p) {
+    var k = String(p.kademe || ''), l;
+    if (/lise/i.test(k)) l = DYK_LISE.concat(/imam/i.test(k + ' ' + (p.okul || '')) ? DYK_IHO : []);
+    else l = DYK_ORTA.concat(/imam/i.test(k + ' ' + (p.okul || '')) ? DYK_IHO : []);
+    return l;
+  }
+  function dykDersleri(p) {
+    var tum = dykTum(p), es = window.App && App.dersEslestir ? App.dersEslestir : function (d) { return d; };
+    var benim = (window.App && App.benimDerslerim ? App.benimDerslerim() : []).map(es).filter(function (d) { return tum.indexOf(d) >= 0; });
+    return benim.length ? benim : tum;
+  }
+
   ekle({
     id: 'dyk-plan', kat: 'Planlar', ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
     acik: 'Ders, sınıf ve kurs tarihlerine göre haftalık konular ve öğrenme çıktıları MEB çerçeve planından otomatik dolar.',
     planli: true,
     alanlar: [
-      { k: 'ders', l: 'Kurs dersi', tip: 'yazi', v: function (p) { return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); } },
+      { k: 'ders', l: 'Kurs dersi', tip: 'yazi', dersListe: dykDersleri, v: function (p) { return dykDersleri(p)[0] || ''; } },
       { k: 'sinif', l: 'Sınıf düzeyi / kurs grubu', tip: 'yazi', v: function (p) { return Y.siniflar(p)[0] || p.rehberSinif || ''; } },
       { k: 'gunSaat', l: 'Kurs günleri ve saatleri', tip: 'yazi', v: 'Cumartesi 09:00-11:40', hatirla: 'dyk_gun' },
       { k: 'baslangic', l: 'Kurs başlangıç tarihi', tip: 'tarih', v: bugun },
@@ -281,7 +297,7 @@
     var list = [], cur = null;
     String(metin || '').split('\n').forEach(function (l) {
       var t = l.trim(); if (!t) return;
-      if (/^İ\.[A-ZÇĞİÖŞÜ]+\.\d/.test(t)) { cur = { c: t, b: [] }; list.push(cur); }
+      if (/^(İ\.[A-ZÇĞİÖŞÜ]+|T\.[DKOY])\.\d/.test(t)) { cur = { c: t, b: [] }; list.push(cur); }
       else if (cur) cur.b.push(t);
     });
     var adim = [];
@@ -319,7 +335,7 @@
       var parca = adim.slice(a, b), son = i === H - 1, ilk = i === 0;
       var cikti = [];
       parca.forEach(function (p) { if (cikti.indexOf(p.c) < 0) cikti.push(p.c); if (p.b) cikti.push(p.b); });
-      var odak = parca.map(function (p) { return (p.b || p.c).replace(/^[a-zçğıöşü]\)\s*/i, '').replace(/^İ\.[A-Z]+\.[\d.]+\s*/, ''); }).join(' ');
+      var odak = parca.map(function (p) { return (p.b || p.c).replace(/^[a-zçğıöşü]\)\s*/i, '').replace(/^(İ\.[A-Z]+|T\.[DKOY])\.[\d.]+\s*/, ''); }).join(' ');
       var konu = konular.length ? konular[Math.min(konular.length - 1, Math.floor(i * konular.length / H))] : tema.ad;
       var uyg;
       if (ilk) uyg = 'Ön değerlendirme: ' + (tema.onDeg || '') + ' Köprü kurma: ' + (tema.kopru || '') + ' Ardından etkinlik odağına geçilir: ' + odak;
@@ -330,18 +346,25 @@
     }
     return out;
   }
+  // İYEP yalnızca Türkçe ve Matematik derslerinde uygulanır
+  var IYEP_DERS = ['Türkçe', 'Matematik'];
+  function iyepDersV(p) { var b = (window.App && App.benimDerslerim ? App.benimDerslerim() : []); return b.indexOf('Matematik') >= 0 && b.indexOf('Türkçe') < 0 ? 'Matematik' : 'Türkçe'; }
+  function iyepSinifV(p) {
+    var s = Y.siniflar(p).concat(p.rehberSinif ? [p.rehberSinif] : []).filter(function (x) { return /^\s*[34]\b/.test(x); })[0];
+    return (s || '3. sınıf') + ' İYEP grubu';
+  }
   ekle({
     id: 'iyep-ders-plan', kat: 'Planlar', ad: 'İYEP Tema ve Günlük Ders Planı',
-    acik: 'MEB İYEP öğretim programına göre her tema için program bilgileri (beceriler, öğrenme çıktıları, içerik, ölçme, farklılaştırma) ve ders günlerine göre tarihli günlük plan otomatik hazırlanır. Şu an Matematik programı yüklü.',
+    acik: 'İYEP Türkçe veya Matematik için her tema için program bilgileri (beceriler, öğrenme çıktıları, içerik, ölçme, farklılaştırma) ve ders günlerine göre tarihli günlük plan otomatik hazırlanır.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'secim', se: ['Matematik'], v: 'Matematik' },
-      { k: 'sinif', l: 'İYEP sınıfı / grubu', tip: 'yazi', v: function (p) { return (p.rehberSinif || Y.siniflar(p)[0] || '') + (p.rehberSinif || Y.siniflar(p)[0] ? ' İYEP' : ''); } },
+      { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS, v: iyepDersV, hatirla: 'iyep_ders' },
+      { k: 'sinif', l: 'İYEP sınıfı / grubu', tip: 'yazi', v: iyepSinifV },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
       { k: 'gunler', l: 'İYEP ders günleri (virgülle)', tip: 'yazi', v: 'Cuma, Cumartesi', hatirla: 'iyep_gunler' },
       { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', v: '1', hatirla: 'iyep_saat' },
-      { k: 'kapsam', l: 'Temalar', tip: 'secim', se: function () { var t = (window.IYEP_PROGRAM || {}).Matematik || []; return ['Tüm temalar'].concat(t.map(function (x) { return x.no + '. tema: ' + x.ad; })); }, v: 'Tüm temalar' },
+      { k: 'kapsam', l: 'Temalar', tip: 'secim', bagli: ['ders'], se: function (p, v) { var t = (window.IYEP_PROGRAM || {})[(v && v.ders) || 'Türkçe'] || []; return ['Tüm temalar'].concat(t.map(function (x) { return x.no + '. tema: ' + x.ad; })); }, v: 'Tüm temalar' },
       { k: 'ayrinti', l: 'İçerik', tip: 'secim', se: ['Tema planı ve günlük plan', 'Yalnızca tema planı', 'Yalnızca günlük plan'], v: 'Tema planı ve günlük plan' },
-      { k: 'materyal', l: 'Kullanılacak materyaller', tip: 'yazi', v: 'İYEP Matematik kitabı, sayma nesneleri, nokta ve sayı kartları, çalışma yaprağı' },
+      { k: 'materyal', l: 'Kullanılacak materyaller', tip: 'yazi', bagli: ['ders'], v: function (p, v) { return v.ders === 'Matematik' ? 'İYEP Matematik kitabı, sayma nesneleri, nokta ve sayı kartları, çalışma yaprağı' : 'İYEP Türkçe kitabı, harf ve hece kartları, resimli hikâye kartları, okuma metinleri, çalışma yaprağı'; } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
     ],
     hazirla: function (v, cb) {
@@ -349,7 +372,7 @@
       var s = document.createElement('script'); s.src = 'planlar/iyep.js'; s.onload = s.onerror = function () { cb(); }; document.head.appendChild(s);
     },
     olustur: function (v, p) {
-      var prog = ((window.IYEP_PROGRAM || {})[v.ders || 'Matematik']) || [];
+      var prog = ((window.IYEP_PROGRAM || {})[v.ders || 'Türkçe']) || [];
       var temalar = prog.filter(function (t) { return !v.kapsam || v.kapsam === 'Tüm temalar' || v.kapsam.indexOf(t.no + '. tema') === 0; });
       var toplam = 0; prog.forEach(function (t) { if (temalar.indexOf(t) >= 0) toplam += t.saat; });
       var tarihler = iyepTarihleri(v, toplam), ti = 0;
@@ -377,7 +400,7 @@
           bl.push({ t: 'tablo', bas: true, sz: 14, g: [7, 9, 4, 22, 12, 26, 10, 10], s: rows });
         } else ti += ot.length;
       });
-      bl.push({ t: 'p', m: 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) öğretim programı esas alınarak hazırlanmıştır. Toplam ' + toplam + ' ders saati.' });
+      bl.push({ t: 'p', m: (v.ders === 'Matematik' ? 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Matematik öğretim programı esas alınarak hazırlanmıştır.' : 'Bu plan İYEP kapsamında, MEB Türkçe dersi öğretim programının 1 ve 2. sınıf öğrenme çıktıları esas alınarak hazırlanmıştır.') + ' Toplam ' + toplam + ' ders saati.' });
       bl.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: bos(p.brans, 'Sınıf') + ' Öğretmeni' }], kolon: 1 }, Y.onay(p, v.tarih));
       return bl;
     }
@@ -388,13 +411,16 @@
     acik: 'İlkokullarda Yetiştirme Programı (3. ve 4. sınıflar, Türkçe ve Matematik) için öğrenci bazlı plan.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
-      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
-      { k: 'ders', l: 'Ders', tip: 'secim', se: ['Türkçe', 'Matematik', 'Türkçe ve Matematik'], v: 'Türkçe' },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
+      { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS.concat(['Türkçe ve Matematik']), v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
       { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (tarama sonucu)', tip: 'metin', bagli: ['ders'], v: function (p, v) {
-        var pr = (window.IYEP_PROGRAM || {}).Matematik || [];
-        if (/matematik/i.test(v.ders || '') && pr.length) return [].concat.apply([], pr.map(function (t) { return satirlar(t.cikti).filter(function (l) { return /^İ\./.test(l); }); })).join('\n');
-        return 'Okuma-yazma ve okuduğunu anlama becerilerinde eksiklik\nYazım ve noktalama kurallarını uygulamada güçlük';
+        var IP = window.IYEP_PROGRAM || {}, out = [];
+        ['Türkçe', 'Matematik'].forEach(function (d) {
+          if ((v.ders || '').indexOf(d) < 0) return;
+          (IP[d] || []).forEach(function (t) { satirlar(t.cikti).forEach(function (l) { if (/^(İ\.|T\.[DKOY]\.)/.test(l)) out.push(l); }); });
+        });
+        return out.join('\n');
       } },
       { k: 'moduller', l: 'Çalışılacak modüller / hedefler', tip: 'maddeler', baslikEtiketi: 'Modül', v: [{ b: '1. modül', m: '' }, { b: '2. modül', m: '' }] },
       { k: 'ilerleme', l: 'İlerleme notları', tip: 'metin', v: '' },

@@ -351,6 +351,13 @@
   }
 
   function sinifListesi() { return Y.siniflar(P); }
+  // Branş + girdiği dersler, MEB'deki ders adlarıyla (plan eşleşsin diye)
+  function benimDerslerim() {
+    var out = [], es = App.dersEslestir || function (d) { return d; };
+    (P.brans ? [P.brans] : []).concat(P.dersler || []).forEach(function (d) { d = es(d); if (d && out.indexOf(d) < 0) out.push(d); });
+    return out;
+  }
+  (window.App = window.App || {}).benimDerslerim = benimDerslerim;
 
   function alanHtml(a, deger) {
     var id = 'f_' + a.k, h = '<div class="alan" data-k="' + a.k + '"><label for="' + id + '">' + esc(a.l) + '</label>';
@@ -365,7 +372,7 @@
       case 'sayi':
         h += '<input id="' + id + '" type="number" inputmode="numeric" value="' + esc(deger) + '">'; break;
       case 'secim':
-        if (typeof a.se === 'function') a = Object.assign({}, a, { se: a.se() });
+        if (typeof a.se === 'function') a = Object.assign({}, a, { se: a.se(P, durum.degerler || {}) });
         if (a.serbest) {
           h += serbestHtml(id, a.se, deger);
         } else {
@@ -383,7 +390,7 @@
           (a.bagli || typeof a.v === 'function' ? '<button type="button" class="kucuk" data-yenile="' + a.k + '">Hazır metni yeniden yükle</button>' : '') + '</div>';
         break;
       default:
-        var dl = a.k === 'ders' ? (P.dersler || []).concat(P.brans && (P.dersler || []).indexOf(P.brans) < 0 ? [P.brans] : []) : [];
+        var dl = a.k === 'ders' ? (a.dersListe ? a.dersListe(P) : benimDerslerim()) : [];
         h += dl.length ? serbestHtml(id, dl, deger) : '<input id="' + id + '" type="text" value="' + esc(deger) + '">';
     }
     return h + '</div>';
@@ -471,6 +478,11 @@
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
       if (b.tip === 'maddeler') maddeCiz(b);
+      else if (b.tip === 'secim' && typeof b.se === 'function' && !b.serbest) {
+        var sl = $('#f_' + b.k), li = b.se(P, durum.degerler);
+        if (li.indexOf(durum.degerler[b.k]) < 0) durum.degerler[b.k] = li[0] || '';
+        if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === durum.degerler[b.k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+      }
       else { var el = $('#f_' + b.k); if (el) { el.value = durum.degerler[b.k]; if (el.tagName === 'TEXTAREA') boyut(el); } }
     });
   }

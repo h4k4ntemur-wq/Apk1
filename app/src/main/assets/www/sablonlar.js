@@ -224,7 +224,7 @@
     acik: 'Sene başı, 2. dönem başı ve sene sonu zümre toplantıları için. Gündem döneme göre otomatik dolar.',
     alanlar: [
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: ['Sene başı', '2. dönem başı', 'Sene sonu'], v: 'Sene başı' },
-      { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { return p.brans || ''; } },
+      { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { return p.brans && window.App && App.dersEslestir ? App.dersEslestir(p.brans) : (p.brans || ''); } },
       { k: 'sinifDuzeyi', l: 'Sınıf düzeyleri (ör. 5, 6, 7, 8. sınıflar)', tip: 'yazi', v: function (p) { var g = []; siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '14:00' },
