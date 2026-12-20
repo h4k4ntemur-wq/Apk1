@@ -25,46 +25,46 @@
 
   App.menu = [
     { ad: 'Maarif Evrakları', ogeler: [
-      { ad: 'Aylık Maarif Raporları', git: f('aylik-rapor') },
-      { ad: 'Okul Temelli Planlama', git: f('okul-temelli') },
-      { ad: 'Sosyal Etkinlik', git: f('sosyal-etkinlik') }] },
+      { ik: 'rapor', ad: 'Aylık Maarif Raporları', git: f('aylik-rapor') },
+      { ik: 'okul', ad: 'Okul Temelli Planlama', git: f('okul-temelli') },
+      { ik: 'etkinlik', ad: 'Sosyal Etkinlik', git: f('sosyal-etkinlik') }] },
     { ad: 'Planlar', ogeler: [
-      { ad: 'Yıllık Plan', alt: '2026-2027 haftalarına göre otomatik', git: f('yillik-plan') },
-      { ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan') },
-      { ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
-      { ad: 'DYK Planı', git: f('dyk-plan') },
-      { ad: 'İYEP', git: f('iyep-plan') },
-      { ad: 'BEP Planları', git: g('bep') },
-      { ad: 'ZEP Planları', git: f('zep-plan') },
-      { ad: 'Egzersiz Planları', git: f('egzersiz-plan') }] },
+      { ik: 'yillik', ad: 'Yıllık Plan', alt: '2026-2027 haftalarına göre otomatik', git: f('yillik-plan') },
+      { ik: 'gunluk', ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan') },
+      { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
+      { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
+      { ik: 'yapboz', ad: 'İYEP', git: f('iyep-plan') },
+      { ik: 'kalp', ad: 'BEP Planları', git: g('bep') },
+      { ik: 'roket', ad: 'ZEP Planları', git: f('zep-plan') },
+      { ik: 'kupa', ad: 'Egzersiz Planları', git: f('egzersiz-plan') }] },
     { ad: 'Evraklar', ogeler: [
-      { ad: 'Zümre Tutanakları', git: f('zumre') },
-      { ad: 'Kulüp Evrakları', git: g('kulup') },
-      { ad: 'ŞÖK Tutanakları', git: f('sok') },
-      { ad: 'Veli Toplantı Tutanakları', git: g('veli') },
-      { ad: 'Aday Öğretmenlik Dosyası', git: g('aday') },
-      { ad: 'Rehberlik Raporları', git: g('rehberlik') },
-      { ad: 'Görüşme Formları', git: g('gorusme') },
-      { ad: 'Dilekçeler', git: g('dilekce') },
-      { ad: 'Diğer Evraklar', git: g('diger') }] },
+      { ik: 'zumre', ad: 'Zümre Tutanakları', git: f('zumre') },
+      { ik: 'bayrak', ad: 'Kulüp Evrakları', git: g('kulup') },
+      { ik: 'hedef', ad: 'ŞÖK Tutanakları', git: f('sok') },
+      { ik: 'veli', ad: 'Veli Toplantı Tutanakları', git: g('veli') },
+      { ik: 'fidan', ad: 'Aday Öğretmenlik Dosyası', git: g('aday') },
+      { ik: 'pusula', ad: 'Rehberlik Raporları', git: g('rehberlik') },
+      { ik: 'sohbet', ad: 'Görüşme Formları', git: g('gorusme') },
+      { ik: 'kalem', ad: 'Dilekçeler', git: g('dilekce') },
+      { ik: 'klasor', ad: 'Diğer Evraklar', git: g('diger') }] },
     { ad: 'Sınıf İşlemleri', ogeler: [
-      { ad: 'Sınıflar', alt: 'Sınıf ve öğrenci listeleri', git: '#/siniflar' },
-      { ad: 'Öğrenci Kontrol', alt: 'Ödev, defter, materyal kontrolü', git: '#/cizelge/kontrol' },
-      { ad: 'Deneme & Quiz & Sözlü Takip', git: '#/cizelge/puan' },
-      { ad: 'Yazılı Konuşma Dinleme Ortalaması', git: '#/cizelge/dil' },
-      { ad: 'Rastgele Öğrenci Seçici', git: '#/rastgele' },
-      { ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
-      { ad: 'Sınav Analizi', git: '#/sinav' },
-      { ad: 'Performans Proje', alt: 'Performans görevi ve proje puanları', git: '#/cizelge/performans' },
-      { ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
-      { ad: 'Optik Okuma' }] },
+      { ik: 'sinif', ad: 'Sınıflar', alt: 'Sınıf ve öğrenci listeleri', git: '#/siniflar' },
+      { ik: 'onay', ad: 'Öğrenci Kontrol', alt: 'Ödev, defter, materyal kontrolü', git: '#/cizelge/kontrol' },
+      { ik: 'rozet', ad: 'Deneme & Quiz & Sözlü Takip', git: '#/cizelge/puan' },
+      { ik: 'kulaklik', ad: 'Yazılı Konuşma Dinleme Ortalaması', git: '#/cizelge/dil' },
+      { ik: 'zar', ad: 'Rastgele Öğrenci Seçici', git: '#/rastgele' },
+      { ik: 'olcek', ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
+      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav' },
+      { ik: 'kupa', ad: 'Performans Proje', alt: 'Performans görevi ve proje puanları', git: '#/cizelge/performans' },
+      { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
+      { ik: 'tara', ad: 'Optik Okuma' }] },
     { ad: 'Takvim ve Diğer', ogeler: [
-      { ad: 'Ders Programım', git: '#/program' },
-      { ad: 'Ajandam', alt: 'Kendi notların ve hatırlatmaların', git: '#/takvim' },
-      { ad: 'Müfettiş Geliyor', alt: 'Evrak kontrol listesi', git: f('mufettis') },
-      { ad: 'Akademik Takvim', alt: 'MEB 2026-2027 çalışma takvimi', git: '#/takvim' },
-      { ad: 'Proje Asistanı', git: f('proje-asistani') },
-      { ad: 'Ek Ders Hesapla', git: '#/ekders' }] }
+      { ik: 'program', ad: 'Ders Programım', git: '#/program' },
+      { ik: 'ajanda', ad: 'Ajandam', alt: 'Kendi notların ve hatırlatmaların', git: '#/takvim' },
+      { ik: 'buyutec', ad: 'Müfettiş Geliyor', alt: 'Evrak kontrol listesi', git: f('mufettis') },
+      { ik: 'takvim', ad: 'Akademik Takvim', alt: 'MEB 2026-2027 çalışma takvimi', git: '#/takvim' },
+      { ik: 'ampul', ad: 'Proje Asistanı', git: f('proje-asistani') },
+      { ik: 'hesap', ad: 'Ek Ders Hesapla', git: '#/ekders' }] }
   ];
 
   E.grup = function (p) {
@@ -432,7 +432,7 @@
       if (!havuz.length) { havuz = s.ogrenciler.slice(); App.bildir('Liste yeniden başladı'); }
       var i = Math.floor(Math.random() * havuz.length), o = havuz[i];
       if ($('#tekrar').checked) havuz.splice(i, 1);
-      $('#isim').textContent = o.ad; kalanYaz();
+      var ie = $('#isim'); ie.textContent = o.ad; ie.classList.remove('don'); void ie.offsetWidth; ie.classList.add('don'); kalanYaz();
     };
   };
 
