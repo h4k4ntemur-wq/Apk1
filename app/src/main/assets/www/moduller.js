@@ -194,6 +194,20 @@
     });
   }
   App.planSatirlari = planSatirlari;
+  // Günlük plan için: verilen tarihin okul haftasına düşen MEB plan satırı
+  App.haftaSatiri = function (v) {
+    var key = planAnahtar(v.ders, v.sinif);
+    if (!key || !window.MEB_PLAN[key]) return null;
+    var d = v.gunu || Y.bugun();
+    var satir = planSatirlari({ ders: v.ders, sinif: v.sinif, kaynak: 'MEB çerçeve planı' });
+    var bul = null;
+    for (var i = 0; i < satir.length; i++) {
+      var h = satir[i].h, son = iso(new Date(new Date(h.bas + 'T00:00:00').getTime() + 6 * 86400000));
+      if (d <= son && !satir[i].tatil) { bul = satir[i]; break; }
+    }
+    if (!bul) bul = satir.filter(function (r) { return !r.tatil; }).slice(-1)[0];
+    return bul && bul.meb ? bul : null;
+  };
   App.ciktiKisa = ciktiKisa;
 
   var SINIFLAR_12 = ['1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf', '5. sınıf', '6. sınıf', '7. sınıf', '8. sınıf', '9. sınıf', '10. sınıf', '11. sınıf', '12. sınıf'];

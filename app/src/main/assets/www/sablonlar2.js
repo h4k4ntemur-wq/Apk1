@@ -101,35 +101,82 @@
   });
 
   // ================= PLANLAR =================
+  // Günlük plan: ders + sınıf + tarihe göre MEB çerçeve planından otomatik doldurma
+  var GB = ['ders', 'sinif', 'gunu', '_plan'];
+  function H(v) { return window.App && App.haftaSatiri ? App.haftaSatiri(v) : null; }
+  function hs(v, k) { var r = H(v); return r ? (r[k] || '') : ''; }
+  function konuKisa(v) { return String(hs(v, 'konu') || '').split('\n').join(', ') || String(hs(v, 'tema') || '').split('\n')[0]; }
+  var ALAN_BEC = [
+    [/matematik/i, 'Matematiksel muhakeme\nMatematiksel problem çözme\nMatematiksel temsil\nVeri ile çalışma ve veriye dayalı karar verme\nMatematiksel araç ve teknoloji ile çalışma'],
+    [/fen|fizik|kimya|biyoloji/i, 'Bilimsel gözlem\nSınıflandırma\nTahmin\nDeney yapma\nBilimsel çıkarım\nBilimsel model oluşturma'],
+    [/türk|edebiyat/i, 'Dinleme / izleme\nKonuşma\nOkuma\nYazma'],
+    [/ingilizce|almanca|arapça|fransızca/i, 'Dinleme\nOkuma\nSözlü iletişim\nYazma'],
+    [/sosyal|tarih|inkılap|hayat bilgisi/i, 'Zamanı algılama ve kronolojik düşünme\nKanıta dayalı sorgulama ve araştırma\nDeğişim ve sürekliliği algılama\nSosyal katılım\nMekânsal düşünme'],
+    [/coğrafya/i, 'Coğrafi gözlem\nCoğrafi sorgulama\nHarita okuryazarlığı\nMekânsal düşünme\nArazi çalışması'],
+    [/beden|spor|oyun/i, 'Hareket yetkinliği\nAktif ve sağlıklı yaşam\nOyun ve sporda iş birliği'],
+    [/müzik/i, 'Müziksel dinleme\nMüziksel söyleme ve çalma\nMüziksel yaratıcılık\nMüzik kültürü'],
+    [/görsel|sanat/i, 'Sanatsal gözlem\nSanatsal üretim\nSanat eleştirisi ve estetik\nKültürel miras'],
+    [/bilişim|teknoloji|tasarım|yazılım/i, 'Bilgi işlemsel düşünme\nAlgoritma tasarlama\nTasarım odaklı düşünme\nDijital ürün geliştirme'],
+    [/felsefe|sosyoloji|psikoloji|mantık/i, 'Felsefi sorgulama\nKavramsal analiz\nArgüman oluşturma ve değerlendirme'],
+    [/din|ahlak|kur/i, 'Dinî ve ahlaki sorgulama\nDeğerlendirme\nDinî kavramları yorumlama']
+  ];
+  function alanBecerisi(d) { for (var i = 0; i < ALAN_BEC.length; i++) if (ALAN_BEC[i][0].test(d || '')) return ALAN_BEC[i][1]; return 'Sorgulama\nProblem çözme\nİletişim'; }
+  function kavramsal(d) {
+    if (/matematik/i.test(d || '')) return 'Çözümleme\nGenelleme\nSorgulama\nGerekçelendirme';
+    if (/türk|edebiyat|ingilizce|almanca|arapça/i.test(d || '')) return 'Bilgi toplama\nÖzetleme\nYorumlama\nÇıkarım yapma';
+    return 'Bilgi toplama\nKarşılaştırma\nSınıflandırma\nÇıkarım yapma\nYorumlama';
+  }
+
   ekle({
     id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
-    acik: 'Türkiye Yüzyılı Maarif Modeli ders planı yapısına göre: öğrenme çıktıları, beceriler, eğilimler, değerler, öğrenme-öğretme uygulamaları, farklılaştırma.',
+    acik: 'Ders, sınıf ve tarihi seçince o haftanın tema, konu, öğrenme çıktıları, değerler ve ölçme bilgileri MEB çerçeve planından otomatik dolar. Diğer bölümler için hazır öneri metni gelir; istediğin gibi düzenleyebilirsin.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },
-      { k: 'tema', l: 'Tema / ünite', tip: 'yazi', v: '' },
-      { k: 'konu', l: 'Konu / içerik çerçevesi', tip: 'yazi', v: '' },
-      { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', v: '' },
-      { k: 'alanBec', l: 'Alan becerileri', tip: 'metin', v: '' },
-      { k: 'kavBec', l: 'Kavramsal beceriler', tip: 'metin', v: '' },
-      { k: 'egilim', l: 'Eğilimler', tip: 'metin', v: '' },
-      { k: 'sdo', l: 'Sosyal-duygusal öğrenme becerileri', tip: 'metin', v: '' },
-      { k: 'deger', l: 'Değerler', tip: 'metin', v: '' },
-      { k: 'okur', l: 'Okuryazarlık becerileri', tip: 'metin', v: '' },
-      { k: 'materyal', l: 'Araç-gereç ve öğrenme kaynakları', tip: 'metin', v: '' },
-      { k: 'hazirlik', l: 'Ön hazırlık', tip: 'metin', v: '' },
-      { k: 'uygulama', l: 'Öğrenme-öğretme uygulamaları', tip: 'maddeler', baslikEtiketi: 'Aşama', v: [
-        { b: 'Giriş', m: 'Dikkat çekme ve ön bilgileri harekete geçirme' },
-        { b: 'Keşfetme / uygulama', m: '' },
-        { b: 'Değerlendirme ve kapanış', m: 'Öğrenme çıktısına ulaşma düzeyinin kontrolü, özetleme' }
-      ] },
-      { k: 'farkZen', l: 'Farklılaştırma: zenginleştirme', tip: 'metin', v: '' },
-      { k: 'farkDes', l: 'Farklılaştırma: destekleme', tip: 'metin', v: '' },
-      { k: 'olcme', l: 'Ölçme ve değerlendirme', tip: 'metin', v: '' },
-      { k: 'yansitma', l: 'Öğretmen yansıtmaları', tip: 'metin', v: '' }
+      { k: 'tema', l: 'Tema / ünite', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'tema'); } },
+      { k: 'konu', l: 'Konu / içerik çerçevesi', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'konu'); } },
+      { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', bagli: GB, v: function (p, v) {
+        var r = H(v); if (!r) return '';
+        if (!r.surec) return r.icerik;
+        var tam = {};
+        String(r.icerik || '').split('\n').forEach(function (l) { var m = l.match(/^(\S+\.\d[\d.]*\.?)\s/); if (m) tam[m[1].replace(/\.$/, '')] = l; });
+        return r.surec.split('\n').map(function (l) { var k = l.trim().replace(/\.$/, ''); return tam[k] || l; }).join('\n');
+      } },
+      { k: 'alanBec', l: 'Alan becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return alanBecerisi(v.ders); } },
+      { k: 'kavBec', l: 'Kavramsal beceriler', tip: 'metin', bagli: GB, v: function (p, v) { return kavramsal(v.ders); } },
+      { k: 'egilim', l: 'Eğilimler', tip: 'metin', bagli: GB, v: function () { return 'Merak\nSorumluluk\nAzim ve kararlılık\nOdaklanma'; } },
+      { k: 'sdo', l: 'Sosyal-duygusal öğrenme becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'sdb') || 'Kendini düzenleme (öz düzenleme)\nİş birliği\nİletişim'; } },
+      { k: 'deger', l: 'Değerler', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'deger') || 'Sorumluluk\nSaygı\nÇalışkanlık'; } },
+      { k: 'okur', l: 'Okuryazarlık becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'okur') || 'Bilgi okuryazarlığı'; } },
+      { k: 'materyal', l: 'Araç-gereç ve öğrenme kaynakları', tip: 'metin', bagli: GB, v: function (p, v) {
+        return bos(v.ders, 'Ders') + ' ders kitabı\nEtkileşimli tahta ve EBA / OGM Materyal içerikleri\nÇalışma kâğıdı' + (hs(v, 'konu') ? ' (' + konuKisa(v) + ')' : '');
+      } },
+      { k: 'hazirlik', l: 'Ön hazırlık', tip: 'metin', bagli: GB, v: function (p, v) {
+        var k = konuKisa(v);
+        return k ? 'Öğrencilerden “' + k + '” konusuyla ilgili günlük hayattan bir örnek düşünmeleri ve önceki derste öğrendiklerini hatırlamaları istenir.' : '';
+      } },
+      { k: 'uygulama', l: 'Öğrenme-öğretme uygulamaları', tip: 'maddeler', baslikEtiketi: 'Aşama', bagli: GB, v: function (p, v) {
+        var k = konuKisa(v) || 'konu';
+        var c = String(hs(v, 'icerik') || '').split('\n')[0].replace(/^[A-ZÇĞİÖŞÜ]+\.[\d.]+\s*/, '');
+        return [
+          { b: 'Giriş', m: 'Dikkat çekmek için “' + k + '” ile ilgili günlük hayattan bir durum / soru sunulur. Öğrencilerin ön bilgileri soru-cevapla harekete geçirilir ve dersin öğrenme çıktısı paylaşılır.' },
+          { b: 'Keşfetme', m: 'Öğrenciler küçük gruplarda ' + k + ' üzerine verilen etkinlik / çalışma kâğıdı ile çalışır; gözlem yapar, örnekleri karşılaştırır ve buldukları sonuçları tartışır.' },
+          { b: 'Uygulama', m: 'Öğrenciler öğrendiklerini yeni örnekler ve problem durumları üzerinde uygular' + (c ? ' (' + c + ')' : '') + '. Öğretmen gruplar arasında dolaşarak rehberlik eder ve geri bildirim verir.' },
+          { b: 'Değerlendirme ve kapanış', m: 'Çıkış kartı / kısa sorularla öğrenme çıktısına ulaşma düzeyi kontrol edilir; ders birlikte özetlenir ve bir sonraki derse köprü kurulur.' }
+        ];
+      } },
+      { k: 'farkZen', l: 'Farklılaştırma: zenginleştirme', tip: 'metin', bagli: GB, v: function (p, v) {
+        var k = konuKisa(v); return k ? 'Öğrenme çıktısına ulaşan öğrencilerden ' + k + ' ile ilgili kendi problem / örnek durumlarını oluşturup sınıfa sunmaları veya konuyu farklı bir disiplinle ilişkilendiren kısa bir araştırma yapmaları istenir.' : '';
+      } },
+      { k: 'farkDes', l: 'Farklılaştırma: destekleme', tip: 'metin', bagli: GB, v: function (p, v) {
+        var k = konuKisa(v); return k ? 'Desteğe ihtiyaç duyan öğrencilerle ' + k + ' konusu somut materyal ve basamaklandırılmış örneklerle tekrar edilir; akran eşleştirmesiyle birlikte çalışmaları sağlanır.' : '';
+      } },
+      { k: 'olcme', l: 'Ölçme ve değerlendirme', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'olcme') || 'Gözlem formu\nÇıkış kartı\nSoru-cevap'; } },
+      { k: 'yansitma', l: 'Öğretmen yansıtmaları (ders sonrası)', tip: 'metin', v: 'Öğrenme çıktısına ulaşma düzeyi: \nPlanlandığı gibi gitmeyen / değiştirilmesi gereken kısımlar: \nBir sonraki derste dikkat edilecekler: ' }
     ],
+    planli: true,
     olustur: function (v, p) {
       var rows = [['Aşama', 'Öğrenme-Öğretme Uygulamaları']];
       (v.uygulama || []).forEach(function (m) { rows.push([m.b, m.m || '']); });

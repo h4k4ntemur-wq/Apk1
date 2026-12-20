@@ -292,6 +292,7 @@
     $('#icerik').innerHTML = html;
 
     s.alanlar.forEach(function (a) { alanBagla(a); });
+    planiYukle();
     var os = $('#okulSec');
     if (os) os.onchange = function () {
       durum.degerler._okul = +os.value;
@@ -341,7 +342,7 @@
     var c = {}, bug = Y.bugun();
     Object.keys(v).forEach(function (k) { c[k] = v[k]; });
     ((s || durum.sablon).alanlar || []).forEach(function (a) { if (otoTarih(a) && !c[a.k]) c[a.k] = bug; });
-    if (!c.tarih) c.tarih = bug;
+    if (!c.tarih) c.tarih = c.gunu || c.baslangic || bug;
     return c;
   }
 
@@ -434,7 +435,16 @@
     if (olay === 'input' && el.getAttribute('list')) el.addEventListener('change', function () { bagimlilariGuncelle(a.k); });
   }
 
+  // Plana dayalı şablonlarda (günlük plan) MEB planını yükleyip bağlı alanları doldur
+  function planiYukle() {
+    var s = durum.sablon, v = durum.degerler;
+    if (!s || !s.planli || !App.planAnahtar) return;
+    var key = App.planAnahtar(v.ders, v.sinif);
+    App.planYukle(key, function () { if (durum.sablon === s) bagimlilariGuncelle('_plan'); });
+  }
+
   function bagimlilariGuncelle(k) {
+    if ((k === 'ders' || k === 'sinif') && durum.sablon.planli) planiYukle();
     durum.sablon.alanlar.forEach(function (b) {
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
