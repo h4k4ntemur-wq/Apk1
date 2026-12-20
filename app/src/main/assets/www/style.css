@@ -341,3 +341,12 @@ body { transition: background-color .35s, color .35s; }
   .b-tablo.kucuk-yazi { font-size: 7.5pt; }
   .b-tablo tr { page-break-inside: avoid; }
 }
+
+/* Önizleme: indirme düğmeleri üst çubukta */
+.ust-araclar { display: flex; gap: 2px; flex: none; }
+.ust-arac { width: 52px; height: 50px; border: 0; border-radius: 14px; background: transparent; color: var(--yazi); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; box-shadow: none; font: inherit; }
+.ust-arac svg.ui { width: 22px; height: 22px; stroke-width: 2.1; }
+.ust-arac span { font-size: 10.5px; font-weight: 700; line-height: 1; }
+.ust-arac.vurgu { color: var(--ana); background: rgba(90, 63, 214, .1); }
+.ust-arac:active { background: rgba(35, 29, 54, .08); }
+[data-tema=koyu] .ust-arac.vurgu { color: #B9A8FF; background: rgba(185, 168, 255, .14); }

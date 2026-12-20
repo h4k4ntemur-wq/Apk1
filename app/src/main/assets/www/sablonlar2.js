@@ -241,7 +241,7 @@
   }
 
   ekle({
-    id: 'dyk-plan', kat: 'Planlar', ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
+    id: 'dyk-plan', kat: 'Planlar', sinifAraligi: function (p) { return /lise|meslek/i.test(p.kademe || '') ? [9, 10, 11, 12] : /imam/i.test(p.kademe || '') ? [5, 6, 7, 8, 9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
     acik: 'Ders, sınıf ve kurs tarihlerine göre haftalık konular ve öğrenme çıktıları MEB çerçeve planından otomatik dolar.',
     planli: true,
     alanlar: [
@@ -354,7 +354,7 @@
     return (s || '3. sınıf') + ' İYEP grubu';
   }
   ekle({
-    id: 'iyep-ders-plan', kat: 'Planlar', ad: 'İYEP Tema ve Günlük Ders Planı',
+    id: 'iyep-ders-plan', kat: 'Planlar', sinifSerbest: true, ad: 'İYEP Tema ve Günlük Ders Planı',
     acik: 'İYEP Türkçe veya Matematik için her tema için program bilgileri (beceriler, öğrenme çıktıları, içerik, ölçme, farklılaştırma) ve ders günlerine göre tarihli günlük plan otomatik hazırlanır.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS, v: iyepDersV, hatirla: 'iyep_ders' },
@@ -407,7 +407,7 @@
   });
 
   ekle({
-    id: 'iyep-plan', kat: 'Planlar', ad: 'İYEP Öğrenci Takip Formu',
+    id: 'iyep-plan', kat: 'Planlar', sinifSerbest: true, ad: 'İYEP Öğrenci Takip Formu',
     acik: 'İlkokullarda Yetiştirme Programı (3. ve 4. sınıflar, Türkçe ve Matematik) için öğrenci bazlı plan.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },

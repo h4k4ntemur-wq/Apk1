@@ -164,6 +164,33 @@
     return null;
   }
   App.dersEslestir = function (d) { return dersEslestir(d, null) || d; };
+  // Dersin okutulduğu sınıf düzeyleri (MEB haftalık ders çizelgeleri)
+  function ar(a, b) { var o = []; for (var i = a; i <= b; i++) o.push(i); return o; }
+  var DERS_SINIF = {
+    'Türkçe': ar(1, 8), 'Matematik': ar(1, 12), 'Hayat Bilgisi': ar(1, 3), 'Fen Bilimleri': ar(3, 8), 'Sosyal Bilgiler': ar(4, 7),
+    'İngilizce': ar(2, 12), 'Din Kültürü ve Ahlak Bilgisi': ar(4, 12), 'İnsan Hakları, Vatandaşlık ve Demokrasi': [4], 'Beden Eğitimi ve Oyun': ar(1, 4),
+    'Görsel Sanatlar': ar(1, 12), 'Müzik': ar(1, 12), 'Trafik Güvenliği': [4], 'Oyun ve Fiziki Etkinlikler': ar(1, 4), 'Serbest Etkinlikler': ar(1, 4),
+    'T.C. İnkılap Tarihi ve Atatürkçülük': [8, 12], 'Almanca': ar(5, 12), 'Fransızca': ar(9, 12), 'Arapça': ar(5, 12), 'Beden Eğitimi ve Spor': ar(5, 12),
+    'Teknoloji ve Tasarım': [7, 8], 'Bilişim Teknolojileri ve Yazılım': ar(5, 8), 'Kur’an-ı Kerim': ar(5, 12), 'Peygamberimizin Hayatı': ar(5, 12),
+    'Temel Dinî Bilgiler': ar(5, 12), 'Mantık': [5, 6, 7, 8, 11, 12], 'Türk Dili ve Edebiyatı': ar(9, 12), 'Temel Matematik': [11, 12],
+    'Fizik': ar(9, 12), 'Kimya': ar(9, 12), 'Biyoloji': ar(9, 12), 'Tarih': ar(9, 12), 'Coğrafya': ar(9, 12), 'Felsefe': [10, 11],
+    'Çağdaş Türk ve Dünya Tarihi': [12], 'Psikoloji': [11, 12], 'Sosyoloji': [11, 12], 'Sağlık Bilgisi ve Trafik Kültürü': ar(9, 12),
+    'Bilgisayar Bilimi': ar(9, 12), 'Rehberlik ve Yönlendirme': ar(9, 12), 'Proje Hazırlama': ar(9, 12), 'Astronomi ve Uzay Bilimleri': ar(9, 12), 'Girişimcilik': ar(9, 12)
+  };
+  var KADEME_SINIF = { 'İlkokul': ar(1, 4), 'Ortaokul': ar(5, 8), 'Lise': ar(9, 12), 'Meslek Lisesi': ar(9, 12), 'İmam Hatip': ar(5, 12) };
+  App.dersSiniflari = function (ders) {
+    if (!ders) return ar(1, 12);
+    var ad = dersEslestir(ders, null) || ders, g = [];
+    if (/^seçmeli /i.test(ad)) g = [11, 12];
+    var kd = window.dersKatalogBul && (window.dersKatalogBul(ad) || window.dersKatalogBul(ders));
+    (kd ? kd.s : DERS_SINIF[ad] || []).forEach(function (x) { g.push(x); });
+    var pl = (window.MEB_PLAN_LISTE || {})[ad]; if (pl) Object.keys(pl).forEach(function (x) { g.push(+x); });
+    if (!g.length) Object.keys(window.KADEMELER || {}).forEach(function (k) {
+      var d = (window.KADEMELER[k] || {}).dersler; if (d && d.indexOf(ad) >= 0 && KADEME_SINIF[k]) KADEME_SINIF[k].forEach(function (x) { g.push(x); });
+    });
+    if (!g.length) return ar(1, 12);
+    return g.filter(function (x, i) { return g.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+  };
   function planAnahtar(ders, sinif) {
     var g = String(sinif || '').match(/\d+/); g = g ? g[0] : '';
     var l = window.MEB_PLAN_LISTE || {};
@@ -184,8 +211,26 @@
     var pr = App.profil(), benim = [];
     var bE = pr.brans ? dersEslestir(pr.brans, null) : null;
     (bE ? [bE] : []).concat(pr.dersler || []).forEach(function (d) { d = App.dersEslestir(d); if (benim.indexOf(d) < 0) benim.push(d); });
-    return benim.concat(meb.filter(function (d) { return benim.indexOf(d) < 0; }));
+    return App.dersGruplari(benim);
   }
+  // Ders listesi: önce kendi derslerin, sonra kademene göre zorunlu ve seçmeli dersler, en sonda diğer kademeler
+  App.dersGruplari = function (benim) {
+    var C = window.DERS_KATALOG || [], pr = App.profil(), K = (window.KADEMELER || {})[pr.kademe] || {};
+    var kad = (K.dersler || []).filter(function (d) { return benim.indexOf(d) < 0; });
+    var GEN = ['İlkokul', 'Ortaokul', 'Lise'], kb = function (d) { return window.dersKatalogBul(d) || { t: 'Z', g: 'İlkokul' }; };
+    var z = kad.filter(function (d) { var k = kb(d); return k.t === 'Z' && GEN.indexOf(k.g) >= 0; });
+    var s = kad.filter(function (d) { var k = kb(d); return k.t !== 'Z' && GEN.indexOf(k.g) >= 0; });
+    var oz = kad.filter(function (d) { return GEN.indexOf(kb(d).g) < 0; });
+    var diger = C.map(function (d) { return d.ad; }).concat(Object.keys(window.MEB_PLAN_LISTE || {})).filter(function (d, i, a) { return a.indexOf(d) === i; }).filter(function (d) { return benim.indexOf(d) < 0 && kad.indexOf(d) < 0; })
+      .sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+    var out = [];
+    if (benim.length) out.push({ g: 'Derslerim', l: benim });
+    if (z.length) out.push({ g: (pr.kademe || 'Kademe') + ' · zorunlu dersler', l: z });
+    if (s.length) out.push({ g: (pr.kademe || 'Kademe') + ' · seçmeli dersler', l: s });
+    if (oz.length) out.push({ g: 'Okul türüne özel dersler (imam hatip, müzik, spor)', l: oz });
+    if (diger.length) out.push({ g: 'Diğer kademelerin dersleri', l: diger });
+    return out;
+  };
 
   function ciktiKisa(t) {
     // e-Okul için: yalnızca kodlu öğrenme çıktısı satırlarını al (a), b) süreç bileşenlerini atla)
@@ -239,7 +284,7 @@
     acik: 'Ders ve sınıfı seç: MEB’in 2026-2027 Maarif Modeli çerçeve yıllık planı (öğrenme çıktıları, süreç bileşenleri, ölçme, değerler, belirli gün ve haftalar) okul bilgilerinle hazır gelir. Planı olmayan dersler için “Kendi temalarım” seçeneğini kullan.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans ? App.dersEslestir(p.brans) : ''; } },
-      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: SINIFLAR_12, v: '5. sınıf' },
+      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { return App.dersSiniflari(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { var g = App.dersSiniflari(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', se: ['MEB çerçeve planı', 'Kendi temalarım'], v: 'MEB çerçeve planı' },
       { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Tam plan (süreç bileşenleri dahil)', 'Sade plan (öğrenme çıktıları)'], v: 'Tam plan (süreç bileşenleri dahil)' },
       { k: 'temalar', l: 'Kendi temaların (yalnızca “Kendi temalarım” seçiliyse; başlık: tema, açıklama: her satır bir haftanın konusu)', tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [

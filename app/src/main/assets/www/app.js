@@ -82,13 +82,13 @@
   }
 
   // Üst çubuk: ana ekranlarda menü, alt ekranlarda geri düğmesi
-  function ust(baslik, geri) {
+  function ust(baslik, geri, sag) {
     document.body.classList.toggle('ana', !geri);
     $('#ust').innerHTML = '<button class="ust-btn" id="ustSol" aria-label="' + (geri ? 'Geri' : 'Menü') + '">' + window.ikonSvg(geri ? 'geri' : 'menu', 'ui') + '</button>' +
       '<h1>' + esc(baslik) + '</h1>' +
-      (geri ? '<button class="ust-btn" id="ustMenu" aria-label="Menü">' + window.ikonSvg('menu', 'ui') + '</button>' : '');
+      (sag != null ? sag : geri ? '<button class="ust-btn" id="ustMenu" aria-label="Menü">' + window.ikonSvg('menu', 'ui') + '</button>' : '');
     $('#ustSol').onclick = function () { if (geri) history.back(); else cekmece(true); };
-    if (geri) $('#ustMenu').onclick = function () { cekmece(true); };
+    if (geri && $('#ustMenu')) $('#ustMenu').onclick = function () { cekmece(true); };
   }
   window.addEventListener('scroll', function () {
     var u = document.getElementById('ust'); if (u) u.classList.toggle('golgeli', window.scrollY > 6);
@@ -296,6 +296,7 @@
 
     s.alanlar.forEach(function (a) { alanBagla(a); });
     serbestBagla($('#form'));
+    sinifUyarla();
     planiYukle();
     var os = $('#okulSec');
     if (os) os.onchange = function () {
@@ -359,8 +360,44 @@
   }
   (window.App = window.App || {}).benimDerslerim = benimDerslerim;
 
+  // Ders seçilen evraklarda sınıf listesi yalnızca o dersin okutulduğu sınıf düzeylerini içerir
+  function dersliSinif(a) {
+    var s = durum.sablon;
+    return a.k === 'sinif' && s && !s.sinifSerbest && App.dersSiniflari && s.alanlar.some(function (b) { return b.k === 'ders'; });
+  }
+  function sinifNo(x) { var m = String(x || '').match(/\d+/); return m ? +m[0] : 0; }
+  function gecerliSiniflar(ders) {
+    var g = App.dersSiniflari(ders), s = durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null;
+    return ar ? g.filter(function (x) { return ar.indexOf(x) >= 0; }) : g;
+  }
+  function sinifSecenekleri(ders) {
+    var g = gecerliSiniflar(ders), out = [];
+    Y.siniflar(P).forEach(function (x) { if (g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) out.push(x); });
+    g.forEach(function (n) { out.push(n + '. sınıf'); });
+    return out;
+  }
+  function sinifUyarla() {
+    var s = durum.sablon, v = durum.degerler, a = s.alanlar.filter(function (b) { return b.k === 'sinif'; })[0];
+    if (!a || !dersliSinif(a)) return;
+    var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
+    if (a.tip === 'secim') {
+      var li = a.se(P, v);
+      if (!gecerli || li.indexOf(v.sinif) < 0) v.sinif = typeof a.v === 'function' ? a.v(aktifP(v), v) : li[0];
+      var sl = $('#f_sinif'); if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+    } else {
+      var op = sinifSecenekleri(v.ders);
+      if (!gecerli) v.sinif = op[0] || '';
+      var ss = document.querySelector('select.serbest-sec[data-hedef="f_sinif"]'), inp = $('#f_sinif');
+      if (ss) ss.innerHTML = (v.sinif ? '' : '<option value="" selected>Seç</option>') + op.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+        '<option value="__baska"' + (v.sinif && op.indexOf(v.sinif) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
+      if (inp) { inp.value = v.sinif; inp.hidden = !v.sinif || op.indexOf(v.sinif) >= 0; }
+    }
+    if (eski !== v.sinif) bagimlilariGuncelle('sinif');
+  }
+
   function alanHtml(a, deger) {
     var id = 'f_' + a.k, h = '<div class="alan" data-k="' + a.k + '"><label for="' + id + '">' + esc(a.l) + '</label>';
+    if (a.tip !== 'secim' && dersliSinif(a)) return h + serbestHtml(id, sinifSecenekleri(durum.degerler.ders), deger) + '</div>';
     switch (a.tip) {
       case 'metin':
         h += '<textarea id="' + id + '" rows="3">' + esc(deger) + '</textarea>'; break;
@@ -390,7 +427,7 @@
           (a.bagli || typeof a.v === 'function' ? '<button type="button" class="kucuk" data-yenile="' + a.k + '">Hazır metni yeniden yükle</button>' : '') + '</div>';
         break;
       default:
-        var dl = a.k === 'ders' ? (a.dersListe ? a.dersListe(P) : benimDerslerim()) : [];
+        var dl = a.k === 'ders' ? (a.dersListe ? a.dersListe(P) : App.dersGruplari ? App.dersGruplari(benimDerslerim()) : benimDerslerim()) : [];
         h += dl.length ? serbestHtml(id, dl, deger) : '<input id="' + id + '" type="text" value="' + esc(deger) + '">';
     }
     return h + '</div>';
@@ -398,10 +435,17 @@
 
   // Listeden seçim + "kendim yazacağım" seçeneği (Android'de datalist yazılana göre süzüldüğü için açık liste kullanılır)
   var BASKA = '✎ Listede yok, kendim yazacağım';
+  function duzListe(liste) { var o = []; liste.forEach(function (x) { if (x && x.g) o = o.concat(x.l); else o.push(x); }); return o; }
+  function secenekHtml(liste, deger) {
+    return liste.map(function (o) {
+      if (o && o.g) return '<optgroup label="' + esc(o.g) + '">' + secenekHtml(o.l, deger) + '</optgroup>';
+      return '<option' + (o === deger ? ' selected' : '') + '>' + esc(o) + '</option>';
+    }).join('');
+  }
   function serbestHtml(id, liste, deger) {
-    var var_ = liste.indexOf(deger) >= 0;
+    var var_ = duzListe(liste).indexOf(deger) >= 0;
     return '<select class="serbest-sec" data-hedef="' + id + '">' + (deger || !liste.length ? '' : '<option value="" selected>Seç</option>') +
-      liste.map(function (o) { return '<option' + (o === deger ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+      secenekHtml(liste, deger) +
       '<option value="__baska"' + (!var_ && deger ? ' selected' : '') + '>' + BASKA + '</option></select>' +
       '<input id="' + id + '" type="text" class="serbest-yaz" value="' + esc(deger) + '" placeholder="Buraya yaz"' + (var_ || !deger ? ' hidden' : '') + '>';
   }
@@ -473,6 +517,7 @@
   }
 
   function bagimlilariGuncelle(k) {
+    if (k === 'ders') sinifUyarla();
     if ((k === 'ders' || k === 'sinif') && durum.sablon.planli) planiYukle();
     durum.sablon.alanlar.forEach(function (b) {
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
@@ -574,14 +619,13 @@
     var ps = document.getElementById('sayfaYonu');
     if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
     ps.textContent = '@media print { @page { size: A4 ' + (yatay ? 'landscape' : 'portrait') + '; margin: ' + (yatay ? '1.2cm' : '2cm') + '; } }';
-    ust('Önizleme', true);
-    var B = function (id, ik, yazi, cls) { return '<button class="' + (cls || 'ikincil') + '" id="' + id + '">' + window.ikonSvg(ik, 'ui') + '<span>' + yazi + '</span></button>'; };
+    var B = function (id, ik, yazi, cls) { return '<button class="ust-arac' + (cls ? ' ' + cls : '') + '" id="' + id + '" aria-label="' + yazi + '">' + window.ikonSvg(ik, 'ui') + '<span>' + yazi + '</span></button>'; };
+    ust('Önizleme', true, '<div class="ust-araclar">' + B('duzenleBtn', 'duzenle', 'Düzenle') + B('pdfBtn', 'pdf', 'PDF', 'vurgu') +
+      B('wordKayBtn', 'word', 'Word', 'vurgu') + B('wordPayBtn', 'paylas', 'Paylaş') + '</div>');
     $('#icerik').innerHTML =
       '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(belgeAdi(durum.sablon, dv)) + '</b>A4 ' + (yatay ? 'yatay' : 'dikey') + ' · ' + Y.tarih(dv.tarih) + '</span></div>' +
       '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
-      '<p class="ipucu">Belge doğru görünüyorsa aşağıdan indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>' +
-      '<div class="altbar cikti">' + B('duzenleBtn', 'duzenle', 'Düzenle') + B('pdfBtn', 'pdf', 'PDF indir', 'birincil') +
-      B('wordKayBtn', 'word', 'Word indir', 'birincil') + B('wordPayBtn', 'paylas', 'Paylaş') + '</div>';
+      '<p class="ipucu">Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
 
     olcekle();
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
