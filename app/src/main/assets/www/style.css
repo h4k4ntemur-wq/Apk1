@@ -360,3 +360,30 @@ body { transition: background-color .35s, color .35s; }
 .dk-cipler { gap: 6px; margin: 2px 0 6px; }
 .dk-cipler .cip { padding: 7px 11px; font-size: 13px; }
 .dk-not { display: block; margin: 0 0 8px; }
+/* Asistana sor (sohbet) */
+.sh-kart { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, var(--ana), var(--ana2)); color: #fff; font-size: 14px; }
+.sh-kart b { color: #fff; font-size: 15.5px; }
+.sh-kart span { flex: 1; opacity: .95; }
+.sh-kart svg.ik { width: 46px; height: 46px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.18); color: #fff; flex: none; }
+.sh-kart svg:last-child { color: #fff; }
+.sohbet { padding-bottom: 90px; }
+.sh-log { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
+.sh-msj { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; animation: shGir .28s ease both; }
+.sh-msj span { padding: 10px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.45; }
+.sh-msj.bot { align-self: flex-start; }
+.sh-msj.bot svg.ui { width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: var(--ana); color: #fff; flex: none; }
+.sh-msj.bot span { background: var(--kart); box-shadow: var(--golge); border-bottom-left-radius: 6px; }
+.sh-msj.sen { align-self: flex-end; }
+.sh-msj.sen span { background: var(--ana); color: #fff; border-bottom-right-radius: 6px; }
+@keyframes shGir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sh-secenek .cipler { margin-bottom: 10px; }
+.sh-grup { font-size: 12.5px; font-weight: 700; color: var(--soluk, #888); margin: 6px 2px; text-transform: uppercase; letter-spacing: .3px; }
+.sh-alt { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.sh-tumu, .sh-geri { margin-top: 6px; }
+.sh-son { display: flex; flex-direction: column; gap: 10px; }
+.sh-son button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sh-yaz { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--zemin); border-top: 1px solid var(--cizgi); z-index: 5; }
+.sh-yaz input { flex: 1; margin: 0; }
+.sh-yaz button { flex: none; width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.sh-yaz button svg { transform: rotate(180deg); }
+.alan.acilan { animation: shGir .3s ease both; }

@@ -288,7 +288,7 @@
       { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { return App.dersSiniflari(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { var g = App.dersSiniflari(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', se: ['MEB çerçeve planı', 'Kendi temalarım'], v: 'MEB çerçeve planı' },
       { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Tam plan (süreç bileşenleri dahil)', 'Sade plan (öğrenme çıktıları)'], v: 'Tam plan (süreç bileşenleri dahil)' },
-      { k: 'temalar', l: 'Kendi temaların (yalnızca “Kendi temalarım” seçiliyse; başlık: tema, açıklama: her satır bir haftanın konusu)', tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
+      { k: 'temalar', l: 'Kendi temaların (başlık: tema, açıklama: her satır bir haftanın konusu)', goster: function (v) { return v.kaynak === 'Kendi temalarım'; }, tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
         { b: '1. Tema', m: '1. hafta konusu\n2. hafta konusu' }] },
       { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.satirlar(p.zumre).join('\n') || ((p.ogretmen || 'Ad Soyad') + ' - ' + (p.brans || '') + ' Öğretmeni'); } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: '2026-09-14' }
