@@ -204,6 +204,8 @@
       html += '<a class="kart uyari" href="#/profil">' + window.ikonSvg('okul') + '<span><b>Okul bilgilerini bir kez gir</b>Okul, il, ilçe ve müdür adı tüm evraklara kendiliğinden yazılsın.</span></a>';
     }
 
+    html += asistanHtml();
+
     var y = yaklasanlar(6);
     if (y.length) {
       html += '<div><div class="bolum">Yaklaşanlar<a href="#/takvim">Tümü</a></div><div class="serit">';
@@ -226,16 +228,83 @@
 
     $('#icerik').innerHTML = html;
     $('#ara').oninput = function () {
-      var q = this.value.trim().toLocaleLowerCase('tr-TR');
+      var q = this.value.trim();
       $('#anaIcerik').style.display = q ? 'none' : '';
       if (!q) { $('#araSonuc').innerHTML = ''; return; }
-      var r = Sablonlar.liste.filter(function (s) {
-        return (s.ad + ' ' + s.kat + ' ' + (s.acik || '')).toLocaleLowerCase('tr-TR').indexOf(q) >= 0;
-      });
+      // Türkçe karakter duyarsız, çok kelimeli arama; başlıkta geçenler önce
+      // son harf düşürülür: "tutanak" → "tutanağı", "kitap" → "kitabı" gibi ses değişmeleri yakalansın
+      var kel = arNorm(q).split(/\s+/).filter(Boolean).map(function (k) { return k.length > 4 ? k.slice(0, -1) : k; });
+      var r = Sablonlar.liste.map(function (s) {
+        var ad = arNorm(s.ad), tum = ad + ' ' + arNorm(s.kat + ' ' + (s.acik || '') + ' ' + (s.id || '').replace(/-/g, ' '));
+        if (!kel.every(function (k) { return tum.indexOf(k) >= 0; })) return null;
+        return { s: s, p: kel.filter(function (k) { return ad.indexOf(k) >= 0; }).length };
+      }).filter(Boolean).sort(function (a, b) { return b.p - a.p; }).map(function (x) { return x.s; });
       $('#araSonuc').innerHTML = r.length ? '<div class="liste">' + r.map(function (s) {
         return '<a class="satir" href="#/form/' + s.id + '/yeni">' + ikon(s.kat) + '<span class="ad">' + esc(s.ad) + '<small>' + esc(s.kat) + '</small></span>' + CHEV + '</a>';
       }).join('') + '</div>' : '<p class="bos">Sonuç yok.</p>';
     };
+  }
+
+  // ---------- Evrak asistanı: tarihe ve kademeye göre şimdi hazırlanması gerekenler (internetsiz) ----------
+  function gorevListesi() {
+    var bugun = new Date(), ay = bugun.getMonth() + 1, y0 = ay >= 8 ? bugun.getFullYear() : bugun.getFullYear() - 1;
+    var T = function (a, g) { return new Date(a >= 8 ? y0 : y0 + 1, a - 1, g); };
+    var lise = /lise|meslek/i.test(P.kademe || ''), ilk = /ilkokul|okul öncesi/i.test(P.kademe || '');
+    var L = [
+      { id: 'zumre', ad: 'Sene başı zümre toplantısı', on: { donem: 'Sene başı' }, b: T(9, 1), s: T(9, 15), n: 'Ders yılı başlamadan önce yapılır.' },
+      { id: 'yillik-plan', ad: 'Yıllık planlar', b: T(9, 1), s: T(9, 30), n: 'Zümrede görüşülüp okul idaresine teslim edilir.' },
+      { id: 'ogrenci-bilgi', ad: 'Öğrenci bilgi formları', b: T(9, 8), s: T(10, 15), n: 'Sınıf rehberliği kapsamında yıl başında doldurulur.' },
+      { id: 'rehberlik-plan', ad: 'Sınıf rehberlik yıllık planı', b: T(9, 8), s: T(10, 15), n: 'Okul rehberlik programına göre hazırlanır.' },
+      { id: 'kulup-toplanti', ad: 'Kulüp ilk toplantısı (temsilci ve yönetim kurulu seçimi)', b: T(9, 15), s: T(10, 15), n: 'Kulüp çalışmaları başlarken yapılır.' },
+      { id: 'kulup-liste', ad: 'Kulüp öğrenci listesi', b: T(9, 15), s: T(10, 15), n: 'Üyeler ve yönetim kurulu belirlenince hazırlanır.' },
+      { id: 'kulup-plan', ad: 'Kulüp yıllık çalışma planı (EK-2)', b: T(9, 15), s: T(10, 31), n: 'Sosyal etkinlikler kurulu onayına sunulur.' },
+      { id: 'bep-plan', ad: 'BEP (kaynaştırma öğrencisi varsa)', b: T(9, 15), s: T(10, 31), n: 'BEP geliştirme birimince hazırlanır.' },
+      { id: 'risk-haritasi', ad: 'Sınıf risk haritası', b: T(10, 1), s: T(11, 15), n: 'Okul rehberlik servisine teslim edilir.' },
+      { id: 'veli-toplanti', ad: '1. dönem veli toplantısı tutanağı', on: { donem: '1. dönem' }, b: T(10, 1), s: T(11, 15), n: 'Dönem başında veli toplantısı yapılır.' },
+      { id: 'dyk-plan', ad: 'DYK planı (kurs açılırsa)', b: T(10, 1), s: T(11, 15), n: 'Kurs başlamadan önce hazırlanır.' },
+      { id: 'zumre', ad: '2. dönem başı zümre toplantısı', on: { donem: '2. dönem başı' }, b: T(1, 20), s: T(2, 15), n: 'İkinci dönem başlamadan yapılır.' },
+      { id: 'veli-toplanti', ad: '2. dönem veli toplantısı tutanağı', on: { donem: '2. dönem' }, b: T(2, 9), s: T(3, 15), n: 'İkinci dönem başında yapılır.' },
+      { id: 'zumre', ad: 'Sene sonu zümre toplantısı', on: { donem: 'Sene sonu' }, b: T(6, 1), s: T(6, 30), n: 'Ders yılı sonunda yapılır.' },
+      { id: 'rehberlik-rapor', ad: 'Sınıf rehberlik yıl sonu raporu', b: T(6, 1), s: T(6, 30), n: 'Rehberlik servisine teslim edilir.' },
+      { id: 'kulup-rapor', ad: 'Kulüp yıl sonu faaliyet raporu', b: T(6, 1), s: T(6, 30), n: 'Yıl sonu etkinlik haftasıyla birlikte hazırlanır.' }
+    ];
+    if (!ilk) (lise ? [[11, 'Kasım', '1. dönem (Kasım)'], [4, 'Nisan', '2. dönem (Nisan)']] : [[10, 'Ekim', '1. dönem (Ekim)'], [2, 'Şubat', '2. dönem (Şubat)'], [6, 'Haziran', 'Ders yılı sonu (Haziran)']]).forEach(function (x) {
+      L.push({ id: 'sok', ad: x[1] + ' şube öğretmenler kurulu', on: { donem: x[2] }, b: T(x[0], 1), s: new Date(T(x[0], 1).getFullYear(), x[0], 0), n: 'Eğitim Kurulları ve Zümreleri Yönergesi’ne göre bu ay toplanır.' });
+    });
+    // Aylık raporlar: ayın son haftası ile sonraki ayın ilk 5 günü
+    [9, 10, 11, 12, 1, 2, 3, 4, 5, 6].forEach(function (a) {
+      var son = new Date(T(a, 1).getFullYear(), a, 0), ad = ['', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', '', '', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][a];
+      var b = new Date(son.getTime() - 6 * 864e5), s2 = new Date(son.getTime() + 5 * 864e5);
+      L.push({ id: 'kulup-aylik', ad: ad + ' ayı kulüp çalışma raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay sonunda kulüp çalışmaları raporlanır.' });
+      L.push({ id: 'aylik-rapor', ad: ad + ' ayı Maarif raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay içinde işlenen tema ve çıktılar MEB planından dolar.' });
+    });
+    return L.filter(function (g) { return Sablonlar.bul(g.id); });
+  }
+  function gorevYapildi(g) {
+    return BELGELER.some(function (b) {
+      if (b.sablon !== g.id || new Date(b.olusma || 0) < new Date(g.b.getTime() - 20 * 864e5)) return false;
+      return !g.on || Object.keys(g.on).every(function (k) { return !b.degerler || b.degerler[k] == null || b.degerler[k] === g.on[k]; });
+    });
+  }
+  function asistanHtml() {
+    var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+    var L = gorevListesi(), simdi = L.filter(function (g) { return g.b.getTime() - 10 * 864e5 <= bugun && bugun <= g.s; });
+    var sonra = L.filter(function (g) { return g.b > bugun; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 2);
+    var goster = simdi.length ? simdi : sonra;
+    if (!goster.length) return '';
+    var ayAd = function (d) { return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); };
+    var kalan = simdi.filter(function (g) { return !gorevYapildi(g); }).length;
+    return '<div class="asistan"><div class="bolum">' + window.ikonSvg('ampul', 'ui') + (simdi.length ? 'Şimdi hazırlaman gerekenler' + (kalan ? ' <span class="rozet">' + kalan + '</span>' : '') : 'Sıradaki evraklar') + '</div><div class="liste">' +
+      goster.map(function (g) {
+        var ok = gorevYapildi(g), s = Sablonlar.bul(g.id);
+        var href = '#/form/' + g.id + '/yeni' + (g.on ? '/' + encodeURIComponent(JSON.stringify(g.on)) : '');
+        return '<a class="satir' + (ok ? ' tamam' : '') + '" href="' + href + '">' + ikon(s.kat) + '<span class="ad">' + esc(g.ad) +
+          '<small>' + (simdi.length ? (ok ? 'Hazırlandı · ' : 'Son: ' + ayAd(g.s) + ' · ') : ayAd(g.b) + ' itibarıyla · ') + esc(g.n) + '</small></span>' +
+          (ok ? '<span class="rozet yesil">✓</span>' : CHEV) + '</a>';
+      }).join('') + '</div></div>';
+  }
+  function arNorm(x) {
+    return String(x || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, function (c) { return { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[c]; });
   }
 
   function bolumEkrani(i) {

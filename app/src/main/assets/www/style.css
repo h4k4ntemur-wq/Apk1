@@ -350,3 +350,10 @@ body { transition: background-color .35s, color .35s; }
 .ust-arac.vurgu { color: var(--ana); background: rgba(90, 63, 214, .1); }
 .ust-arac:active { background: rgba(35, 29, 54, .08); }
 [data-tema=koyu] .ust-arac.vurgu { color: #B9A8FF; background: rgba(185, 168, 255, .14); }
+
+/* Evrak asistanı */
+.asistan .bolum { display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
+.asistan .bolum svg.ui { width: 20px; height: 20px; color: var(--ana2); }
+.asistan .bolum .rozet { background: var(--ana2); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.asistan .satir.tamam { opacity: .62; }
+.rozet.yesil { background: #2E9E6A; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 13px; }
