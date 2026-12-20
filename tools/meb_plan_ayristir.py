@@ -19,7 +19,9 @@ def rows_of(f):
         for n in wb.sheetnames:
             yield n, [list(r) for r in wb[n].iter_rows(values_only=True)]
 
-KEYS = [('ay', lambda h: h in ('AY', 'MONTH')), ('hafta', lambda h: h.startswith('HAFTA') or h == 'WEEK'), ('saat', lambda h: 'SAAT' in h or 'CLASS HOUR' in h),
+KEYS = [('ay', lambda h: h in ('AY', 'MONTH', 'MONAT')), ('hafta', lambda h: h.startswith('HAFTA') or h == 'WEEK' or h == 'WOCHE'), ('saat', lambda h: 'SAAT' in h or 'CLASS HOUR' in h or 'UNTERRICHTSEINHEITEN' in h),
+        ('tema', lambda h: h == 'LEKTION'), ('konu', lambda h: 'INHALTSRAHMEN' in h), ('cikti', lambda h: 'LERNERGEBNISSE' in h), ('surec', lambda h: 'PROZESSKOMPONENTEN' in h),
+        ('olcme', lambda h: 'BEWERTUNG' in h), ('sdb', lambda h: 'SOZIAL-EMOTIONALE' in h), ('deger', lambda h: h == 'WERTE'), ('okur', lambda h: 'BILDUNGSKOMPETENZEN' in h), ('gun', lambda h: h.startswith('NATIONALE UND')),
         ('cikti', lambda h: h == 'KAZANIM' or h == 'KAZANIMLAR' or 'LEARNING OUTCOME' in h or h in ('DİNLEME/İZLEME', 'OKUMA', 'KONUŞMA', 'YAZMA')),
         ('surec', lambda h: 'KAZANIM AÇIKLAMA' in h), ('yontem', lambda h: 'YÖNTEM' in h or 'FUNCTIONS' in h),
         ('tema', lambda h: h in ('THEME', 'UNIT/THEME')), ('konu', lambda h: h in ('CONTENT FRAME', 'METİN', 'KONU/METİN')),
@@ -58,6 +60,9 @@ for f in sorted(glob.glob('/tmp/meb/x2/**/*.xlsx', recursive=True)):
         if top.startswith(pre) and (must is None or must in b):
             JOBS.append((f, d)); break
 
+import glob as _g
+JOBS.append((_g.glob('/tmp/meb/xr/*BULUNMAYAN*')[0], 'İngilizce'))
+JOBS.append((_g.glob('/tmp/meb/x3/*.xlsx')[0], 'Almanca'))
 out = {}
 for f, ders in JOBS:
     for sname, rows in rows_of(f):
@@ -69,7 +74,7 @@ for f, ders in JOBS:
         hi = None
         for i, r in enumerate(rows[:8]):
             cells = [norm(c).upper() for c in r]
-            if ('AY' in cells and any(c.startswith('HAFTA') for c in cells)) or ('MONTH' in cells and 'WEEK' in cells): hi = i; break
+            if ('AY' in cells and any(c.startswith('HAFTA') for c in cells)) or ('MONTH' in cells and 'WEEK' in cells) or ('MONAT' in cells and 'WOCHE' in cells): hi = i; break
         if hi is None: continue
         hdr = [re.sub(r'\s+', ' ', norm(c)).upper().strip() for c in rows[hi]]
         col = {}; multi = {}
@@ -98,7 +103,7 @@ for f, ders in JOBS:
             if vals.get('ay'): ay = vals['ay']
             hf = vals.get('hafta', '')
             joined = ' '.join(vals.values()).upper()
-            if 'TATİL' in hf.upper() or ('TATİL' in joined and not vals.get('cikti')):
+            if 'TATİL' in hf.upper() or 'FERIEN' in hf.upper() or ('FERIEN' in joined and not vals.get('cikti')) or ('TATİL' in joined and not vals.get('cikti')):
                 weeks.append({'ay': ay, 'hafta': (hf or joined).replace('\n', ' '), 'tatil': True}); continue
             if 'OKUL TEMELLİ' in joined and not vals.get('cikti'):
                 w = weeks[-1] if (not hf and weeks) else None

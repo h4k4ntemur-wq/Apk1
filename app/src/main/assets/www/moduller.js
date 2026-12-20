@@ -156,11 +156,11 @@
     var tam = adaylar.filter(function (k) { return kucuk(k) === dn; })[0];
     if (tam) return tam;
     if (DERS_TAKMA[dn] && adaylar.indexOf(DERS_TAKMA[dn]) >= 0) return DERS_TAKMA[dn];
-    if (/beden/.test(dn)) { var b = adaylar.filter(function (k) { return /^beden/i.test(k); })[0]; if (b) return b; }
-    var bas = adaylar.filter(function (k) { var kk = kucuk(k); return kk.indexOf(dn) === 0 || dn.indexOf(kk) === 0; });
-    if (bas.length) return bas[0];
-    var ic = adaylar.filter(function (k) { var kk = kucuk(k); return kk.indexOf(dn) >= 0 || dn.indexOf(kk) >= 0; });
-    return ic[0] || null;
+    if (/^beden eğitimi/.test(dn)) { var be = adaylar.filter(function (k) { return /^beden eğitimi/i.test(k); })[0]; if (be) return be; }
+    // Lise 11-12 seçmeli dersleri MEB'in 11-12. sınıf planlarını kullanır
+    var sec = dn.match(/^seçmeli (.+)$/);
+    if (sec && (!g || +g >= 11)) { var sk = adaylar.filter(function (k) { return kucuk(k) === sec[1]; })[0]; if (sk) return sk; }
+    return null;
   }
   App.dersEslestir = function (d) { return dersEslestir(d, null) || d; };
   function planAnahtar(ders, sinif) {
