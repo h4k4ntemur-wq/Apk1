@@ -85,3 +85,25 @@ button, .dugme { font: inherit; border-radius: 10px; padding: 12px 16px; border:
   .sayfa { border: 0; box-shadow: none; padding: 0; margin: 0; font-size: 11pt; }
   .b-tablo tr { page-break-inside: avoid; }
 }
+.sinif-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sinif-izgara a { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; text-align: center; padding: 10px 0; color: var(--ana); text-decoration: none; display: flex; flex-direction: column; }
+.sinif-izgara b { font-size: 20px; }
+.sinif-izgara small { color: var(--soluk); font-size: 12px; }
+.soluk-satir .ad { color: var(--soluk); }
+.yatay { overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; }
+.izgara { border-collapse: collapse; font-size: 14px; }
+.izgara th, .izgara td { border: 1px solid var(--cizgi); padding: 0; text-align: center; }
+.izgara th { background: var(--acik); padding: 6px 8px; font-weight: 600; white-space: nowrap; }
+.izgara td.ad { text-align: left; padding: 6px 8px; white-space: nowrap; position: sticky; left: 0; background: #fff; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.izgara input { border: 0; border-radius: 0; width: 64px; padding: 8px 4px; text-align: center; font-size: 15px; }
+.izgara select { border: 0; border-radius: 0; width: 70px; padding: 8px 2px; font-size: 15px; }
+.izgara td.oz { padding: 6px 8px; font-weight: 600; white-space: nowrap; }
+.secici { text-align: center; padding: 30px 10px; }
+.secici .isim { font-size: 30px; font-weight: 700; color: var(--ana); min-height: 80px; display: flex; align-items: center; justify-content: center; }
+.secici .no { color: var(--soluk); }
+.buyuk-btn { font-size: 18px; padding: 16px 30px; }
+.sonuc-kutu { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: 14px; margin: 10px 0; }
+.sonuc-kutu .deger { font-size: 26px; font-weight: 700; color: var(--ana); }
+.defter { white-space: pre-wrap; background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.5; }
+.gezgin { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0; }
+.gezgin b { text-align: center; flex: 1; font-size: 14px; }

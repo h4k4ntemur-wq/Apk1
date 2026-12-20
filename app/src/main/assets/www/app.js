@@ -29,6 +29,11 @@
     'Görüşme Formları': '<path d="M4 4h16v11H7l-3 3zM7 8h10v1.6H7zm0 3h7v1.6H7z"/>',
     'Sınıf Rehberliği': '<path d="M12 2a5 5 0 0 1 5 5c0 3.5-5 9-5 9s-5-5.5-5-9a5 5 0 0 1 5-5zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 20h16v2H4z"/>',
     'Kulüp Evrakları': '<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>',
+    'Maarif Evrakları': '<path d="M12 3L1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"/>',
+    'Planlar': '<path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm2 2h5v5H8z"/>',
+    'Evraklar': '<path d="M4 4h7l2 2h7v14H4z"/>',
+    'Sınıf İşlemleri': '<path d="M3 4h18v12H3zm2 2v8h14V6zM8 18h8v2H8z"/>',
+    'Takvim ve Diğer': '<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 5v5.4l4 2.4-1 1.6-5-3V7z"/>',
     'Dilekçeler': '<path d="M6 2h9l5 5v15H6zM14 3v5h5M8 12h10v1.6H8zm0 3h10v1.6H8zm0 3h6v1.6H8z"/>'
   };
   function ikon(k) { return '<svg viewBox="0 0 24 24" class="ik">' + (IK[k] || IK['Dilekçeler']) + '</svg>'; }
@@ -59,13 +64,14 @@
     if (ekran === 'takvim') return takvimEkrani();
     if (ekran === 'profil') return profilEkrani();
     if (ekran === 'kategori') return kategoriEkrani(parca[1]);
+    if (App.ekranlar[ekran]) return App.ekranlar[ekran](parca);
     return anaEkran();
   }
 
   function navIsaretle(e) {
-    var map = { '': 'ana', kategori: 'ana', form: 'ana', onizle: 'ana', belgeler: 'belgeler', takvim: 'takvim', profil: 'profil' };
+    var map = { belgeler: 'belgeler', takvim: 'takvim', profil: 'profil' };
     Array.prototype.forEach.call(document.querySelectorAll('#nav a'), function (a) {
-      a.classList.toggle('aktif', a.getAttribute('data-n') === map[e]);
+      a.classList.toggle('aktif', a.getAttribute('data-n') === (map[e] || 'ana'));
     });
   }
 
@@ -116,17 +122,20 @@
       html += '</div>';
     }
 
-    Sablonlar.kategoriler.forEach(function (k) {
-      html += '<div class="bolum">' + esc(k.toLocaleUpperCase('tr-TR')) + '</div><div class="liste">';
-      Sablonlar.liste.filter(function (s) { return s.kat === k; }).forEach(function (s) {
-        html += '<a class="satir" href="#/form/' + s.id + '/yeni">' + ikon(k) + '<span class="ad">' + esc(s.ad) + '</span>' + CHEV + '</a>';
+    html += '<div class="bolum">KAZANIMLAR VE ÖĞRETİM PROGRAMLARI</div><div class="sinif-izgara">';
+    for (var sn = 1; sn <= 12; sn++) html += '<a href="#/kazanim/' + sn + '"><b>' + sn + '.</b><small>sınıf</small></a>';
+    html += '</div>';
+    App.menu.forEach(function (bol) {
+      html += '<div class="bolum">' + esc(bol.ad.toLocaleUpperCase('tr-TR')) + '</div><div class="liste">';
+      bol.ogeler.forEach(function (o) {
+        var yakinda = !o.git;
+        html += (yakinda ? '<div class="satir soluk-satir">' : '<a class="satir" href="' + o.git + '">') + ikon(bol.ad) +
+          '<span class="ad">' + esc(o.ad) + (o.alt ? '<small>' + esc(o.alt) + '</small>' : '') + '</span>' +
+          (yakinda ? '<span class="rozet gri">Yakında</span></div>' : CHEV + '</a>');
       });
       html += '</div>';
     });
-    html += '<div class="bolum">YAKINDA</div><div class="liste soluk">' +
-      ['Yıllık Plan ve Haftalık Kazanım', 'Sınıflar ve Öğrenci Listesi', 'Performans, Proje ve Sınav Analizi', 'BEP ve Özel Eğitim', 'Rehber Öğretmen Modülü', 'Okul Öncesi Planları', 'Meslek Lisesi Evrakları'].map(function (t) {
-        return '<div class="satir"><span class="ad">' + t + '</span><span class="rozet gri">Yakında</span></div>';
-      }).join('') + '</div></div>';
+    html += '</div>';
 
     $('#icerik').innerHTML = html;
     $('#ara').oninput = function () {
@@ -523,6 +532,18 @@
       r.readAsText(f);
     };
   }
+
+  // ---------- Modüllere açılan arayüz ----------
+  var App = window.App = window.App || {};
+  App.ekranlar = App.ekranlar || {};
+  App.esc = esc; App.ust = ust; App.bildir = bildir; App.git = git; App.oku = oku; App.yaz = yaz;
+  App.ikon = ikon; App.CHEV = CHEV; App.profil = function () { return P; }; App.indir = indir;
+  App.belgeler = function () { return BELGELER; };
+  App.onizle = function (ad, bloklar, tarihStr) {
+    durum.sablon = { id: '_ozel', ad: ad, alanlar: [], olustur: function () { return bloklar; } };
+    durum.degerler = { tarih: tarihStr || Y.bugun() }; durum.belgeId = null;
+    git('#/onizle');
+  };
 
   // ---------- Başlat ----------
   if (A && AYAR.hatirlatma && !AYAR.izinIstendi) {

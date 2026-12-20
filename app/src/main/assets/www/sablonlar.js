@@ -708,6 +708,7 @@
     liste: S,
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
-    yardimci: { tarih: tarih, bugun: bugun, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER }
+    ekle: function (x) { S.push(x); },
+    yardimci: { tarih: tarih, bugun: bugun, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk }
   };
 })();

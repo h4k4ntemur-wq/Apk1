@@ -1,0 +1,521 @@
+/* Maarif evrakları, planlar, aday öğretmen, rehberlik araçları ve diğer şablonlar */
+(function () {
+  'use strict';
+  var Y = Sablonlar.yardimci, bos = Y.bos, tarih = Y.tarih, bugun = Y.bugun, satirlar = Y.satirlar;
+  var ekle = Sablonlar.ekle;
+  var sinifV = function (p) { return p.rehberSinif || Y.siniflar(p)[0] || ''; };
+  var dersV = function (p) { return p.brans || ''; };
+  var ogretmenImza = function (p, unvan) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan || (bos(p.brans, '') + ' Öğretmeni') }], kolon: 1 }; };
+  var bilgiTablosu = function (satir) { return { t: 'tablo', solBaslik: true, g: [35, 65], s: satir }; };
+  var maddeTablosu = function (bas, list) {
+    var rows = [bas];
+    (list || []).forEach(function (m) { rows.push([m.b, satirlar(m.m).map(function (s) { return '- ' + s; }).join('\n')]); });
+    return { t: 'tablo', bas: true, g: [22, 78], s: rows };
+  };
+  var AYLAR = ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
+
+  // ================= MAARİF EVRAKLARI =================
+  ekle({
+    id: 'aylik-rapor', kat: 'Maarif Evrakları', ad: 'Aylık Maarif Raporu',
+    acik: 'Türkiye Yüzyılı Maarif Modeli öğretim programının o ay nasıl uygulandığını özetleyen aylık değerlendirme.',
+    alanlar: [
+      { k: 'ay', l: 'Ay', tip: 'secim', se: AYLAR, v: function () { var m = new Date().getMonth(); return AYLAR[(m + 4) % 12] || 'Eylül'; } },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'sinif', l: 'Sınıf / şubeler', tip: 'yazi', v: function (p) { return p.siniflar || ''; } },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
+      { k: 'tema', l: 'İşlenen tema / ünite', tip: 'metin', v: '' },
+      { k: 'ciktilar', l: 'Ele alınan öğrenme çıktıları', tip: 'metin', v: '' },
+      { k: 'beceriler', l: 'Kazandırılan beceriler (alan becerileri, kavramsal beceriler)', tip: 'metin', v: '' },
+      { k: 'egilimler', l: 'Eğilimler ve sosyal-duygusal öğrenme becerileri', tip: 'metin', v: '' },
+      { k: 'degerler', l: 'Değerler ve okuryazarlık becerileri', tip: 'metin', v: '' },
+      { k: 'farklilastirma', l: 'Farklılaştırma çalışmaları (zenginleştirme / destekleme)', tip: 'metin', v: 'Öğrenme çıktılarına ulaşan öğrencilere zenginleştirme, ulaşmakta zorlanan öğrencilere destekleme etkinlikleri uygulandı.' },
+      { k: 'olcme', l: 'Ölçme ve değerlendirme çalışmaları', tip: 'metin', v: 'Süreç değerlendirme kapsamında gözlem, kontrol listesi ve dereceli puanlama anahtarları kullanıldı.' },
+      { k: 'sorunlar', l: 'Karşılaşılan sorunlar ve çözüm önerileri', tip: 'metin', v: '' }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi ' + bos(v.ay, '') + ' ayı maarif modeli uygulama raporu') },
+        bilgiTablosu([['Ders', bos(v.ders)], ['Sınıf / şubeler', bos(v.sinif)], ['Ay', bos(v.ay)], ['Öğretmen', bos(p.ogretmen)]]),
+        { t: 'tablo', solBaslik: true, g: [35, 65], s: [
+          ['Tema / ünite', bos(v.tema)], ['Öğrenme çıktıları', bos(v.ciktilar)], ['Beceriler', bos(v.beceriler)],
+          ['Eğilimler ve SDÖ becerileri', bos(v.egilimler)], ['Değerler ve okuryazarlık', bos(v.degerler)],
+          ['Farklılaştırma', bos(v.farklilastirma)], ['Ölçme ve değerlendirme', bos(v.olcme)], ['Sorunlar ve öneriler', bos(v.sorunlar, 'Önemli bir sorunla karşılaşılmamıştır.')]
+        ] },
+        ogretmenImza(p), Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'okul-temelli', kat: 'Maarif Evrakları', ad: 'Okul Temelli Planlama',
+    acik: 'Çerçeve yıllık planda okula bırakılan haftalarda yapılacak çalışmaların planı (okul, çevre ve öğrenci ihtiyaçlarına göre).',
+    alanlar: [
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'yazi', v: '' },
+      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
+      { k: 'haftalar', l: 'Haftalar ve çalışmalar (başlık: hafta/tarih, açıklama: çalışmalar)', tip: 'maddeler', baslikEtiketi: 'Hafta / tarih', v: [
+        { b: '1. okul temelli planlama haftası', m: 'Yerel ve kültürel unsurlarla ilişkilendirilmiş proje çalışması\nOkul dışı öğrenme ortamı ziyareti' },
+        { b: '2. okul temelli planlama haftası', m: 'Öğrenme çıktılarının pekiştirilmesine yönelik etkinlikler\nÖğrenci ürünlerinin sergilenmesi' }
+      ] },
+      { k: 'gerekce', l: 'Planlamanın gerekçesi (okulun ve öğrencilerin ihtiyaçları)', tip: 'metin', v: 'Okulun bulunduğu çevrenin özellikleri ve öğrencilerin ilgi, ihtiyaç ve hazırbulunuşlukları dikkate alınmıştır.' },
+      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return satirlar(p.zumre).join('\n') || bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi ' + bos(v.sinif, '') + ' okul temelli planlama') },
+        { t: 'p', m: bos(v.gerekce), ind: true },
+        maddeTablosu(['Hafta', 'Planlanan Çalışmalar'], v.haftalar),
+        { t: 'imza', k: Y.kisiler(v.zumre), kolon: 3 }, Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'sosyal-etkinlik', kat: 'Maarif Evrakları', ad: 'Sosyal Etkinlik Planı / Raporu',
+    acik: 'Sosyal etkinlikler kapsamında yapılacak veya yapılan etkinliğin planı ve sonuç raporu.',
+    alanlar: [
+      { k: 'tur', l: 'Belge türü', tip: 'secim', se: ['Etkinlik planı', 'Etkinlik sonuç raporu'], v: 'Etkinlik planı' },
+      { k: 'etkinlik', l: 'Etkinliğin adı', tip: 'yazi', v: '' },
+      { k: 'alan', l: 'Etkinlik alanı', tip: 'secim', serbest: true, se: ['Bilim, kültür ve sanat', 'Spor', 'Toplum hizmeti', 'Gezi', 'Belirli gün ve hafta', 'Yarışma', 'Sergi', 'Tiyatro / gösteri'], v: 'Bilim, kültür ve sanat' },
+      { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', v: bugun },
+      { k: 'yer', l: 'Yeri', tip: 'yazi', v: '' },
+      { k: 'katilimci', l: 'Katılacak sınıflar / öğrenci sayısı', tip: 'yazi', v: '' },
+      { k: 'sorumlu', l: 'Sorumlu öğretmenler', tip: 'metin', v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } },
+      { k: 'amac', l: 'Amaç ve hedeflenen beceriler / değerler', tip: 'metin', v: '' },
+      { k: 'akis', l: 'Etkinliğin akışı / yapılanlar', tip: 'metin', v: '' },
+      { k: 'sonuc', l: 'Sonuç ve değerlendirme (rapor için)', tip: 'metin', v: '' },
+      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var r = v.tur === 'Etkinlik sonuç raporu';
+      var bl = [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.etkinlik, 'sosyal etkinlik') + (r ? ' sonuç raporu' : ' planı')) },
+        bilgiTablosu([['Etkinlik', bos(v.etkinlik)], ['Alanı', bos(v.alan)], ['Tarihi', tarih(v.gunu)], ['Yeri', bos(v.yer)], ['Katılımcılar', bos(v.katilimci)]]),
+        { t: 'bas2', m: 'AMAÇ' }, { t: 'p', m: bos(v.amac) },
+        { t: 'bas2', m: r ? 'YAPILAN ÇALIŞMALAR' : 'ETKİNLİĞİN AKIŞI' }, { t: 'p', m: bos(v.akis) }
+      ];
+      if (r) bl.push({ t: 'bas2', m: 'SONUÇ VE DEĞERLENDİRME' }, { t: 'p', m: bos(v.sonuc) });
+      bl.push({ t: 'imza', k: Y.kisiler(v.sorumlu), kolon: 3 }, Y.onay(p, v.tarih));
+      return bl;
+    }
+  });
+
+  // ================= PLANLAR =================
+  ekle({
+    id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
+    acik: 'Türkiye Yüzyılı Maarif Modeli ders planı yapısına göre: öğrenme çıktıları, beceriler, eğilimler, değerler, öğrenme-öğretme uygulamaları, farklılaştırma.',
+    alanlar: [
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
+      { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun },
+      { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },
+      { k: 'tema', l: 'Tema / ünite', tip: 'yazi', v: '' },
+      { k: 'konu', l: 'Konu / içerik çerçevesi', tip: 'yazi', v: '' },
+      { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', v: '' },
+      { k: 'alanBec', l: 'Alan becerileri', tip: 'metin', v: '' },
+      { k: 'kavBec', l: 'Kavramsal beceriler', tip: 'metin', v: '' },
+      { k: 'egilim', l: 'Eğilimler', tip: 'metin', v: '' },
+      { k: 'sdo', l: 'Sosyal-duygusal öğrenme becerileri', tip: 'metin', v: '' },
+      { k: 'deger', l: 'Değerler', tip: 'metin', v: '' },
+      { k: 'okur', l: 'Okuryazarlık becerileri', tip: 'metin', v: '' },
+      { k: 'materyal', l: 'Araç-gereç ve öğrenme kaynakları', tip: 'metin', v: '' },
+      { k: 'hazirlik', l: 'Ön hazırlık', tip: 'metin', v: '' },
+      { k: 'uygulama', l: 'Öğrenme-öğretme uygulamaları', tip: 'maddeler', baslikEtiketi: 'Aşama', v: [
+        { b: 'Giriş', m: 'Dikkat çekme ve ön bilgileri harekete geçirme' },
+        { b: 'Keşfetme / uygulama', m: '' },
+        { b: 'Değerlendirme ve kapanış', m: 'Öğrenme çıktısına ulaşma düzeyinin kontrolü, özetleme' }
+      ] },
+      { k: 'farkZen', l: 'Farklılaştırma: zenginleştirme', tip: 'metin', v: '' },
+      { k: 'farkDes', l: 'Farklılaştırma: destekleme', tip: 'metin', v: '' },
+      { k: 'olcme', l: 'Ölçme ve değerlendirme', tip: 'metin', v: '' },
+      { k: 'yansitma', l: 'Öğretmen yansıtmaları', tip: 'metin', v: '' }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Aşama', 'Öğrenme-Öğretme Uygulamaları']];
+      (v.uygulama || []).forEach(function (m) { rows.push([m.b, m.m || '']); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi günlük planı') },
+        bilgiTablosu([['Ders / sınıf', bos(v.ders) + ' / ' + bos(v.sinif)], ['Tarih / süre', tarih(v.gunu) + ' / ' + bos(v.sure)], ['Tema / ünite', bos(v.tema)], ['Konu', bos(v.konu)]]),
+        bilgiTablosu([['Öğrenme çıktıları ve süreç bileşenleri', bos(v.cikti)], ['Alan becerileri', bos(v.alanBec)], ['Kavramsal beceriler', bos(v.kavBec)],
+          ['Eğilimler', bos(v.egilim)], ['Sosyal-duygusal öğrenme becerileri', bos(v.sdo)], ['Değerler', bos(v.deger)], ['Okuryazarlık becerileri', bos(v.okur)],
+          ['Araç-gereç ve kaynaklar', bos(v.materyal)], ['Ön hazırlık', bos(v.hazirlik)]]),
+        { t: 'tablo', bas: true, g: [22, 78], s: rows },
+        bilgiTablosu([['Farklılaştırma: zenginleştirme', bos(v.farkZen)], ['Farklılaştırma: destekleme', bos(v.farkDes)], ['Ölçme ve değerlendirme', bos(v.olcme)], ['Öğretmen yansıtmaları', bos(v.yansitma)]]),
+        { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: bos(p.brans, '') + ' Öğretmeni' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'dyk-plan', kat: 'Planlar', ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
+    acik: 'Destekleme ve yetiştirme kursu yıllık/dönemlik planı.',
+    alanlar: [
+      { k: 'ders', l: 'Kurs dersi', tip: 'yazi', v: dersV },
+      { k: 'sinif', l: 'Sınıf düzeyi / kurs grubu', tip: 'yazi', v: '' },
+      { k: 'gunSaat', l: 'Kurs günleri ve saatleri', tip: 'yazi', v: 'Cumartesi 09:00-11:40' },
+      { k: 'baslangic', l: 'Kurs başlangıç tarihi', tip: 'tarih', v: '' },
+      { k: 'bitis', l: 'Kurs bitiş tarihi', tip: 'tarih', v: '' },
+      { k: 'haftalar', l: 'Haftalara göre konular (başlık: hafta, açıklama: konular/öğrenme çıktıları)', tip: 'maddeler', baslikEtiketi: 'Hafta', v: function () {
+        var a = []; for (var i = 1; i <= 8; i++) a.push({ b: i + '. hafta', m: '' }); return a; } },
+      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' destekleme ve yetiştirme kursu planı') },
+        bilgiTablosu([['Ders', bos(v.ders)], ['Sınıf / grup', bos(v.sinif)], ['Kurs günleri ve saatleri', bos(v.gunSaat)], ['Kurs dönemi', tarih(v.baslangic) + ' - ' + tarih(v.bitis)], ['Kurs öğretmeni', bos(p.ogretmen)]]),
+        maddeTablosu(['Hafta', 'Konular / Öğrenme Çıktıları'], v.haftalar),
+        ogretmenImza(p, 'Kurs Öğretmeni'), Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'iyep-plan', kat: 'Planlar', ad: 'İYEP Planı ve Öğrenci Takip Formu',
+    acik: 'İlkokullarda Yetiştirme Programı (3. ve 4. sınıflar, Türkçe ve Matematik) için öğrenci bazlı plan.',
+    alanlar: [
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
+      { k: 'ders', l: 'Ders', tip: 'secim', se: ['Türkçe', 'Matematik', 'Türkçe ve Matematik'], v: 'Türkçe' },
+      { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
+      { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (tarama sonucu)', tip: 'metin', v: '' },
+      { k: 'moduller', l: 'Çalışılacak modüller / hedefler', tip: 'maddeler', baslikEtiketi: 'Modül', v: [{ b: '1. modül', m: '' }, { b: '2. modül', m: '' }] },
+      { k: 'ilerleme', l: 'İlerleme notları', tip: 'metin', v: '' },
+      { k: 'sonuc', l: 'Sonuç', tip: 'secim', se: ['Devam ediyor', 'Modülleri tamamladı', 'Programdan çıkarıldı'], v: 'Devam ediyor' },
+      { k: 'tarih', l: 'Form tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'İYEP öğrenci planı ve takip formu') },
+        bilgiTablosu([['Öğrenci', bos(v.ogrenci)], ['Sınıfı', bos(v.sinif)], ['Ders', bos(v.ders)], ['Başlama tarihi', tarih(v.baslangic)], ['Sonuç', bos(v.sonuc)]]),
+        { t: 'bas2', m: 'TESPİT EDİLEN EKSİK ÖĞRENMELER' }, { t: 'p', m: bos(v.tespit) },
+        maddeTablosu(['Modül', 'Hedefler / Çalışmalar'], v.moduller),
+        { t: 'bas2', m: 'İLERLEME NOTLARI' }, { t: 'p', m: bos(v.ilerleme) },
+        ogretmenImza(p, 'Sınıf Öğretmeni'), Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'bep-plan', kat: 'Planlar', ad: 'BEP (Bireyselleştirilmiş Eğitim Programı)',
+    acik: 'Özel eğitim gereksinimli öğrenci için BEP: performans düzeyi, uzun ve kısa dönemli amaçlar, yöntem ve değerlendirme.',
+    alanlar: [
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
+      { k: 'dogum', l: 'Doğum tarihi', tip: 'tarih', v: '' },
+      { k: 'tani', l: 'Eğitsel tanı (RAM raporu)', tip: 'yazi', v: '' },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'yerlesim', l: 'Eğitim ortamı', tip: 'secim', se: ['Kaynaştırma / bütünleştirme (tam zamanlı)', 'Kaynaştırma + destek eğitim odası', 'Özel eğitim sınıfı'], v: 'Kaynaştırma / bütünleştirme (tam zamanlı)' },
+      { k: 'performans', l: 'Eğitsel performans düzeyi (yapabildikleri / yapamadıkları)', tip: 'metin', v: '' },
+      { k: 'amaclar', l: 'Uzun dönemli amaçlar ve kısa dönemli amaçlar (başlık: UDA, açıklama: KDA’lar)', tip: 'maddeler', baslikEtiketi: 'Uzun dönemli amaç', v: [{ b: '', m: '' }] },
+      { k: 'yontem', l: 'Öğretim yöntem ve teknikleri', tip: 'metin', v: 'Doğrudan öğretim, model olma, ipucuyla öğretim, akran desteği' },
+      { k: 'materyal', l: 'Materyaller', tip: 'metin', v: '' },
+      { k: 'degerlendirme', l: 'Değerlendirme (yöntem, ölçüt, tarih)', tip: 'metin', v: 'Kaba değerlendirme formu, gözlem ve öğrenci ürünleri ile dönem sonunda değerlendirilecektir.' },
+      { k: 'birim', l: 'BEP geliştirme birimi üyeleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.mudur, 'Ad Soyad') + ' - Okul Müdürü\n' + bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, '') + ' Öğretmeni\nAd Soyad - Rehber Öğretmen\nAd Soyad - Veli'; } },
+      { k: 'tarih', l: 'BEP tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Uzun Dönemli Amaç', 'Kısa Dönemli Amaçlar', 'Başlama-Bitiş', 'Değerlendirme']];
+      (v.amaclar || []).forEach(function (m) { rows.push([m.b || '', satirlar(m.m).map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n'), '', '']); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'bireyselleştirilmiş eğitim programı (BEP)') },
+        bilgiTablosu([['Öğrencinin adı soyadı', bos(v.ogrenci)], ['Sınıfı', bos(v.sinif)], ['Doğum tarihi', tarih(v.dogum)], ['Eğitsel tanı', bos(v.tani)], ['Ders', bos(v.ders)], ['Eğitim ortamı', bos(v.yerlesim)]]),
+        { t: 'bas2', m: 'EĞİTSEL PERFORMANS DÜZEYİ' }, { t: 'p', m: bos(v.performans) },
+        { t: 'tablo', bas: true, g: [28, 42, 15, 15], s: rows },
+        bilgiTablosu([['Yöntem ve teknikler', bos(v.yontem)], ['Materyaller', bos(v.materyal)], ['Değerlendirme', bos(v.degerlendirme)]]),
+        { t: 'bas2', m: 'BEP GELİŞTİRME BİRİMİ' },
+        { t: 'imza', k: Y.kisiler(v.birim), kolon: 3 }, Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'kaba-degerlendirme', kat: 'Planlar', ad: 'Kaba Değerlendirme Formu (BEP)',
+    acik: 'BEP öncesinde öğrencinin derste hangi öğrenme çıktılarını gerçekleştirebildiğini belirlemek için.',
+    alanlar: [
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir)', tip: 'metin', v: '' },
+      { k: 'tarih', l: 'Değerlendirme tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var rows = [['S.No', 'Öğrenme Çıktısı', 'Gerçekleştirdi', 'Gerçekleştiremedi', 'Açıklama']];
+      var c = satirlar(v.ciktilar); if (!c.length) c = ['', '', '', '', ''];
+      c.forEach(function (s, i) { rows.push([String(i + 1), s, '', '', '']); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi kaba değerlendirme formu') },
+        bilgiTablosu([['Öğrenci', bos(v.ogrenci)], ['Sınıfı', bos(v.sinif)], ['Tarih', tarih(v.tarih)]]),
+        { t: 'tablo', bas: true, g: [8, 46, 14, 14, 18], s: rows }, ogretmenImza(p)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'zep-plan', kat: 'Planlar', ad: 'ZEP (Zenginleştirilmiş Eğitim Planı)',
+    acik: 'Özel yetenekli öğrenciler için zenginleştirme planı.',
+    alanlar: [
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
+      { k: 'alan', l: 'Yetenek alanı', tip: 'secim', se: ['Genel zihinsel yetenek', 'Resim', 'Müzik'], v: 'Genel zihinsel yetenek' },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', v: '' },
+      { k: 'hedefler', l: 'Zenginleştirme hedefleri ve etkinlikleri', tip: 'maddeler', baslikEtiketi: 'Hedef', v: [{ b: '', m: '' }] },
+      { k: 'urun', l: 'Beklenen ürün / proje', tip: 'metin', v: '' },
+      { k: 'degerlendirme', l: 'Değerlendirme', tip: 'metin', v: 'Ürün dosyası ve dereceli puanlama anahtarı ile değerlendirilecektir.' },
+      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'zenginleştirilmiş eğitim planı') },
+        bilgiTablosu([['Öğrenci', bos(v.ogrenci)], ['Sınıfı', bos(v.sinif)], ['Yetenek alanı', bos(v.alan)], ['Ders', bos(v.ders)]]),
+        { t: 'bas2', m: 'GÜÇLÜ YÖNLERİ VE İLGİ ALANLARI' }, { t: 'p', m: bos(v.guclu) },
+        maddeTablosu(['Hedef', 'Etkinlikler'], v.hedefler),
+        bilgiTablosu([['Beklenen ürün / proje', bos(v.urun)], ['Değerlendirme', bos(v.degerlendirme)]]),
+        ogretmenImza(p), Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  ekle({
+    id: 'egzersiz-plan', kat: 'Planlar', ad: 'Egzersiz Planı (Okul Sporları)',
+    acik: 'Beden eğitimi öğretmenleri için egzersiz / takım çalışması yıllık planı.',
+    alanlar: [
+      { k: 'brans', l: 'Spor dalı', tip: 'yazi', v: '' },
+      { k: 'grup', l: 'Kategori / grup (ör. Küçük erkek)', tip: 'yazi', v: '' },
+      { k: 'gunSaat', l: 'Çalışma günleri ve saatleri', tip: 'yazi', v: '' },
+      { k: 'aylar', l: 'Aylara göre çalışmalar', tip: 'maddeler', baslikEtiketi: 'Ay', v: AYLAR.map(function (a, i) {
+        var m = ['Takım seçmeleri, sağlık taraması, genel kondisyon', 'Temel teknik çalışmalar, dayanıklılık', 'Teknik-taktik çalışmalar, hazırlık maçları',
+          'Takım oyunu, il/ilçe müsabakalarına hazırlık', 'Dönem değerlendirmesi, esneklik ve kuvvet', 'Kondisyon tazeleme, teknik tekrar',
+          'Müsabaka hazırlığı', 'Okul sporları müsabakaları', 'Müsabakalar ve değerlendirme', 'Yıl sonu değerlendirmesi'][i];
+        return { b: a, m: m };
+      }) },
+      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.brans, '') + ' egzersiz çalışma planı') },
+        bilgiTablosu([['Spor dalı', bos(v.brans)], ['Kategori', bos(v.grup)], ['Çalışma günleri / saatleri', bos(v.gunSaat)], ['Sorumlu öğretmen', bos(p.ogretmen)]]),
+        maddeTablosu(['Ay', 'Çalışmalar'], v.aylar), ogretmenImza(p), Y.onay(p, v.tarih)
+      ];
+    }
+  });
+
+  // ================= ADAY ÖĞRETMEN =================
+  ekle({
+    id: 'aday-gozlem', kat: 'Aday Öğretmenlik', ad: 'Ders Gözlem Formu',
+    acik: 'Aday öğretmenin danışman öğretmeni / başka öğretmenleri gözlemlediği veya gözlendiği dersler için.',
+    alanlar: [
+      { k: 'gozlenen', l: 'Gözlenen öğretmen', tip: 'yazi', v: '' },
+      { k: 'gozlemci', l: 'Gözlemci', tip: 'yazi', v: function (p) { return p.ogretmen || ''; } },
+      { k: 'ders', l: 'Ders / sınıf', tip: 'yazi', v: '' },
+      { k: 'gunu', l: 'Gözlem tarihi', tip: 'tarih', v: bugun },
+      { k: 'konu', l: 'Konu / öğrenme çıktısı', tip: 'yazi', v: '' },
+      { k: 'olcutler', l: 'Gözlem ölçütleri (başlık: ölçüt, açıklama: gözlem notu)', tip: 'maddeler', baslikEtiketi: 'Ölçüt', v: [
+        'Derse giriş ve dikkat çekme', 'Öğrenme çıktılarının paylaşılması', 'Öğrencilerin aktif katılımı', 'Yöntem-teknik ve materyal kullanımı',
+        'Beceri ve değerlerle ilişkilendirme', 'Farklılaştırma', 'Sınıf yönetimi ve iletişim', 'Zaman yönetimi', 'Ölçme-değerlendirme ve dönüt', 'Dersin kapanışı'
+      ].map(function (b) { return { b: b, m: '' }; }) },
+      { k: 'genel', l: 'Genel değerlendirme ve öneriler', tip: 'metin', v: '' }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Ölçüt', 'Gözlem Notu']];
+      (v.olcutler || []).forEach(function (m) { rows.push([m.b, m.m || '']); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'aday öğretmen ders gözlem formu') },
+        bilgiTablosu([['Gözlenen öğretmen', bos(v.gozlenen)], ['Gözlemci', bos(v.gozlemci)], ['Ders / sınıf', bos(v.ders)], ['Tarih', tarih(v.gunu)], ['Konu', bos(v.konu)]]),
+        { t: 'tablo', bas: true, g: [40, 60], s: rows },
+        { t: 'bas2', m: 'GENEL DEĞERLENDİRME' }, { t: 'p', m: bos(v.genel) },
+        { t: 'imza', k: [{ ad: bos(v.gozlemci, ''), unvan: 'Gözlemci' }, { ad: bos(v.gozlenen, ''), unvan: 'Gözlenen Öğretmen' }], kolon: 2 }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'aday-etkinlik', kat: 'Aday Öğretmenlik', ad: 'Aday Öğretmen Etkinlik Raporu',
+    acik: 'Aday öğretmen yetiştirme programındaki okul içi / okul dışı etkinliklerin raporu.',
+    alanlar: [
+      { k: 'etkinlik', l: 'Etkinliğin adı', tip: 'yazi', v: '' },
+      { k: 'tur', l: 'Etkinlik türü', tip: 'secim', se: ['Okul içi etkinlik', 'Okul dışı etkinlik', 'Ders dışı etkinlik', 'Hizmet içi eğitim'], v: 'Okul içi etkinlik' },
+      { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', v: bugun },
+      { k: 'danisman', l: 'Danışman öğretmen', tip: 'yazi', v: '' },
+      { k: 'amac', l: 'Etkinliğin amacı', tip: 'metin', v: '' },
+      { k: 'yapilan', l: 'Yapılanlar', tip: 'metin', v: '' },
+      { k: 'kazanim', l: 'Mesleki gelişime katkısı', tip: 'metin', v: '' }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'aday öğretmen etkinlik raporu') },
+        bilgiTablosu([['Aday öğretmen', bos(p.ogretmen)], ['Branşı', bos(p.brans)], ['Etkinlik', bos(v.etkinlik)], ['Türü', bos(v.tur)], ['Tarih', tarih(v.gunu)], ['Danışman öğretmen', bos(v.danisman)]]),
+        { t: 'bas2', m: 'AMAÇ' }, { t: 'p', m: bos(v.amac) },
+        { t: 'bas2', m: 'YAPILANLAR' }, { t: 'p', m: bos(v.yapilan) },
+        { t: 'bas2', m: 'MESLEKİ GELİŞİME KATKISI' }, { t: 'p', m: bos(v.kazanim) },
+        { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Aday Öğretmen' }, { ad: bos(v.danisman, ''), unvan: 'Danışman Öğretmen' }], kolon: 2 }
+      ];
+    }
+  });
+
+  // ================= REHBERLİK ARAÇLARI =================
+  ekle({
+    id: 'ogrenci-bilgi', kat: 'Rehberlik Araçları', ad: 'Öğrenci Bilgi Formu',
+    acik: 'Sene başında öğrenciyi tanımak için doldurulan form. Boş çıktı alıp öğrenciye/veliye de doldurtabilirsin.',
+    alanlar: [
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı (boş bırakırsan boş form çıkar)', tip: 'yazi', v: '' },
+      { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var s = function (a) { return [a, '']; };
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'öğrenci bilgi formu') },
+        { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Adı soyadı', v.ogrenci || ''], ['Sınıfı / numarası', bos(v.sinif, '')], s('Doğum yeri ve tarihi'), s('Adres'),
+          s('Anne adı, mesleği, telefonu'), s('Baba adı, mesleği, telefonu'), s('Anne-baba birlikte mi?'), s('Kardeş sayısı / kaçıncı çocuk'),
+          s('Kendine ait odası var mı?'), s('Sürekli bir hastalığı / kullandığı ilaç'), s('Sevdiği dersler'), s('Zorlandığı dersler'),
+          s('Hobileri ve ilgi alanları'), s('Gelecekte yapmak istediği meslek'), s('Okul dışında katıldığı kurslar / etkinlikler'), s('Eklemek istedikleri')] },
+        { t: 'imza', k: [{ ad: v.ogrenci || '', unvan: 'Öğrenci' }, { ad: '', unvan: 'Veli' }], kolon: 2 }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'risk-haritasi', kat: 'Rehberlik Araçları', ad: 'Sınıf Risk Haritası',
+    acik: 'Sınıf rehber öğretmeninin Kasım ayında rehberlik servisine verdiği risk haritası. Gizlidir, yalnızca rehberlik servisiyle paylaşın.',
+    alanlar: [
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
+      { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun },
+      { k: 'alanlar', l: 'Risk alanları (başlık: alan, açıklama: öğrenci no/ad, her satıra bir)', tip: 'maddeler', baslikEtiketi: 'Risk alanı', v: [
+        'Akademik başarısızlık', 'Devamsızlık', 'Parçalanmış aile / ebeveyn kaybı', 'Ekonomik yetersizlik', 'Sürekli hastalık / engel',
+        'Uyum ve davranış sorunları', 'Akran zorbalığı (mağdur / uygulayan)', 'Madde kullanımı şüphesi', 'Dijital bağımlılık', 'İhmal ve istismar şüphesi', 'Diğer'
+      ].map(function (b) { return { b: b, m: '' }; }) }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Risk Alanı', 'Öğrenciler', 'Sayı']];
+      (v.alanlar || []).forEach(function (m) { var o = satirlar(m.m); rows.push([m.b, o.join('\n'), String(o.length)]); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı risk haritası (gizlidir)') },
+        { t: 'tablo', bas: true, g: [32, 56, 12], s: rows }, ogretmenImza(p, 'Sınıf Rehber Öğretmeni')
+      ];
+    }
+  });
+
+  ekle({
+    id: 'surec-olcek', kat: 'Sınıf İşlemleri', ad: 'Süreç Değerlendirme Ölçeği (Dereceli Puanlama Anahtarı)',
+    acik: 'Performans görevi, proje veya süreç değerlendirmesi için ölçütlü dereceli puanlama anahtarı.',
+    alanlar: [
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
+      { k: 'gorev', l: 'Görevin / etkinliğin adı', tip: 'yazi', v: '' },
+      { k: 'olcutler', l: 'Ölçütler (başlık: ölçüt, açıklama: puan)', tip: 'maddeler', baslikEtiketi: 'Ölçüt', v: [
+        { b: 'Konuyu doğru ve eksiksiz ele alma', m: '25' }, { b: 'Araştırma ve kaynak kullanımı', m: '20' }, { b: 'Yaratıcılık ve özgünlük', m: '20' },
+        { b: 'Sunum / görsel düzen', m: '15' }, { b: 'Zamanında teslim ve sorumluluk', m: '20' }] },
+      { k: 'ogrenciler', l: 'Öğrenciler (her satıra bir, isteğe bağlı)', tip: 'metin', v: '' },
+      { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var o = v.olcutler || [], ogr = satirlar(v.ogrenciler);
+      var bl = [{ t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi ' + bos(v.gorev, '') + ' değerlendirme ölçeği') }];
+      var t = 0, rows = [['Ölçüt', 'Puan', 'Çok iyi', 'İyi', 'Orta', 'Geliştirilmeli']];
+      o.forEach(function (m) { t += parseFloat(m.m) || 0; rows.push([m.b, m.m || '', '', '', '', '']); });
+      rows.push(['TOPLAM', String(t), '', '', '', '']);
+      bl.push({ t: 'tablo', bas: true, g: [40, 10, 12, 12, 12, 14], s: rows });
+      if (ogr.length) {
+        var h = ['Öğrenci'].concat(o.map(function (m, i) { return 'Ö' + (i + 1); })).concat(['Toplam']);
+        var r2 = [h]; ogr.forEach(function (s) { var r = [s]; for (var i = 0; i <= o.length; i++) r.push(''); r2.push(r); });
+        bl.push({ t: 'bas2', m: 'ÖĞRENCİ PUAN ÇİZELGESİ (Ö = ölçüt)' }, { t: 'tablo', bas: true, s: r2, sz: 18 });
+      }
+      bl.push(ogretmenImza(p));
+      return bl;
+    }
+  });
+
+  // ================= TAKVİM VE DİĞER =================
+  ekle({
+    id: 'mufettis', kat: 'Takvim ve Diğer', ad: 'Müfettiş Geliyor: Evrak Kontrol Listesi',
+    acik: 'Denetim öncesi öğretmen dosyasında bulunması gereken evrakların kontrol listesi.',
+    alanlar: [
+      { k: 'liste', l: 'Evraklar (başlık: evrak, açıklama: durum / not)', tip: 'maddeler', baslikEtiketi: 'Evrak', v: function (p) {
+        var a = ['Yıllık planlar (tüm dersler/sınıflar)', 'Zümre toplantı tutanakları (sene başı, 2. dönem, sene sonu)', 'Şube öğretmenler kurulu tutanakları',
+          'Veli toplantısı tutanakları ve katılım listeleri', 'Veli ve öğrenci görüşme formları', 'Sınıf rehberlik planı ve yıl sonu raporu',
+          'Kulüp yıllık planı, tutanaklar ve yıl sonu raporu', 'Ortak sınav analizleri', 'Performans görevi / proje ölçekleri ve puanları',
+          'Süreç değerlendirme ölçekleri', 'BEP dosyaları (kaynaştırma öğrencisi varsa)', 'DYK planı ve yoklamaları (kurs varsa)',
+          'e-Okul ders defteri işlemleri güncel', 'Belirli gün ve haftalar etkinlik kayıtları', 'Nöbet çizelgesi ve ders programı'];
+        if (Y.kademeKucuk(p)) a.push('Okuma-yazma takip / İYEP evrakları', 'Gelişim raporları (okul öncesi)');
+        return a.map(function (b) { return { b: b, m: 'Hazır' }; });
+      } },
+      { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var rows = [['S.No', 'Evrak', 'Durum / Not']];
+      (v.liste || []).forEach(function (m, i) { rows.push([String(i + 1), m.b, m.m || '']); });
+      return [{ t: 'baslik', m: Y.ustBaslik(p, 'öğretmen evrak kontrol listesi') }, { t: 'tablo', bas: true, g: [8, 62, 30], s: rows }, ogretmenImza(p)];
+    }
+  });
+
+  ekle({
+    id: 'proje-asistani', kat: 'Takvim ve Diğer', ad: 'Proje Asistanı (TÜBİTAK / eTwinning Proje Taslağı)',
+    acik: 'TÜBİTAK 4006 bilim fuarı, 2204 araştırma projesi veya eTwinning için proje önerisi taslağı.',
+    alanlar: [
+      { k: 'tur', l: 'Proje türü', tip: 'secim', serbest: true, se: ['TÜBİTAK 4006 Bilim Fuarı', 'TÜBİTAK 2204 Araştırma Projesi', 'eTwinning Projesi', 'Okul projesi'], v: 'TÜBİTAK 4006 Bilim Fuarı' },
+      { k: 'ad', l: 'Projenin adı', tip: 'yazi', v: '' },
+      { k: 'alan', l: 'Proje alanı / konusu', tip: 'yazi', v: '' },
+      { k: 'ogrenciler', l: 'Proje öğrencileri', tip: 'metin', v: '' },
+      { k: 'problem', l: 'Problem / araştırma sorusu', tip: 'metin', v: '' },
+      { k: 'amac', l: 'Amaç', tip: 'metin', v: '' },
+      { k: 'yontem', l: 'Yöntem (yapılacak çalışmalar)', tip: 'metin', v: '' },
+      { k: 'takvim', l: 'Çalışma takvimi', tip: 'maddeler', baslikEtiketi: 'Tarih / ay', v: [{ b: 'Ay 1', m: 'Literatür taraması, planlama' }, { b: 'Ay 2', m: 'Veri toplama / deney' }, { b: 'Ay 3', m: 'Analiz, rapor ve sunum' }] },
+      { k: 'beklenen', l: 'Beklenen sonuçlar', tip: 'metin', v: '' },
+      { k: 'kaynaklar', l: 'Kaynaklar', tip: 'metin', v: '' }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.tur, '') + ' proje taslağı') },
+        bilgiTablosu([['Projenin adı', bos(v.ad)], ['Alan / konu', bos(v.alan)], ['Danışman öğretmen', bos(p.ogretmen)], ['Öğrenciler', bos(v.ogrenciler)]]),
+        { t: 'bas2', m: 'PROBLEM' }, { t: 'p', m: bos(v.problem) }, { t: 'bas2', m: 'AMAÇ' }, { t: 'p', m: bos(v.amac) },
+        { t: 'bas2', m: 'YÖNTEM' }, { t: 'p', m: bos(v.yontem) },
+        maddeTablosu(['Zaman', 'Çalışmalar'], v.takvim),
+        { t: 'bas2', m: 'BEKLENEN SONUÇLAR' }, { t: 'p', m: bos(v.beklenen) }, { t: 'bas2', m: 'KAYNAKLAR' }, { t: 'p', m: bos(v.kaynaklar) }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'nobet-cizelgesi', kat: 'Diğer Evraklar', ad: 'Nöbet Çizelgesi',
+    acik: 'Haftalık öğretmen nöbet çizelgesi (nöbetçi müdür yardımcısı / idare için).',
+    alanlar: [
+      { k: 'yerler', l: 'Nöbet yerleri (virgülle)', tip: 'yazi', v: 'Bahçe, 1. kat, 2. kat, Kantin' },
+      { k: 'gunler', l: 'Günlere göre nöbetçiler (başlık: gün, açıklama: her satıra "Yer: Öğretmen")', tip: 'maddeler', baslikEtiketi: 'Gün', v: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'].map(function (g) { return { b: g, m: '' }; }) },
+      { k: 'baslangic', l: 'Geçerlilik başlangıcı', tip: 'tarih', v: bugun }
+    ],
+    olustur: function (v, p) {
+      var yer = String(v.yerler || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var rows = [['Gün'].concat(yer)];
+      (v.gunler || []).forEach(function (m) {
+        var esle = {}; satirlar(m.m).forEach(function (l) { var i = l.indexOf(':'); if (i > 0) esle[l.slice(0, i).trim().toLocaleLowerCase('tr-TR')] = l.slice(i + 1).trim(); });
+        rows.push([m.b].concat(yer.map(function (y) { return esle[y.toLocaleLowerCase('tr-TR')] || ''; })));
+      });
+      return [{ t: 'baslik', m: Y.ustBaslik(p, 'öğretmen nöbet çizelgesi') }, { t: 'p', m: 'Geçerlilik tarihi: ' + tarih(v.baslangic), h: 'l' },
+        { t: 'tablo', bas: true, s: rows }, Y.onay(p, v.baslangic)];
+    }
+  });
+
+  ekle({
+    id: 'gezi-izin', kat: 'Diğer Evraklar', ad: 'Gezi Veli İzin Belgesi',
+    acik: 'Öğrenci gezileri için veliden alınacak izin belgesi (öğrenci sayısı kadar çıktı alın).',
+    alanlar: [
+      { k: 'yer', l: 'Gezi yeri', tip: 'yazi', v: '' },
+      { k: 'gunu', l: 'Gezi tarihi', tip: 'tarih', v: '' },
+      { k: 'saat', l: 'Çıkış-dönüş saatleri', tip: 'yazi', v: '09:00 - 15:00' },
+      { k: 'ulasim', l: 'Ulaşım', tip: 'yazi', v: 'Okul servis aracı' },
+      { k: 'ucret', l: 'Ücret (varsa)', tip: 'yazi', v: 'Ücretsiz' },
+      { k: 'adet', l: 'Sayfada kaç izin belgesi olsun', tip: 'secim', se: ['1', '2'], v: '2' }
+    ],
+    olustur: function (v, p) {
+      var tek = [
+        { t: 'p', m: 'VELİ İZİN BELGESİ', b: true, h: 'c' },
+        { t: 'p', m: bos(p.okul) + ' tarafından ' + tarih(v.gunu) + ' tarihinde ' + bos(v.yer) + ' yerine düzenlenecek geziye (saat: ' + bos(v.saat) + ', ulaşım: ' + bos(v.ulasim) + ', ücret: ' + bos(v.ucret) + ') velisi bulunduğum ................................................ adlı öğrencinin katılmasına izin veriyorum.', ind: true },
+        { t: 'tablo', cizgisiz: true, g: [50, 50], ortala: true, s: [['Öğrenci sınıfı / no: ...........', 'Veli adı soyadı: ...................\nTelefon: ...................\nİmza']] }
+      ];
+      var bl = [{ t: 'baslik', m: Y.ustBaslik(p, 'gezi veli izin belgesi') }].concat(tek);
+      if (v.adet === '2') bl = bl.concat([{ t: 'p', m: '- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -', h: 'c' }]).concat(tek);
+      return bl;
+    }
+  });
+})();

@@ -1,0 +1,488 @@
+/* Ana menü, yıllık plan, defter doldur, sınıf işlemleri ve araçlar */
+(function () {
+  'use strict';
+  var App = window.App = window.App || {};
+  App.ekranlar = App.ekranlar || {};
+  var E = App.ekranlar;
+  var Y = Sablonlar.yardimci;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var f = function (id) { return '#/form/' + id + '/yeni'; };
+
+  // ---------------- Gruplar ----------------
+  var GRUPLAR = {
+    bep: { ad: 'BEP Planları', ids: ['bep-plan', 'kaba-degerlendirme'] },
+    kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-plan', 'kulup-toplanti', 'kulup-rapor'] },
+    veli: { ad: 'Veli Toplantı Tutanakları', ids: ['veli-toplanti', 'veli-katilim'] },
+    aday: { ad: 'Aday Öğretmenlik Dosyası', ids: ['aday-gozlem', 'aday-etkinlik', 'gunluk-plan'] },
+    rehberlik: { ad: 'Rehberlik Raporları', ids: ['rehberlik-plan', 'rehberlik-rapor', 'risk-haritasi'] },
+    gorusme: { ad: 'Görüşme Formları', ids: ['veli-gorusme', 'ogrenci-gorusme', 'ev-ziyareti'] },
+    dilekce: { ad: 'Dilekçeler', kat: 'Dilekçeler' },
+    diger: { ad: 'Diğer Evraklar', ids: ['nobet-cizelgesi', 'gezi-izin', 'ev-ziyareti'] },
+    rehberlikArac: { ad: 'Rehberlik Araçları', ids: ['ogrenci-bilgi', 'risk-haritasi', 'ogrenci-gorusme', 'veli-gorusme'] }
+  };
+  var g = function (k) { return '#/grup/' + k; };
+
+  App.menu = [
+    { ad: 'Maarif Evrakları', ogeler: [
+      { ad: 'Aylık Maarif Raporları', git: f('aylik-rapor') },
+      { ad: 'Okul Temelli Planlama', git: f('okul-temelli') },
+      { ad: 'Sosyal Etkinlik', git: f('sosyal-etkinlik') }] },
+    { ad: 'Planlar', ogeler: [
+      { ad: 'Yıllık Plan', alt: '2026-2027 haftalarına göre otomatik', git: f('yillik-plan') },
+      { ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan') },
+      { ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
+      { ad: 'DYK Planı', git: f('dyk-plan') },
+      { ad: 'İYEP', git: f('iyep-plan') },
+      { ad: 'BEP Planları', git: g('bep') },
+      { ad: 'ZEP Planları', git: f('zep-plan') },
+      { ad: 'Egzersiz Planları', git: f('egzersiz-plan') }] },
+    { ad: 'Evraklar', ogeler: [
+      { ad: 'Zümre Tutanakları', git: f('zumre') },
+      { ad: 'Kulüp Evrakları', git: g('kulup') },
+      { ad: 'ŞÖK Tutanakları', git: f('sok') },
+      { ad: 'Veli Toplantı Tutanakları', git: g('veli') },
+      { ad: 'Aday Öğretmenlik Dosyası', git: g('aday') },
+      { ad: 'Rehberlik Raporları', git: g('rehberlik') },
+      { ad: 'Görüşme Formları', git: g('gorusme') },
+      { ad: 'Dilekçeler', git: g('dilekce') },
+      { ad: 'Diğer Evraklar', git: g('diger') }] },
+    { ad: 'Sınıf İşlemleri', ogeler: [
+      { ad: 'Sınıflar', alt: 'Sınıf ve öğrenci listeleri', git: '#/siniflar' },
+      { ad: 'Öğrenci Kontrol', alt: 'Ödev, defter, materyal kontrolü', git: '#/cizelge/kontrol' },
+      { ad: 'Deneme & Quiz & Sözlü Takip', git: '#/cizelge/puan' },
+      { ad: 'Yazılı Konuşma Dinleme Ortalaması', git: '#/cizelge/dil' },
+      { ad: 'Rastgele Öğrenci Seçici', git: '#/rastgele' },
+      { ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
+      { ad: 'Sınav Analizi', git: '#/sinav' },
+      { ad: 'Performans Proje', alt: 'Performans görevi ve proje puanları', git: '#/cizelge/performans' },
+      { ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
+      { ad: 'Optik Okuma' }] },
+    { ad: 'Takvim ve Diğer', ogeler: [
+      { ad: 'Ders Programım', git: '#/program' },
+      { ad: 'Ajandam', alt: 'Kendi notların ve hatırlatmaların', git: '#/takvim' },
+      { ad: 'Müfettiş Geliyor', alt: 'Evrak kontrol listesi', git: f('mufettis') },
+      { ad: 'Akademik Takvim', alt: 'MEB 2026-2027 çalışma takvimi', git: '#/takvim' },
+      { ad: 'Proje Asistanı', git: f('proje-asistani') },
+      { ad: 'Ek Ders Hesapla', git: '#/ekders' }] }
+  ];
+
+  E.grup = function (p) {
+    var gr = GRUPLAR[p[1]]; if (!gr) return App.git('#/');
+    App.ust(gr.ad, true);
+    var list = gr.kat ? Sablonlar.liste.filter(function (s) { return s.kat === gr.kat; }) : gr.ids.map(Sablonlar.bul).filter(Boolean);
+    $('#icerik').innerHTML = '<div class="liste">' + list.map(function (s) {
+      return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>';
+    }).join('') + '</div>';
+  };
+
+  // ---------------- Kazanım / öğretim programları ----------------
+  var DERSLER = {
+    1: ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Görsel Sanatlar', 'Müzik', 'Oyun ve Fiziki Etkinlikler', 'Serbest Etkinlikler'],
+    2: ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'İngilizce', 'Görsel Sanatlar', 'Müzik', 'Oyun ve Fiziki Etkinlikler'],
+    3: ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'İngilizce', 'Görsel Sanatlar', 'Müzik', 'Oyun ve Fiziki Etkinlikler'],
+    4: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İnsan Hakları, Yurttaşlık ve Demokrasi', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Trafik Güvenliği', 'Görsel Sanatlar', 'Müzik', 'Oyun ve Fiziki Etkinlikler'],
+    5: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Bilişim Teknolojileri ve Yazılım', 'Beden Eğitimi ve Spor', 'Görsel Sanatlar', 'Müzik'],
+    6: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Bilişim Teknolojileri ve Yazılım', 'Beden Eğitimi ve Spor', 'Görsel Sanatlar', 'Müzik'],
+    7: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Teknoloji ve Tasarım', 'Beden Eğitimi ve Spor', 'Görsel Sanatlar', 'Müzik'],
+    8: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'T.C. İnkılap Tarihi ve Atatürkçülük', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Teknoloji ve Tasarım', 'Beden Eğitimi ve Spor', 'Görsel Sanatlar', 'Müzik'],
+    9: ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Beden Eğitimi ve Spor', 'Görsel Sanatlar / Müzik', 'Sağlık Bilgisi ve Trafik Kültürü'],
+    10: ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'Felsefe', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Beden Eğitimi ve Spor', 'Görsel Sanatlar / Müzik'],
+    11: ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'Felsefe', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Beden Eğitimi ve Spor'],
+    12: ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'T.C. İnkılap Tarihi ve Atatürkçülük', 'Coğrafya', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Beden Eğitimi ve Spor']
+  };
+  E.kazanim = function (p) {
+    var sn = parseInt(p[1], 10) || 1;
+    App.ust(sn + '. sınıf dersleri', true);
+    var html = '<p class="acik">Öğrenme çıktıları ve çerçeve yıllık planlar Bakanlığın Türkiye Yüzyılı Maarif Modeli sitesinde yayımlanır. Derse dokunarak o ders için yıllık plan oluşturabilir, resmî programı açabilirsin.</p><div class="liste">';
+    (DERSLER[sn] || []).forEach(function (d) {
+      var on = encodeURIComponent(JSON.stringify({ ders: d, sinif: sn + '. sınıf' }));
+      html += '<div class="satir"><span class="ad">' + App.esc(d) + '</span><a class="kucuk" href="#/form/yillik-plan/yeni/' + on + '">Yıllık plan</a></div>';
+    });
+    html += '</div><div class="yanyana"><a class="dugme ikincil" href="https://tymm.meb.gov.tr/ogretim-programlari">Öğretim programları (MEB)</a><a class="dugme ikincil" href="https://tymm.meb.gov.tr/taslak-cerceve-planlari">Çerçeve planlar (MEB)</a></div>' +
+      '<p class="ipucu">Not: Ders listesi haftalık ders çizelgesindeki zorunlu derslerdir; seçmeli dersleri yıllık plan ekranında ders adını yazarak ekleyebilirsin.</p>';
+    $('#icerik').innerHTML = html;
+  };
+
+  // ---------------- Okul haftaları (2026-2027) ----------------
+  var TATIL = [
+    { b: '2026-11-16', ad: '1. DÖNEM ARA TATİLİ' }, { b: '2027-01-25', ad: 'YARIYIL TATİLİ' }, { b: '2027-02-01', ad: 'YARIYIL TATİLİ' },
+    { b: '2027-03-08', ad: '2. DÖNEM ARA TATİLİ' }
+  ];
+  var OZEL_GUN = [
+    { d: '2026-10-29', ad: '29 Ekim Cumhuriyet Bayramı' }, { d: '2026-11-10', ad: '10 Kasım Atatürk’ü Anma' },
+    { d: '2027-01-01', ad: '1 Ocak Yılbaşı tatili' }, { d: '2027-01-22', ad: '1. dönem sonu' }, { d: '2027-03-12', ad: '12 Mart İstiklal Marşı’nın Kabulü' },
+    { d: '2027-03-18', ad: '18 Mart Çanakkale Zaferi' }, { d: '2027-04-23', ad: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı' },
+    { d: '2027-05-01', ad: '1 Mayıs' }, { d: '2027-05-16', ad: 'Kurban Bayramı (tahmini 16-19 Mayıs)' }, { d: '2027-05-19', ad: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı' }
+  ];
+  var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function okulHaftalari() {
+    var out = [], d = new Date('2026-09-14T00:00:00'), son = new Date('2027-06-25T00:00:00'), n = 0;
+    while (d <= son) {
+      var bas = iso(d), cuma = new Date(d.getTime() + 4 * 86400000), bit = iso(cuma);
+      var tatil = TATIL.filter(function (t) { return t.b === bas; })[0];
+      var notlar = OZEL_GUN.filter(function (o) { return o.d >= bas && o.d <= bit; }).map(function (o) { return o.ad; });
+      if (!tatil) n++;
+      out.push({ bas: bas, bit: bit, ay: AY[d.getMonth()], no: tatil ? null : n, tatil: tatil ? tatil.ad : null, not: notlar.join(', ') });
+      d = new Date(d.getTime() + 7 * 86400000);
+    }
+    return out;
+  }
+  App.okulHaftalari = okulHaftalari;
+  function kisaTarih(a) { return Y.tarih(a).slice(0, 5); }
+
+  // Yıllık plan şablonu: her tema içindeki her satır bir hafta
+  function planSatirlari(v) {
+    var haftalar = okulHaftalari().filter(function (h) { return !h.tatil; });
+    var siradaki = [];
+    (v.temalar || []).forEach(function (t) {
+      Y.satirlar(t.m).forEach(function (l) { siradaki.push({ tema: t.b, icerik: l }); });
+    });
+    var i = 0;
+    return okulHaftalari().map(function (h) {
+      if (h.tatil) return { h: h, tatil: true };
+      var x = siradaki[i++] || null;
+      return { h: h, tema: x ? x.tema : '', icerik: x ? x.icerik : '' };
+    });
+  }
+  App.planSatirlari = planSatirlari;
+
+  Sablonlar.ekle({
+    id: 'yillik-plan', kat: 'Planlar', ad: 'Yıllık Plan',
+    acik: 'Temaları ve her haftanın öğrenme çıktısını/konusunu yaz (her satır bir hafta). Uygulama 2026-2027 okul haftalarına, tatillere ve belirli günlere göre tabloyu kendisi oluşturur. İçeriği Bakanlığın çerçeve planından alabilirsin.',
+    alanlar: [
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { return p.brans || ''; } },
+      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'yazi', v: '' },
+      { k: 'saat', l: 'Haftalık ders saati', tip: 'sayi', v: '4' },
+      { k: 'temalar', l: 'Temalar / üniteler (başlık: tema adı; açıklama: her satıra bir haftanın öğrenme çıktısı veya konusu)', tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
+        { b: '1. Tema', m: '1. hafta öğrenme çıktısı\n2. hafta öğrenme çıktısı' }, { b: 'Okul temelli planlama', m: 'Okul temelli planlama çalışmaları' }] },
+      { k: 'beceriler', l: 'Yıl boyunca öne çıkan beceriler, eğilimler ve değerler (isteğe bağlı)', tip: 'metin', v: '' },
+      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.satirlar(p.zumre).join('\n') || ((p.ogretmen || 'Ad Soyad') + ' - ' + (p.brans || '') + ' Öğretmeni'); } },
+      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: '2026-09-14' }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Öğrenme Çıktıları / Konular', 'Belirli Gün ve Haftalar / Açıklama']];
+      var sayilan = 0, toplam = 0;
+      planSatirlari(v).forEach(function (r) {
+        var hafta = (r.h.no ? r.h.no + '. hafta\n' : '') + kisaTarih(r.h.bas) + '-' + kisaTarih(r.h.bit);
+        if (r.tatil) rows.push([r.h.ay, hafta, '', r.h.tatil, '', '']);
+        else { rows.push([r.h.ay, hafta, Y.bos(v.saat, ''), r.tema, r.icerik, r.h.not]); toplam++; if (r.icerik) sayilan++; }
+      });
+      var bl = [
+        { t: 'baslik', m: Y.ustBaslik(p, Y.bos(v.ders, '') + ' dersi ' + Y.bos(v.sinif, '') + ' ünitelendirilmiş yıllık planı') },
+        { t: 'tablo', bas: true, g: [9, 13, 6, 18, 34, 20], s: rows, sz: 18 }
+      ];
+      if (v.beceriler) bl.push({ t: 'p', m: 'Beceriler, eğilimler ve değerler: ' + v.beceriler });
+      bl.push({ t: 'p', m: 'Toplam ' + toplam + ' eğitim-öğretim haftası. Bu plan Türkiye Yüzyılı Maarif Modeli öğretim programı ve Bakanlık çerçeve yıllık planı esas alınarak hazırlanmıştır.' });
+      bl.push({ t: 'imza', k: Y.kisiler(v.zumre), kolon: 3 }, Y.onay(p, v.tarih));
+      return bl;
+    }
+  });
+
+  // ---------------- Defter doldur ----------------
+  E.defter = function (p) {
+    App.ust('Defter Doldur', true);
+    var planlar = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan'; });
+    if (!planlar.length) {
+      $('#icerik').innerHTML = '<p class="bos">Önce bir yıllık plan oluşturup kaydet. Defter Doldur, yıllık planındaki o haftanın satırını e-Okul ders defterine yapıştırmaya hazır hâle getirir.</p><a class="dugme birincil genis" href="' + f('yillik-plan') + '">Yıllık plan oluştur</a>';
+      return;
+    }
+    var seciliId = p[1] || planlar[0].id;
+    var plan = planlar.filter(function (b) { return b.id === seciliId; })[0] || planlar[0];
+    var satir = planSatirlari(plan.degerler).filter(function (r) { return !r.tatil; });
+    var bug = Y.bugun(), idx = 0;
+    satir.forEach(function (r, i) { if (r.h.bas <= bug) idx = i; });
+    if (p[2] != null) idx = Math.max(0, Math.min(satir.length - 1, parseInt(p[2], 10) || 0));
+    var r = satir[idx];
+    var metin = r ? (r.tema ? r.tema + '\n' : '') + (r.icerik || '(Bu hafta için planda içerik yok)') : '';
+    $('#icerik').innerHTML = '<div class="alan"><label>Yıllık plan</label><select id="planSec">' + planlar.map(function (b) {
+      return '<option value="' + b.id + '"' + (b.id === plan.id ? ' selected' : '') + '>' + App.esc(b.ad + (b.degerler.sinif ? ' ' + b.degerler.sinif : '')) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="gezgin"><button class="kucuk" id="onceki">&#8592; Önceki</button><b>' + (r ? r.h.no + '. hafta · ' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) : '') + '</b><button class="kucuk" id="sonraki">Sonraki &#8594;</button></div>' +
+      '<div class="defter" id="defterMetin">' + App.esc(metin) + '</div>' +
+      (r && r.h.not ? '<p class="ipucu">Bu hafta: ' + App.esc(r.h.not) + '</p>' : '') +
+      '<button class="birincil genis" id="kopyala">Metni kopyala</button><p class="ipucu">Kopyaladıktan sonra e-Okul’da ders defterindeki kazanım/konu alanına yapıştır.</p>';
+    $('#planSec').onchange = function () { App.git('#/defter/' + this.value); };
+    $('#onceki').onclick = function () { App.git('#/defter/' + plan.id + '/' + (idx - 1)); };
+    $('#sonraki').onclick = function () { App.git('#/defter/' + plan.id + '/' + (idx + 1)); };
+    $('#kopyala').onclick = function () { kopyala(metin); };
+  };
+  function kopyala(t) {
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t).then(function () { App.bildir('Kopyalandı'); }); return; }
+    App.bildir(ok ? 'Kopyalandı' : 'Kopyalanamadı, metni basılı tutarak seç');
+  }
+
+  // ---------------- Sınıflar ----------------
+  function siniflar() { return App.oku('oe_siniflar', []); }
+  function sinifKaydet(l) { App.yaz('oe_siniflar', l); }
+  function ogrParse(metin) {
+    return Y.satirlar(metin).map(function (l) {
+      var m = /^(\d+)[\s.\-)]+(.+)$/.exec(l);
+      return m ? { no: m[1], ad: m[2].trim() } : { no: '', ad: l };
+    });
+  }
+  E.siniflar = function () {
+    App.ust('Sınıflar', true);
+    var l = siniflar();
+    $('#icerik').innerHTML = '<p class="acik">Sınıflarını ve öğrenci listelerini bir kez ekle; öğrenci kontrol, sözlü takip, sınav analizi ve rastgele seçici bu listeleri kullanır.</p>' +
+      (l.length ? '<div class="liste">' + l.map(function (s) {
+        return '<a class="satir" href="#/sinif/' + s.id + '">' + App.ikon('Sınıf İşlemleri') + '<span class="ad">' + App.esc(s.ad) + '<small>' + s.ogrenciler.length + ' öğrenci</small></span>' + App.CHEV + '</a>';
+      }).join('') + '</div>' : '<p class="bos">Henüz sınıf yok.</p>') +
+      '<div class="kart"><b>Yeni sınıf</b><input id="yeniSinif" placeholder="ör. 7/A"><button class="birincil genis" id="sinifEkle" style="margin-top:8px">Ekle</button></div>';
+    $('#sinifEkle').onclick = function () {
+      var ad = $('#yeniSinif').value.trim(); if (!ad) return;
+      var l2 = siniflar(), id = 's' + Date.now().toString(36);
+      l2.push({ id: id, ad: ad, ogrenciler: [] }); sinifKaydet(l2); App.git('#/sinif/' + id);
+    };
+  };
+  E.sinif = function (p) {
+    var l = siniflar(), s = l.filter(function (x) { return x.id === p[1]; })[0];
+    if (!s) return App.git('#/siniflar');
+    App.ust(s.ad, true);
+    $('#icerik').innerHTML = '<div class="alan"><label>Sınıf adı</label><input id="sAd" value="' + App.esc(s.ad) + '"></div>' +
+      '<div class="alan"><label>Öğrenciler (her satıra "No Ad Soyad", ör. "125 Ali Yılmaz"). e-Okul listesinden kopyalayıp yapıştırabilirsin.</label><textarea id="sOgr" rows="12">' +
+      App.esc(s.ogrenciler.map(function (o) { return (o.no ? o.no + ' ' : '') + o.ad; }).join('\n')) + '</textarea></div>' +
+      '<div class="yanyana"><button class="birincil" id="sKaydet">Kaydet</button><button class="ikincil tehlike" id="sSil">Sınıfı sil</button></div>' +
+      '<button class="ikincil genis" id="sListe">Sınıf listesini PDF/Word yap</button>';
+    var ta = $('#sOgr'); ta.style.minHeight = '240px';
+    $('#sKaydet').onclick = function () {
+      s.ad = $('#sAd').value.trim() || s.ad; s.ogrenciler = ogrParse($('#sOgr').value);
+      sinifKaydet(l); App.bildir(s.ogrenciler.length + ' öğrenci kaydedildi'); App.git('#/siniflar');
+    };
+    $('#sSil').onclick = function () {
+      if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Emin misin?'; return; }
+      sinifKaydet(l.filter(function (x) { return x.id !== s.id; })); App.git('#/siniflar');
+    };
+    $('#sListe').onclick = function () {
+      var rows = [['S.No', 'Okul No', 'Adı Soyadı', '', '', '']];
+      s.ogrenciler.forEach(function (o, i) { rows.push([String(i + 1), o.no, o.ad, '', '', '']); });
+      App.onizle(s.ad + ' sınıf listesi', [{ t: 'baslik', m: Y.ustBaslik(App.profil(), s.ad + ' sınıf listesi') }, { t: 'tablo', bas: true, g: [8, 12, 40, 13, 13, 14], s: rows }]);
+    };
+  };
+  function sinifSecici(secili) {
+    var l = siniflar();
+    if (!l.length) return '<p class="bos">Önce <a href="#/siniflar">Sınıflar</a> bölümünden bir sınıf ve öğrenci listesi ekle.</p>';
+    return '<div class="alan"><label>Sınıf</label><select id="sinifSec">' + l.map(function (s) {
+      return '<option value="' + s.id + '"' + (s.id === secili ? ' selected' : '') + '>' + App.esc(s.ad) + ' (' + s.ogrenciler.length + ')</option>'; }).join('') + '</select></div>';
+  }
+
+  // ---------------- Çizelgeler (kontrol, puan, dil, performans) ----------------
+  var TURLER = {
+    kontrol: { ad: 'Öğrenci Kontrol', tip: 'isaret', kolonlar: ['Ödev', 'Defter', 'Kitap'], acik: 'Her sütun bir kontrol (ödev, defter, materyal…). Hücreye dokununca ✓ / ✗ / – arasında değişir.' },
+    puan: { ad: 'Deneme & Quiz & Sözlü Takip', tip: 'puan', kolonlar: ['Sözlü 1', 'Quiz 1', 'Deneme 1'], acik: 'Sütun ekleyip her öğrencinin puanını gir; ortalama otomatik hesaplanır.' },
+    dil: { ad: 'Yazılı Konuşma Dinleme Ortalaması', tip: 'puan', kolonlar: ['Yazılı', 'Konuşma', 'Dinleme'], acik: 'Yabancı dil dersleri için yazılı, konuşma ve dinleme puanlarının ortalaması.' },
+    performans: { ad: 'Performans Proje', tip: 'puan', kolonlar: ['Performans 1', 'Performans 2', 'Proje'], acik: 'Performans görevi ve proje ödevi puanları. Ölçütleri Süreç Değerlendirme Ölçekleri’nden hazırlayabilirsin.' }
+  };
+  function cizelgeler() { return App.oku('oe_cizelge', {}); }
+  E.cizelge = function (p) {
+    var tur = TURLER[p[1]]; if (!tur) return App.git('#/');
+    App.ust(tur.ad, true);
+    var l = siniflar(), sid = p[2] || (l[0] && l[0].id), s = l.filter(function (x) { return x.id === sid; })[0];
+    var html = '<p class="acik">' + App.esc(tur.acik) + '</p>' + sinifSecici(sid);
+    if (!s) { $('#icerik').innerHTML = html; bagSinif(p[1]); return; }
+    var hepsi = cizelgeler(), key = p[1] + ':' + s.id;
+    var c = hepsi[key] || { kolonlar: tur.kolonlar.slice(), veri: {} };
+    html += '<div class="yatay"><table class="izgara"><tr><th>Öğrenci</th>' + c.kolonlar.map(function (k, i) {
+      return '<th><input data-kol="' + i + '" value="' + App.esc(k) + '" style="width:90px;font-weight:600;background:transparent"></th>'; }).join('') +
+      (tur.tip === 'puan' ? '<th>Ort.</th>' : '<th>✓</th>') + '</tr>';
+    s.ogrenciler.forEach(function (o, ri) {
+      var key2 = o.no || o.ad, satir = c.veri[key2] || [];
+      html += '<tr><td class="ad">' + App.esc((o.no ? o.no + ' ' : '') + o.ad) + '</td>' + c.kolonlar.map(function (k, ci) {
+        var d = satir[ci] == null ? '' : satir[ci];
+        return tur.tip === 'puan'
+          ? '<td><input type="number" inputmode="decimal" data-r="' + ri + '" data-c="' + ci + '" value="' + App.esc(d) + '"></td>'
+          : '<td><button class="isaret" data-r="' + ri + '" data-c="' + ci + '" style="border:0;background:none;width:64px;padding:8px 0;font-size:18px">' + (d || '–') + '</button></td>';
+      }).join('') + '<td class="oz" data-oz="' + ri + '"></td></tr>';
+    });
+    html += '</table></div><div class="yanyana"><button class="ikincil" id="kolEkle">+ Sütun</button><button class="ikincil" id="kolSil">− Son sütun</button></div>' +
+      '<button class="birincil genis" id="cRapor">PDF / Word çıktısı</button>';
+    $('#icerik').innerHTML = html;
+    bagSinif(p[1]);
+    function kaydet() { hepsi[key] = c; App.yaz('oe_cizelge', hepsi); ozet(); }
+    function ozet() {
+      s.ogrenciler.forEach(function (o, ri) {
+        var satir = c.veri[o.no || o.ad] || [], hucre = $('[data-oz="' + ri + '"]');
+        if (tur.tip === 'puan') {
+          var say = satir.slice(0, c.kolonlar.length).filter(function (x) { return x !== '' && x != null && !isNaN(parseFloat(x)); });
+          hucre.textContent = say.length ? (say.reduce(function (a, b) { return a + parseFloat(b); }, 0) / say.length).toFixed(1) : '';
+        } else {
+          hucre.textContent = satir.slice(0, c.kolonlar.length).filter(function (x) { return x === '✓'; }).length + '/' + c.kolonlar.length;
+        }
+      });
+    }
+    ozet();
+    $$('[data-kol]').forEach(function (el) { el.oninput = function () { c.kolonlar[+el.getAttribute('data-kol')] = el.value; kaydet(); }; });
+    $$('input[data-r]').forEach(function (el) {
+      el.oninput = function () {
+        var o = s.ogrenciler[+el.getAttribute('data-r')], k = o.no || o.ad;
+        (c.veri[k] = c.veri[k] || [])[+el.getAttribute('data-c')] = el.value; kaydet();
+      };
+    });
+    $$('button.isaret').forEach(function (el) {
+      el.onclick = function () {
+        var o = s.ogrenciler[+el.getAttribute('data-r')], k = o.no || o.ad, ci = +el.getAttribute('data-c');
+        var cur = (c.veri[k] || [])[ci] || '', nxt = cur === '' ? '✓' : cur === '✓' ? '✗' : '';
+        (c.veri[k] = c.veri[k] || [])[ci] = nxt; el.textContent = nxt || '–'; kaydet();
+      };
+    });
+    $('#kolEkle').onclick = function () { c.kolonlar.push((tur.tip === 'puan' ? 'Not ' : 'Kontrol ') + (c.kolonlar.length + 1)); kaydet(); E.cizelge(p.slice(0, 2).concat([s.id])); };
+    $('#kolSil').onclick = function () { if (c.kolonlar.length > 1) { c.kolonlar.pop(); kaydet(); E.cizelge(p.slice(0, 2).concat([s.id])); } };
+    $('#cRapor').onclick = function () {
+      var rows = [['No', 'Adı Soyadı'].concat(c.kolonlar).concat([tur.tip === 'puan' ? 'Ortalama' : 'Toplam'])];
+      s.ogrenciler.forEach(function (o, ri) {
+        var satir = c.veri[o.no || o.ad] || [];
+        rows.push([o.no, o.ad].concat(c.kolonlar.map(function (k, ci) { return satir[ci] || ''; })).concat([$('[data-oz="' + ri + '"]').textContent]));
+      });
+      App.onizle(tur.ad + ' ' + s.ad, [{ t: 'baslik', m: Y.ustBaslik(App.profil(), s.ad + ' ' + tur.ad) }, { t: 'tablo', bas: true, s: rows, sz: 18 },
+        { t: 'imza', k: [{ ad: App.profil().ogretmen || '', unvan: (App.profil().brans || '') + ' Öğretmeni' }], kolon: 1 }]);
+    };
+  };
+  function bagSinif(tur, rota) {
+    var el = $('#sinifSec'); if (el) el.onchange = function () { App.git((rota || '#/cizelge/' + tur) + '/' + this.value); };
+  }
+
+  // ---------------- Rastgele seçici ----------------
+  E.rastgele = function (p) {
+    App.ust('Rastgele Öğrenci Seçici', true);
+    var l = siniflar(), sid = p[1] || (l[0] && l[0].id), s = l.filter(function (x) { return x.id === sid; })[0];
+    $('#icerik').innerHTML = sinifSecici(sid) + (s ? '<div class="secici"><div class="isim" id="isim">?</div><div class="no" id="kalan"></div>' +
+      '<button class="birincil buyuk-btn" id="sec">Öğrenci seç</button><p><label class="anahtar" style="display:inline-flex"><input type="checkbox" id="tekrar" checked> Seçilen tekrar gelmesin</label></p></div>' : '');
+    bagSinif(null, '#/rastgele');
+    if (!s) return;
+    var havuz = s.ogrenciler.slice();
+    var kalanYaz = function () { $('#kalan').textContent = 'Kalan: ' + havuz.length + ' / ' + s.ogrenciler.length; };
+    kalanYaz();
+    $('#sec').onclick = function () {
+      if (!s.ogrenciler.length) return App.bildir('Sınıfta öğrenci yok');
+      if (!havuz.length) { havuz = s.ogrenciler.slice(); App.bildir('Liste yeniden başladı'); }
+      var i = Math.floor(Math.random() * havuz.length), o = havuz[i];
+      if ($('#tekrar').checked) havuz.splice(i, 1);
+      $('#isim').textContent = o.ad; kalanYaz();
+    };
+  };
+
+  // ---------------- Sınav analizi ----------------
+  E.sinav = function (p) {
+    App.ust('Sınav Analizi', true);
+    var l = siniflar(), sid = p[1] || (l[0] && l[0].id), s = l.filter(function (x) { return x.id === sid; })[0];
+    var html = '<p class="acik">Soruların puanını ve öğrenme çıktısını gir, sonra her öğrencinin sorudan aldığı puanı yaz. Soru bazında başarı yüzdesi ve %50 altında kalan çıktılar raporlanır.</p>' + sinifSecici(sid);
+    if (!s) { $('#icerik').innerHTML = html; bagSinif(null, '#/sinav'); return; }
+    var hepsi = App.oku('oe_sinav', {}), key = s.id;
+    var a = hepsi[key] || { ad: '1. Dönem 1. Ortak Sınav', ders: App.profil().brans || '', sorular: [{ puan: 10, cikti: '' }, { puan: 10, cikti: '' }, { puan: 10, cikti: '' }, { puan: 10, cikti: '' }, { puan: 10, cikti: '' }], veri: {} };
+    html += '<div class="alan"><label>Sınavın adı</label><input id="snAd" value="' + App.esc(a.ad) + '"></div>' +
+      '<div class="yatay"><table class="izgara"><tr><th>Soru</th>' + a.sorular.map(function (q, i) { return '<th>' + (i + 1) + '</th>'; }).join('') + '<th>Top.</th></tr>' +
+      '<tr><td class="ad">Puanı</td>' + a.sorular.map(function (q, i) { return '<td><input type="number" data-qp="' + i + '" value="' + q.puan + '"></td>'; }).join('') + '<td class="oz" id="maks"></td></tr>' +
+      '<tr><td class="ad">Çıktı</td>' + a.sorular.map(function (q, i) { return '<td><input data-qc="' + i + '" value="' + App.esc(q.cikti) + '" placeholder="kod"></td>'; }).join('') + '<td></td></tr>';
+    s.ogrenciler.forEach(function (o, ri) {
+      var v = a.veri[o.no || o.ad] || [];
+      html += '<tr><td class="ad">' + App.esc((o.no ? o.no + ' ' : '') + o.ad) + '</td>' + a.sorular.map(function (q, ci) {
+        return '<td><input type="number" inputmode="decimal" data-r="' + ri + '" data-c="' + ci + '" value="' + App.esc(v[ci] == null ? '' : v[ci]) + '"></td>'; }).join('') +
+        '<td class="oz" data-top="' + ri + '"></td></tr>';
+    });
+    html += '<tr><td class="ad"><b>Başarı %</b></td>' + a.sorular.map(function (q, i) { return '<td class="oz" data-yuz="' + i + '"></td>'; }).join('') + '<td class="oz" id="ortYuz"></td></tr></table></div>' +
+      '<div class="yanyana"><button class="ikincil" id="qEkle">+ Soru</button><button class="ikincil" id="qSil">− Son soru</button></div>' +
+      '<button class="birincil genis" id="snRapor">Analiz raporu (PDF / Word)</button>';
+    $('#icerik').innerHTML = html;
+    bagSinif(null, '#/sinav');
+    function kaydet() { hepsi[key] = a; App.yaz('oe_sinav', hepsi); hesapla(); }
+    function hesapla() {
+      var maks = a.sorular.reduce(function (t, q) { return t + (parseFloat(q.puan) || 0); }, 0);
+      $('#maks').textContent = maks;
+      var girilen = 0, topYuz = 0;
+      s.ogrenciler.forEach(function (o, ri) {
+        var v = a.veri[o.no || o.ad] || [], t = 0, var_ = false;
+        a.sorular.forEach(function (q, ci) { if (v[ci] !== '' && v[ci] != null) { t += parseFloat(v[ci]) || 0; var_ = true; } });
+        $('[data-top="' + ri + '"]').textContent = var_ ? t : '';
+        if (var_) { girilen++; topYuz += maks ? t / maks * 100 : 0; }
+      });
+      a.sorular.forEach(function (q, ci) {
+        var t = 0, n = 0;
+        s.ogrenciler.forEach(function (o) { var v = (a.veri[o.no || o.ad] || [])[ci]; if (v !== '' && v != null) { t += parseFloat(v) || 0; n++; } });
+        var y = n && q.puan ? Math.round(t / (n * q.puan) * 100) : null;
+        q.yuzde = y; $('[data-yuz="' + ci + '"]').textContent = y == null ? '' : y;
+      });
+      a.ortalama = girilen ? (topYuz / girilen) : null;
+      $('#ortYuz').textContent = a.ortalama == null ? '' : a.ortalama.toFixed(1);
+    }
+    hesapla();
+    $('#snAd').oninput = function () { a.ad = this.value; kaydet(); };
+    $$('[data-qp]').forEach(function (el) { el.oninput = function () { a.sorular[+el.getAttribute('data-qp')].puan = parseFloat(el.value) || 0; kaydet(); }; });
+    $$('[data-qc]').forEach(function (el) { el.oninput = function () { a.sorular[+el.getAttribute('data-qc')].cikti = el.value; kaydet(); }; });
+    $$('input[data-r]').forEach(function (el) {
+      el.oninput = function () { var o = s.ogrenciler[+el.getAttribute('data-r')], k = o.no || o.ad; (a.veri[k] = a.veri[k] || [])[+el.getAttribute('data-c')] = el.value; kaydet(); };
+    });
+    $('#qEkle').onclick = function () { a.sorular.push({ puan: 10, cikti: '' }); kaydet(); E.sinav([null, s.id]); };
+    $('#qSil').onclick = function () { if (a.sorular.length > 1) { a.sorular.pop(); kaydet(); E.sinav([null, s.id]); } };
+    $('#snRapor').onclick = function () {
+      var P = App.profil();
+      var qrows = [['Soru', 'Puan', 'Öğrenme Çıktısı', 'Başarı %', 'Durum']];
+      a.sorular.forEach(function (q, i) { qrows.push([String(i + 1), String(q.puan), q.cikti || '', q.yuzde == null ? '' : String(q.yuzde), q.yuzde == null ? '' : q.yuzde < 50 ? 'Tekrar edilmeli' : 'Ulaşıldı']); });
+      var orows = [['No', 'Adı Soyadı', 'Puan']];
+      s.ogrenciler.forEach(function (o, ri) { orows.push([o.no, o.ad, $('[data-top="' + ri + '"]').textContent]); });
+      var dusuk = a.sorular.map(function (q, i) { return q.yuzde != null && q.yuzde < 50 ? (i + 1) + '. soru' + (q.cikti ? ' (' + q.cikti + ')' : '') : null; }).filter(Boolean);
+      App.onizle('Sınav analizi ' + s.ad, [
+        { t: 'baslik', m: Y.ustBaslik(P, s.ad + ' ' + (P.brans || '') + ' dersi ' + a.ad + ' analizi') },
+        { t: 'tablo', bas: true, g: [10, 10, 44, 14, 22], s: qrows },
+        { t: 'p', m: 'Sınıf başarı ortalaması: %' + (a.ortalama == null ? '-' : a.ortalama.toFixed(1)) + '. ' +
+          (dusuk.length ? 'Başarı oranı %50’nin altında kalan sorular: ' + dusuk.join(', ') + '. Bu öğrenme çıktılarına yönelik telafi ve tekrar çalışmaları yapılacaktır.' : 'Tüm sorularda başarı oranı %50 ve üzerindedir.') },
+        { t: 'tablo', bas: true, g: [15, 60, 25], s: orows },
+        { t: 'imza', k: [{ ad: P.ogretmen || '', unvan: (P.brans || '') + ' Öğretmeni' }], kolon: 1 }
+      ]);
+    };
+  };
+
+  // ---------------- Ders programı ----------------
+  var GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  E.program = function () {
+    App.ust('Ders Programım', true);
+    var d = App.oku('oe_program', { saat: 8, hucre: {}, saatler: ['08:30', '09:20', '10:10', '11:00', '11:50', '13:00', '13:50', '14:40', '15:30', '16:20'] });
+    var bugunIdx = (new Date().getDay() + 6) % 7;
+    var html = '<p class="acik">Her hücreye o saatte girdiğin sınıfı yaz (ör. 7/A).</p><div class="yatay"><table class="izgara"><tr><th>Saat</th>' +
+      GUNLER.map(function (g, i) { return '<th' + (i === bugunIdx ? ' style="background:#CFE0F5"' : '') + '>' + g.slice(0, 3) + '</th>'; }).join('') + '</tr>';
+    for (var s = 0; s < d.saat; s++) {
+      html += '<tr><td class="ad"><input data-saat="' + s + '" value="' + App.esc(d.saatler[s] || '') + '" style="width:60px;font-weight:600"></td>' + GUNLER.map(function (g, gi) {
+        return '<td><input data-h="' + gi + '-' + s + '" value="' + App.esc(d.hucre[gi + '-' + s] || '') + '"></td>'; }).join('') + '</tr>';
+    }
+    html += '</table></div><div class="yanyana"><button class="ikincil" id="sEkle">+ Ders saati</button><button class="ikincil" id="sAz">− Ders saati</button></div>' +
+      '<button class="birincil genis" id="pRapor">PDF / Word çıktısı</button>';
+    $('#icerik').innerHTML = html;
+    var kaydet = function () { App.yaz('oe_program', d); };
+    $$('[data-h]').forEach(function (el) { el.oninput = function () { d.hucre[el.getAttribute('data-h')] = el.value; kaydet(); }; });
+    $$('[data-saat]').forEach(function (el) { el.oninput = function () { d.saatler[+el.getAttribute('data-saat')] = el.value; kaydet(); }; });
+    $('#sEkle').onclick = function () { if (d.saat < 12) { d.saat++; kaydet(); E.program(); } };
+    $('#sAz').onclick = function () { if (d.saat > 1) { d.saat--; kaydet(); E.program(); } };
+    $('#pRapor').onclick = function () {
+      var rows = [['Saat'].concat(GUNLER)];
+      for (var s2 = 0; s2 < d.saat; s2++) rows.push([(s2 + 1) + '. ders\n' + (d.saatler[s2] || '')].concat(GUNLER.map(function (g, gi) { return d.hucre[gi + '-' + s2] || ''; })));
+      var P = App.profil();
+      App.onizle('Ders programı', [{ t: 'baslik', m: Y.ustBaslik(P, (P.ogretmen || '') + ' haftalık ders programı') }, { t: 'tablo', bas: true, ortala: true, s: rows }]);
+    };
+  };
+
+  // ---------------- Ek ders hesaplama ----------------
+  E.ekders = function () {
+    App.ust('Ek Ders Hesapla', true);
+    var d = App.oku('oe_ekders', { haftalik: '', hafta: '4', dyk: '', ucret: '', dykUcret: '', vergi: '15' });
+    $('#icerik').innerHTML = '<p class="acik">Ek ders ücretleri her yıl Ocak ve Temmuz’da memur maaş katsayısına göre değişir. Güncel brüt saat ücretini maaş bordrondan veya MEB duyurusundan gir.</p>' +
+      [['haftalik', 'Haftalık ek ders saati (maaş karşılığı dışındaki)'], ['hafta', 'Ayda kaç hafta'], ['dyk', 'Aylık DYK / kurs ders saati'],
+       ['ucret', 'Gündüz ek ders brüt saat ücreti (TL)'], ['dykUcret', 'DYK brüt saat ücreti (TL, genelde gündüzün 2 katı)'], ['vergi', 'Gelir vergisi dilimi (%)']].map(function (a) {
+        return '<div class="alan"><label>' + a[1] + '</label><input type="number" inputmode="decimal" id="e_' + a[0] + '" value="' + App.esc(d[a[0]]) + '"></div>';
+      }).join('') + '<div class="sonuc-kutu"><div>Brüt toplam</div><div class="deger" id="brut">-</div><div style="margin-top:8px">Tahmini net (gelir vergisi ve %0,759 damga vergisi düşülerek)</div><div class="deger" id="net">-</div></div>' +
+      '<p class="ipucu">Hesap yaklaşıktır; vergi istisnası, emekli keseneği gibi kalemler bordroda farklılık gösterebilir.</p>';
+    var hesapla = function () {
+      ['haftalik', 'hafta', 'dyk', 'ucret', 'dykUcret', 'vergi'].forEach(function (k) { d[k] = $('#e_' + k).value; });
+      App.yaz('oe_ekders', d);
+      var n = function (x) { return parseFloat(String(x).replace(',', '.')) || 0; };
+      var brut = n(d.haftalik) * n(d.hafta) * n(d.ucret) + n(d.dyk) * n(d.dykUcret);
+      var net = brut * (1 - n(d.vergi) / 100 - 0.00759);
+      var tl = function (x) { return x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL'; };
+      $('#brut').textContent = brut ? tl(brut) : '-'; $('#net').textContent = brut ? tl(net) : '-';
+    };
+    $$('#icerik input').forEach(function (el) { el.oninput = hesapla; });
+    hesapla();
+  };
+})();
