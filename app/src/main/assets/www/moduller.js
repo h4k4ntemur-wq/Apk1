@@ -158,7 +158,11 @@
     document.head.appendChild(s);
   }
   App.planAnahtar = planAnahtar; App.planYukle = planYukle;
-  function mebDersleri() { return Object.keys(window.MEB_PLAN_LISTE || {}).sort(function (a, b) { return a.localeCompare(b, 'tr'); }); }
+  function mebDersleri() {
+    var meb = Object.keys(window.MEB_PLAN_LISTE || {}).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+    var benim = (App.profil().dersler || []).slice();
+    return benim.concat(meb.filter(function (d) { return benim.indexOf(d) < 0; }));
+  }
 
   function ciktiKisa(t) {
     // e-Okul için: yalnızca kodlu öğrenme çıktısı satırlarını al (a), b) süreç bileşenlerini atla)

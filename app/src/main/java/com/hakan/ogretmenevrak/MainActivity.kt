@@ -225,6 +225,20 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun setDarkBars(dark: Boolean) {
+            runOnUiThread {
+                val w = window
+                w.statusBarColor = if (dark) 0xFF15121F.toInt() else 0xFF4A30C4.toInt()
+                w.navigationBarColor = if (dark) 0xFF15121F.toInt() else 0xFFFAF7F2.toInt()
+                if (Build.VERSION.SDK_INT >= 26) {
+                    @Suppress("DEPRECATION")
+                    w.decorView.systemUiVisibility =
+                        if (dark) 0 else android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun toast(msg: String) {
             this@MainActivity.toast(msg)
         }

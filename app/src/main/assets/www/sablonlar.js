@@ -33,7 +33,7 @@
     if (satirlar(p.zumre).length) return satirlar(p.zumre).join('\n');
     return bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, 'Branş') + ' Öğretmeni';
   }
-  function kademeLise(p) { return /lise|meslek/i.test(p.kademe || ''); }
+  function kademeLise(p) { return /lise|meslek|imam/i.test(p.kademe || ''); }
   function kademeKucuk(p) { return /okul öncesi|ilkokul/i.test(p.kademe || ''); }
 
   function ustBaslik(p, yazi) {
