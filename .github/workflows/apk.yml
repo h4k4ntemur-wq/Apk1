@@ -1,0 +1,48 @@
+name: APK derle
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: APK oluştur
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: APK adını düzenle
+        run: |
+          mkdir -p cikti
+          cp app/build/outputs/apk/release/app-release.apk "cikti/OgretmenEvrak-1.0.${GITHUB_RUN_NUMBER}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OgretmenEvrak-apk
+          path: cikti/*.apk
+
+      - name: İndirme sayfasına (Releases) yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Öğretmen Evrak 1.0.${{ github.run_number }}
+          body: |
+            Telefonuna indirmek için aşağıdaki .apk dosyasına dokun.
+            Dal: ${{ github.ref_name }}
+          files: cikti/*.apk
+          make_latest: true

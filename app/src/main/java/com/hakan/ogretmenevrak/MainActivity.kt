@@ -1,0 +1,232 @@
+package com.hakan.ogretmenevrak
+
+import android.Manifest
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.provider.MediaStore
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import androidx.webkit.WebViewAssetLoader
+import java.io.File
+
+class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    companion object {
+        private const val FILE_REQUEST = 41
+        private const val START_URL = "https://appassets.androidplatform.net/assets/www/index.html"
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        webView = WebView(this)
+        setContentView(webView)
+
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.allowFileAccess = false
+        webView.settings.textZoom = 100
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.host == "appassets.androidplatform.net") return false
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, url))
+                } catch (e: Exception) {
+                    toast("Bağlantı açılamadı")
+                }
+                return true
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                return try {
+                    startActivityForResult(params.createIntent(), FILE_REQUEST)
+                    true
+                } catch (e: Exception) {
+                    fileCallback = null
+                    toast("Dosya seçici açılamadı")
+                    false
+                }
+            }
+        }
+
+        webView.addJavascriptInterface(Bridge(), "Android")
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState)
+        } else {
+            webView.loadUrl(START_URL)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        webView.saveState(outState)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FILE_REQUEST) {
+            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            fileCallback = null
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        webView.evaluateJavascript("(window.onAndroidBack && window.onAndroidBack()) ? '1' : '0'") { result ->
+            if (result == null || !result.contains("1")) {
+                finish()
+            }
+        }
+    }
+
+    private fun toast(msg: String) {
+        runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
+    }
+
+    private fun writeCacheFile(name: String, base64: String): File {
+        val dir = File(cacheDir, "evrak")
+        dir.mkdirs()
+        val file = File(dir, safeName(name))
+        file.writeBytes(Base64.decode(base64, Base64.DEFAULT))
+        return file
+    }
+
+    private fun safeName(name: String): String =
+        name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(120)
+
+    inner class Bridge {
+
+        @JavascriptInterface
+        fun isAndroid(): Boolean = true
+
+        @JavascriptInterface
+        fun shareFile(name: String, base64: String, mime: String) {
+            try {
+                val file = writeCacheFile(name, base64)
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = mime
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                runOnUiThread { startActivity(Intent.createChooser(intent, "Paylaş")) }
+            } catch (e: Exception) {
+                toast("Paylaşılamadı: ${e.message}")
+            }
+        }
+
+        @JavascriptInterface
+        fun openFile(name: String, base64: String, mime: String) {
+            try {
+                val file = writeCacheFile(name, base64)
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, mime)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                runOnUiThread {
+                    try {
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        toast("Bu dosyayı açacak uygulama yok (ör. Word, WPS, Google Dokümanlar)")
+                    }
+                }
+            } catch (e: Exception) {
+                toast("Açılamadı: ${e.message}")
+            }
+        }
+
+        @JavascriptInterface
+        fun saveFile(name: String, base64: String, mime: String) {
+            if (Build.VERSION.SDK_INT < 29) {
+                shareFile(name, base64, mime)
+                return
+            }
+            try {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, safeName(name))
+                    put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Ogretmen Evrak")
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("Kayıt yeri bulunamadı")
+                contentResolver.openOutputStream(uri)?.use { it.write(Base64.decode(base64, Base64.DEFAULT)) }
+                toast("İndirilenler/Ogretmen Evrak klasörüne kaydedildi")
+            } catch (e: Exception) {
+                toast("Kaydedilemedi: ${e.message}")
+            }
+        }
+
+        @JavascriptInterface
+        fun printPdf(jobName: String) {
+            runOnUiThread {
+                val pm = getSystemService(PRINT_SERVICE) as PrintManager
+                val adapter = webView.createPrintDocumentAdapter(jobName)
+                val attrs = PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .build()
+                pm.print(jobName, adapter, attrs)
+            }
+        }
+
+        @JavascriptInterface
+        fun setReminders(json: String) {
+            Reminders.save(this@MainActivity, json)
+            Reminders.scheduleAll(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun requestNotifications() {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                runOnUiThread { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7) }
+            }
+        }
+
+        @JavascriptInterface
+        fun toast(msg: String) {
+            this@MainActivity.toast(msg)
+        }
+    }
+}

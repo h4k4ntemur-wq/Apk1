@@ -1,0 +1,25 @@
+/* 2026-2027 evrak takvimi. resmi:true olanlar MEB çalışma takviminden, diğerleri önerilen tarihlerdir. */
+window.Takvim = [
+  { d: '2026-09-01', ad: 'Mesleki çalışma başlıyor: sene başı zümre toplantısı', evrak: 'zumre', on: { donem: 'Sene başı' }, resmi: true },
+  { d: '2026-09-07', ad: 'Uyum haftası (okul öncesi ve 1. sınıflar)', resmi: true },
+  { d: '2026-09-14', ad: 'Okulların açılışı (1. dönem başlangıcı)', resmi: true },
+  { d: '2026-09-25', ad: 'Kulüp ilk toplantısı ve yönetim kurulu seçimi', evrak: 'kulup-toplanti' },
+  { d: '2026-10-02', ad: 'Sınıf rehberlik yıllık çalışma planı teslimi', evrak: 'rehberlik-plan' },
+  { d: '2026-10-09', ad: 'Kulüp yıllık çalışma planı teslimi', evrak: 'kulup-plan' },
+  { d: '2026-10-23', ad: '1. dönem veli toplantısı', evrak: 'veli-toplanti', on: { donem: '1. dönem' } },
+  { d: '2026-11-16', ad: '1. dönem ara tatili (16-20 Kasım)', resmi: true },
+  { d: '2026-11-27', ad: 'Sınıf risk haritası rehberlik servisine', evrak: null },
+  { d: '2027-01-15', ad: '1. dönem şube öğretmenler kurulu (ŞÖK)', evrak: 'sok', on: { donem: '1. dönem' } },
+  { d: '2027-01-22', ad: '1. dönem sonu, karneler', resmi: true },
+  { d: '2027-01-25', ad: 'Yarıyıl tatili (25 Ocak - 5 Şubat)', resmi: true },
+  { d: '2027-02-01', ad: 'Şubat mesleki çalışması: 2. dönem başı zümre toplantısı', evrak: 'zumre', on: { donem: '2. dönem başı' } },
+  { d: '2027-02-08', ad: '2. dönem başlangıcı', resmi: true },
+  { d: '2027-02-26', ad: '2. dönem veli toplantısı', evrak: 'veli-toplanti', on: { donem: '2. dönem' } },
+  { d: '2027-03-08', ad: '2. dönem ara tatili (8-12 Mart)', resmi: true },
+  { d: '2027-05-14', ad: 'Rehberlik ihtiyacı belirleme anketi (RİBA) ve 1. sınıflarda okuma bayramı', evrak: null },
+  { d: '2027-06-04', ad: '2. dönem şube öğretmenler kurulu (ŞÖK)', evrak: 'sok', on: { donem: '2. dönem' } },
+  { d: '2027-06-11', ad: 'Kulüp yıl sonu faaliyet raporu', evrak: 'kulup-rapor' },
+  { d: '2027-06-18', ad: 'Sınıf rehberlik yıl sonu faaliyet raporu', evrak: 'rehberlik-rapor' },
+  { d: '2027-06-25', ad: 'Ders yılı sonu', resmi: true },
+  { d: '2027-06-28', ad: 'Haziran mesleki çalışması: sene sonu zümre toplantısı', evrak: 'zumre', on: { donem: 'Sene sonu' } }
+];
