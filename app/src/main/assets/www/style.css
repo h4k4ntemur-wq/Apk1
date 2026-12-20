@@ -107,3 +107,51 @@ button, .dugme { font: inherit; border-radius: 10px; padding: 12px 16px; border:
 .defter { white-space: pre-wrap; background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.5; }
 .gezgin { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0; }
 .gezgin b { text-align: center; flex: 1; font-size: 14px; }
+
+/* ===== Yeni görünüm: kart tabanlı, yumuşak geçişler ===== */
+:root { --ana: #3B4CCA; --ana2: #5B6CF0; --acik: #EEF0FD; --zemin: #F3F4FA; }
+body { background: var(--zemin); }
+header#ust { background: linear-gradient(120deg, #3B4CCA, #6A4FD8); box-shadow: 0 4px 18px rgba(59,76,202,.25); transition: padding .25s ease; }
+body.ana header#ust { padding: 22px 18px 26px; border-radius: 0 0 22px 22px; }
+body.ana header#ust h1 { font-size: 23px; letter-spacing: .2px; }
+.giris { animation: giris .28s cubic-bezier(.2,.7,.2,1); }
+@keyframes giris { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+a, button, .kutu, .satir { transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease; }
+a:active, button:active, .kutu:active, .satir:active { transform: scale(.97); }
+.ara { border: 0; box-shadow: 0 2px 10px rgba(30,40,90,.07); border-radius: 16px; }
+.selam { background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(30,40,90,.06); color: var(--yazi); font-weight: 500; }
+.bolum { color: #59607A; margin-top: 22px; }
+.liste { border: 0; border-radius: 18px; box-shadow: 0 2px 12px rgba(30,40,90,.06); }
+.satir { border-top-color: #EEF0F5; }
+.sinif-serit { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.sinif-serit::-webkit-scrollbar { display: none; }
+.sinif-serit a { flex: none; width: 64px; height: 64px; scroll-snap-align: start; border-radius: 18px; background: #fff; box-shadow: 0 2px 10px rgba(30,40,90,.07); display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--ana); }
+.sinif-serit b { font-size: 21px; line-height: 1; }
+.sinif-serit small { font-size: 11px; color: var(--soluk); margin-top: 3px; }
+.kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kutu { background: #fff; border-radius: 18px; padding: 14px 12px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-decoration: none; color: var(--yazi); box-shadow: 0 2px 12px rgba(30,40,90,.06); position: relative; }
+.kutu .kad { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+.kutu .ik { width: 40px; height: 40px; border-radius: 12px; }
+.kutu.pasif { opacity: .55; }
+.kutu .rozet { position: absolute; top: 12px; right: 10px; }
+.renk0 .ik { background: #EAF0FF; fill: #3B4CCA; }
+.renk1 .ik { background: #E6F7F1; fill: #138A63; }
+.renk2 .ik { background: #FFF1E3; fill: #C76A12; }
+.renk3 .ik { background: #F3EAFE; fill: #7A3EC8; }
+.renk4 .ik { background: #E5F4FB; fill: #1679A8; }
+.kart { border: 0; box-shadow: 0 2px 12px rgba(30,40,90,.06); border-radius: 18px; }
+.kart.uyari { box-shadow: none; }
+input, select, textarea { border-color: #E1E4EE; border-radius: 12px; transition: box-shadow .15s ease; }
+input:focus, select:focus, textarea:focus { outline: 0; box-shadow: 0 0 0 3px rgba(91,108,240,.25); border-color: var(--ana2); }
+.madde { border: 0; box-shadow: 0 2px 10px rgba(30,40,90,.06); border-radius: 16px; }
+button, .dugme { border-radius: 14px; }
+.birincil { background: linear-gradient(120deg, #3B4CCA, #6A4FD8); border-color: transparent; box-shadow: 0 4px 12px rgba(59,76,202,.25); }
+.altbar { background: linear-gradient(rgba(243,244,250,0), var(--zemin) 35%); }
+nav#nav { border-top: 0; box-shadow: 0 -4px 18px rgba(30,40,90,.08); }
+nav#nav a svg { transition: transform .2s ease; }
+nav#nav a.aktif svg { transform: translateY(-2px) scale(1.08); }
+nav#nav a.aktif { color: var(--ana); }
+.sayfa-kap { overflow: hidden; margin: 12px 0; }
+.sayfa-kap .sayfa { width: 794px; margin: 0; padding: 48px 56px; font-size: 14.5px; border-radius: 4px; }
+.yatay { border: 0; box-shadow: 0 2px 12px rgba(30,40,90,.06); border-radius: 16px; }
+@media print { .sayfa-kap .sayfa { width: auto; zoom: 1 !important; padding: 0; } .sayfa-kap { margin: 0; } }

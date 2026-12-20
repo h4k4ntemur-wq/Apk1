@@ -56,6 +56,8 @@
     var parca = h.split('/').filter(Boolean).map(decodeURIComponent);
     var ekran = parca[0] || '';
     window.scrollTo(0, 0);
+    var ic = document.getElementById('icerik');
+    ic.classList.remove('giris'); void ic.offsetWidth; ic.classList.add('giris');
     document.body.classList.toggle('onizleme-modu', ekran === 'onizle');
     navIsaretle(ekran);
     if (ekran === 'form') return formEkrani(parca[1], parca[2], parca[3]);
@@ -76,6 +78,7 @@
   }
 
   function ust(baslik, geri) {
+    document.body.classList.toggle('ana', !geri);
     $('#ust').innerHTML = (geri ? '<button class="geri" id="geriBtn" aria-label="Geri">&#8592;</button>' : '') +
       '<h1>' + esc(baslik) + '</h1>';
     if (geri) $('#geriBtn').onclick = function () { history.back(); };
@@ -122,16 +125,15 @@
       html += '</div>';
     }
 
-    html += '<div class="bolum">KAZANIMLAR VE ÖĞRETİM PROGRAMLARI</div><div class="sinif-izgara">';
-    for (var sn = 1; sn <= 12; sn++) html += '<a href="#/kazanim/' + sn + '"><b>' + sn + '.</b><small>sınıf</small></a>';
+    html += '<div class="bolum">SINIFINI SEÇ</div><div class="sinif-serit">';
+    for (var sn = 1; sn <= 12; sn++) html += '<a href="#/kazanim/' + sn + '"><b>' + sn + '</b><small>sınıf</small></a>';
     html += '</div>';
-    App.menu.forEach(function (bol) {
-      html += '<div class="bolum">' + esc(bol.ad.toLocaleUpperCase('tr-TR')) + '</div><div class="liste">';
+    App.menu.forEach(function (bol, bi) {
+      html += '<div class="bolum">' + esc(bol.ad.toLocaleUpperCase('tr-TR')) + '</div><div class="kutular renk' + (bi % 5) + '">';
       bol.ogeler.forEach(function (o) {
         var yakinda = !o.git;
-        html += (yakinda ? '<div class="satir soluk-satir">' : '<a class="satir" href="' + o.git + '">') + ikon(bol.ad) +
-          '<span class="ad">' + esc(o.ad) + (o.alt ? '<small>' + esc(o.alt) + '</small>' : '') + '</span>' +
-          (yakinda ? '<span class="rozet gri">Yakında</span></div>' : CHEV + '</a>');
+        html += (yakinda ? '<div class="kutu pasif">' : '<a class="kutu" href="' + o.git + '">') + ikon(bol.ad) +
+          '<span class="kad">' + esc(o.ad) + '</span>' + (yakinda ? '<span class="rozet gri">Yakında</span></div>' : '</a>');
       });
       html += '</div>';
     });
@@ -371,9 +373,10 @@
       '<button class="ikincil" id="wordKayBtn">İndir</button>' +
       '</div>' +
       '<p class="ipucu">PDF: yazdırma ekranında yazıcı olarak “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile açılır ve düzenlenebilir.</p>' +
-      '<div id="sayfa" class="sayfa">' + bloklarHtml(bl) + '</div>' +
+      '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa">' + bloklarHtml(bl) + '</div></div>' +
       '<div class="altbar"><button class="ikincil" id="duzenleBtn">Düzenle</button></div>';
 
+    olcekle();
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
     var MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     $('#pdfBtn').onclick = function () {
@@ -384,6 +387,13 @@
     $('#wordKayBtn').onclick = function () { if (A) A.saveFile(dosyaAdi('docx'), docx(), MIME); else indir(dosyaAdi('docx'), docx(), MIME); };
     $('#duzenleBtn').onclick = function () { durum.devam = true; history.back(); };
   }
+
+  function olcekle() {
+    var k = $('#sayfaKap'), s = $('#sayfa'); if (!k || !s) return;
+    var o = Math.min(1, k.clientWidth / 794);
+    s.style.zoom = o;
+  }
+  window.addEventListener('resize', olcekle);
 
   function indir(ad, b64, mime) {
     var bin = atob(b64), u = new Uint8Array(bin.length);
