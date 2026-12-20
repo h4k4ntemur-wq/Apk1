@@ -11,6 +11,7 @@
 
   // ---------------- Gruplar ----------------
   var GRUPLAR = {
+    iyep: { ad: 'İYEP', ids: ['iyep-ders-plan', 'iyep-plan'] },
     bep: { ad: 'BEP Planları', ids: ['bep-plan', 'kaba-degerlendirme'] },
     kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-liste', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'] },
     veli: { ad: 'Veli Toplantı Tutanakları', ids: ['veli-toplanti', 'veli-katilim'] },
@@ -33,7 +34,7 @@
       { ik: 'gunluk', ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan') },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
       { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
-      { ik: 'yapboz', ad: 'İYEP', git: f('iyep-plan') },
+      { ik: 'yapboz', ad: 'İYEP', alt: 'Tema ve günlük ders planı, öğrenci takip', git: g('iyep') },
       { ik: 'kalp', ad: 'BEP Planları', git: g('bep') },
       { ik: 'roket', ad: 'ZEP Planları', git: f('zep-plan') },
       { ik: 'kupa', ad: 'Egzersiz Planları', git: f('egzersiz-plan') }] },
