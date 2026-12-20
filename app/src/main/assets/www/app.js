@@ -361,7 +361,7 @@
 
     // Aynı formdan önizlemeye gidip geri gelindiyse değerleri koru
     if (!(durum.sablon === s && durum.belgeId === (kayit ? kayit.id : null) && durum.degerler && durum.devam)) {
-      durum.sablon = s; durum.belgeId = kayit ? kayit.id : null; durum.kirli = {};
+      durum.sablon = s; durum.belgeId = kayit ? kayit.id : null; durum.kirli = {}; durum.dersKademe = null;
       var v = {};
       if (kayit) {
         v = JSON.parse(JSON.stringify(kayit.degerler));
@@ -385,6 +385,7 @@
 
     s.alanlar.forEach(function (a) { alanBagla(a); });
     serbestBagla($('#form'));
+    dkBagla();
     sinifUyarla();
     planiYukle();
     var os = $('#okulSec');
@@ -456,8 +457,10 @@
   }
   function sinifNo(x) { var m = String(x || '').match(/\d+/); return m ? +m[0] : 0; }
   function gecerliSiniflar(ders) {
-    var g = App.dersSiniflari(ders), s = durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null;
-    return ar ? g.filter(function (x) { return ar.indexOf(x) >= 0; }) : g;
+    var g = App.dersSiniflari(ders), s = durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null, kr = dkAraligi(durum.dersKademe);
+    if (ar) g = g.filter(function (x) { return ar.indexOf(x) >= 0; });
+    if (kr) { var g2 = g.filter(function (x) { return kr.indexOf(x) >= 0; }); if (g2.length) g = g2; }
+    return g;
   }
   function sinifSecenekleri(ders) {
     var g = gecerliSiniflar(ders), out = [];
@@ -470,7 +473,8 @@
     if (!a || !dersliSinif(a)) return;
     var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
     if (a.tip === 'secim') {
-      var li = a.se(P, v);
+      var li = a.se(P, v), lf = li.filter(function (o) { return g.indexOf(sinifNo(o)) >= 0; });
+      if (lf.length) li = lf;
       if (!gecerli || li.indexOf(v.sinif) < 0) v.sinif = typeof a.v === 'function' ? a.v(aktifP(v), v) : li[0];
       var sl = $('#f_sinif'); if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
     } else {
@@ -482,6 +486,61 @@
       if (inp) { inp.value = v.sinif; inp.hidden = !v.sinif || op.indexOf(v.sinif) >= 0; }
     }
     if (eski !== v.sinif) bagimlilariGuncelle('sinif');
+  }
+
+
+  // Ders alanının üstünde kademe seçimi: önce kademe, sonra o kademenin dersleri, sonra dersin sınıfları
+  var DK = ['Derslerim', 'İlkokul', 'Ortaokul', 'Lise', 'İmam Hatip', 'Müzik / Spor okulu'];
+  var DK_AR = { 'İlkokul': [1, 2, 3, 4], 'Ortaokul': [5, 6, 7, 8], 'Lise': [9, 10, 11, 12] };
+  function dkUygun(liste) { return !!(window.DERS_KATALOG && liste && liste.some && liste.some(function (x) { return x && x.g; })); }
+  function dkAraligi(k) { return DK_AR[k] || null; }
+  function dkSecenekler() { return DK.filter(function (k) { return k !== 'Derslerim' || benimDerslerim().length; }); }
+  function dkDersleri(k) {
+    var C = window.DERS_KATALOG || [], z = [], se = [], ek = function (arr, d) { if (arr.indexOf(d) < 0 && z.indexOf(d) < 0 && se.indexOf(d) < 0) arr.push(d); };
+    if (k === 'Derslerim') return benimDerslerim();
+    var ar = DK_AR[k], kes = function (s) { return s.some(function (n) { return ar.indexOf(n) >= 0; }); };
+    C.forEach(function (d) {
+      var al = ar ? (['İlkokul', 'Ortaokul', 'Lise'].indexOf(d.g) >= 0 && kes(d.s))
+        : k === 'İmam Hatip' ? (d.iho || d.g === 'AİHL') : (d.g === 'Müzik Okulu' || d.g === 'Spor Ortaokulu');
+      if (al) ek(d.t === 'Z' || (k === 'İmam Hatip' && d.iho) ? z : se, d.ad);
+    });
+    if (ar) Object.keys(window.MEB_PLAN_LISTE || {}).forEach(function (d) { if (kes(Object.keys(window.MEB_PLAN_LISTE[d]).map(Number))) ek(z, d); });
+    var sr = function (x, y) { return x.localeCompare(y, 'tr'); };
+    z.sort(sr); se.sort(sr);
+    var out = [];
+    if (z.length) out.push({ g: k === 'İmam Hatip' ? 'Meslek dersleri (zorunlu)' : 'Zorunlu dersler', l: z });
+    if (se.length) out.push({ g: 'Seçmeli dersler', l: se });
+    return out;
+  }
+  function dkVarsayilan(ders) {
+    var op = dkSecenekler();
+    if (ders && benimDerslerim().indexOf(ders) >= 0 && op.indexOf('Derslerim') >= 0) return 'Derslerim';
+    var pk = { 'İlkokul': 'İlkokul', 'Ortaokul': 'Ortaokul', 'Lise': 'Lise', 'Meslek Lisesi': 'Lise', 'İmam Hatip': 'İmam Hatip' }[P.kademe];
+    if (!ders) return op.indexOf('Derslerim') >= 0 ? 'Derslerim' : (pk || 'Ortaokul');
+    var adaylar = (pk ? [pk] : []).concat(op);
+    for (var i = 0; i < adaylar.length; i++) if (duzListe(dkDersleri(adaylar[i])).indexOf(ders) >= 0) return adaylar[i];
+    return pk || op[0];
+  }
+  function dkHtml(deger) {
+    if (!durum.dersKademe) durum.dersKademe = dkVarsayilan(deger);
+    return '<div class="cipler dk-cipler" role="radiogroup" aria-label="Kademe">' + dkSecenekler().map(function (k) {
+      return '<button type="button" role="radio" aria-checked="' + (k === durum.dersKademe) + '" class="cip' + (k === durum.dersKademe ? ' secili' : '') + '" data-dk="' + esc(k) + '">' + esc(k) + '</button>';
+    }).join('') + '</div><small class="not dk-not">Önce kademeyi seç, sonra dersi seç.</small>';
+  }
+  function dkBagla() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dk]'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-dk'); if (k === durum.dersKademe) return;
+        durum.dersKademe = k;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-dk]'), function (x) { var on = x === b; x.classList.toggle('secili', on); x.setAttribute('aria-checked', on); });
+        var liste = dkDersleri(k), duz = duzListe(liste), v = durum.degerler, ss = document.querySelector('select.serbest-sec[data-hedef="f_ders"]'), inp = $('#f_ders');
+        if (duz.indexOf(v.ders) < 0) v.ders = duz[0] || '';
+        if (ss) ss.innerHTML = secenekHtml(liste, v.ders) + '<option value="__baska">' + BASKA + '</option>';
+        if (inp) { inp.value = v.ders; inp.hidden = true; }
+        durum.kirli.ders = true;
+        bagimlilariGuncelle('ders');
+      };
+    });
   }
 
   function alanHtml(a, deger) {
@@ -499,6 +558,7 @@
         h += '<input id="' + id + '" type="number" inputmode="numeric" value="' + esc(deger) + '">'; break;
       case 'secim':
         if (typeof a.se === 'function') a = Object.assign({}, a, { se: a.se(P, durum.degerler || {}) });
+        if (a.k === 'ders' && a.serbest && dkUygun(a.se)) { h += dkHtml(deger) + serbestHtml(id, dkDersleri(durum.dersKademe), deger); break; }
         if (a.serbest) {
           h += serbestHtml(id, a.se, deger);
         } else {
@@ -517,6 +577,7 @@
         break;
       default:
         var dl = a.k === 'ders' ? (a.dersListe ? a.dersListe(P) : App.dersGruplari ? App.dersGruplari(benimDerslerim()) : benimDerslerim()) : [];
+        if (a.k === 'ders' && !a.dersListe && dkUygun(dl)) { h += dkHtml(deger) + serbestHtml(id, dkDersleri(durum.dersKademe), deger); break; }
         h += dl.length ? serbestHtml(id, dl, deger) : '<input id="' + id + '" type="text" value="' + esc(deger) + '">';
     }
     return h + '</div>';

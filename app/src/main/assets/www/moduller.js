@@ -158,7 +158,7 @@
     var tam = adaylar.filter(function (k) { return kucuk(k) === dn; })[0];
     if (tam) return tam;
     if (DERS_TAKMA[dn] && adaylar.indexOf(DERS_TAKMA[dn]) >= 0) return DERS_TAKMA[dn];
-    if (/^beden eğitimi/.test(dn)) { var be = adaylar.filter(function (k) { return /^beden eğitimi/i.test(k); })[0]; if (be) return be; }
+    if (/^beden eğitimi/.test(dn) && !(window.dersKatalogBul && window.dersKatalogBul(String(ders).trim()))) { var be = adaylar.filter(function (k) { return /^beden eğitimi/i.test(k); })[0]; if (be) return be; }
     // Lise 11-12 seçmeli dersleri MEB'in 11-12. sınıf planlarını kullanır
     var sec = dn.match(/^seçmeli (.+)$/);
     if (sec && (!g || +g >= 11)) { var sk = adaylar.filter(function (k) { return kucuk(k) === sec[1]; })[0]; if (sk) return sk; }

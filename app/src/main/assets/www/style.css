@@ -357,3 +357,6 @@ body { transition: background-color .35s, color .35s; }
 .asistan .bolum .rozet { background: var(--ana2); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
 .asistan .satir.tamam { opacity: .62; }
 .rozet.yesil { background: #2E9E6A; color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 13px; }
+.dk-cipler { gap: 6px; margin: 2px 0 6px; }
+.dk-cipler .cip { padding: 7px 11px; font-size: 13px; }
+.dk-not { display: block; margin: 0 0 8px; }
