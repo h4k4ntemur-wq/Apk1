@@ -179,20 +179,25 @@
     'Hayvanları Sevme ve Koruma Kulübü', 'Halk Oyunları Kulübü', 'Kodlama ve Robotik Kulübü', 'Felsefe ve Düşünce Kulübü',
     'Bilinçli Tüketici Kulübü', 'Engellilerle Dayanışma Kulübü', 'Okul Güvenliği Kulübü', 'İzcilik Kulübü', 'Münazara Kulübü'];
 
+  // Ortaokulda "toplum hizmeti çalışmaları", ortaöğretimde "sosyal sorumluluk programı" (MEB 2024 Uygulama Kılavuzu)
+  function thAd(p) { return kademeLise(p) && !/ortaokul/i.test(p.okul || '') ? 'sosyal sorumluluk programı' : 'toplum hizmeti çalışmaları'; }
   function kulupPlani(p, v) {
-    var k = v.kulup || 'Kulüp';
+    var k = v.kulup || 'Kulüp', th = thAd(p);
     return [
-      { b: 'Eylül', m: 'Öğrencilerin kulübe kaydı\nKulüp ilk toplantısı, yönetim kurulu seçimi\nYıllık çalışma planının hazırlanması' },
-      { b: 'Ekim', m: k + ' amaç ve çalışma alanlarının üyelere tanıtılması\n29 Ekim Cumhuriyet Bayramı etkinliklerine katılım' },
-      { b: 'Kasım', m: '10 Kasım Atatürk’ü Anma etkinliklerine katılım\nKulüp panosunun hazırlanması' },
-      { b: 'Aralık', m: 'Toplum hizmeti çalışmasının planlanması\nKulüp konusuyla ilgili araştırma ve sunum' },
-      { b: 'Ocak', m: 'Birinci dönem çalışmalarının değerlendirilmesi\nDönem sonu kulüp toplantısı' },
-      { b: 'Şubat', m: 'İkinci dönem çalışmalarının planlanması' },
-      { b: 'Mart', m: 'İstiklal Marşı’nın Kabulü ve Mehmet Akif Ersoy’u Anma Günü etkinliklerine katılım\nToplum hizmeti çalışmasının uygulanması' },
-      { b: 'Nisan', m: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı etkinliklerine katılım\nKulüp konusuyla ilgili etkinlik/sergi' },
-      { b: 'Mayıs', m: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı etkinliklerine katılım\nYıl sonu sergisi/gösterisi hazırlığı' },
-      { b: 'Haziran', m: 'Yıl sonu genel kurul toplantısı\nYıl içi çalışmaların değerlendirilmesi, yıl sonu raporunun hazırlanması' }
+      { b: 'Eylül', a: 'Kulübü örgütlemek ve yıllık çalışmaları planlamak', m: 'Öğrencilerin kulübe kaydı\nKulüp ilk toplantısı, öğrenci kulübü temsilcisi ve yönetim kurulunun seçimi\nYıllık çalışma planının hazırlanması' },
+      { b: 'Ekim', a: 'Kulübün amaç ve çalışma alanlarını tanıtmak; millî bilinci güçlendirmek', m: k + ' amaç ve çalışma alanlarının üyelere tanıtılması\n29 Ekim Cumhuriyet Bayramı etkinliklerine katılım' },
+      { b: 'Kasım', a: 'Atatürk sevgisini pekiştirmek; kulüp çalışmalarını görünür kılmak', m: '10 Kasım Atatürk’ü Anma etkinliklerine katılım\nKulüp panosunun hazırlanması' },
+      { b: 'Aralık', a: 'Üyeleri ' + th + ' konusunda bilgilendirmek', m: 'Bakanlığın öğrenci eğitim sunumu ile üyelere ' + th + ' eğitiminin verilmesi\nKulüp konusuyla ilgili araştırma ve sunum' },
+      { b: 'Ocak', a: 'Birinci dönemi değerlendirmek; çalışma gruplarını oluşturmak', m: 'Kulüp üyelerinin küçük gruplara ayrılması\nBirinci dönem çalışmalarının değerlendirilmesi' },
+      { b: 'Şubat', a: 'Grupların etkinlik ve proje fikirlerini geliştirmek', m: 'Grupların ' + th + ' kapsamında etkinlik/proje fikirlerini belirlemesi\nÇalışma planının okul koordinatörüne sunulması' },
+      { b: 'Mart', a: 'Planlanan etkinlikleri uygulamak; millî değerleri yaşatmak', m: 'İstiklal Marşı’nın Kabulü ve Mehmet Akif Ersoy’u Anma Günü etkinliklerine katılım\n' + th.charAt(0).toUpperCase() + th.slice(1) + ' etkinliklerinin uygulanması' },
+      { b: 'Nisan', a: 'Etkinlikleri sürdürmek ve kayıt altına almak', m: '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı etkinliklerine katılım\nYapılan etkinliklerin e-Okul Sosyal Etkinlik Modülüne işlenmesi' },
+      { b: 'Mayıs', a: 'Çalışmaların sonuçlarını değerlendirmek ve paylaşmak', m: '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı etkinliklerine katılım\nEtkinlik sonuçlarının değerlendirilmesi ve okul sitesi/panoda paylaşılması' },
+      { b: 'Haziran', a: 'Yılı değerlendirmek ve ürünleri sergilemek', m: 'Yıl sonu etkinlik haftasında kulüp çalışmalarının sergilenmesi\nYıl içi çalışmaların değerlendirilmesi, yıl sonu raporunun hazırlanması' }
     ];
+  }
+  function olur(p, t) {
+    return { t: 'tablo', cizgisiz: true, ortala: true, g: [50, 50], s: [['', 'OLUR\n' + tarih(t) + '\n\n' + bos(p.mudur, '..............................') + '\nOkul Müdürü']] };
   }
 
   // ---------------- DİLEKÇE ----------------
@@ -202,7 +207,7 @@
       { t: 'p', m: U(bos(p.okul, 'OKUL')) + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
       { t: 'p', m: U(bos(p.ilce, 'İLÇE')), b: true, h: 'r' },
       { t: 'bosluk', n: 2 },
-      { t: 'p', m: govde, ind: true },
+      { t: 'p', m: String(govde || '').replace(/([.!?]\s+)([a-zçğıöşü])/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr-TR'); }), ind: true },
       { t: 'p', m: 'Gereğini bilgilerinize arz ederim.', ind: true },
       { t: 'bosluk' },
       { t: 'tablo', cizgisiz: true, g: [50, 50], s: [['', tarih(v.tarih) + '\n\n' + bos(p.ogretmen, 'Ad Soyad') + '\n' + bos(p.brans, '') + ' ' + bos(p.unvan, 'Öğretmeni') + '\nİmza']], ortala: true },
@@ -534,25 +539,29 @@
   // ===== KULÜP =====
   var kulupAlan = { k: 'kulup', l: 'Danışmanı olduğun kulüp', tip: 'secim', se: KULUPLER, serbest: true, hatirla: 'kulup', v: function (p) { return p.kulup || ''; } };
   S.push({
-    id: 'kulup-plan', kat: 'Kulüp Evrakları', ad: 'Kulüp Yıllık Çalışma Planı',
-    acik: 'Sosyal etkinlikler kapsamında öğrenci kulübü yıllık planı. Aylara göre örnek çalışmalarla dolar.',
+    id: 'kulup-plan', kat: 'Kulüp Evrakları', ad: 'Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı',
+    acik: 'MEB Sosyal Sorumluluk Programı ve Toplum Hizmeti Çalışmaları Uygulama Kılavuzu EK-2 biçiminde (Tarih, Amaç, Yapılacak Etkinlikler). Aylara göre dolu gelir.',
     alanlar: [
       kulupAlan,
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
       { k: 'aylar', l: 'Aylara göre çalışmalar', tip: 'maddeler', v: kulupPlani, bagli: ['kulup'], baslikEtiketi: 'Ay' },
       { k: 'danismanlar', l: 'Danışman öğretmenler (her satıra bir)', tip: 'metin', v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - Danışman Öğretmen'; } },
-      { k: 'baskan', l: 'Kulüp başkanı (öğrenci)', tip: 'yazi', v: '' }
+      { k: 'baskan', l: 'Öğrenci kulübü temsilcisi', tip: 'yazi', v: '', hatirla: 'kulup_baskan' },
+      { k: 'kurulBaskani', l: 'Sosyal etkinlikler kurulu başkanı', tip: 'yazi', v: '', hatirla: 'sek_baskan' }
     ],
     olustur: function (v, p) {
-      var rows = [['Ay', 'Yapılacak Çalışmalar']];
-      (v.aylar || []).forEach(function (m) { rows.push([m.b, satirlar(m.m).map(function (s) { return '- ' + s; }).join('\n')]); });
-      var imza = kisiler(v.danismanlar, 'Danışman Öğretmen');
-      if (v.baskan) imza.push({ ad: v.baskan, unvan: 'Kulüp Başkanı' });
+      var amac = {}; kulupPlani(p, v).forEach(function (m) { amac[m.b] = m.a; });
+      var rows = [['Tarih', 'Amaç', 'Yapılacak Etkinlikler']];
+      (v.aylar || []).forEach(function (m) { rows.push([m.b, amac[m.b] || '', satirlar(m.m).map(function (s) { return '- ' + s; }).join('\n')]); });
+      var imza = [{ ad: bos(v.kurulBaskani, '..............................'), unvan: 'Sosyal Etkinlikler Kurul Başkanı' }]
+        .concat(kisiler(v.danismanlar, 'Danışman Öğretmen'))
+        .concat([{ ad: bos(v.baskan, '..............................'), unvan: 'Öğrenci Kulübü Temsilcisi' }]);
       return [
-        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' yıllık çalışma planı') },
-        { t: 'tablo', bas: true, g: [18, 82], s: rows },
+        { t: 'baslik', m: bos(p.okul, '..............................').toLocaleUpperCase('tr-TR') + ' MÜDÜRLÜĞÜ\nÖĞRENCİ KULÜBÜ SOSYAL ETKİNLİKLER YILLIK ÇALIŞMA PLANI' },
+        { t: 'tablo', solBaslik: true, g: [35, 65], s: [['Öğrenci kulübünün / etkinliğin adı', bos(v.kulup)], ['Eğitim-öğretim yılı', bos(p.egitimYili, '2026-2027')]] },
+        { t: 'tablo', bas: true, g: [14, 30, 56], s: rows },
         { t: 'imza', k: imza, kolon: 3 },
-        onay(p, v.tarih)
+        olur(p, v.tarih)
       ];
     }
   });
@@ -751,7 +760,7 @@
     { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun },
     { k: 'gun', l: 'Gün sayısı', tip: 'sayi', v: '1' },
     { k: 'neden', l: 'Mazeret', tip: 'metin', v: 'ailevi mazeretim' }
-  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün mazeret izni kullanmak istiyorum.'; });
+  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle 657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (C) fıkrası gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün mazeret izni kullanmak istiyorum.'; });
 
   D('d-saatlik', 'Saatlik İzin Dilekçesi', 'Gün içinde birkaç saatlik izin talebi.', [
     { k: 'gunu', l: 'İzin günü', tip: 'tarih', v: bugun },
@@ -772,7 +781,7 @@
     { k: 'dersler', l: 'Değişecek dersler (sınıf ve saatler)', tip: 'metin', v: '' },
     { k: 'ogretmen', l: 'Değişiklik yapılacak öğretmen', tip: 'yazi', v: '' },
     { k: 'neden', l: 'Nedeni', tip: 'yazi', v: 'özel bir mazeretim' }
-  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle ' + tarih(v.gunu) + ' tarihindeki ' + bos(v.dersler) + ' derslerimin, ' + bos(v.ogretmen) + ' öğretmenin dersleri ile yer değiştirmesini istiyorum.'; });
+  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle ' + tarih(v.gunu) + ' tarihindeki ' + bos(v.dersler) + ' derslerimin, ' + bos(v.ogretmen) + ' isimli öğretmenin dersleri ile karşılıklı olarak yer değiştirmesini istiyorum. Değişiklik için ilgili öğretmenin onayı alınmıştır.'; });
 
   D('d-rapor', 'Sağlık Raporu Bildirimi Dilekçesi', 'Hastalık izni (sağlık raporu) bildirimi.', [
     { k: 'baslangic', l: 'Rapor başlangıcı', tip: 'tarih', v: bugun },
@@ -825,7 +834,7 @@
     { k: 'sinif', l: 'Katılacak sınıflar', tip: 'yazi', v: function (p) { return p.rehberSinif || ''; } },
     { k: 'sayi', l: 'Öğrenci sayısı', tip: 'sayi', v: '' },
     { k: 'amac', l: 'Gezinin amacı', tip: 'metin', v: '' }
-  ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(v.sinif) + ' sınıflarından ' + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
+  ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(v.sinif) + (/,/.test(v.sinif || '') ? ' sınıflarından ' : ' sınıfından ') + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine Okul Dışı Eğitim ve Öğretim Faaliyetleri kapsamında gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
 
   D('d-serbest', 'Serbest Dilekçe', 'Konusunu kendin yazdığın genel dilekçe.', [
     { k: 'govde', l: 'Dilekçe metni', tip: 'metin', v: '' }

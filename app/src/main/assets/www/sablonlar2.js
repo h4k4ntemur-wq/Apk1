@@ -21,6 +21,20 @@
     return App.planSatirlari({ ders: v.ders, sinif: v.sinif, kaynak: 'MEB çerçeve planı' }).filter(function (r) { return !r.tatil && r.meb; });
   }
   function tekil(list) { var o = []; list.forEach(function (x) { x = String(x || '').trim(); if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
+  // "D5. Duyarlılık D14.Saygı" gibi birleşik satırları kodlara ayırır, tekrarları atar, koda göre sıralar
+  function kodluTopla(ws, k) {
+    var harita = {}, serbest = [];
+    ws.forEach(function (w) {
+      String(w[k] || '').replace(/\n/g, ' ').split(/(?=\b(?:SDB|OB|D|E)\d+(?:\.\d+)?\.)/).forEach(function (par) {
+        var t = par.replace(/\s+/g, ' ').trim(); if (!t) return;
+        var m = t.match(/^((?:SDB|OB|D|E)\d+(?:\.\d+)?)\.\s*(.*)$/);
+        if (m) { if (!harita[m[1]]) harita[m[1]] = m[1] + '. ' + m[2]; } else if (serbest.indexOf(t) < 0) serbest.push(t);
+      });
+    });
+    var anahtar = function (c) { var m = c.match(/^([A-Z]+)(\d+)(?:\.(\d+))?/); return [m[1], +m[2], +(m[3] || 0)]; };
+    return Object.keys(harita).sort(function (a, b) { var x = anahtar(a), y = anahtar(b); return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1] || x[2] - y[2]; })
+      .map(function (c) { return harita[c]; }).concat(serbest);
+  }
   function satirTopla(ws, k) { var o = []; ws.forEach(function (w) { satirlar(w[k]).forEach(function (l) { o.push(l); }); }); return tekil(o); }
   function ciktiSatirlari(ws) {
     return tekil([].concat.apply([], ws.map(function (w) { return satirlar(window.App && App.ciktiKisa ? App.ciktiKisa(w.icerik) : w.icerik); })));
@@ -50,8 +64,8 @@
       { k: 'tema', l: 'İşlenen tema / ünite', tip: 'metin', bagli: AB, v: function (p, v) { return satirTopla(ayHaftalari(v), 'tema').join('\n'); } },
       { k: 'ciktilar', l: 'Ele alınan öğrenme çıktıları', tip: 'metin', bagli: AB, v: function (p, v) { return ciktiSatirlari(ayHaftalari(v)).join('\n'); } },
       { k: 'beceriler', l: 'Kazandırılan beceriler (alan becerileri, kavramsal beceriler)', tip: 'metin', bagli: AB, v: function (p, v) { return ayHaftalari(v).length ? alanBecerisi(v.ders) + '\n' + kavramsal(v.ders) : ''; } },
-      { k: 'egilimler', l: 'Eğilimler ve sosyal-duygusal öğrenme becerileri', tip: 'metin', bagli: AB, v: function (p, v) { var w = ayHaftalari(v); return w.length ? ['Merak', 'Sorumluluk', 'Azim ve kararlılık'].concat(satirTopla(w, 'sdb')).join('\n') : ''; } },
-      { k: 'degerler', l: 'Değerler ve okuryazarlık becerileri', tip: 'metin', bagli: AB, v: function (p, v) { var w = ayHaftalari(v); return satirTopla(w, 'deger').concat(satirTopla(w, 'okur')).join('\n'); } },
+      { k: 'egilimler', l: 'Eğilimler ve sosyal-duygusal öğrenme becerileri', tip: 'metin', bagli: AB, v: function (p, v) { var w = ayHaftalari(v); return w.length ? ['E1.1. Merak', 'E1.3. Azim ve Kararlılık'].concat(kodluTopla(w, 'sdb')).join('\n') : ''; } },
+      { k: 'degerler', l: 'Değerler ve okuryazarlık becerileri', tip: 'metin', bagli: AB, v: function (p, v) { var w = ayHaftalari(v); return kodluTopla(w, 'deger').concat(kodluTopla(w, 'okur')).join('\n'); } },
       { k: 'farklilastirma', l: 'Farklılaştırma çalışmaları (zenginleştirme / destekleme)', tip: 'metin', v: 'Öğrenme çıktılarına ulaşan öğrencilere zenginleştirme, ulaşmakta zorlanan öğrencilere destekleme etkinlikleri uygulandı.' },
       { k: 'olcme', l: 'Ölçme ve değerlendirme çalışmaları', tip: 'metin', v: 'Süreç değerlendirme kapsamında gözlem, kontrol listesi ve dereceli puanlama anahtarları kullanıldı.' },
       { k: 'sorunlar', l: 'Karşılaşılan sorunlar ve çözüm önerileri', tip: 'metin', v: 'Önemli bir sorunla karşılaşılmamıştır. Öğrenme çıktılarına ulaşmakta zorlanan öğrenciler için ek etkinlik ve tekrar çalışmaları yapılmıştır.' }
@@ -177,10 +191,10 @@
       } },
       { k: 'alanBec', l: 'Alan becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return alanBecerisi(v.ders); } },
       { k: 'kavBec', l: 'Kavramsal beceriler', tip: 'metin', bagli: GB, v: function (p, v) { return kavramsal(v.ders); } },
-      { k: 'egilim', l: 'Eğilimler', tip: 'metin', bagli: GB, v: function () { return 'Merak\nSorumluluk\nAzim ve kararlılık\nOdaklanma'; } },
-      { k: 'sdo', l: 'Sosyal-duygusal öğrenme becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'sdb') || 'Kendini düzenleme (öz düzenleme)\nİş birliği\nİletişim'; } },
-      { k: 'deger', l: 'Değerler', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'deger') || 'Sorumluluk\nSaygı\nÇalışkanlık'; } },
-      { k: 'okur', l: 'Okuryazarlık becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'okur') || 'Bilgi okuryazarlığı'; } },
+      { k: 'egilim', l: 'Eğilimler', tip: 'metin', bagli: GB, v: function () { return 'E1.1. Merak\nE1.3. Azim ve Kararlılık\nE3.2. Odaklanma'; } },
+      { k: 'sdo', l: 'Sosyal-duygusal öğrenme becerileri', tip: 'metin', bagli: GB, v: function (p, v) { var r = H(v); return r ? kodluTopla([r], 'sdb').join('\n') : 'SDB1.2. Kendini Düzenleme (Öz Düzenleme)\nSDB2.1. İletişim\nSDB2.2. İş Birliği'; } },
+      { k: 'deger', l: 'Değerler', tip: 'metin', bagli: GB, v: function (p, v) { var r = H(v); return r ? kodluTopla([r], 'deger').join('\n') : 'D3. Çalışkanlık\nD14. Saygı\nD16. Sorumluluk'; } },
+      { k: 'okur', l: 'Okuryazarlık becerileri', tip: 'metin', bagli: GB, v: function (p, v) { var r = H(v); return r ? kodluTopla([r], 'okur').join('\n') : 'OB1. Bilgi Okuryazarlığı'; } },
       { k: 'materyal', l: 'Araç-gereç ve öğrenme kaynakları', tip: 'metin', bagli: GB, v: function (p, v) {
         return bos(v.ders, 'Ders') + ' ders kitabı\nEtkileşimli tahta ve EBA / OGM Materyal içerikleri\nÇalışma kâğıdı' + (hs(v, 'konu') ? ' (' + konuKisa(v) + ')' : '');
       } },
@@ -454,7 +468,7 @@
       { k: 'yontem', l: 'Öğretim yöntem ve teknikleri', tip: 'metin', v: 'Doğrudan öğretim, model olma, ipucuyla öğretim, akran desteği' },
       { k: 'materyal', l: 'Materyaller', tip: 'metin', v: 'Ders kitabı ve BEP hedeflerine uygun uyarlanmış çalışma yaprakları\nSomut materyaller ve görseller\nEğitsel oyunlar ve dijital içerikler' },
       { k: 'degerlendirme', l: 'Değerlendirme (yöntem, ölçüt, tarih)', tip: 'metin', v: 'Kaba değerlendirme formu, gözlem ve öğrenci ürünleri ile dönem sonunda değerlendirilecektir.' },
-      { k: 'birim', l: 'BEP geliştirme birimi üyeleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.mudur, 'Ad Soyad') + ' - Okul Müdürü\n' + bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, '') + ' Öğretmeni\nAd Soyad - Rehber Öğretmen\nAd Soyad - Veli'; } },
+      { k: 'birim', l: 'BEP geliştirme birimi üyeleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.mudur, '..............................') + ' - Okul Müdürü (Birim Başkanı)\n' + bos(p.ogretmen, '..............................') + ' - ' + bos(p.brans, '') + ' Öğretmeni\n.............................. - Rehber Öğretmen / Psikolojik Danışman\n.............................. - Sınıf Rehber Öğretmeni\n.............................. - Özel Eğitim Öğretmeni\n.............................. - Veli'; } },
       { k: 'tarih', l: 'BEP tarihi', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
@@ -467,7 +481,7 @@
         { t: 'tablo', bas: true, g: [28, 42, 15, 15], s: rows },
         bilgiTablosu([['Yöntem ve teknikler', bos(v.yontem)], ['Materyaller', bos(v.materyal)], ['Değerlendirme', bos(v.degerlendirme)]]),
         { t: 'bas2', m: 'BEP GELİŞTİRME BİRİMİ' },
-        { t: 'imza', k: Y.kisiler(v.birim), kolon: 3 }, Y.onay(p, v.tarih)
+        { t: 'imza', k: Y.kisiler(v.birim), kolon: 3 }
       ];
     }
   });
