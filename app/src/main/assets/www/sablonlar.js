@@ -261,6 +261,16 @@
   var S = [];
 
   // ===== TOPLANTI =====
+  // Toplantıya katılan/başkanlık eden idareci: müdür yardımcısı (profilde varsa) veya okul müdürü
+  function idareciSecenek(p) {
+    var o = [];
+    var t = function (x) { return String(x || '').trim(); };
+    if (t(p.mudurYrd)) o.push(t(p.mudurYrd) + ' - Müdür Yardımcısı');
+    if (t(p.mudur)) o.push(t(p.mudur) + ' - Okul Müdürü');
+    return o.length ? o : ['.............................. - Müdür Yardımcısı'];
+  }
+  function idareciV(p) { return idareciSecenek(p)[0]; }
+
   S.push({
     id: 'zumre', kat: 'Toplantılar', ad: 'Zümre Öğretmenler Toplantısı Tutanağı',
     acik: 'Sene başı, 2. dönem başı ve sene sonu zümre toplantıları için. Gündem döneme göre otomatik dolar.',
@@ -271,13 +281,15 @@
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '14:00' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
+      { k: 'idareci', l: 'Toplantıya katılan idareci (Yönerge md. 12: müdür veya görevlendirdiği müdür yardımcısı)', tip: 'secim', serbest: true, se: idareciSecenek, v: idareciV, hatirla: 'zumre_idareci' },
       { k: 'katilimcilar', l: 'Katılan öğretmenler (her satıra "Ad Soyad - Görev"; ilk satır zümre başkanı)', tip: 'metin', v: zumreListesi },
       { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem'] },
       { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: zumreKararlar, bagli: ['donem'] }
     ],
     olustur: function (v, p) {
-      var k = kisiler(v.katilimcilar);
+      var k = kisiler(v.katilimcilar), id = kisiler(v.idareci)[0];
       if (k[0]) k[0] = { ad: k[0].ad, unvan: 'Zümre Başkanı' };
+      if (id && !/^\.+$/.test(id.ad)) k = k.concat([{ ad: id.ad, unvan: id.unvan || 'Müdür Yardımcısı' }]);
       return [
         { t: 'baslik', m: ustBaslik(p, bos(v.ders, '') + ' dersi ' + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
         { t: 'tablo', solBaslik: true, g: [30, 70], s: [
@@ -307,7 +319,7 @@
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: sokDonemleri, v: sokDonemV },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '15:00' },
-      { k: 'baskan', l: 'Kurul başkanı (okul müdürü veya müdür yardımcısı)', tip: 'yazi', v: function (p) { return bos(p.mudur, '') ? p.mudur + ' - Okul Müdürü' : ''; }, hatirla: 'sok_baskan' },
+      { k: 'baskan', l: 'Kurul başkanı (okul müdürü veya görevlendirdiği müdür yardımcısı)', tip: 'secim', serbest: true, se: idareciSecenek, v: idareciV, hatirla: 'sok_baskan' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
       { k: 'katilimcilar', l: 'Şubeye giren öğretmenler (her satıra "Ad Soyad - Ders"; ilk satır sınıf rehber öğretmeni)', tip: 'metin',
         v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - Sınıf Rehber Öğretmeni'; } },
@@ -572,7 +584,7 @@
       { k: 'aylar', l: 'Aylara göre çalışmalar', tip: 'maddeler', v: kulupPlani, bagli: ['kulup'], baslikEtiketi: 'Ay' },
       { k: 'danismanlar', l: 'Danışman öğretmenler (her satıra bir)', tip: 'metin', v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - Danışman Öğretmen'; } },
       { k: 'baskan', l: 'Öğrenci kulübü temsilcisi', tip: 'yazi', v: '', hatirla: 'kulup_baskan' },
-      { k: 'kurulBaskani', l: 'Sosyal etkinlikler kurulu başkanı', tip: 'yazi', v: '', hatirla: 'sek_baskan' }
+      { k: 'kurulBaskani', l: 'Sosyal etkinlikler kurulu başkanı (müdür veya görevlendirdiği müdür yardımcısı)', tip: 'yazi', v: function (p) { return String(p.mudurYrd || p.mudur || '').trim(); }, hatirla: 'sek_baskan' }
     ],
     olustur: function (v, p) {
       var amac = {}; kulupPlani(p, v).forEach(function (m) { amac[m.b] = m.a; });

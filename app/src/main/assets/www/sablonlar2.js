@@ -251,15 +251,18 @@
   function dykDersleri(p) {
     var tum = dykTum(p), es = window.App && App.dersEslestir ? App.dersEslestir : function (d) { return d; };
     var benim = (window.App && App.benimDerslerim ? App.benimDerslerim() : []).map(es).filter(function (d) { return tum.indexOf(d) >= 0; });
-    return benim.length ? benim : tum;
+    if (!benim.length) return tum;
+    var diger = tum.filter(function (d) { return benim.indexOf(d) < 0; });
+    return diger.length ? [{ g: 'Derslerim', l: benim }, { g: 'Diğer DYK dersleri', l: diger }] : benim;
   }
+  function dykIlk(p) { var l = dykDersleri(p); return l[0] && l[0].g ? l[0].l[0] : l[0] || ''; }
 
   ekle({
     id: 'dyk-plan', kat: 'Planlar', sinifAraligi: function (p) { return /lise|meslek/i.test(p.kademe || '') ? [9, 10, 11, 12] : /imam/i.test(p.kademe || '') ? [5, 6, 7, 8, 9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
     acik: 'Ders, sınıf ve kurs tarihlerine göre haftalık konular ve öğrenme çıktıları MEB çerçeve planından otomatik dolar.',
     planli: true,
     alanlar: [
-      { k: 'ders', l: 'Kurs dersi', tip: 'yazi', dersListe: dykDersleri, v: function (p) { return dykDersleri(p)[0] || ''; } },
+      { k: 'ders', l: 'Kurs dersi', tip: 'yazi', dersListe: dykDersleri, v: function (p) { return dykIlk(p); } },
       { k: 'sinif', l: 'Sınıf düzeyi / kurs grubu', tip: 'yazi', v: function (p) { return Y.siniflar(p)[0] || p.rehberSinif || ''; } },
       { k: 'gunSaat', l: 'Kurs günleri ve saatleri', tip: 'yazi', v: 'Cumartesi 09:00-11:40', hatirla: 'dyk_gun' },
       { k: 'baslangic', l: 'Kurs başlangıç tarihi', tip: 'tarih', v: bugun },

@@ -368,7 +368,8 @@ body { transition: background-color .35s, color .35s; }
 .sh-kart svg:last-child { color: #fff; }
 .sohbet { padding-bottom: 90px; }
 .sh-log { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
-.sh-msj { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; animation: shGir .28s ease both; }
+.sh-msj { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; }
+.sh-msj.yeni { animation: shGir .28s ease both; }
 .sh-msj span { padding: 10px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.45; }
 .sh-msj.bot { align-self: flex-start; }
 .sh-msj.bot svg.ui { width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: var(--ana); color: #fff; flex: none; }
@@ -390,3 +391,14 @@ body { transition: background-color .35s, color .35s; }
 .son-kul { margin-top: 2px; }
 .son-kul .cip { text-decoration: none; }
 .bolum-liste .ik-kap svg { width: 24px; height: 24px; }
+.cip.onerilen { border-color: var(--ana); color: var(--ana); }
+.cip.onerilen em { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: var(--ana); color: #fff; }
+.sh-msj.bekle { display: none; }
+.sh-icerik { animation: shGir .3s ease both; }
+.sh-icerik.gizli { display: none; }
+.sh-yaziyor span { display: flex; gap: 5px; align-items: center; padding: 14px 16px; }
+.sh-yaziyor i { width: 8px; height: 8px; border-radius: 50%; background: var(--ana); opacity: .35; animation: shNokta 1s infinite ease-in-out; }
+.sh-yaziyor i:nth-child(2) { animation-delay: .15s; } .sh-yaziyor i:nth-child(3) { animation-delay: .3s; }
+@keyframes shNokta { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-5px); opacity: 1; } }
+.sh-yaziyor svg.ui { animation: shDusun 1.4s infinite ease-in-out; }
+@keyframes shDusun { 50% { box-shadow: 0 0 0 6px rgba(108, 77, 230, .18); } }

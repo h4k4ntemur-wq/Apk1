@@ -326,8 +326,20 @@
 
   // ---------- Asistana sor: soru-cevapla evrak hazırlama ----------
   var SH = null;
-  var SH_HIZLI = ['yillik-plan', 'gunluk-plan', 'zumre', 'sok', 'veli-toplanti', 'belirli-gun', 'kulup-plan', 'kulup-toplanti', 'aylik-rapor', 'iyep-ders-plan', 'dyk-plan', 'bep-plan', 'veli-gorusme', 'd-mazeret'];
-  var SH_ESANLAM = { 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk plan ders plani', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
+  var SH_HIZLI = ['yillik-plan', 'gunluk-plan', 'zumre', 'sok', 'veli-toplanti', 'belirli-gun', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'aylik-rapor', 'iyep-ders-plan', 'dyk-plan', 'bep-plan', 'veli-gorusme', 'd-mazeret'];
+  var SH_SORU_OZEL = {
+    'zumre.donem': 'Hangi zümre toplantısı?', 'zumre.idareci': 'Toplantıya hangi idareci katılıyor?', 'sok.baskan': 'Kurula kim başkanlık ediyor?', 'sok.donem': 'Hangi dönemin kurulu?', 'veli-toplanti.donem': 'Hangi dönemin veli toplantısı?',
+    'veli-gorusme.yakinlik': 'Görüştüğün kişinin öğrenciye yakınlığı ne?', 'veli-gorusme.sekil': 'Görüşme nasıl yapıldı?', 'veli-gorusme.talep': 'Görüşmeyi kim talep etti?', 'veli-gorusme.konu': 'Görüşmenin konusu ne?',
+    'ogrenci-gorusme.talep': 'Görüşmeyi kim talep etti?', 'ogrenci-gorusme.konu': 'Görüşmenin konusu ne?', 'ogrenci-gorusme.yonlendirme': 'Öğrenci rehberlik servisine yönlendirildi mi?',
+    'kulup-toplanti.tur': 'Hangi kulüp toplantısı?', 'kulup-aylik.ay': 'Hangi ayın raporu?', 'aylik-rapor.ay': 'Hangi ayın raporu?',
+    'sosyal-etkinlik.tur': 'Plan mı, rapor mu?', 'sosyal-etkinlik.alan': 'Etkinlik hangi alanda?', 'iyep-ders-plan.kapsam': 'Hangi temalar plana girsin?', 'iyep-ders-plan.ayrinti': 'Planın içeriği nasıl olsun?',
+    'iyep-plan.sonuc': 'Öğrencinin durumu ne?', 'bep-plan.yerlesim': 'Öğrencinin eğitim ortamı ne?', 'zep-plan.alan': 'Öğrencinin yetenek alanı ne?',
+    'egzersiz-plan.alan': 'Hangi egzersiz alanı?', 'egzersiz-plan.brans': 'Hangi dal veya çalışma?', 'belirli-gun.tur': 'Hangi belge lazım?', 'aday-etkinlik.tur': 'Hangi etkinlik türü?',
+    'proje-asistani.tur': 'Hangi proje türü?', 'gezi-izin.adet': 'Bir sayfada kaç izin belgesi olsun?', 'yillik-plan.kaynak': 'Plan MEB çerçeve planından mı gelsin, kendi temalarından mı?', 'yillik-plan.ayrinti': 'Tabloda neler gösterilsin?'
+  };
+  var SH_ESANLAM = { 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
+    'veli-katilim': 'veli imza listesi katilim', 'risk-haritasi': 'risk haritasi', 'ogrenci-bilgi': 'ogrenci bilgi formu', 'nobet-cizelgesi': 'nobet cizelgesi', 'egzersiz-plan': 'egzersiz spor', 'sosyal-etkinlik': 'sosyal etkinlik',
+    'aday-gozlem': 'aday ogretmen ders gozlem', 'mufettis': 'mufettis denetim kontrol listesi', 'd-mazeret': 'mazeret izni dilekce', 'd-saatlik': 'saatlik izin dilekce', 'd-rapor': 'saglik raporu', 'd-gezi': 'gezi dilekcesi', 'gezi-izin': 'gezi veli izin', 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk plan ders plani', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
   var SH_SORU = { _dk: 'Hangi kademede ders veriyorsunuz?', ders: 'Hangi ders?', sinif: 'Kaçıncı sınıf?', donem: 'Hangi toplantı / dönem için?', tur: 'Hangisi gerekiyor?', gun: 'Hangi gün veya hafta için?', ay: 'Hangi ay için?', kulup: 'Hangi kulüp?' };
   function shNorm(x) { return arNorm(x).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function shEslesen(yazi, liste) {
@@ -351,13 +363,14 @@
     if (!k.length) return [];
     var tam = shNorm(yazi);
     var puan = Sablonlar.liste.map(function (s) {
-      var ad = shNorm(s.ad + ' ' + (SH_ESANLAM[s.id] || '')), tum = ad + ' ' + shNorm(s.kat);
+      var ad = shNorm(s.ad + ' ' + (SH_ESANLAM[s.id] || '')), tum = ad + ' ' + shNorm(s.kat + ' ' + (s.acik || ''));
       var p = k.filter(function (w) { return ad.indexOf(w) >= 0; }).length * 2 + k.filter(function (w) { return tum.indexOf(w) >= 0; }).length;
       if (p && shNorm(s.ad).indexOf(tam) === 0) p += 4; else if (p && ad.indexOf(tam) >= 0) p += 2;
       return { s: s, p: p };
     }).filter(function (x) { return x.p > 0; }).sort(function (a, b) { return b.p - a.p; });
     if (!puan.length) return [];
-    return puan.filter(function (x) { return x.p === puan[0].p; }).map(function (x) { return x.s; });
+    if (puan.length === 1 || puan[0].p >= puan[1].p + 3) return [puan[0].s];
+    return puan.filter(function (x) { return x.p >= puan[0].p - 2; }).slice(0, 8).map(function (x) { return x.s; });
   }
   // Şablona göre sorulacak sorular: kademe → ders → sınıf → diğer seçimler
   function shSorular(s) {
@@ -372,7 +385,8 @@
         return dl;
       } });
     }
-    if (sAl) q.push({ k: 'sinif', serbest: true, l: function (v) {
+    if (sAl) q.push({ k: 'sinif', serbest: true, a: sAl, l: function (v) {
+      if (s.sinifSerbest) { var vs = varsayilan(sAl, v), sl = sinifListesi(); return vs && sl.indexOf(vs) < 0 ? [vs].concat(sl) : sl; }
       if (dAl && dersliSinif(sAl)) {
         if (sAl.tip === 'secim') { var g = gecerliSiniflar(v.ders), li = sAl.se(P, v), lf = li.filter(function (o) { return g.indexOf(sinifNo(o)) >= 0; }); return lf.length ? lf : li; }
         return sinifSecenekleri(v.ders);
@@ -393,7 +407,9 @@
     return v;
   }
   function shSoruMetni(q) {
+    var oz = SH_SORU_OZEL[SH.sablon.id + '.' + q.k]; if (oz) return oz;
     if (SH_SORU[q.k] && q.k !== 'tur') return SH_SORU[q.k];
+    if (q.a) return 'Hangi ' + q.a.l.replace(/\s*\(.*\)\s*$/, '').toLocaleLowerCase('tr-TR') + '?';
     return q.a ? q.a.l.replace(/\s*\(.*\)\s*$/, '') + '?' : 'Seçer misin?';
   }
   function shBot(m) { SH.log.push({ b: 1, m: m }); }
@@ -420,7 +436,7 @@
   }
   function shSablonSec(s) {
     shSen(s.ad);
-    SH.sablon = s; SH.q = shSorular(s); SH.i = 0; SH.cev = {}; SH.sec = null; SH.daralt = null;
+    SH.sablon = s; SH.q = shSorular(s); SH.i = 0; SH.cev = {}; SH.sec = null; SH.daralt = null; SH.tumu = false;
     var q = shSiradaki();
     shBot(q ? 'Tamam, ' + s.ad + ' hazırlayalım. Birkaç soru soracağım.' : 'Tamam, ' + s.ad + ' için gerekli bilgiler hazır.');
   }
@@ -451,12 +467,29 @@
     if (q.serbest && !(q.k === 'ders' && /^\d+$/.test(yazi))) return shCevapla(q, yazi);
     shSen(yazi); shBot('Anlayamadım, aşağıdaki seçeneklerden birini seçer misin?');
   }
-  function shSecenekHtml(liste) {
-    var cip = function (o) { return '<button type="button" class="cip" data-sh="' + esc(o) + '">' + esc(o) + '</button>'; };
+  function shSecenekHtml(liste, oneri) {
+    var cip = function (o) { var on = oneri && o === oneri; return '<button type="button" class="cip' + (on ? ' onerilen' : '') + '" data-sh="' + esc(o) + '">' + esc(o) + (on ? '<em>önerilen</em>' : '') + '</button>'; };
     return liste.map(function (o) {
       if (o && o.g) return '<div class="sh-grup">' + esc(o.g) + '</div><div class="cipler">' + o.l.map(cip).join('') + '</div>';
       return '';
     }).join('') + (liste.some(function (o) { return !(o && o.g); }) ? '<div class="cipler">' + liste.filter(function (o) { return !(o && o.g); }).map(cip).join('') + '</div>' : '');
+  }
+  // Asistan yazıyor efekti: yeni bot mesajları üç nokta animasyonundan sonra sırayla görünür
+  function shYaziyorOynat() {
+    var bekl = Array.prototype.slice.call(document.querySelectorAll('.sh-msj.bekle')), yz = $('.sh-yaziyor'), ic = $('.sh-icerik');
+    SH.gosterilen = SH.log.length;
+    var hizli = window.__shHizli || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!bekl.length || hizli) { bekl.forEach(function (e) { e.classList.remove('bekle'); }); return; }
+    if (ic) ic.classList.add('gizli');
+    var kaydir = function () { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); };
+    var adim = function () {
+      if (!document.body.contains(yz)) return;
+      var e = bekl.shift();
+      if (!e) { yz.hidden = true; if (ic) ic.classList.remove('gizli'); kaydir(); return; }
+      yz.hidden = false; e.parentNode.insertBefore(yz, e); kaydir();
+      setTimeout(function () { yz.hidden = true; e.classList.remove('bekle'); kaydir(); setTimeout(adim, 120); }, Math.min(1100, 450 + e.textContent.length * 6));
+    };
+    adim();
   }
   function sohbetEkrani() {
     if (!SH) shBaslat();
@@ -470,31 +503,38 @@
       SH.bittiYazildi = true;
     }
     if (!SH.sablon) {
-      var ids = SH.sec || SH_HIZLI;
-      sec = '<div class="cipler">' + ids.map(function (id) { var s = Sablonlar.bul(id); return s ? '<button type="button" class="cip" data-sb="' + id + '">' + esc(s.ad) + '</button>' : ''; }).join('') + '</div>' +
-        '<button type="button" class="kucuk sh-tumu" id="shTumu">Tüm evrakları göster</button>';
+      var sbCip = function (s) { return '<button type="button" class="cip" data-sb="' + s.id + '">' + esc(s.ad) + '</button>'; };
+      if (SH.tumu) {
+        var katlar = [];
+        Sablonlar.liste.forEach(function (s) { if (katlar.indexOf(s.kat) < 0) katlar.push(s.kat); });
+        sec = katlar.map(function (k) { return '<div class="sh-grup">' + esc(k) + '</div><div class="cipler">' + Sablonlar.liste.filter(function (s) { return s.kat === k; }).map(sbCip).join('') + '</div>'; }).join('');
+      } else {
+        sec = '<div class="cipler">' + (SH.sec || SH_HIZLI).map(function (id) { var s = Sablonlar.bul(id); return s ? sbCip(s) : ''; }).join('') + '</div>' +
+          '<button type="button" class="kucuk sh-tumu" id="shTumu">Tüm evrakları göster</button>';
+      }
     } else if (q) {
       var soru = shSoruMetni(q);
       if (SH.log[SH.log.length - 1].m !== soru && !SH.daralt) shBot(soru);
       var li = SH.daralt || q.l(shDegerler());
-      sec = shSecenekHtml(li);
       var vars = q.a ? varsayilan(q.a, shDegerler()) : '';
-      sec += '<div class="sh-alt">' + (q.k !== '_dk' && vars && duzListe(li).indexOf(vars) >= 0 ? '<button type="button" class="kucuk" id="shVars">Önerilen: ' + esc(vars) + '</button>' : '') +
+      sec = shSecenekHtml(li, vars);
+      sec += '<div class="sh-alt">' +
         (SH.i > 0 && q.k !== 'ders' && q.k !== '_dk' && q.k !== 'sinif' ? '<button type="button" class="kucuk" id="shGec">Gerisini sen doldur</button>' : '') + '</div>';
     } else {
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) + '</div>';
     }
-    var log = SH.log.map(function (m) { return '<div class="sh-msj ' + (m.b ? 'bot' : 'sen') + '">' + (m.b ? window.ikonSvg('ampul', 'ui') : '') + '<span>' + esc(m.m) + '</span></div>'; }).join('');
-    $('#icerik').innerHTML = '<div class="sohbet"><div class="sh-log">' + log + '</div><div class="sh-secenek">' + sec + '</div>' +
-      (SH.gecmis.length ? '<button type="button" class="kucuk sh-geri" id="shGeri">↶ Son cevabı geri al</button>' : '') + '</div>' +
+    var gor = SH.gosterilen || 0;
+    var log = SH.log.map(function (m, i) { return '<div class="sh-msj ' + (m.b ? 'bot' : 'sen') + (i >= gor ? ' yeni' + (m.b ? ' bekle' : '') : '') + '">' + (m.b ? window.ikonSvg('ampul', 'ui') : '') + '<span>' + esc(m.m) + '</span></div>'; }).join('');
+    $('#icerik').innerHTML = '<div class="sohbet"><div class="sh-log">' + log + '<div class="sh-msj bot sh-yaziyor" hidden>' + window.ikonSvg('ampul', 'ui') + '<span><i></i><i></i><i></i></span></div></div><div class="sh-icerik"><div class="sh-secenek">' + sec + '</div>' +
+      (SH.gecmis.length ? '<button type="button" class="kucuk sh-geri" id="shGeri">↶ Son cevabı geri al</button>' : '') + '</div></div>' +
       (bitti ? '' : '<form class="sh-yaz" id="shYaz"><input id="shGiris" autocomplete="off" placeholder="' + (SH.sablon ? 'Cevabını yaz ya da yukarıdan seç' : 'Ne lazım? Yaz…') + '"><button class="birincil" aria-label="Gönder">' + window.ikonSvg('geri', 'ui') + '</button></form>');
+    shYaziyorOynat();
     var yenile = function () { sohbetEkrani(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-sb]'), function (b) { b.onclick = function () { shKaydet(); shSablonSec(Sablonlar.bul(b.getAttribute('data-sb'))); yenile(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sh]'), function (b) { b.onclick = function () { shKaydet(); shCevapla(q, b.getAttribute('data-sh')); yenile(); }; });
-    if ($('#shTumu')) $('#shTumu').onclick = function () { SH.sec = Sablonlar.liste.map(function (s) { return s.id; }); yenile(); };
-    if ($('#shVars')) $('#shVars').onclick = function () { shKaydet(); shCevapla(q, varsayilan(q.a, shDegerler())); yenile(); };
+    if ($('#shTumu')) $('#shTumu').onclick = function () { SH.tumu = true; yenile(); };
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
@@ -608,7 +648,7 @@
 
   // Profilden gelen sabit bilgiler formda sorulmaz, yalnızca özet gösterilir
   function okulListesi() {
-    return [{ okul: P.okul, il: P.il, ilce: P.ilce, mudur: P.mudur }].concat(P.okullar || []);
+    return [{ okul: P.okul, il: P.il, ilce: P.ilce, mudur: P.mudur, mudurYrd: P.mudurYrd }].concat(P.okullar || []);
   }
   // Evrak hangi okul için hazırlanıyorsa o okulun bilgileriyle profil
   function aktifP(v) {
@@ -616,6 +656,7 @@
     if (!i || !o) return P;
     var c = Object.assign({}, P);
     ['okul', 'il', 'ilce', 'mudur'].forEach(function (k) { c[k] = o[k] || P[k]; });
+    c.mudurYrd = o.mudurYrd || '';
     return c;
   }
   function profilCipi() {
@@ -1112,7 +1153,7 @@
   ];
   var OKUL_ALANLARI = [
     { k: 'okul', l: 'Okul adı', ph: 'ör. Atatürk Ortaokulu' }, { k: 'il', l: 'İl', yarim: 1 }, { k: 'ilce', l: 'İlçe', yarim: 1 },
-    { k: 'mudur', l: 'Okul müdürünün adı soyadı' }];
+    { k: 'mudur', l: 'Okul müdürünün adı soyadı' }, { k: 'mudurYrd', l: 'Müdür yardımcısının adı soyadı (toplantı tutanakları için)', ph: 'ör. Ayşe Yılmaz', z: false }];
   var DIGER = 'Listede yok, kendim yazacağım';
 
   function girdi(id, v, a) {
@@ -1132,7 +1173,7 @@
     // Çalışma kopyası: kaydet'e basılana kadar asıl profil değişmez
     var T = {
       kademe: P.kademe || '', brans: P.brans || '', dersler: (P.dersler || []).slice(),
-      okullar: [{ okul: P.okul || '', il: P.il || '', ilce: P.ilce || '', mudur: P.mudur || '' }].concat((P.okullar || []).map(function (o) { return Object.assign({}, o); }))
+      okullar: [{ okul: P.okul || '', il: P.il || '', ilce: P.ilce || '', mudur: P.mudur || '', mudurYrd: P.mudurYrd || '' }].concat((P.okullar || []).map(function (o) { return Object.assign({}, o); }))
     };
     if (T.kademe && !KADEMELER[T.kademe]) T.kademe = ({ 'Rehberlik': 'Rehberlik (RAM / PDR)' })[T.kademe] || '';
 
@@ -1224,7 +1265,7 @@
     $('#okulEkleBtn').onclick = function () {
       okulOku();
       var a = T.okullar[0];
-      T.okullar.push({ okul: '', il: a.il, ilce: a.ilce, mudur: '' }); okulCiz();
+      T.okullar.push({ okul: '', il: a.il, ilce: a.ilce, mudur: '', mudurYrd: '' }); okulCiz();
       $('#o_' + (T.okullar.length - 1) + '_okul').focus();
     };
     Array.prototype.forEach.call(document.querySelectorAll('[data-tema]'), function (b) {
@@ -1242,7 +1283,7 @@
       P.dersler = T.dersler.slice();
       if (P.brans && P.dersler.indexOf(P.brans) < 0 && KADEMELER[P.kademe] && KADEMELER[P.kademe].dersler.indexOf(P.brans) >= 0) P.dersler.unshift(P.brans);
       var ana = T.okullar[0];
-      P.okul = ana.okul; P.il = ana.il; P.ilce = ana.ilce; P.mudur = ana.mudur;
+      P.okul = ana.okul; P.il = ana.il; P.ilce = ana.ilce; P.mudur = ana.mudur; P.mudurYrd = ana.mudurYrd || '';
       P.okullar = T.okullar.slice(1).filter(function (o) { return o.okul; });
       PROFIL_GRUPLARI.forEach(function (g) { g.alanlar.forEach(function (a) { P[a.k] = $('#p_' + a.k).value.trim(); }); });
       yaz('oe_profil', P);
