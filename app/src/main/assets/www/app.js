@@ -602,7 +602,8 @@
     } else {
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
-      sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) + '</div>';
+      sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
+        '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
     var gor = SH.gosterilen || 0;
     var log = SH.log.map(function (m, i) { return '<div class="sh-msj ' + (m.b ? 'bot' : 'sen') + (i >= gor ? ' yeni' + (m.b ? ' bekle' : '') : '') + '">' + (m.b ? '<div class="sh-km">' + (m.t ? '<b>' + esc(m.t) + '</b>' : '') + (m.m ? '<p' + (m.t ? '' : ' class="yalniz"') + '>' + esc(m.m) + '</p>' : '') + (m.k ? '<small>' + esc(m.k) + '</small>' : '') + '</div>' : '<span>' + esc(m.m) + '</span>') + '</div>'; }).join('');
@@ -618,6 +619,7 @@
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
+    if ($('#shYeniSohbet')) $('#shYeniSohbet').onclick = function () { shBaslat(); sohbetEkrani(); window.scrollTo(0, 0); };
     if ($('#shGiris')) $('#shGiris').addEventListener('input', function () { if (!this._t) { shTepki(); this._t = setTimeout(function () { var g = $('#shGiris'); if (g) g._t = null; }, 1500); } });
     if ($('#shYaz')) $('#shYaz').onsubmit = function (e) { e.preventDefault(); var t = $('#shGiris').value; shYaziGeldi(t); yenile(); if ($('#shGiris')) $('#shGiris').focus(); return false; };
     var hazirla = function () {

@@ -451,3 +451,7 @@ body.asistan-ekr header#ust { background: rgba(247, 247, 249, .88); }
 .ara-link > span:first-of-type { flex: 1; padding: 9px 0; font-size: 16px; }
 .ara-link svg.ui { width: 22px; height: 22px; }
 .ara-link .ara-gonder svg { width: 20px; height: 20px; }
+/* Asistan ekranında üst çubuk ve ışık formu kaydırmada sabit kalır (WebView'da sticky'ye güvenmeden) */
+body.asistan-ekr header#ust { position: fixed; left: 0; right: 0; top: 0; }
+body.asistan-ekr #icerik { padding-top: 160px; }
+body.asistan-ekr .sh-sahne { position: fixed; top: 60px; left: 0; right: 0; margin: 0; padding: 2px 0 10px; z-index: 15; }
