@@ -37,7 +37,7 @@
     if (S.bitis && zaman > S.bitis) { S.hedef = 0; S.bitis = 0; }
     S.yogun += (S.hedef - S.yogun) * Math.min(1, dt * 3.2);
     var Y = S.yogun;
-    S.t += dt * (0.55 + 1.5 * Y);
+    S.t += dt * (0.55 + 0.4 * Y);
     var t = S.t;
 
     var dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
@@ -258,7 +258,7 @@
     var katman = [[0.74, -0.7, 0.0, 0.5], [0.60, 0.9, 1.9, 0.65], [0.46, -1.2, 3.3, 0.85]];
     var alt = null;
     katman.forEach(function (k, i) {
-      var p = genisKenar(W, t, H * (k[0] + 0.04 * Math.sin(t * 0.3 + i)) + 6 * Y, H * (0.11 + 0.07 * Y), k[1] * (1 + 1.3 * Y), k[2]);
+      var p = genisKenar(W, t, H * (k[0] + 0.04 * Math.sin(t * 0.3 + i)) + 6 * Y, H * (0.11 + 0.07 * Y), k[1] * (1 + 0.25 * Y), k[2]);
       if (!alt) alt = p;
       ctx.save(); ctx.filter = 'blur(' + (10 - i * 3) + 'px)';
       ctx.beginPath(); ctx.moveTo(-60, -60); ctx.lineTo(-60, p[0][1]);
