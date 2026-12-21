@@ -87,8 +87,7 @@ body.cek-acik .cek-liste a { animation: kalk .45s var(--egri) both; }
   box-shadow: var(--golge2); animation: yukari .6s var(--egri) both; }
 .kahraman::before { content: ""; position: absolute; width: 170px; height: 170px; border-radius: 52px; right: -60px; bottom: -80px; transform: rotate(28deg); background: rgba(255, 255, 255, .1); }
 .kahraman-av { position: absolute; right: 26px; top: 22px; z-index: 2; padding: 6px; border-radius: 50%; }
-.kahraman-av .sh-av { width: 26px; height: 26px; }
-.kahraman-av .sh-av i { animation-name: shUyduK; }
+.kahraman-av { right: 18px; top: 14px; padding: 0; }
 @keyframes shUyduK { from { transform: rotate(0) translateX(17px); } to { transform: rotate(360deg) translateX(17px); } }
 .kahraman small { opacity: .88; font-size: 13.5px; font-weight: 600; }
 .kahraman h2 { margin: 4px 0 2px; font-size: 25px; font-weight: 800; letter-spacing: -.4px; }
@@ -364,11 +363,6 @@ body { transition: background-color .35s, color .35s; }
 .dk-cipler .cip { padding: 7px 11px; font-size: 13px; }
 .dk-not { display: block; margin: 0 0 8px; }
 /* Asistana sor (sohbet) */
-.sh-kart { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, var(--ana), var(--ana2)); color: #fff; font-size: 14px; }
-.sh-kart b { color: #fff; font-size: 15.5px; }
-.sh-kart span { flex: 1; opacity: .95; }
-.sh-kart svg.ik { width: 46px; height: 46px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.18); color: #fff; flex: none; }
-.sh-kart svg:last-child { color: #fff; }
 .sohbet { padding-bottom: 90px; }
 .sh-log { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
 .sh-msj { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; }
@@ -412,71 +406,48 @@ body { transition: background-color .35s, color .35s; }
 .hizli a b { font-size: 12px; font-weight: 700; line-height: 1.2; }
 .hizli .ik-kap { width: 42px; height: 42px; border-radius: 14px; }
 .hizli .ik-kap svg { width: 24px; height: 24px; }
-/* ===== Asistan: uzay teması ===== */
 .sh-yaziyor[hidden] { display: none !important; }
-/* Gezegen/küre avatar: parlayan çekirdek + dönen yörünge halkası */
-.sh-av { position: relative; flex: none; width: 30px; height: 30px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #E9F7FF 0 8%, #7DE3FF 22%, #7B5CFF 58%, #2A1466 100%);
-  box-shadow: 0 0 12px rgba(125, 227, 255, .55), 0 0 26px rgba(123, 92, 255, .35); }
-.sh-av::before { content: ""; position: absolute; inset: -5px -9px; border-radius: 50%; border: 1.5px solid rgba(160, 235, 255, .75);
-  border-left-color: transparent; border-right-color: transparent; transform: rotate(-22deg); animation: shYorunge 6s linear infinite; }
-.sh-av i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #9FF0FF; top: 50%; left: 50%; margin: -2.5px;
-  animation: shUydu 3.2s linear infinite; }
-@keyframes shYorunge { to { transform: rotate(338deg); } }
-@keyframes shUydu { from { transform: rotate(0) translateX(19px) rotate(0); } to { transform: rotate(360deg) translateX(19px) rotate(-360deg); } }
-.sh-av.buyuk { width: 44px; height: 44px; margin: 0 6px; }
-.sh-av.buyuk i { animation-name: shUyduB; }
-@keyframes shUyduB { from { transform: rotate(0) translateX(27px); } to { transform: rotate(360deg) translateX(27px); } }
-.sh-yaziyor .sh-av { animation: shNabiz 1.2s ease-in-out infinite; }
-@keyframes shNabiz { 50% { box-shadow: 0 0 20px rgba(125, 227, 255, .9), 0 0 40px rgba(123, 92, 255, .6); transform: scale(1.06); } }
-
-/* Ana sayfa kartı: gece göğü */
-.sh-kart { position: relative; overflow: hidden; background: radial-gradient(120% 140% at 85% 0%, #3B1E8F 0%, #160B3D 55%, #07041A 100%) !important; }
-.sh-kart::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .9;
-  background-image: radial-gradient(1.5px 1.5px at 12% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 40% 70%, #cfe9ff 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 66% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 82% 78%, #e6dcff 50%, transparent 51%),
-    radial-gradient(1.6px 1.6px at 92% 40%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 25% 85%, #fff 50%, transparent 51%);
-  animation: shYildizParla 3.5s ease-in-out infinite alternate; }
-.sh-kart > * { position: relative; }
-@keyframes shYildizParla { from { opacity: .45; } to { opacity: 1; } }
-
-/* Sohbet ekranı */
-body.uzay { background: #06031A; color: #EAE6FF; }
-body.uzay::before, body.uzay::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-body.uzay::before {
-  background:
-    radial-gradient(60% 40% at 85% 10%, rgba(123, 92, 255, .35), transparent 70%),
-    radial-gradient(50% 35% at 5% 85%, rgba(0, 200, 255, .18), transparent 70%),
-    radial-gradient(40% 30% at 60% 60%, rgba(255, 90, 200, .10), transparent 70%),
-    linear-gradient(180deg, #0B0630 0%, #06031A 60%, #03020D 100%); }
-body.uzay::after { opacity: .9; animation: shYildizParla 4s ease-in-out infinite alternate;
-  background-image:
-    radial-gradient(1.2px 1.2px at 8% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 38%, #cfe9ff 50%, transparent 51%),
-    radial-gradient(1.6px 1.6px at 35% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 48% 52%, #fff 50%, transparent 51%),
-    radial-gradient(1.3px 1.3px at 63% 18%, #e6dcff 50%, transparent 51%), radial-gradient(1px 1px at 77% 44%, #fff 50%, transparent 51%),
-    radial-gradient(1.8px 1.8px at 90% 28%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 15% 70%, #fff 50%, transparent 51%),
-    radial-gradient(1.4px 1.4px at 30% 88%, #cfe9ff 50%, transparent 51%), radial-gradient(1px 1px at 55% 78%, #fff 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 72% 92%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 94% 66%, #e6dcff 50%, transparent 51%),
-    radial-gradient(1px 1px at 42% 25%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 84% 84%, #fff 50%, transparent 51%); }
-body.uzay #icerik, body.uzay header#ust { position: relative; z-index: 1; }
-body.uzay header#ust { background: rgba(8, 5, 30, .72) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(140, 120, 255, .18); box-shadow: none; }
-body.uzay header#ust h1, body.uzay .ust-btn, body.uzay .ust-arac { color: #EAE6FF; }
-body.uzay header#ust h1 { background: linear-gradient(90deg, #9FF0FF, #C7B6FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
-body.uzay .sh-msj.bot span { background: rgba(30, 22, 80, .55); color: #EEEAFF; border: 1px solid rgba(140, 120, 255, .35); box-shadow: 0 0 18px rgba(110, 90, 255, .18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-body.uzay .sh-msj.sen span { background: linear-gradient(135deg, #6D4BFF, #00B8E6); color: #fff; box-shadow: 0 0 16px rgba(0, 184, 230, .35); }
-body.uzay .sh-yaziyor i { background: #9FF0FF; box-shadow: 0 0 8px #7DE3FF; }
-body.uzay .cip { background: rgba(255, 255, 255, .05); color: #E3DEFF; border-color: rgba(160, 140, 255, .35); }
-body.uzay .cip:active { background: rgba(125, 227, 255, .18); }
-body.uzay .cip.onerilen { border-color: #7DE3FF; color: #BFF4FF; box-shadow: 0 0 12px rgba(125, 227, 255, .35); }
-body.uzay .cip.onerilen em { background: linear-gradient(90deg, #00B8E6, #7B5CFF); }
-body.uzay .sh-grup { color: #9C94C9; }
-body.uzay button.kucuk { background: rgba(123, 92, 255, .18); color: #CFC4FF; }
-body.uzay .sh-yaz { background: rgba(8, 5, 30, .85); border-top: 1px solid rgba(140, 120, 255, .2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 5; }
-body.uzay .sh-yaz input { background: rgba(255, 255, 255, .06); color: #fff; border-color: rgba(160, 140, 255, .35); }
-body.uzay .sh-yaz input::placeholder { color: #8E86BE; }
-body.uzay .sh-yaz button, body.uzay .sh-son .birincil { background: linear-gradient(135deg, #6D4BFF, #00B8E6); box-shadow: 0 0 18px rgba(0, 184, 230, .4); }
-body.uzay .sh-son .ikincil { background: rgba(255, 255, 255, .06); color: #E3DEFF; border: 1px solid rgba(160, 140, 255, .35); }
-.ara-gonder { flex: none; width: 38px; height: 38px; border-radius: 12px; border: 0; padding: 0; margin-left: 6px; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #6D4BFF, #00B8E6); color: #fff; box-shadow: 0 0 12px rgba(0, 184, 230, .35); }
+.ara-gonder { flex: none; width: 38px; height: 38px; border-radius: 12px; border: 0; padding: 0; margin-left: 6px; display: flex; align-items: center; justify-content: center; background: var(--ana); color: #fff; box-shadow: none; }
 .ara-gonder svg { width: 20px; height: 20px; transform: rotate(180deg); }
 .ara input[type=search]::-webkit-search-cancel-button { display: none; }
+
+/* ===== Asistan: soyut ışık formu (yüz/robot yok) ===== */
+:root { --leke1: rgba(126, 112, 214, .34); --leke2: rgba(140, 186, 222, .26); --leke3: rgba(196, 172, 236, .18); }
+[data-tema=koyu] { --leke1: rgba(150, 170, 255, .62); --leke2: rgba(120, 210, 240, .40); --leke3: rgba(200, 170, 255, .28); }
+.leke { position: relative; width: 120px; height: 120px; pointer-events: none; }
+.leke::before, .leke::after { content: ""; position: absolute; inset: 0; border-radius: 47% 53% 52% 48% / 50% 46% 54% 50%; }
+.leke::before { background: radial-gradient(circle closest-side at 46% 44%, var(--leke1), var(--leke2) 55%, transparent 100%); filter: blur(6px);
+  animation: lekeNefes 6.5s ease-in-out infinite, lekeSekil 11s ease-in-out infinite; }
+.leke::after { inset: 18%; background: radial-gradient(circle closest-side, var(--leke3), transparent 100%); filter: blur(10px); animation: lekeSekil 8s ease-in-out infinite reverse, lekeTitre 4.2s ease-in-out infinite; }
+@keyframes lekeNefes { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.04); } }
+@keyframes lekeSekil { 0%, 100% { border-radius: 47% 53% 52% 48% / 50% 46% 54% 50%; } 33% { border-radius: 53% 47% 46% 54% / 46% 54% 48% 52%; } 66% { border-radius: 50% 50% 55% 45% / 54% 48% 52% 46%; } }
+@keyframes lekeTitre { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1px, 1.5px); } 75% { transform: translate(-1.5px, -.5px); } }
+.leke.tepki::before { animation: lekeTepki .9s ease-out, lekeSekil 11s ease-in-out infinite; }
+@keyframes lekeTepki { 0% { transform: scale(.96); } 35% { transform: scale(1.09); } 100% { transform: scale(.98); } }
+.leke.leke-k { width: 46px; height: 46px; }
+.leke.leke-k::before { filter: blur(3px); } .leke.leke-k::after { filter: blur(5px); }
+.kahraman .leke.leke-k { --leke1: rgba(255, 255, 255, .75); --leke2: rgba(205, 225, 255, .40); --leke3: rgba(255, 255, 255, .55); }
+
+/* Sohbet ekranı */
+body.asistan-ekr { background: #F7F7F9; }
+[data-tema=koyu] body.asistan-ekr { background: #0B1020; }
+body.asistan-ekr header#ust { background: rgba(247, 247, 249, .88); }
+[data-tema=koyu] body.asistan-ekr header#ust { background: rgba(11, 16, 32, .88); }
+.sh-sahne { position: sticky; top: 60px; z-index: 3; display: flex; justify-content: center; padding: 4px 0 2px; margin: 0 -16px;
+  background: linear-gradient(180deg, #F7F7F9 70%, rgba(247, 247, 249, 0)); }
+[data-tema=koyu] .sh-sahne { background: linear-gradient(180deg, #0B1020 70%, rgba(11, 16, 32, 0)); }
+.sh-sahne .leke { width: 96px; height: 96px; }
+.sh-msj.bot { max-width: 100%; width: 100%; }
+.sh-msj.bot .sh-km { flex: 1; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px 14px; box-shadow: none; font-size: 14.5px; line-height: 1.5; }
+.sh-km b { display: block; font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+.sh-km p { margin: 0; color: var(--soluk); }
+.sh-km b + p { margin-top: 2px; }
+.sh-km p.yalniz { color: var(--yazi); }
+.sh-km small { display: block; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--cizgi); color: var(--soluk); font-size: 12px; }
+.sh-msj.sen span { background: var(--ana); color: #fff; border-radius: 16px; border-bottom-right-radius: 6px; }
+.sh-yaziyor .sh-km { display: flex; gap: 5px; align-items: center; width: auto; flex: none; padding: 12px 16px; }
+.sh-yaziyor i { width: 6px; height: 6px; border-radius: 50%; background: var(--soluk); opacity: .4; animation: shNokta 1.1s infinite ease-in-out; }
+.ara-link { text-decoration: none; color: var(--soluk); gap: 10px; padding: 5px 6px 5px 14px; }
+.ara-link > span:first-of-type { flex: 1; padding: 9px 0; font-size: 16px; }
+.ara-link svg.ui { width: 22px; height: 22px; }
+.ara-link .ara-gonder svg { width: 20px; height: 20px; }
