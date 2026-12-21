@@ -150,7 +150,7 @@
     'edebiyat': 'Türk Dili ve Edebiyatı', 'fen': 'Fen Bilimleri', 'sosyal': 'Sosyal Bilgiler', 'resim': 'Görsel Sanatlar',
     'teknoloji tasarım': 'Teknoloji ve Tasarım', 'insan hakları': 'İnsan Hakları, Vatandaşlık ve Demokrasi'
   };
-  function kucuk(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+  function kucuk(x) { return String(x || '').normalize('NFC').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
   function dersEslestir(ders, g) {
     var l = window.MEB_PLAN_LISTE || {}, dn = kucuk(ders);
     if (!dn) return null;
@@ -242,7 +242,9 @@
 
   // Her okul haftası için plan satırı üretir: MEB planı veya öğretmenin kendi temaları
   function planSatirlari(v) {
-    var key = v.kaynak === 'Kendi temalarım' ? null : planAnahtar(v.ders, v.sinif);
+    // "Kendi temalarım" seçili ama tema yazılmamışsa MEB çerçeve planına dönülür (boş defter çıkmasın)
+    var kendi = v.kaynak === 'Kendi temalarım' && (v.temalar || []).some(function (t) { return t && String(t.m || '').trim() && !/^1\. hafta konusu\s*\n?\s*2\. hafta konusu$/.test(String(t.m).trim()); });
+    var key = kendi ? null : planAnahtar(v.ders, v.sinif);
     var meb = key && window.MEB_PLAN[key];
     var siradaki = [];
     if (meb) {
@@ -341,7 +343,16 @@
     var pl0 = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan'; });
     var bekle = pl0.map(function (b) { return planAnahtar(b.degerler.ders, b.degerler.sinif); }).filter(function (k) { return k && !window.MEB_PLAN[k]; });
     if (bekle.length) { var n = bekle.length; bekle.forEach(function (k) { planYukle(k, function () { if (--n === 0) E.defter(p); }); }); return; }
-    var planlar = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan'; });
+    // Aynı ders ve sınıf için kaydedilmiş birden çok plan varsa yalnızca en yenisi listelenir;
+    // profildeki derslerin planları üstte, diğer kayıtlı planlar ayrı grupta durur
+    var gorulen = {}, profD = ((App.profil() || {}).dersler || []).map(function (d) { return App.dersEslestir(d); });
+    var planlar = App.belgeler().filter(function (b) {
+      if (b.sablon !== 'yillik-plan') return false;
+      var k = App.dersEslestir(b.degerler.ders || '') + '|' + (b.degerler.sinif || '');
+      if (gorulen[k] && b.id !== p[1]) return false; gorulen[k] = 1; return true;
+    });
+    var benim = function (b) { return profD.indexOf(App.dersEslestir(b.degerler.ders || '')) >= 0; };
+    planlar = planlar.filter(benim).concat(planlar.filter(function (b) { return !benim(b); }));
     if (!planlar.length) {
       $('#icerik').innerHTML = '<p class="bos">Önce bir yıllık plan oluşturup kaydet. Defter Doldur, yıllık planındaki o haftanın satırını e-Okul ders defterine yapıştırmaya hazır hâle getirir.</p><a class="dugme birincil genis" href="' + f('yillik-plan') + '">Yıllık plan oluştur</a>';
       return;
@@ -354,8 +365,12 @@
     if (p[2] != null) idx = Math.max(0, Math.min(satir.length - 1, parseInt(p[2], 10) || 0));
     var r = satir[idx];
     var metin = r ? [r.tema, r.konu, ciktiKisa(r.icerik)].filter(Boolean).join('\n') || '(Bu hafta için planda içerik yok)' : '';
-    $('#icerik').innerHTML = '<div class="alan"><label>Yıllık plan</label><select id="planSec">' + planlar.map(function (b) {
-      return '<option value="' + b.id + '"' + (b.id === plan.id ? ' selected' : '') + '>' + App.esc(b.ad) + '</option>'; }).join('') + '</select></div>' +
+    $('#icerik').innerHTML = '<div class="alan"><label>Yıllık plan</label><select id="planSec">' + (function () {
+        var opt = function (b) { return '<option value="' + b.id + '"' + (b.id === plan.id ? ' selected' : '') + '>' + App.esc(b.ad) + '</option>'; };
+        var b1 = planlar.filter(benim), b2 = planlar.filter(function (b) { return !benim(b); });
+        if (!b1.length || !b2.length) return planlar.map(opt).join('');
+        return '<optgroup label="Derslerim">' + b1.map(opt).join('') + '</optgroup><optgroup label="Diğer kayıtlı planlar">' + b2.map(opt).join('') + '</optgroup>';
+      })() + '</select><p class="ipucu">Liste, Belgelerim’e kaydettiğin yıllık planlardan gelir. İstemediklerini Belgelerim’den silebilirsin.</p></div>' +
       '<div class="gezgin"><button class="kucuk" id="onceki">&#8592; Önceki</button><b>' + (r ? r.h.no + '. hafta · ' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) : '') + '</b><button class="kucuk" id="sonraki">Sonraki &#8594;</button></div>' +
       '<div class="defter" id="defterMetin">' + App.esc(metin) + '</div>' +
       (r && r.h.not ? '<p class="ipucu">Bu hafta: ' + App.esc(r.h.not) + '</p>' : '') +

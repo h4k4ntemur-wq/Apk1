@@ -453,5 +453,10 @@ body.asistan-ekr header#ust { background: rgba(247, 247, 249, .88); }
 .ara-link .ara-gonder svg { width: 20px; height: 20px; }
 /* Asistan ekranında üst çubuk ve ışık formu kaydırmada sabit kalır (WebView'da sticky'ye güvenmeden) */
 body.asistan-ekr header#ust { position: fixed; left: 0; right: 0; top: 0; }
-body.asistan-ekr #icerik { padding-top: 160px; }
-body.asistan-ekr .sh-sahne { position: fixed; top: 60px; left: 0; right: 0; margin: 0; padding: 2px 0 10px; z-index: 15; }
+body.asistan-ekr #icerik { padding-top: 196px; }
+body.asistan-ekr .sh-sahne { position: fixed; top: 60px; left: 0; right: 0; margin: 0; padding: 0; z-index: 15; height: 136px; display: block; }
+.sh-form { display: block; width: 100%; height: 100%; filter: blur(9px) saturate(1.25) brightness(var(--parlak, 1));
+  -webkit-mask-image: radial-gradient(ellipse 62% 78% at 50% 46%, #000 52%, transparent 100%); mask-image: radial-gradient(ellipse 62% 78% at 50% 46%, #000 52%, transparent 100%); }
+/* Zemin tipi formlar (D, E, F): bulanıklık yok, üstten başlar, alt kenarı akışkan */
+.sh-form[data-tip=D], .sh-form[data-tip=E], .sh-form[data-tip=F], .sh-form[data-tip=G], .sh-form[data-tip=H], .sh-form[data-tip=I] { filter: saturate(1.15) brightness(var(--parlak, 1)) blur(.6px); -webkit-mask-image: none; mask-image: none; }
+body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=E]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=F]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=G]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=H]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=I]) { background: transparent; }

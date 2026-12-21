@@ -6,7 +6,8 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
   // ---------- Depolama ----------
-  function oku(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  // Eski sürümlerde ayrık (NFD) kaydedilmiş Türkçe harfler okunurken birleşik biçime çevrilir
+  function oku(k, d) { try { var v = localStorage.getItem(k); if (v && v.normalize) v = v.normalize('NFC'); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function yaz(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   var P = oku('oe_profil', { egitimYili: '2026-2027', unvan: 'Öğretmeni' });
   var BELGELER = oku('oe_belgeler', []);
@@ -315,7 +316,8 @@
 
   // ---------- Asistana sor: soru-cevapla evrak hazırlama ----------
   var SH = null;
-  var SH_HIZLI = ['yillik-plan', 'gunluk-plan', 'p:#/defter', 'zumre', 'sok', 'veli-toplanti', 'belirli-gun', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'aylik-rapor', 'iyep-ders-plan', 'dyk-plan', 'bep-plan', 'veli-gorusme', 'd-mazeret'];
+  // Açılışta yalnızca en çok kullanılanlar; gerisi "Tümünü göster" ile açılır
+  var SH_HIZLI = ['yillik-plan', 'gunluk-plan', 'p:#/defter', 'zumre', 'sok', 'veli-toplanti', 'belirli-gun', 'kulup-plan'];
   var SH_SORU_OZEL = {
     'zumre.donem': 'Hangi zümre toplantısı?', 'zumre.idareci': 'Toplantıya hangi idareci katılıyor?', 'sok.baskan': 'Kurula kim başkanlık ediyor?', 'sok.donem': 'Hangi dönemin kurulu?', 'veli-toplanti.donem': 'Hangi dönemin veli toplantısı?',
     'veli-gorusme.yakinlik': 'Görüştüğün kişinin öğrenciye yakınlığı ne?', 'veli-gorusme.sekil': 'Görüşme nasıl yapıldı?', 'veli-gorusme.talep': 'Görüşmeyi kim talep etti?', 'veli-gorusme.konu': 'Görüşmenin konusu ne?',
@@ -549,22 +551,32 @@
     }).join('') + (liste.some(function (o) { return !(o && o.g); }) ? '<div class="cipler">' + liste.filter(function (o) { return !(o && o.g); }).map(cip).join('') + '</div>' : '');
   }
   // Merkezdeki ışık formu yeni bilgi gelince çok hafif tepki verir
-  function shTepki() { var l = $('#shLeke'); if (!l) return; l.classList.remove('tepki'); void l.offsetWidth; l.classList.add('tepki'); }
+  function shKaydir(yumusak) {
+    var msj = document.querySelectorAll('.sh-msj.bot:not(.bekle):not(.sh-yaziyor)'), son = msj[msj.length - 1];
+    var alt = document.body.scrollHeight - window.innerHeight, hedef = alt;
+    if (son) { var sahne = $('.sh-sahne'), ust = sahne ? sahne.getBoundingClientRect().bottom : 0; hedef = Math.min(alt, Math.max(0, window.scrollY + son.getBoundingClientRect().top - ust - 8)); }
+    window.scrollTo({ top: hedef, behavior: yumusak ? 'smooth' : 'auto' });
+  }
+  function shTepki() { if (window.AsistanForm) AsistanForm.tepki(); }
   // Asistan yazıyor efekti: yeni bot mesajları üç nokta animasyonundan sonra sırayla görünür
   function shYaziyorOynat() {
     var bekl = Array.prototype.slice.call(document.querySelectorAll('.sh-msj.bekle')), yz = $('.sh-yaziyor'), ic = $('.sh-icerik');
     SH.gosterilen = SH.log.length;
     var hizli = window.__shHizli || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (!bekl.length || hizli) { bekl.forEach(function (e) { e.classList.remove('bekle'); }); return; }
+    if (!bekl.length || hizli) { bekl.forEach(function (e) { e.classList.remove('bekle'); }); setTimeout(function () { shKaydir(false); }, 30); return; }
     if (ic) ic.classList.add('gizli');
-    var kaydir = function () { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); };
+    var kaydir = function () { shKaydir(true); };
     var adim = function () {
       if (!document.body.contains(yz)) return;
       var e = bekl.shift();
       if (!e) { yz.hidden = true; if (ic) ic.classList.remove('gizli'); kaydir(); return; }
-      yz.hidden = false; e.parentNode.insertBefore(yz, e); kaydir();
-      setTimeout(function () { yz.hidden = true; e.classList.remove('bekle'); shTepki(); kaydir(); setTimeout(adim, 120); }, Math.min(1100, 450 + e.textContent.length * 6));
+      // İlk yanıttan önce 2 sn düşünür (form belirginleşir), ardışık mesajlar kısa aralıkla gelir
+      var onceki = e.previousElementSibling, kullanici = onceki && onceki.classList.contains('sen');
+      var bekle = ilk ? (kullanici ? 2000 : 700) : 450; ilk = false;
+      if (bekle >= 2000 && window.AsistanForm) AsistanForm.dusun(2000);
+      setTimeout(function () { if (!document.body.contains(e)) return; e.classList.remove('bekle'); kaydir(); setTimeout(adim, 120); }, bekle);
     };
+    var ilk = true;
     adim();
   }
   function sohbetEkrani() {
@@ -607,12 +619,13 @@
     }
     var gor = SH.gosterilen || 0;
     var log = SH.log.map(function (m, i) { return '<div class="sh-msj ' + (m.b ? 'bot' : 'sen') + (i >= gor ? ' yeni' + (m.b ? ' bekle' : '') : '') + '">' + (m.b ? '<div class="sh-km">' + (m.t ? '<b>' + esc(m.t) + '</b>' : '') + (m.m ? '<p' + (m.t ? '' : ' class="yalniz"') + '>' + esc(m.m) + '</p>' : '') + (m.k ? '<small>' + esc(m.k) + '</small>' : '') + '</div>' : '<span>' + esc(m.m) + '</span>') + '</div>'; }).join('');
-    $('#icerik').innerHTML = '<div class="sohbet"><div class="sh-sahne"><div class="leke" id="shLeke" aria-hidden="true"></div></div><div class="sh-log">' + log + '<div class="sh-msj bot sh-yaziyor" hidden><div class="sh-km"><i></i><i></i><i></i></div></div></div><div class="sh-icerik"><div class="sh-secenek">' + sec + '</div>' +
+    $('#icerik').innerHTML = '<div class="sohbet"><div class="sh-sahne"><canvas class="sh-form" id="shForm2" aria-hidden="true"></canvas></div><div class="sh-log">' + log + '<div class="sh-msj bot sh-yaziyor" hidden><div class="sh-km"><i></i><i></i><i></i></div></div></div><div class="sh-icerik"><div class="sh-secenek">' + sec + '</div>' +
       (SH.gecmis.length ? '<button type="button" class="kucuk sh-geri" id="shGeri">↶ Son cevabı geri al</button>' : '') + '</div></div>' +
       (bitti ? '' : '<form class="sh-yaz" id="shYaz"><input id="shGiris" autocomplete="off" placeholder="' + (SH.sablon ? 'Cevabını yaz ya da yukarıdan seç' : 'Ne lazım? Yaz…') + '"><button class="birincil" aria-label="Gönder">' + window.ikonSvg('geri', 'ui') + '</button></form>');
+    if (window.AsistanForm && $('#shForm2')) AsistanForm.bagla($('#shForm2'));
     shYaziyorOynat();
     if (SH.gidilecek) { var hedef = SH.gidilecek; SH.gidilecek = null; setTimeout(function () { if (location.hash === '#/asistan') git(hedef); }, window.__shHizli ? 50 : 1300); }
-    var yenile = function () { sohbetEkrani(); setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30); };
+    var yenile = function () { sohbetEkrani(); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-sb]'), function (b) { b.onclick = function () { shKaydet(); shHedefSec(shHedefBul(b.getAttribute('data-sb'))); yenile(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sh]'), function (b) { b.onclick = function () { shKaydet(); shCevapla(q, b.getAttribute('data-sh')); yenile(); }; });
     if ($('#shTumu')) $('#shTumu').onclick = function () { SH.tumu = true; yenile(); };
