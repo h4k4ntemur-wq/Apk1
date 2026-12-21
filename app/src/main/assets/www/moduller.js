@@ -233,6 +233,14 @@
     return out;
   };
 
+  // PDF'den gelen satır kırıklarını toparlar: cümle ortasında bölünen satırlar birleşir,
+  // her kodlu öğrenme çıktısı (ör. ENG.6.1.L1. / COĞ.11.1.1.) kendi satırında başlar
+  function toparla(t, kodlu) {
+    t = String(t || '');
+    t = t.replace(/([^.:;!?\n])\n(?![a-zçğıöşü]\)\s)(?=[a-zçğıöşüâîû“"'(0-9,])/g, '$1 ');
+    if (kodlu) t = t.replace(/[ \t]+(?=[A-ZÇĞİÖŞÜ]{2,6}\.\d+\.\d+\.[A-Z]{0,2}\d+\.\s)/g, '\n');
+    return t.replace(/[ \t]{2,}/g, ' ');
+  }
   function ciktiKisa(t) {
     // e-Okul için: yalnızca kodlu öğrenme çıktısı satırlarını al (a), b) süreç bileşenlerini atla)
     var l = Y.satirlar(t), out = [];
@@ -250,7 +258,7 @@
     if (meb) {
       meb.forEach(function (w) {
         if (w.tatil) return;
-        siradaki.push({ tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : (w.tema || ''), konu: w.konu || '', icerik: w.cikti || '', surec: w.surec || '',
+        siradaki.push({ tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : (w.tema || ''), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
           olcme: w.olcme || '', sdb: w.sdb || '', deger: w.deger || '', okur: w.okur || '', gun: w.gun || '', saat: w.saat || '', otp: !!w.otp, yontem: w.yontem || '' });
       });
     } else {
@@ -307,7 +315,7 @@
         rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Öğrenme Çıktıları / Konular', 'Belirli Gün ve Haftalar']];
         g = [8, 12, 5, 20, 35, 20];
       }
-      var oncekiAy = '', toplam = 0, bos = 0, sonOlcme = null, sonPa = null;
+      var oncekiAy = '', toplam = 0, bos = 0, sonOlcme = null, sonPa = null, sonKonu = null, sonCikti = null;
       satir.forEach(function (r) {
         var ay = r.h.ay === oncekiAy ? '' : r.h.ay; oncekiAy = r.h.ay;
         var hafta = (r.h.no ? r.h.no + '. hafta\n' : '') + kisaTarih(r.h.bas) + '-' + kisaTarih(r.h.bit);
@@ -318,7 +326,10 @@
           var pa = [r.sdb, r.deger, r.okur].filter(Boolean).join('\n');
           var olc = r.olcme === sonOlcme ? '' : r.olcme; sonOlcme = r.olcme;
           var pa2 = pa === sonPa ? '' : pa; sonPa = pa;
-          rows.push([ay, hafta, r.saat, r.tema, r.konu, tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : ciktiKisa(r.icerik), tam ? olc : '', tam ? pa2 : '', gun]);
+          // MEB planında bir tema birkaç haftaya yayılır: aynı içerik her hafta tekrar yazılmaz
+          var ck = tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : ciktiKisa(r.icerik);
+          var ayni = r.konu && r.konu === sonKonu && ck === sonCikti; sonKonu = r.konu; sonCikti = ck;
+          rows.push([ay, hafta, r.saat, r.tema, ayni ? '(Önceki haftanın devamı)' : r.konu, ayni ? '(Önceki haftanın devamı)' : ck, tam ? olc : '', tam ? pa2 : '', gun]);
         } else {
           rows.push([ay, hafta, '', r.tema, r.icerik, gun]);
         }
