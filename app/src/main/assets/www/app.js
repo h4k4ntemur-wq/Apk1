@@ -210,7 +210,7 @@
     html += '<a class="kart sh-kart" href="#/asistan">' + window.ikonSvg('sohbet') + '<span><b>Asistana sor</b>Ne lazım söyle, birkaç soruyla evrakını hazırlayayım.</span>' + CHEV + '</a>';
     html += asistanHtml();
 
-    var y = yaklasanlar(6);
+    var y = yaklasanlar(3);
     if (y.length) {
       html += '<div><div class="bolum">Yaklaşanlar<a href="#/takvim">Tümü</a></div><div class="serit">';
       y.forEach(function (o) {
@@ -220,11 +220,21 @@
       html += '</div></div>';
     }
 
-    App.menu.forEach(function (bol, bi) {
-      html += '<div><div class="bolum">' + esc(bol.ad) + '<a href="#/bolum/' + bi + '">Tümü</a></div><div class="kutular r' + (bi % 5) + '">';
-      bol.ogeler.forEach(function (o) { html += ogeHtml(o, bi); });
-      html += '</div></div>';
-    });
+    // Son kullanılan evraklar (kısayol)
+    var son = [];
+    BELGELER.forEach(function (b) { if (son.length < 4 && son.indexOf(b.sablon) < 0 && Sablonlar.bul(b.sablon)) son.push(b.sablon); });
+    if (son.length) {
+      html += '<div><div class="bolum">Son kullandıkların<a href="#/belgeler">Belgelerim</a></div><div class="cipler son-kul">' + son.map(function (id) {
+        var sb = Sablonlar.bul(id); return '<a class="cip" href="#/form/' + id + '/yeni">' + esc(sb.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim()) + '</a>';
+      }).join('') + '</div></div>';
+    }
+
+    // Bölümler: her biri tek satır
+    html += '<div><div class="bolum">Bölümler</div><div class="liste bolum-liste">' + App.menu.map(function (bol, bi) {
+      var ogeler = bol.ogeler.filter(function (o) { return o.git; });
+      return '<a class="satir r' + (bi % 5) + '" href="#/bolum/' + bi + '"><span class="ik-kap">' + window.ikonSvg(BOLUM_IK[bi] || 'klasor') + '</span><span class="ad">' + esc(bol.ad) +
+        '<small>' + esc(ogeler.slice(0, 3).map(function (o) { return o.ad; }).join(', ')) + (ogeler.length > 3 ? ' ve ' + (ogeler.length - 3) + ' tane daha' : '') + '</small></span>' + CHEV + '</a>';
+    }).join('') + '</div></div>';
     html += '</div>';
 
     $('#icerik').innerHTML = html;
@@ -295,7 +305,9 @@
     var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
     var L = gorevListesi(), simdi = L.filter(function (g) { return g.b.getTime() - (g.yakin ? 0 : 10) * 864e5 <= bugun && bugun <= g.s; });
     var sonra = L.filter(function (g) { return g.b > bugun; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 2);
-    var goster = simdi.length ? simdi : sonra;
+    var bekleyen = simdi.filter(function (g) { return !gorevYapildi(g); });
+    if (simdi.length && !bekleyen.length) return '';
+    var goster = simdi.length ? bekleyen : sonra;
     if (!goster.length) return '';
     var ayAd = function (d) { return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); };
     var kalan = simdi.filter(function (g) { return !gorevYapildi(g); }).length;

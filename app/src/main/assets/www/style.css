@@ -387,3 +387,6 @@ body { transition: background-color .35s, color .35s; }
 .sh-yaz button { flex: none; width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
 .sh-yaz button svg { transform: rotate(180deg); }
 .alan.acilan { animation: shGir .3s ease both; }
+.son-kul { margin-top: 2px; }
+.son-kul .cip { text-decoration: none; }
+.bolum-liste .ik-kap svg { width: 24px; height: 24px; }
