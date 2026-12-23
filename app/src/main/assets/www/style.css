@@ -460,3 +460,14 @@ body.asistan-ekr .sh-sahne { position: fixed; top: 60px; left: 0; right: 0; marg
 /* Zemin tipi formlar (D, E, F): bulanıklık yok, üstten başlar, alt kenarı akışkan */
 .sh-form[data-tip=D], .sh-form[data-tip=E], .sh-form[data-tip=F], .sh-form[data-tip=G], .sh-form[data-tip=H], .sh-form[data-tip=I] { filter: saturate(1.15) brightness(var(--parlak, 1)) blur(.6px); -webkit-mask-image: none; mask-image: none; }
 body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=E]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=F]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=G]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=H]), body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=I]) { background: transparent; }
+
+/* Günün Etkinlikleri ekranı */
+.etk-sec { gap: 10px; }
+.etk-sec .alan { flex: 1; min-width: 0; margin: 0; }
+.etk-konu { margin-bottom: 12px; font-size: 14px; }
+.etk-kart { padding: 14px 16px; margin-bottom: 12px; display: block; }
+.etk-bas { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.etk-bas b { font-size: 16px; }
+.etk-bas span { font-size: 13px; font-weight: 700; color: var(--vurgu, #5A3FD6); white-space: nowrap; }
+.etk-mal { font-size: 13px; opacity: .75; margin: 6px 0; }
+.etk-kart ol { margin: 6px 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.5; }

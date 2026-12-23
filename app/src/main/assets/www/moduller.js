@@ -33,7 +33,7 @@
     { ad: 'Planlar', ogeler: [
       { ik: 'yillik', ad: 'Yıllık Plan', alt: '2026-2027 haftalarına göre otomatik', git: f('yillik-plan') },
       { ik: 'gunluk', ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan') },
-      { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: f('gunun-etkinlikleri') },
+      { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: '#/etkinlik' },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
       { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
       { ik: 'yapboz', ad: 'İYEP', alt: 'Tema ve günlük ders planı, öğrenci takip', git: g('iyep') },
@@ -394,6 +394,7 @@
     $('#sonraki').onclick = function () { App.git('#/defter/' + plan.id + '/' + (idx + 1)); };
     $('#kopyala').onclick = function () { kopyala(metin); };
   };
+  App.kopyala = function (t) { kopyala(t); };
   function kopyala(t) {
     var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();

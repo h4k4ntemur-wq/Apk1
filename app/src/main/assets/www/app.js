@@ -319,7 +319,6 @@
   // Açılışta yalnızca en çok kullanılanlar; gerisi "Tümünü göster" ile açılır
   var SH_HIZLI = ['yillik-plan', 'gunluk-plan', 'p:#/defter', 'zumre', 'sok', 'veli-toplanti', 'belirli-gun', 'kulup-plan'];
   var SH_SORU_OZEL = {
-    'gunun-etkinlikleri.adet': 'Her ders için kaç etkinlik olsun?',
     'zumre.donem': 'Hangi zümre toplantısı?', 'zumre.idareci': 'Toplantıya hangi idareci katılıyor?', 'sok.baskan': 'Kurula kim başkanlık ediyor?', 'sok.donem': 'Hangi dönemin kurulu?', 'veli-toplanti.donem': 'Hangi dönemin veli toplantısı?',
     'veli-gorusme.yakinlik': 'Görüştüğün kişinin öğrenciye yakınlığı ne?', 'veli-gorusme.sekil': 'Görüşme nasıl yapıldı?', 'veli-gorusme.talep': 'Görüşmeyi kim talep etti?', 'veli-gorusme.konu': 'Görüşmenin konusu ne?',
     'ogrenci-gorusme.talep': 'Görüşmeyi kim talep etti?', 'ogrenci-gorusme.konu': 'Görüşmenin konusu ne?', 'ogrenci-gorusme.yonlendirme': 'Öğrenci rehberlik servisine yönlendirildi mi?',
@@ -329,7 +328,7 @@
     'egzersiz-plan.alan': 'Hangi egzersiz alanı?', 'egzersiz-plan.brans': 'Hangi dal veya çalışma?', 'belirli-gun.tur': 'Hangi belge lazım?', 'aday-etkinlik.tur': 'Hangi etkinlik türü?',
     'proje-asistani.tur': 'Hangi proje türü?', 'gezi-izin.adet': 'Bir sayfada kaç izin belgesi olsun?', 'yillik-plan.kaynak': 'Plan MEB çerçeve planından mı gelsin, kendi temalarından mı?', 'yillik-plan.ayrinti': 'Tabloda neler gösterilsin?'
   };
-  var SH_ESANLAM = { 'gunun-etkinlikleri': 'gunun etkinlikleri gunluk etkinlik etkinlik oner sinif etkinligi ilkokul etkinlik bugun ne yapsam ders etkinligi', 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
+  var SH_ESANLAM = { 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
     'veli-katilim': 'veli imza listesi katilim', 'risk-haritasi': 'risk haritasi', 'ogrenci-bilgi': 'ogrenci bilgi formu', 'nobet-cizelgesi': 'nobet cizelgesi', 'egzersiz-plan': 'egzersiz spor', 'sosyal-etkinlik': 'sosyal etkinlik',
     'aday-gozlem': 'aday ogretmen ders gozlem', 'd-mazeret': 'mazeret izni dilekce', 'd-saatlik': 'saatlik izin dilekce', 'd-rapor': 'saglik raporu', 'd-gezi': 'gezi dilekcesi', 'gezi-izin': 'gezi veli izin', 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk ders plani gunluk plan', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
   var SH_SORU = { _dk: 'Hangi kademede ders veriyorsunuz?', ders: 'Hangi ders?', sinif: 'Kaçıncı sınıf?', donem: 'Hangi toplantı / dönem için?', tur: 'Hangisi gerekiyor?', gun: 'Hangi gün veya hafta için?', ay: 'Hangi ay için?', kulup: 'Hangi kulüp?' };
@@ -351,6 +350,7 @@
   }
   // Evraklar dışındaki sayfalar (menüden) ve kullanıcıların yazabileceği eş anlamlı ifadeler
   var SH_SAYFA_ES = {
+    '#/etkinlik': 'gunun etkinlikleri gunluk etkinlik etkinlik oner sinif etkinligi ilkokul etkinlik bugun ne yapsam ders etkinligi etkinlik fikri',
     '#/defter': 'defter doldur defteri doldur ders defteri e okul defter eokul defter defter yaz deftere ne yazayim defter konusu haftalik defter sinif defteri kazanim yaz konu yaz',
     '#/program': 'ders programi programim haftalik program ders saatleri ders cizelgesi',
     '#/takvim': 'ajanda takvim akademik takvim calisma takvimi tatil karne not hatirlatma hatirlatici',
@@ -1000,10 +1000,7 @@
   // Plana dayalı şablonlarda (günlük plan) MEB planını yükleyip bağlı alanları doldur
   function planiYukle() {
     var s = durum.sablon, v = durum.degerler;
-    if (!s || !App.planAnahtar) return;
-    // Birden çok dersin planını kullanan şablonlar (Günün Etkinlikleri) tüm planları yükler
-    if (s.planAnahtarlari) { if (s.hazirla) s.hazirla(v, function () { if (durum.sablon === s) bagimlilariGuncelle('_plan'); }); return; }
-    if (!s.planli) return;
+    if (!s || !s.planli || !App.planAnahtar) return;
     var key = App.planAnahtar(v.ders, v.sinif);
     App.planYukle(key, function () { if (durum.sablon === s) bagimlilariGuncelle('_plan'); });
   }
@@ -1023,7 +1020,6 @@
     kosulluGuncelle();
     if (k === 'ders') sinifUyarla();
     if ((k === 'ders' || k === 'sinif') && durum.sablon.planli) planiYukle();
-    if ((k === 'dersler' || k === 'sinif' || k === 'gunu') && durum.sablon.planAnahtarlari) planiYukle();
     durum.sablon.alanlar.forEach(function (b) {
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
       durum.degerler[b.k] = varsayilan(b, durum.degerler);

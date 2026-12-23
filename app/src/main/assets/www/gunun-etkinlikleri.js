@@ -1,5 +1,5 @@
-/* Günün Etkinlikleri: ilkokul 1-4. sınıflarda, seçilen günün günlük planındaki (MEB çerçeve planı) konu ve
-   öğrenme çıktısına göre her derse uygun sınıf içi etkinlik önerir. İnternetsiz çalışır; etkinlik kalıpları aşağıdadır. */
+/* Günün Etkinlikleri ekranı (#/etkinlik): ilkokul 1-4. sınıflarda, seçilen günün günlük planındaki konu ve
+   öğrenme çıktısına göre seçilen derse uygun sınıf içi etkinlik önerir. İnternetsiz çalışır; etkinlik kalıpları aşağıdadır. */
 (function () {
   'use strict';
   var Y = Sablonlar.yardimci, bos = Y.bos, tarih = Y.tarih, bugun = Y.bugun, satirlar = Y.satirlar;
@@ -135,68 +135,87 @@
     return k;
   }
   function kisalt(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/[\s,;:]+\S*$/, '') + '…' : s; }
-  // Konuya en uygun kalıplar önce gelir; aynı puanlılar güne göre döndürülür (her gün farklı öneri)
-  function sec(ders, metin, adet, kaydir) {
-    var havuz = (K[ders] || []).concat(GENEL), t = metin || '';
-    var p = havuz.map(function (x, i) { var ozel = x.k.source !== '.*'; return { x: x, i: i, puan: ozel && x.k.test(t) ? 2 : ozel ? 0 : 1 }; });
-    p.sort(function (a, b) { return b.puan - a.puan || ((a.i + kaydir) % havuz.length) - ((b.i + kaydir) % havuz.length); });
-    return p.slice(0, adet).map(function (o) { return o.x; });
-  }
-  function etkinlikleriOlustur(v) {
-    var adet = parseInt(v.adet, 10) || 2, kaydir = yilGunu(v.gunu) + ((parseInt(v.tur, 10) || 1) - 1) * adet;
-    var out = [];
-    satirlar(v.dersler).forEach(function (ders) {
-      var kc = konuCikti(ders, v), konu = kc.konu || kc.tema || 'bu haftanın konusu';
-      sec(ders, kc.konu + ' ' + kc.cikti + ' ' + kc.tema, adet, kaydir).forEach(function (e) {
-        var rep = function (s) { return s.replace(/\{konu\}/g, kisalt(konu, 70)).replace(/\{cikti\}/g, kisalt(kc.cikti, 90)); };
-        out.push({ b: ders + ' · ' + e.a + ' (' + e.s + ' dk)', m: ['Konu: ' + kisalt(konu, 110), kc.cikti ? 'Öğrenme çıktısı: ' + kisalt(kc.cikti, 160) : '', 'Malzeme: ' + e.m]
-          .concat(e.y.map(function (s, i) { return (i + 1) + '. ' + rep(s); })).filter(Boolean).join('\n') });
-      });
-    });
+  // Önce konuyla eşleşen ders etkinlikleri, sonra dersin diğer etkinlikleri, en son genel etkinlikler gelir.
+  // Gün değiştikçe sıra döner; "Başka öner" listede ilerler.
+  function sec(ders, metin, adet, gunKaydir, setNo) {
+    var own = K[ders] || [], t = metin || '';
+    var don = function (l) { var n = l.length; return n ? l.map(function (_, i) { return l[(i + gunKaydir) % n]; }) : l; };
+    var esles = own.filter(function (x) { return x.k.source !== '.*' && x.k.test(t); });
+    var liste = don(esles).concat(don(own.filter(function (x) { return esles.indexOf(x) < 0; }))).concat(GENEL);
+    var bas = ((setNo || 0) * adet) % liste.length, out = [];
+    for (var i = 0; i < Math.min(adet, liste.length); i++) out.push(liste[(bas + i) % liste.length]);
     return out;
   }
-  function anahtarlar(v) {
-    if (!window.App || !App.planAnahtar) return [];
-    var g = sinifNo(v.sinif) + '. sınıf';
-    return satirlar(v.dersler).map(function (d) { return App.planAnahtar(d, g); }).filter(Boolean);
+  // ---------------- Ekran: Defter Doldur gibi, belge üretmeden etkinlikleri doğrudan gösterir ----------------
+  var App = window.App = window.App || {};
+  App.ekranlar = App.ekranlar || {};
+  var E = App.ekranlar;
+  var DURUM = null;
+  function esc(s) { return App.esc ? App.esc(s) : String(s || ''); }
+  function hafta(t, n) {
+    var d = new Date(t + 'T00:00:00'); d.setDate(d.getDate() + n);
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + (n < 0 ? -1 : 1));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  function hepsiniYukle(v, cb) {
-    var k = anahtarlar(v).filter(function (x) { return !window.MEB_PLAN || !window.MEB_PLAN[x]; }), n = k.length;
-    if (!n) return cb();
-    k.forEach(function (x) { App.planYukle(x, function () { if (--n === 0) cb(); }); });
+  function sinifSecenekleri() {
+    var p = (App.profil && App.profil()) || {};
+    var l = Y.siniflar(p).filter(function (x) { return /^\s*[1-4]\b/.test(x); });
+    [1, 2, 3, 4].forEach(function (g) { if (!l.some(function (x) { return sinifNo(x) === g; })) l.push(g + '. sınıf'); });
+    return l;
   }
-  var BAG = ['gunu', 'sinif', 'dersler', 'adet', 'tur', '_plan'];
-
-  Sablonlar.ekle({
-    id: 'gunun-etkinlikleri', kat: 'Planlar', ad: 'Günün Etkinlikleri (İlkokul)',
-    acik: 'İlkokul 1-4. sınıflar için: seçilen günün günlük planındaki konu ve öğrenme çıktısına göre her derse uygun sınıf içi etkinlikler önerir.',
-    sinifAraligi: function () { return [1, 2, 3, 4]; },
-    planAnahtarlari: anahtarlar, hazirla: hepsiniYukle,
-    alanlar: [
-      { k: 'gunu', l: 'Gün', tip: 'tarih', v: bugun },
-      { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { var s = Y.siniflar(p).filter(function (x) { return /^\s*[1-4]\b/.test(x); }); return p.rehberSinif || s[0] || '1/A'; } },
-      { k: 'dersler', l: 'O günün dersleri (her satıra bir ders; ders programından gelir, istemediğini sil)', tip: 'metin', bagli: ['gunu', 'sinif'], v: function (p, v) { return gununDersleri(v).join('\n'); } },
-      { k: 'adet', l: 'Her ders için kaç etkinlik', tip: 'secim', se: ['1', '2', '3'], v: '2' },
-      // goster her zaman açık: asistan bu seçimi sormaz, formda değiştirilebilir
-      { k: 'tur', l: 'Öneriler (beğenmezsen başka bir set seç)', tip: 'secim', se: ['1. öneri seti', '2. öneri seti', '3. öneri seti'], v: '1. öneri seti', goster: function () { return true; } },
-      { k: 'etkinlikler', l: 'Etkinlikler (değiştirebilir, silebilir ya da ekleyebilirsin)', tip: 'maddeler', baslikEtiketi: 'Ders · etkinlik', bagli: BAG, v: function (p, v) { return etkinlikleriOlustur(v); } },
-      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', v: bugun }
-    ],
-    olustur: function (v, p) {
-      var gi = gunNo(v.gunu), bl = [{ t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı günün etkinlikleri') },
-        { t: 'p', m: tarih(v.gunu) + (gi < 5 ? ' ' + GUNLER[gi] : ''), h: 'c', b: true }];
-      var son = '';
-      (v.etkinlikler || []).forEach(function (m) {
-        var ders = String(m.b || '').split(' · ')[0];
-        if (ders !== son) { bl.push({ t: 'bas2', m: Y.U(ders) }); son = ders; }
-        bl.push({ t: 'p', m: String(m.b || '').split(' · ').slice(1).join(' · ') || m.b, b: true });
-        bl.push({ t: 'p', m: m.m || '', ind: true });
-      });
-      if (!(v.etkinlikler || []).length) bl.push({ t: 'p', m: 'Etkinlik seçilmedi.' });
-      bl.push({ t: 'p', m: 'Etkinlikler, Türkiye Yüzyılı Maarif Modeli çerçeve planındaki o haftanın konu ve öğrenme çıktılarına göre önerilmiştir.' });
-      bl.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Sınıf Öğretmeni' }], kolon: 1 }, Y.onay(p, v.tarih));
-      return bl;
+  function etkinlikMetni(e, ders, kc) {
+    var konu = kc.konu || kc.tema || 'bu haftanın konusu';
+    var rep = function (s) { return s.replace(/\{konu\}/g, kisalt(konu, 70)).replace(/\{cikti\}/g, kisalt(kc.cikti, 90)); };
+    return { ad: e.a, sure: e.s, malzeme: e.m, adim: e.y.map(rep) };
+  }
+  E.etkinlik = function () {
+    App.ust('Günün Etkinlikleri', true);
+    var ayar = App.oku('oe_etkinlik', {});
+    if (!DURUM) {
+      var sl = sinifSecenekleri(), p = (App.profil && App.profil()) || {};
+      var sn = sl.indexOf(ayar.sinif) >= 0 ? ayar.sinif : (sl.indexOf(p.rehberSinif) >= 0 ? p.rehberSinif : sl[0]);
+      var gun = bugun(), gd = new Date(gun + 'T00:00:00').getDay();
+      if (gd === 0 || gd === 6) gun = hafta(gun, 1);
+      DURUM = { sinif: sn, gunu: gun, ders: null, set: 0 };
     }
-  });
-  window.GununEtkinlikleri = { gununDersleri: gununDersleri, etkinlikleriOlustur: etkinlikleriOlustur, ZORUNLU: ZORUNLU };
+    var v = DURUM, g = sinifNo(v.sinif), liste = ZORUNLU[g];
+    var bugunku = gununDersleri({ sinif: v.sinif, gunu: v.gunu });
+    if (!v.ders || liste.indexOf(v.ders) < 0) v.ders = bugunku[0] || liste[0];
+    var key = App.planAnahtar ? App.planAnahtar(v.ders, g + '. sınıf') : null;
+    if (key && window.MEB_PLAN && !window.MEB_PLAN[key] && !v._yukleniyor) {
+      v._yukleniyor = true;
+      $('#icerik').innerHTML = '<p class="bos">Plan yükleniyor…</p>';
+      return App.planYukle(key, function () { v._yukleniyor = false; E.etkinlik(); });
+    }
+    var kc = konuCikti(v.ders, { sinif: v.sinif, gunu: v.gunu });
+    var et = sec(v.ders, kc.konu + ' ' + kc.cikti + ' ' + kc.tema, 3, yilGunu(v.gunu), v.set).map(function (e) { return etkinlikMetni(e, v.ders, kc); });
+    var gi = gunNo(v.gunu), diger = liste.filter(function (d) { return bugunku.indexOf(d) < 0; });
+    var opt = function (d) { return '<option' + (d === v.ders ? ' selected' : '') + '>' + esc(d) + '</option>'; };
+    var konuMetin = (kc.konu ? 'Konu: ' + kc.konu : 'Konu: Bu ders için planda konu bulunamadı.') + (kc.cikti ? '\nÖğrenme çıktısı: ' + kc.cikti : '');
+    var kartMetni = function (e) { return e.ad + ' (' + e.sure + ' dk)\nMalzeme: ' + e.malzeme + '\n' + e.adim.map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n'); };
+    $('#icerik').innerHTML =
+      '<div class="yanyana etk-sec"><div class="alan"><label>Sınıf</label><select id="etkSinif">' + sinifSecenekleri().map(function (s) { return '<option' + (s === v.sinif ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="alan"><label>Ders</label><select id="etkDers">' + (bugunku.length && diger.length
+        ? '<optgroup label="O günün dersleri">' + bugunku.map(opt).join('') + '</optgroup><optgroup label="Diğer dersler">' + diger.map(opt).join('') + '</optgroup>'
+        : liste.map(opt).join('')) + '</select></div></div>' +
+      '<div class="gezgin"><button class="kucuk" id="etkOnceki">&#8592; Önceki</button><b>' + tarih(v.gunu) + (gi < 5 ? ' · ' + GUNLER[gi] : '') + '</b><button class="kucuk" id="etkSonraki">Sonraki &#8594;</button></div>' +
+      '<div class="defter etk-konu">' + esc(konuMetin) + '</div>' +
+      et.map(function (e, i) {
+        return '<div class="kart etk-kart"><div class="etk-bas"><b>' + esc(e.ad) + '</b><span>' + e.sure + ' dk</span></div>' +
+          '<p class="etk-mal">Malzeme: ' + esc(e.malzeme) + '</p><ol>' + e.adim.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+          '<button class="kucuk" data-kopya="' + i + '">Kopyala</button></div>';
+      }).join('') +
+      '<div class="yanyana"><button class="ikincil" id="etkBaska">Başka etkinlikler öner</button><button class="birincil" id="etkHepsi">Hepsini kopyala</button></div>' +
+      '<p class="ipucu">Konu ve öğrenme çıktısı, o gün için kaydettiğin günlük plandan; yoksa MEB çerçeve planından gelir. Dersler Ders Programım’a göre sıralanır.</p>';
+    $('#etkSinif').onchange = function () { v.sinif = this.value; v.ders = null; v.set = 0; ayar.sinif = v.sinif; App.yaz('oe_etkinlik', ayar); E.etkinlik(); };
+    $('#etkDers').onchange = function () { v.ders = this.value; v.set = 0; E.etkinlik(); };
+    $('#etkOnceki').onclick = function () { v.gunu = hafta(v.gunu, -1); v.ders = null; v.set = 0; E.etkinlik(); };
+    $('#etkSonraki').onclick = function () { v.gunu = hafta(v.gunu, 1); v.ders = null; v.set = 0; E.etkinlik(); };
+    $('#etkBaska').onclick = function () { v.set++; E.etkinlik(); window.scrollTo(0, 0); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kopya]'), function (b) { b.onclick = function () { App.kopyala(kartMetni(et[+b.getAttribute('data-kopya')])); }; });
+    $('#etkHepsi').onclick = function () { App.kopyala(v.ders + ' - ' + tarih(v.gunu) + '\n' + konuMetin + '\n\n' + et.map(kartMetni).join('\n\n')); };
+  };
+  function $(s) { return document.querySelector(s); }
+
+  window.GununEtkinlikleri = { gununDersleri: gununDersleri, konuCikti: konuCikti, sec: sec, ZORUNLU: ZORUNLU };
 })();
