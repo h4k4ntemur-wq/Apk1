@@ -471,3 +471,6 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 .etk-bas span { font-size: 13px; font-weight: 700; color: var(--vurgu, #5A3FD6); white-space: nowrap; }
 .etk-mal { font-size: 13px; opacity: .75; margin: 6px 0; }
 .etk-kart ol { margin: 6px 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.5; }
+
+/* Dar ekranda önizleme başlığı yer kaplamasın (belge adı sayfada zaten yazıyor) */
+@media (max-width: 420px) { body.onizleme-modu header#ust h1 { visibility: hidden; } }

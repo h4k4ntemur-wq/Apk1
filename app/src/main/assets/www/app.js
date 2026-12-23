@@ -89,11 +89,12 @@
   // Üst çubuk: ana ekranlarda menü, alt ekranlarda geri düğmesi
   function ust(baslik, geri, sag) {
     document.body.classList.toggle('ana', !geri);
+    // Alt sayfalarda solda geri ve anasayfa tuşları; menü yalnızca anasayfada
     $('#ust').innerHTML = '<button class="ust-btn" id="ustSol" aria-label="' + (geri ? 'Geri' : 'Menü') + '">' + window.ikonSvg(geri ? 'geri' : 'menu', 'ui') + '</button>' +
-      '<h1>' + esc(baslik) + '</h1>' +
-      (sag != null ? sag : geri ? '<button class="ust-btn" id="ustMenu" aria-label="Menü">' + window.ikonSvg('menu', 'ui') + '</button>' : '');
-    $('#ustSol').onclick = function () { if (geri) history.back(); else cekmece(true); };
-    if (geri && $('#ustMenu')) $('#ustMenu').onclick = function () { cekmece(true); };
+      (geri ? '<button class="ust-btn ust-ev" id="ustEv" aria-label="Anasayfa">' + window.ikonSvg('ev', 'ui') + '</button>' : '') +
+      '<h1>' + esc(baslik) + '</h1>' + (sag != null ? sag : '');
+    $('#ustSol').onclick = function () { if (!geri) return cekmece(true); if (history.length > 1) history.back(); else git('#/'); };
+    if ($('#ustEv')) $('#ustEv').onclick = function () { git('#/'); };
   }
   window.addEventListener('scroll', function () {
     var u = document.getElementById('ust'); if (u) u.classList.toggle('golgeli', window.scrollY > 6);
