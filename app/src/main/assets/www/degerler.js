@@ -54,7 +54,8 @@
       { k: 'kapsam', l: 'Plan türü', tip: 'secim', se: ['Sınıf planı', 'Okul planı'], v: 'Sınıf planı' },
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: sinifV, goster: function (v) { return v.kapsam !== 'Okul planı'; } }
     ].concat(AYLAR.map(function (ay) {
-      return { k: 'd_' + ay, l: ay + ' ayının değeri', tip: 'secim', serbest: true, se: DEGERLER, v: AY_DEGER[ay] };
+      // goster her zaman açık: asistan 10 ayı tek tek sormaz, önerilen değerlerle doldurur
+      return { k: 'd_' + ay, l: ay + ' ayının değeri', tip: 'secim', serbest: true, se: DEGERLER, v: AY_DEGER[ay], goster: function () { return true; } };
     })).concat([
       { k: 'hazirlayan', l: 'Hazırlayanlar (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - ' + Y.sinifUnvan(p); } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: '2026-09-14' }
