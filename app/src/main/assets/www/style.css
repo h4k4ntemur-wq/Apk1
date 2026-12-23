@@ -474,3 +474,18 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 
 /* Dar ekranda önizleme başlığı yer kaplamasın (belge adı sayfada zaten yazıyor) */
 @media (max-width: 420px) { body.onizleme-modu header#ust h1 { visibility: hidden; } }
+
+/* Öğretmen Dosyası */
+.dosya-ozet { padding: 16px; }
+.dosya-sayi { display: flex; align-items: baseline; gap: 8px; }
+.dosya-sayi b { font-size: 28px; font-weight: 800; }
+.dosya-cubuk { height: 8px; border-radius: 8px; background: var(--cizgi, #e6e0d6); overflow: hidden; margin: 10px 0; }
+.dosya-cubuk i { display: block; height: 100%; background: linear-gradient(90deg, #5A3FD6, #7A48D8); border-radius: 8px; }
+.dosya-ozet p { margin: 0 0 12px; font-size: 14px; }
+.dosya-satir { display: flex; align-items: center; gap: 10px; }
+.dosya-satir .ad { flex: 1; min-width: 0; }
+.dosya-ik { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--cizgi, #d9d2c6); background: transparent; font-size: 16px; font-weight: 800; padding: 0; flex: none; box-shadow: none; color: inherit; }
+.d-hazir .dosya-ik { background: #2E9E6A; border-color: #2E9E6A; color: #fff; }
+.d-eksik .dosya-ik { border-color: #E2673E; color: #E2673E; }
+.d-zamani .dosya-ik, .d-gerekmez .dosya-ik { opacity: .55; }
+.d-gerekmez .ad { opacity: .55; text-decoration: line-through; }

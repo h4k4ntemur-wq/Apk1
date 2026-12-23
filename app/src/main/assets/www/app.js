@@ -320,6 +320,7 @@
   // Açılışta yalnızca en çok kullanılanlar; gerisi "Tümünü göster" ile açılır
   var SH_HIZLI = ['yillik-plan', 'gunluk-plan', 'p:#/defter', 'zumre', 'sok', 'veli-toplanti', 'belirli-gun', 'kulup-plan'];
   var SH_SORU_OZEL = {
+    'ogretmen-dosyasi.durumGoster': 'İçindekilerde her evrakın var/eksik durumu da yazsın mı?', 'ogretmen-dosyasi.baslik': 'Kapakta hangi başlık yazsın?',
     'zumre.donem': 'Hangi zümre toplantısı?', 'zumre.idareci': 'Toplantıya hangi idareci katılıyor?', 'sok.baskan': 'Kurula kim başkanlık ediyor?', 'sok.donem': 'Hangi dönemin kurulu?', 'veli-toplanti.donem': 'Hangi dönemin veli toplantısı?',
     'veli-gorusme.yakinlik': 'Görüştüğün kişinin öğrenciye yakınlığı ne?', 'veli-gorusme.sekil': 'Görüşme nasıl yapıldı?', 'veli-gorusme.talep': 'Görüşmeyi kim talep etti?', 'veli-gorusme.konu': 'Görüşmenin konusu ne?',
     'ogrenci-gorusme.talep': 'Görüşmeyi kim talep etti?', 'ogrenci-gorusme.konu': 'Görüşmenin konusu ne?', 'ogrenci-gorusme.yonlendirme': 'Öğrenci rehberlik servisine yönlendirildi mi?',
@@ -351,6 +352,7 @@
   }
   // Evraklar dışındaki sayfalar (menüden) ve kullanıcıların yazabileceği eş anlamlı ifadeler
   var SH_SAYFA_ES = {
+    '#/dosya': 'ogretmen dosyasi dosya hazirla ders dosyasi evrak dosyasi eksik evrak kontrol listesi dosyam butun evraklar',
     '#/etkinlik': 'gunun etkinlikleri gunluk etkinlik etkinlik oner sinif etkinligi ilkokul etkinlik bugun ne yapsam ders etkinligi etkinlik fikri',
     '#/defter': 'defter doldur defteri doldur ders defteri e okul defter eokul defter defter yaz deftere ne yazayim defter konusu haftalik defter sinif defteri kazanim yaz konu yaz',
     '#/program': 'ders programi programim haftalik program ders saatleri ders cizelgesi',
@@ -601,6 +603,8 @@
   }
   function sohbetEkrani() {
     if (!SH) shBaslat();
+    // Öğretmen Dosyası'ndan gelindiyse asistan doğrudan o evrakla başlar
+    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = !!hd.dosya; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
     if (window.__shSoru) { var ilkSoru = window.__shSoru; window.__shSoru = null; shBaslat(); SH.gosterilen = 1; shYaziGeldi(ilkSoru); }
     ust('Asistana sor', true, '<button class="ust-arac" id="shYeni" aria-label="Baştan başla">' + window.ikonSvg('arti', 'ui') + '<span>Yeni</span></button>');
     var q = SH.sablon ? shSiradaki() : null, sec = '', bitti = SH.sablon && !q;
@@ -635,6 +639,7 @@
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
+        (SH.dosya ? '<button class="ikincil" id="shDosya">' + window.ikonSvg('klasor', 'ui') + 'Öğretmen dosyasına dön</button>' : '') +
         '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
     var gor = SH.gosterilen || 0;
@@ -652,6 +657,7 @@
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
+    if ($('#shDosya')) $('#shDosya').onclick = function () { var s = SH.sablon; hazirla(); kaydet(); shBaslat(); git('#/dosya'); };
     if ($('#shYeniSohbet')) $('#shYeniSohbet').onclick = function () { shBaslat(); sohbetEkrani(); window.scrollTo(0, 0); };
     if ($('#shGiris')) $('#shGiris').addEventListener('input', function () { if (!this._t) { shTepki(); this._t = setTimeout(function () { var g = $('#shGiris'); if (g) g._t = null; }, 1500); } });
     if ($('#shYaz')) $('#shYaz').onsubmit = function (e) { e.preventDefault(); var t = $('#shGiris').value; shYaziGeldi(t); yenile(); if ($('#shGiris')) $('#shGiris').focus(); return false; };

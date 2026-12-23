@@ -41,6 +41,7 @@
       { ik: 'roket', ad: 'ZEP Planları', git: f('zep-plan') },
       { ik: 'kupa', ad: 'Egzersiz Planları', git: f('egzersiz-plan') }] },
     { ad: 'Evraklar', ogeler: [
+      { ik: 'klasor', ad: 'Öğretmen Dosyası', alt: 'Kontrol listesi; eksikleri asistanla hazırla', git: '#/dosya' },
       { ik: 'bayrak', ad: 'Belirli Gün ve Haftalar', alt: 'Program, etkinlik planı ve raporu', git: '#/gunler' },
       { ik: 'zumre', ad: 'Zümre Tutanakları', git: f('zumre') },
       { ik: 'bayrak', ad: 'Kulüp Evrakları', git: g('kulup') },
