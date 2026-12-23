@@ -70,7 +70,7 @@
     window.scrollTo(0, 0);
     var ic = document.getElementById('icerik');
     ic.className = ''; void ic.offsetWidth; ic.className = 'anim-' + yon;
-    document.body.classList.toggle('onizleme-modu', ekran === 'onizle');
+    document.body.classList.toggle('onizleme-modu', ekran === 'onizle' || ekran === 'dosya-toplu');
     document.body.classList.toggle('asistan-ekr', ekran === 'asistan');
     cekmeceIsaretle(h);
     if (ekran === 'gunler') return gunlerEkrani();
@@ -638,8 +638,9 @@
     } else {
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
+      // Öğretmen Dosyası'ndan gelindiyse indirme yok: evrak kaydedilir, kontrol listesinde işaretlenir
+      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('tamam', 'ui') + 'Kontrol listesine ekle</button>';
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
-        (SH.dosya ? '<button class="ikincil" id="shDosya">' + window.ikonSvg('klasor', 'ui') + 'Öğretmen dosyasına dön</button>' : '') +
         '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
     var gor = SH.gosterilen || 0;
@@ -657,7 +658,7 @@
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
-    if ($('#shDosya')) $('#shDosya').onclick = function () { var s = SH.sablon; hazirla(); kaydet(); shBaslat(); git('#/dosya'); };
+    if ($('#shDosya')) $('#shDosya').onclick = function () { hazirla(); kaydet(); shBaslat(); git('#/dosya'); bildir('Kontrol listesine eklendi'); };
     if ($('#shYeniSohbet')) $('#shYeniSohbet').onclick = function () { shBaslat(); sohbetEkrani(); window.scrollTo(0, 0); };
     if ($('#shGiris')) $('#shGiris').addEventListener('input', function () { if (!this._t) { shTepki(); this._t = setTimeout(function () { var g = $('#shGiris'); if (g) g._t = null; }, 1500); } });
     if ($('#shYaz')) $('#shYaz').onsubmit = function (e) { e.preventDefault(); var t = $('#shGiris').value; shYaziGeldi(t); yenile(); if ($('#shGiris')) $('#shGiris').focus(); return false; };
@@ -1169,6 +1170,23 @@
     };
     $('#duzenleBtn').onclick = function () { durum.devam = true; history.back(); };
   }
+
+  // Birden çok kayıtlı belgeyi blok listesine çevirir (planlı şablonlar için önce planı yükler)
+  window.App = window.App || {};
+  window.App.topluHazirla = function (liste, cb) {
+    var out = [], i = 0;
+    (function sonraki() {
+      if (i >= liste.length) return cb(out);
+      var b = liste[i++], s = Sablonlar.bul(b.sablon); if (!s) return sonraki();
+      var calis = function () {
+        try { var v = tamamla(b.degerler, s), bl = s.olustur(v, aktifP(v)); out.push({ ad: belgeAdi(s, v), bl: bl, yatay: bl.some(function (x) { return x.t === 'ayar' && x.yatay; }) }); } catch (e) { console.error(e); }
+        setTimeout(sonraki, 0);
+      };
+      if (s.hazirla) s.hazirla(b.degerler, calis); else calis();
+    })();
+  };
+  window.App.bloklarHtml = bloklarHtml;
+  window.App.dosyaIndir = indir;
 
   function olcekle() {
     var k = $('#sayfaKap'), s = $('#sayfa'); if (!k || !s) return;
