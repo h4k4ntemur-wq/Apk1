@@ -20,6 +20,7 @@
     gorusme: { ad: 'Görüşme Formları', ids: ['veli-gorusme', 'ogrenci-gorusme', 'ev-ziyareti'] },
     dilekce: { ad: 'Dilekçeler', kat: 'Dilekçeler' },
     diger: { ad: 'Diğer Evraklar', ids: ['nobet-cizelgesi', 'gezi-izin', 'ev-ziyareti'] },
+    degerler: { ad: 'Değerler Eğitimi', kat: 'Değerler Eğitimi' },
     rehberlikArac: { ad: 'Rehberlik Araçları', ids: ['ogrenci-bilgi', 'risk-haritasi', 'ogrenci-gorusme', 'veli-gorusme'] }
   };
   var g = function (k) { return '#/grup/' + k; };
@@ -44,6 +45,7 @@
       { ik: 'bayrak', ad: 'Kulüp Evrakları', git: g('kulup') },
       { ik: 'hedef', ad: 'ŞÖK Tutanakları', git: f('sok') },
       { ik: 'veli', ad: 'Veli Toplantı Tutanakları', git: g('veli') },
+      { ik: 'kalp', ad: 'Değerler Eğitimi', alt: 'Yıllık plan, aylık rapor, veli mektubu, anket', git: g('degerler') },
       { ik: 'fidan', ad: 'Aday Öğretmenlik Dosyası', git: g('aday') },
       { ik: 'pusula', ad: 'Rehberlik Raporları', git: g('rehberlik') },
       { ik: 'sohbet', ad: 'Görüşme Formları', git: g('gorusme') },
