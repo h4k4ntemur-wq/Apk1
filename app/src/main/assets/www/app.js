@@ -434,11 +434,20 @@
     if (dAl) {
       var dl = dAl.tip === 'secim' ? null : dAl.dersListe ? dAl.dersListe(P) : App.dersGruplari(benimDerslerim());
       var dkVar = dAl.tip === 'secim' ? (dAl.serbest && dkUygun(typeof dAl.se === 'function' ? dAl.se(P, {}) : dAl.se)) : (!dAl.dersListe && dkUygun(dl));
-      if (dkVar) q.push({ k: '_dk', l: function () { return dkSecenekler(); } });
+      // Profili tanı: öğretmenin girdiği dersler varsa yalnızca onlar sorulur; kademe profilde varsa kademe sorulmaz.
+      // "Başka bir ders…" profildeki kademenin tüm derslerini, "Başka kademeden seç…" kademe sorusunu açar.
+      var tumListe = function (v) { return dAl.tip === 'secim' ? (typeof dAl.se === 'function' ? dAl.se(P, v) : dAl.se) : dl; };
+      var benimUygun = function (v) { var t = duzListe(tumListe(v) || []), b = benimDerslerim(); return dkVar ? b.filter(function (d) { return t.indexOf(d) >= 0 || dAl.tip !== 'secim'; }) : b.filter(function (d) { return t.indexOf(d) >= 0; }); };
+      var pk = profilKademe();
+      if (dkVar) q.push({ k: '_dk', atla: function (v) { return v._mod !== 'kademe' && (benimUygun(v).length || pk); }, l: function () { return dkSecenekler().filter(function (k) { return k !== 'Derslerim'; }); } });
       q.push({ k: 'ders', serbest: true, l: function (v) {
-        if (dkVar) return dkDersleri(v._dk);
-        if (dAl.tip === 'secim') return typeof dAl.se === 'function' ? dAl.se(P, v) : dAl.se;
-        return dl;
+        var b = benimUygun(v);
+        if (v._mod === 'kademe') return dkVar ? dkDersleri(v._dk) : tumListe(v);
+        if (v._mod === 'hepsi' || !b.length) {
+          if (!dkVar) return tumListe(v);
+          return pk ? dkDersleri(pk).concat([SH_BASKA_KADEME]) : dkDersleri(v._dk);
+        }
+        return b.length === 1 ? b : b.concat([SH_BASKA_DERS]);
       } });
     }
     if (sAl) q.push({ k: 'sinif', serbest: true, a: sAl, l: function (v) {
@@ -457,8 +466,8 @@
     return q;
   }
   function shDegerler() {
-    var s = SH.sablon, v = { _dk: SH.cev._dk };
-    durum.sablon = s; durum.dersKademe = SH.cev._dk || null;
+    var s = SH.sablon, v = { _dk: SH.cev._dk, _mod: SH.cev._mod };
+    durum.sablon = s; durum.dersKademe = SH.cev._dk || (SH.cev._mod === 'hepsi' ? profilKademe() : null);
     s.alanlar.forEach(function (a) { v[a.k] = SH.cev[a.k] != null ? SH.cev[a.k] : varsayilan(a, v); });
     return v;
   }
@@ -482,11 +491,14 @@
   }
   function shBot(m, t, k) { SH.log.push({ b: 1, m: m || '', t: t || '', k: k || '' }); }
   function shSen(m) { SH.log.push({ b: 0, m: m }); }
+  var SH_BASKA_DERS = 'Başka bir ders…', SH_BASKA_KADEME = 'Başka kademeden seç…';
+  function profilKademe() { return { 'İlkokul': 'İlkokul', 'Ortaokul': 'Ortaokul', 'Lise': 'Lise', 'Meslek Lisesi': 'Lise', 'İmam Hatip': 'İmam Hatip' }[P.kademe] || null; }
   function shSiradaki() {
     // Tek seçenekli soruları kendiliğinden geç
     while (SH.sablon && SH.i < SH.q.length) {
       var q = SH.q[SH.i];
       if (SH.cev[q.k] != null && SH.onceden && SH.onceden[q.k]) { SH.i++; continue; }
+      if (q.atla && q.atla(shDegerler())) { SH.i++; continue; }
       var li = duzListe(q.l(shDegerler()));
       if (li.length > 1 || (q.serbest && !li.length)) return q;
       if (li.length === 1) SH.cev[q.k] = li[0];
@@ -520,6 +532,12 @@
   function shCevapla(q, deger, gosterim) {
     shSen(gosterim || deger);
     SH.daralt = null;
+    // Ders listesini genişletme seçimleri: soruyu yeniden sorar
+    if (q.k === 'ders' && (deger === SH_BASKA_DERS || deger === SH_BASKA_KADEME)) {
+      SH.cev._mod = deger === SH_BASKA_DERS ? 'hepsi' : 'kademe';
+      if (deger === SH_BASKA_KADEME) { for (var j = 0; j < SH.q.length; j++) if (SH.q[j].k === '_dk') { SH.i = j; break; } }
+      return;
+    }
     SH.cev[q.k] = deger;
     // Kademe değişince ders ve sınıf yeniden sorulur
     if (q.k === '_dk') { delete SH.cev.ders; delete SH.cev.sinif; }
