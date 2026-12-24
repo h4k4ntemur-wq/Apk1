@@ -53,7 +53,20 @@
  ],
  "pdr": [],
  "ozel-egitim": [],
- "_genel": [],
+ "_genel": [
+  [
+   "Art arda haftaların günlük planlarında aynı öğrenme çıktısı tekrarlanmıyor",
+   "Art arda haftaların günlük planlarında aynı öğrenme çıktısı tekrarlanmıyor"
+  ],
+  [
+   "Günlük planda seçilen öğrenme çıktısı yazıyor (Bilişim)",
+   "Günlük planda seçilen öğrenme çıktısı yazıyor (Bilişim)"
+  ],
+  [
+   "Sınıf öğretmeninin günlük plan formu boş dersle açılmıyor",
+   "Sınıf öğretmeninin günlük plan formu boş dersle açılmıyor"
+  ]
+ ],
  "aday-ogretmen": [],
  "birlestirilmis": [],
  "ucretli": [],
