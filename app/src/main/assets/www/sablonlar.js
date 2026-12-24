@@ -939,6 +939,7 @@
   // Asistanın dilekçede sorduğu asıl bilgiler (en çok üç) ve hazır cevap önerileri
   var GUN_ONERI = ['Bugün', 'Yarın'];
   var DILEKCE_SOR = {
+    'd-tayin': { hedef: [] },
     'd-mazeret': { baslangic: GUN_ONERI, gun: ['1', '2', '3'], neden: ['ailevi mazeretim', 'çocuğumun hastalığı', 'resmî bir işlemim'] },
     'd-saatlik': { gunu: GUN_ONERI, saatler: ['08:30-10:00', '10:00-12:00', '13:00-15:00'], neden: ['özel işlerim', 'sağlık kontrolüm', 'resmî bir işlemim'] },
     'd-nobet': { nobetGunu: GUN_ONERI, yeniGun: [], ogretmen: [] },
@@ -954,7 +955,7 @@
   };
   var DILEKCE_SORU = {
     baslangic: 'İzin hangi gün başlıyor?', gun: 'Kaç gün?', neden: 'İzin nedeni ne?', gunu: 'Hangi gün?', saatler: 'Hangi saatler arasında?', sure: 'Ne kadar süre?',
-    'd-mazeret.neden': 'Mazeretin ne?', 'd-rapor.baslangic': 'Rapor hangi gün başladı?', 'd-rapor.gun': 'Rapor kaç gün?', 'd-rapor.kurum': 'Raporu hangi sağlık kuruluşu verdi?',
+    'd-tayin.hedef': 'Hangi il ya da ilçeye gitmek istiyorsun?', 'd-mazeret.neden': 'Mazeretin ne?', 'd-rapor.baslangic': 'Rapor hangi gün başladı?', 'd-rapor.gun': 'Rapor kaç gün?', 'd-rapor.kurum': 'Raporu hangi sağlık kuruluşu verdi?',
     'd-nobet.nobetGunu': 'Şu anki nöbet günün hangi tarih?', 'd-nobet.yeniGun': 'Yeni nöbet günün hangi tarih?', 'd-nobet.ogretmen': 'Nöbeti değişeceğin öğretmen kim?',
     'd-ders-degisim.gunu': 'Değişiklik hangi gün?', 'd-ders-degisim.dersler': 'Hangi dersler değişecek (sınıf ve saat)?', 'd-ders-degisim.ogretmen': 'Dersleri değişeceğin öğretmen kim?',
     'd-evlilik.evlilik': 'Evlilik tarihin ne?', 'd-olum.yakin': 'Başın sağ olsun. Vefat eden yakının kim?', 'd-olum.tarih2': 'Vefat tarihi ne?', 'd-babalik.dogum': 'Doğum hangi tarihte oldu?',
@@ -1035,6 +1036,18 @@
   D('d-adres', 'Adres Değişikliği Bildirim Dilekçesi', 'Yeni adres ve iletişim bilgilerinin bildirilmesi.', [
     { k: 'yeniAdres', l: 'Yeni adres', tip: 'metin', v: '' }
   ], function (v, p) { return kimlik(p) + 'Adresim değişmiştir. Yeni adresim aşağıdadır: ' + bos(v.yeniAdres) + '. Kayıtlarımın güncellenmesini istiyorum.'; });
+
+  var TAYIN_TUR = ['Aile birliği mazereti', 'Sağlık mazereti', 'Can güvenliği mazereti', 'Eşinin özür durumu', 'İl içi isteğe bağlı yer değiştirme', 'İller arası isteğe bağlı yer değiştirme'];
+  D('d-tayin', 'Yer Değiştirme (Tayin) Dilekçesi', 'Öğretmenlerin Atama ve Yer Değiştirme Yönetmeliği kapsamında mazerete bağlı ya da isteğe bağlı yer değiştirme talebi. Başvuru e-Personel’den de yapılır; bu dilekçe belgelerle birlikte okula verilir.', [
+    { k: 'tur', l: 'Yer değiştirme türü', tip: 'secim', se: TAYIN_TUR, v: TAYIN_TUR[0] },
+    { k: 'hedef', l: 'Gitmek istediğin il / ilçe', tip: 'yazi', v: '' },
+    { k: 'aciklama', l: 'Kısa açıklama (ör. eşimin görev yeri)', tip: 'metin', v: '' }
+  ], function (v, p) {
+    var t = v.tur || TAYIN_TUR[0], maz = /mazeret|özür/i.test(t);
+    return kimlik(p) + (v.aciklama ? bos(v.aciklama) + '. ' : '') + 'Millî Eğitim Bakanlığı Öğretmenlerinin Atama ve Yer Değiştirme Yönetmeliği hükümleri gereğince ' +
+      (maz ? t.toLocaleLowerCase('tr-TR').replace(/ mazereti$/, '') + ' mazeretime bağlı olarak ' : t.toLocaleLowerCase('tr-TR').replace(/ yer değiştirme$/, '') + ' olarak ') +
+      bos(v.hedef, '..........') + ' iline/ilçesine yer değiştirmek istiyorum. ' + (maz ? 'Mazeretimi gösteren belgeler ekte sunulmuştur.' : '');
+  });
 
   D('d-seminer', 'Seminer / Kurs Katılım İzni Dilekçesi', 'Hizmet içi eğitim, seminer, kurs veya bilimsel etkinliğe katılım izni.', [
     { k: 'etkinlik', l: 'Etkinliğin adı', tip: 'yazi', v: '' },
