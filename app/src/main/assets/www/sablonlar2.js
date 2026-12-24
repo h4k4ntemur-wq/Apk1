@@ -191,7 +191,7 @@
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },
       { k: 'tema', l: 'Tema / ünite', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'tema'); } },
-      { k: 'konu', l: 'Konu / içerik çerçevesi', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'konu'); } },
+      { k: 'konu', l: 'Konu / içerik çerçevesi', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'konu') || String(hs(v, 'tema') || '').split('\n')[0]; } },
       { k: 'secCikti', l: 'Bu derste işlenecek öğrenme çıktısı', tip: 'secim', bagli: GB, se: function (p, v) { var c = haftaCiktilari(v); return c.length > 1 ? c.concat([TUM_CIKTI]) : c.length ? c : [TUM_CIKTI]; },
         goster: function (v) { return haftaCiktilari(v).length > 1; }, v: function (p, v) { return haftaCiktilari(v)[0] || TUM_CIKTI; } },
       { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', bagli: GB.concat(['secCikti']), v: function (p, v) {
@@ -224,7 +224,7 @@
       } },
       { k: 'uygulama', l: 'Öğrenme-öğretme uygulamaları', tip: 'maddeler', baslikEtiketi: 'Aşama', bagli: GB, v: function (p, v) {
         var k = konuKisa(v) || 'konu';
-        var c = String(hs(v, 'icerik') || '').split('\n')[0].replace(/^[A-ZÇĞİÖŞÜ]+\.[\d.]+\s*/, '');
+        var c = String(hs(v, 'icerik') || '').split('\n')[0].replace(/^[A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+\.?\s*/, '');
         return [
           { b: 'Giriş', m: 'Dikkat çekmek için “' + k + '” ile ilgili günlük hayattan bir durum / soru sunulur. Öğrencilerin ön bilgileri soru-cevapla harekete geçirilir ve dersin öğrenme çıktısı paylaşılır.' },
           { b: 'Keşfetme', m: 'Öğrenciler küçük gruplarda ' + k + ' üzerine verilen etkinlik / çalışma kâğıdı ile çalışır; gözlem yapar, örnekleri karşılaştırır ve buldukları sonuçları tartışır.' },
