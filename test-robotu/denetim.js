@@ -37,7 +37,7 @@ module.exports = function denetle(o, i, b) {
   if (i.s === 'zumre' && !o.zumre && /tüm zümre öğretmenlerinin/.test(t)) yaz('eksik', 'Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor');
   // Kademeye uymayan ifadeler
   const uymaz = o.kademe === 'Okul Öncesi' ? /ortak sınav|yazılı sınav|proje ödev|performans görev|başarı ortalama|destekleme ve yetiştirme|ders notu|sınav kaygısı|ders çalışma yöntem/i
-    : o.kademe === 'İlkokul' ? /ortak sınav|LGS|YKS|destekleme ve yetiştirme kurs|sınav kaygısı/i : /Lise/.test(o.kademe) ? /LGS|ilkokul/i : /YKS|üniversite tercih/i;
+    : o.kademe === 'İlkokul' ? /ortak sınav|LGS|YKS|destekleme ve yetiştirme kurs|sınav kaygısı/i : /Lise/.test(o.kademe) || (o.kademe === 'İmam Hatip' && !o.iho) ? /LGS|ilkokul/i : /YKS|üniversite tercih/i;
   const u = t.match(new RegExp('.{0,30}(' + uymaz.source + ').{0,30}', 'i')); if (u) yaz('hata', 'Kademeye uymayan ifade: “' + u[0].trim() + '”');
   // Doldurulmamış yerler: uygulama önizlemede “boş kalan alan” uyarısı verdiyse öğretmen biliyor demektir
   const nokta = t.split('\n').filter(l => /\.{8,}|…{3,}/.test(l)).map(l => l.trim().slice(0, 60));
