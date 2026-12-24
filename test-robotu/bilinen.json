@@ -1,45 +1,16 @@
 {
- "turkce-ortaokul": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "turkce-ortaokul": [],
  "matematik-ortaokul": [],
- "fen-ortaokul": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "sosyal-ortaokul": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "fen-ortaokul": [],
+ "sosyal-ortaokul": [],
  "ingilizce-ilk-orta": [
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 50 sayfa çıkıyor"
-  ],
   [
    "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
    "Tek ders saatlik günlük plana haftanın bütün çıktıları (22 öğrenme çıktısı) dökülüyor"
   ]
  ],
- "din-ortaokul": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "beden-ortaokul": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "din-ortaokul": [],
+ "beden-ortaokul": [],
  "sinif-1": [
   [
    "yillik-plan | Yıllık planda N hafta boş",
@@ -70,35 +41,11 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ]
  ],
- "sinif-4": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "sinif-4": [],
  "okul-oncesi": [],
- "edebiyat-lise": [
-  [
-   "yillik-plan | İstenen ders belgede yok",
-   "İstenen ders (Seçmeli Türk Dili ve Edebiyatı) belgede yok"
-  ],
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "matematik-lise": [
-  [
-   "yillik-plan | İstenen ders belgede yok",
-   "İstenen ders (Seçmeli Matematik) belgede yok"
-  ]
- ],
- "imam-hatip-ortaokulu": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "edebiyat-lise": [],
+ "matematik-lise": [],
+ "imam-hatip-ortaokulu": [],
  "meslek-lisesi": [
   [
    "yillik-plan | Yıllık planda N hafta boş",
@@ -115,124 +62,36 @@
    "3 yerde noktalı boşluk kaldı: İmza | .............................. / .............................. / İmza | .............................."
   ]
  ],
- "ozel-egitim": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "ozel-egitim": [],
  "_genel": [],
- "aday-ogretmen": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "aday-ogretmen": [],
  "birlestirilmis": [],
  "ucretli": [],
- "destek-egitim": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "izinli": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "destek-egitim": [],
+ "izinli": [],
  "gorevli": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ],
   [
    "nobet-cizelgesi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ]
  ],
- "muzik-ortaokul": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "gorsel-sanatlar": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "teknoloji-tasarim": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "bilisim-ortaokul": [
-  [
-   "yillik-plan | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "gunluk-plan | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "aylik-rapor | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "okul-temelli | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "yazili-sinav | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ],
-  [
-   "surec-olcek | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ]
- ],
- "fizik-lise": [
-  [
-   "yillik-plan | İstenen ders belgede yok",
-   "İstenen ders (Seçmeli Fizik) belgede yok"
-  ],
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
+ "muzik-ortaokul": [],
+ "gorsel-sanatlar": [],
+ "teknoloji-tasarim": [],
+ "bilisim-ortaokul": [],
+ "fizik-lise": [],
  "kimya-biyoloji": [],
- "tarih-lise": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "felsefe-lise": [
-  [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
-  ]
- ],
- "ingilizce-lise": [
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 54 sayfa çıkıyor"
-  ]
- ],
+ "tarih-lise": [],
+ "felsefe-lise": [],
+ "ingilizce-lise": [],
  "ihl-meslek": [
   [
-   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
-   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
+   "cami-uygulama | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
+   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf"
+  ],
+  [
+   "cami-uygulama | “…” yazınca yanlış evrak hazırlandı",
+   "“cami uygulaması takip formu” yazınca yanlış evrak hazırlandı: İYEP Öğrenci Takip Formu"
   ]
  ],
  "saglik-meslek": [
@@ -247,6 +106,10 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
+  ],
+  [
+   "staj-devam | Aynı soru iki kez soruluyor, ilkinde seçenek çıkmıyor",
+   "Aynı soru iki kez soruluyor, ilkinde seçenek çıkmıyor: Hangi hafta? (haftanın ilk günü)"
   ]
  ],
  "acemi": []

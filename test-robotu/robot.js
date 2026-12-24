@@ -41,7 +41,7 @@ async function profilDoldur(p, o) {
 }
 
 // Seçeneksiz sorulara öğretmenin yazacağı cevaplar
-const YAZARAK = [[/sınıf/i, '7/A'], [/hangi gün|tarih|gündü|ne zaman/i, 'bugün'], [/boş geç|bilmiyorsan/i, 'boş geç'], [/adı soyadı|öğrenci/i, 'Deniz Yılmaz'], [/işletme/i, 'Yıldız Bilgisayar'], [/nöbet yeri/i, 'Bahçe'], [/gezi yeri|nereye/i, 'Anıtkabir'], [/alan/i, 'Bilişim Teknolojileri'], [/adres/i, 'Yeni Mah. Gül Sok. No: 5 Ankara']];
+const YAZARAK = [[/sınıf/i, '7/A'], [/hangi hafta/i, 'bu hafta'], [/hangi gün|tarih|gündü|ne zaman/i, 'bugün'], [/boş geç|bilmiyorsan/i, 'boş geç'], [/adı soyadı|öğrenci/i, 'Deniz Yılmaz'], [/işletme/i, 'Yıldız Bilgisayar'], [/nöbet yeri/i, 'Bahçe'], [/gezi yeri|nereye/i, 'Anıtkabir'], [/alan/i, 'Bilişim Teknolojileri'], [/adres/i, 'Yeni Mah. Gül Sok. No: 5 Ankara']];
 const uyar = (cev, o) => Object.values(cev || {}).some(c => c instanceof RegExp ? c.test(o) : c === o);
 // Asistana öğretmenin cümlesini yazar, çıkan soruları bildiği cevaplarla yanıtlar
 async function asistanla(p, i) {
@@ -92,11 +92,17 @@ async function asistanla(p, i) {
             if (typeof istek === 'string' && k !== 'gun') { await p.fill('#shGiris', istek); await p.keyboard.press('Enter'); }
       else if (sec.find(x => x.oneri)) await p.click('.cip.onerilen');
       else if (sec.length) await p.locator('[data-sh]').first().click();
-      else { await p.fill('#shGiris', (YAZARAK.find(x => x[0].test(soru)) || [0, 'Deneme'])[1]); await p.keyboard.press('Enter'); }
+      else { const yine = r.sorular.filter(x => x.startsWith(soru)).length > 1; await p.fill('#shGiris', yine && /hafta/i.test(soru) ? 'bugün' : (YAZARAK.find(x => x[0].test(soru)) || [0, 'Deneme'])[1]); await p.keyboard.press('Enter'); }
     }
     await bekle(p, 50);
   }
   r.hazir = await p.locator('.sh-son').count() > 0;
+  // Asistan tek eşleşmede doğrudan başlar; başladığı evrak istenen değilse öğretmen yanlış belge alır
+  const baslayan = typeof i.s === 'string' && await p.evaluate(id => {
+    const s = Sablonlar.liste.find(x => x.id === id), t = document.querySelector('.sh-log').innerText.match(/Tamam, (.+) hazırlayalım/);
+    return s && t && !t[1].includes(s.ad) ? t[1] : '';
+  }, i.s);
+  if (baslayan) r.notlar.push('“' + i.soz + '” yazınca yanlış evrak hazırlandı: ' + baslayan);
   const adlar = r.sorular.map(x => x.replace(/ \[\d+ seçenek\]$/, '')), cift = adlar.filter((x, n) => adlar.indexOf(x) !== n);
   if (cift.length) r.notlar.push('Aynı soru iki kez soruluyor, ilkinde seçenek çıkmıyor: ' + [...new Set(cift)].join(', '));
   r.kapanis = r.hazir ? await sonBot(p, true) : '';
