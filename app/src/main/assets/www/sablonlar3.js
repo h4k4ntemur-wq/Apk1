@@ -15,7 +15,7 @@
   function buAy() { var m = new Date().getMonth() + 1; for (var k in AY_NO) if (AY_NO[k] === m) return k; return 'Eylül'; }
   var IKINCI_DONEM = '2027-01-25';
   function rehberMi(p) { return Y.kademeTur(p) == 'rehberlik' || /rehber|psikolojik/i.test(p.brans || ''); }
-  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+)\.?\s/); return m ? m[1] : ''; }
+  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)\.?\s/); return m ? m[1] : ''; }
   function mebHaftalar(v) {
     if (!window.App || !App.planSatirlari || !App.planAnahtar) return [];
     var key = App.planAnahtar(v.ders, v.sinif);
@@ -457,7 +457,7 @@
     id: 'okul-rehberlik-programi', kat: 'Rehberlik Araçları', ad: 'Okul Rehberlik ve Psikolojik Danışma Programı',
     acik: 'Okul rehberlik hizmetlerinin aylara göre yıllık çalışma programı. Aylık çalışmaları okulunun ihtiyacına göre düzenle.',
     alanlar: [
-      { k: 'komisyon', l: 'Yürütme komisyonu (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.mudur, NOKTA) + ' - Okul Müdürü (Başkan)\n' + NOKTA + ' - Müdür Yardımcısı\n' + (rehberMi(p) ? bos(p.ogretmen, NOKTA) : NOKTA) + ' - Rehber Öğretmen\n' + NOKTA + ' - Sınıf Rehber Öğretmeni\n' + NOKTA + ' - Okul Aile Birliği Temsilcisi'; }, sor: true, soru: 'Yürütme komisyonunda kimler var? Bilmiyorsan boş geç.' },
+      { k: 'komisyon', l: 'Yürütme komisyonu (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return (p.mudur || '') + ' - Okul Müdürü (Başkan)\n' + (p.mudurYrd || '') + ' - Müdür Yardımcısı\n' + (rehberMi(p) ? p.ogretmen || '' : '') + ' - Rehber Öğretmen\n - Sınıf Rehber Öğretmeni\n - Okul Aile Birliği Temsilcisi'; }, sor: true, soru: 'Yürütme komisyonunda kimler var? Bilmiyorsan boş geç.' },
       { k: 'aylar', l: 'Aylara göre çalışmalar (başlık: ay, açıklama: çalışmalar)', tip: 'maddeler', baslikEtiketi: 'Ay', v: AYLAR.map(function (a) { return { b: a, m: REH_AY[a] }; }), sorma: true },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun, sorma: true }
     ],

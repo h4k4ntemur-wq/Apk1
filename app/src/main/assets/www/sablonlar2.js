@@ -174,7 +174,7 @@
   }
 
   var TUM_CIKTI = 'Haftanın bütün çıktıları';
-  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+)\.?\s/); return m ? m[1] : ''; }
+  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)\.?\s/); return m ? m[1] : ''; }
   // O haftanın ana öğrenme çıktıları (kod ve ad)
   function haftaCiktilari(v) {
     var r = H(v); if (!r) return [];
@@ -964,7 +964,11 @@
     acik: 'Haftalık öğretmen nöbet çizelgesi (nöbetçi müdür yardımcısı / idare için).',
     alanlar: [
       { k: 'yerler', l: 'Nöbet yerleri (virgülle)', tip: 'yazi', v: 'Bahçe, 1. kat, 2. kat, Kantin' },
-      { k: 'gunler', l: 'Günlere göre nöbetçiler (başlık: gün, açıklama: her satıra "Yer: Öğretmen")', tip: 'maddeler', baslikEtiketi: 'Gün', v: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'].map(function (g) { return { b: g, m: '' }; }) },
+      { k: 'gunum', l: 'Benim nöbet günüm', tip: 'secim', se: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'], v: 'Pazartesi', sor: true, soru: 'Senin nöbet günün hangisi?' },
+      { k: 'gunler', l: 'Günlere göre nöbetçiler (başlık: gün, açıklama: her satıra "Yer: Öğretmen")', tip: 'maddeler', baslikEtiketi: 'Gün', bagli: ['gunum', 'yerler'], v: function (p, v) {
+        var y = String(v.yerler || 'Bahçe').split(',')[0].trim();
+        return ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'].map(function (g) { return { b: g, m: g === (v.gunum || 'Pazartesi') && p.ogretmen ? y + ': ' + p.ogretmen : '' }; });
+      } },
       { k: 'baslangic', l: 'Geçerlilik başlangıcı', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
