@@ -1273,7 +1273,8 @@
   // İndirmeden önce boş kalan alanlar (isteğe bağlı olanlar hariç)
   function bosAlanlar(s, v) {
     return (s.alanlar || []).filter(function (a) {
-      if (a.tip === 'maddeler' || a.k.charAt(0) === '_' || (typeof a.goster === 'function' && !a.goster(v))) return false;
+      if (a.tip === 'maddeler') return a.k === 'sorular' || a.k === 'amaclar' ? !(v[a.k] || []).some(function (m) { return String(m.b || '').trim() || String(m.m || '').trim(); }) : false;
+      if (a.k.charAt(0) === '_' || (typeof a.goster === 'function' && !a.goster(v))) return false;
       if (/isteğe bağlı|varsa|boş bırak|seçildiyse|gerekirse/i.test(a.l) || a.k === 'ekler' || (a.tip === 'tarih' && otoTarih(a))) return false;
       var d = v[a.k]; return d == null || String(d).trim() === '';
     }).map(function (a) { return { k: a.k, l: a.l.replace(/\s*\(.*\)\s*$/, '') }; });

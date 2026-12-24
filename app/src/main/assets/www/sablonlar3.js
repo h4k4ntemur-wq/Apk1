@@ -66,7 +66,7 @@
       { k: 'sinav', l: 'Sınav', tip: 'secim', se: SINAVLAR, v: sinavV, sor: true },
       { k: 'tarih', l: 'Sınav tarihi', tip: 'tarih', v: bugun, sor: true, soru: 'Sınav hangi gün?' },
       { k: 'sure', l: 'Sınav süresi', tip: 'yazi', v: '40 dakika', sorma: true },
-      { k: 'sorular', l: 'Sorular (başlık: soru, açıklama: cevabı). Puan için sonuna “(10 puan)”, dağılım tablosu için başına çıktı kodunu (ör. MAT.7.1.1) yazabilirsin.', tip: 'maddeler', baslikEtiketi: 'Soru',
+      { k: 'sorular', l: 'Sorular (başlık: soru, açıklama: cevabı; puan için sonuna “10 puan” yaz, dağılım tablosu için başına çıktı kodunu yazabilirsin)', tip: 'maddeler', baslikEtiketi: 'Soru',
         v: [{ b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }], sorma: true },
       { k: 'ciktilar', l: 'Sınava kadar işlenen öğrenme çıktıları (MEB planından; sınavda olmayanları sil)', tip: 'metin', bagli: ['ders', 'sinif', 'sinav', 'tarih', '_plan'], v: function (p, v) { return sinavCiktilari(v).join('\n'); }, sorma: true },
       { k: 'aciklama', l: 'Kâğıttaki açıklama', tip: 'metin', bagli: ['sure', 'sorular'], v: function (p, v) {
