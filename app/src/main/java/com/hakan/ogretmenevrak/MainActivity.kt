@@ -209,6 +209,20 @@ class MainActivity : Activity() {
             }
         }
 
+        // Yatay belgeler (yıllık plan gibi) yazdırma ekranında yatay A4 ile açılır
+        @JavascriptInterface
+        fun printPdfYon(jobName: String, yatay: Boolean) {
+            runOnUiThread {
+                val pm = getSystemService(PRINT_SERVICE) as PrintManager
+                val adapter = webView.createPrintDocumentAdapter(jobName)
+                val boyut = if (yatay) PrintAttributes.MediaSize.ISO_A4.asLandscape() else PrintAttributes.MediaSize.ISO_A4.asPortrait()
+                val attrs = PrintAttributes.Builder()
+                    .setMediaSize(boyut)
+                    .build()
+                pm.print(jobName, adapter, attrs)
+            }
+        }
+
         @JavascriptInterface
         fun setReminders(json: String) {
             Reminders.save(this@MainActivity, json)

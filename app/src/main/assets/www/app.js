@@ -1378,7 +1378,7 @@
       return;
     }
     var dv = tamamla(durum.degerler);
-    var bl = yonUygula(durum.sablon.olustur(dv, aktifP(dv)), durum.sablon.id);
+    var bl = yonUygula(durum.sablon.olustur(dv, aktifP(dv)), durum.sablon.yonId || durum.sablon.id);
     var yatay = bl.some(function (b) { return b.t === 'ayar' && b.yatay; });
     var ps = document.getElementById('sayfaYonu');
     if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
@@ -1396,14 +1396,15 @@
 
     olcekle();
     Array.prototype.forEach.call(document.querySelectorAll('[data-yon]'), function (b) {
-      b.onclick = function () { var y = oku('oe_yon', {}); y[durum.sablon.id] = b.getAttribute('data-yon'); yaz('oe_yon', y); onizleEkrani(); };
+      b.onclick = function () { var y = oku('oe_yon', {}); y[durum.sablon.yonId || durum.sablon.id] = b.getAttribute('data-yon'); yaz('oe_yon', y); onizleEkrani(); };
     });
     if ($('#bosGec')) $('#bosGec').onclick = function () { durum.bosGizle = durum.belgeId; $('#bosUyari').remove(); };
     if ($('#bosDoldur')) $('#bosDoldur').onclick = function () { var k = durum.ilkBos; $('#duzenleBtn').click(); setTimeout(function () { var el = document.getElementById('f_' + k), sel = document.querySelector('[data-hedef="f_' + k + '"]'); var h = el && !el.hidden ? el : sel || el; if (h) { h.scrollIntoView({ block: 'center' }); h.focus(); } }, 350); };
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
     var MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     $('#pdfBtn').onclick = function () {
-      if (A) A.printPdf(dosyaAdi('pdf').replace(/\.pdf$/, '')); else window.print();
+      var ad = dosyaAdi('pdf').replace(/\.pdf$/, '');
+      if (A && A.printPdfYon) A.printPdfYon(ad, yatay); else if (A) A.printPdf(ad); else window.print();
     };
     $('#wordPayBtn').onclick = function () { if (A) A.shareFile(dosyaAdi('docx'), docx(), MIME); else indir(dosyaAdi('docx'), docx(), MIME); };
     $('#wordKayBtn').onclick = function () {
@@ -1805,7 +1806,9 @@
     BELGELER.unshift(b); yaz('oe_belgeler', BELGELER); return b;
   };
   App.onizle = function (ad, bloklar, tarihStr) {
-    durum.sablon = { id: '_ozel', ad: ad, alanlar: [], olustur: function () { return bloklar; } };
+    // Sayfa yönü ekran başına saklansın diye her özel önizleme kendi anahtarını alır (ders programı, sınıf listesi…)
+    var ek = String(location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'ozel';
+    durum.sablon = { id: '_ozel', yonId: '_ozel:' + ek, ad: ad, alanlar: [], olustur: function () { return bloklar; } };
     durum.degerler = { tarih: tarihStr || Y.bugun() }; durum.belgeId = null;
     git('#/onizle');
   };

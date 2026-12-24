@@ -394,7 +394,10 @@
         var hafta = (r.h.no ? r.h.no + '. hafta\n' : '') + kisaTarih(r.h.bas) + '-' + kisaTarih(r.h.bit);
         if (r.tatil) { rows.push(meb ? (tam ? [ay, hafta, '', r.h.tatil, '', '', '', '', ''] : [ay, hafta, '', r.h.tatil, '', '', '']) : [ay, hafta, '', r.h.tatil, '', '']); return; }
         toplam++; if (!r.icerik && !r.otp) bos++;
-        var gun = [r.gun, r.h.not].filter(Boolean).join('\n');
+        // MEB planındaki belirli gün ile takvimdeki tatil notu aynı günü iki kez yazmasın
+        var gun = [r.gun, r.h.not].filter(Boolean).join('\n').split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+        var gn = function (x) { return x.toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim(); };
+        gun = gun.filter(function (x, i) { var a = gn(x); return a && !gun.some(function (y, j) { var b = gn(y); return j !== i && b.indexOf(a) >= 0 && (b !== a || j < i); }); }).join('\n');
         if (meb) {
           var pa = [r.sdb, r.deger, r.okur].filter(Boolean).join('\n');
           var olc = r.olcme === sonOlcme ? '' : r.olcme; sonOlcme = r.olcme;
