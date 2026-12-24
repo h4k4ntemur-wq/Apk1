@@ -194,7 +194,11 @@
     var olc = function () { Array.prototype.forEach.call(document.querySelectorAll('.toplu .sayfa'), function (s) { s.dataset.taban = s.style.zoom = Math.min(1, s.parentNode.clientWidth / (s.classList.contains('yatay-sayfa') ? 1123 : 794)); }); };
     olc();
     var docx = function () { return Docx.toBase64(Docx.make(parcalar.map(function (x) { return x.bl; }), true)); };
-    $('#tPdf').onclick = function () { if (A) A.printPdf(ad); else window.print(); };
+    $('#tPdf').onclick = function () {
+      // Bütün parçalar aynı yöndeyse yazdırma o yönde açılır; karışıksa her parça kendi @page kuralıyla basılır
+      var yt = parcalar.filter(function (x) { return x.yatay; }).length;
+      if (A && A.printPdfYon && (yt === 0 || yt === parcalar.length)) A.printPdfYon(ad, yt > 0); else if (A) A.printPdf(ad); else window.print();
+    };
     $('#tWord').onclick = function () { var d = docx(); if (!A) return App.dosyaIndir(ad + '.docx', d, MIME); A.saveFile(ad + '.docx', d, MIME); setTimeout(function () { A.openFile(ad + '.docx', d, MIME); }, 400); };
     $('#tPay').onclick = function () { var d = docx(); if (A) A.shareFile(ad + '.docx', d, MIME); else App.dosyaIndir(ad + '.docx', d, MIME); };
   }
