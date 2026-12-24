@@ -1,6 +1,7 @@
 // Çıkan belgeye müdür yardımcısı ya da müfettiş gözüyle bakan kontroller. Her biri [önem, açıklama] döndürür.
 const RESMI_TATIL = { '29.10.2026': '29 Ekim', '01.01.2027': 'Yılbaşı', '23.04.2027': '23 Nisan', '19.05.2027': '19 Mayıs' };
 const ARA = [['2026-11-16', '2026-11-20', '1. dönem ara tatili'], ['2027-01-25', '2027-02-05', 'yarıyıl tatili'], ['2027-03-08', '2027-03-12', '2. dönem ara tatili'], ['2027-05-16', '2027-05-19', 'Kurban Bayramı']];
+const MESLEKI = [['2027-02-01', '2027-02-05']]; // öğrenciye tatil, öğretmene mesleki çalışma: zümre yapılabilir
 const DONEM_AY = [[/Sene başı/, [8, 9]], [/2\. dönem başı/, [1, 2]], [/Sene sonu/, [6, 7]], [/^1\. dönem$/, [9, 10, 11]], [/^2\. dönem$/, [2, 3]], [/Ekim/, [10]], [/Kasım/, [11]], [/Şubat/, [2]], [/Nisan/, [4]], [/Haziran/, [6]]];
 const DERS_SONU = '2027-06-30'; // haziran sonuna kadar mesleki çalışma sayılır
 const kucuk = s => String(s).toLocaleLowerCase('tr-TR');
@@ -18,7 +19,7 @@ module.exports = function denetle(o, i, b) {
   if (c.kulup && !dus.includes(kucuk(c.kulup))) yaz('hata', 'Kulüp adı belgede yok');
   // Hafta sonu ya da tatile düşen tarih
   const yil = [...new Set(t.match(/\b\d{2}\.\d{2}\.20\d{2}\b/g) || [])].filter(d => d.slice(6) >= '2026'); // eskiler doğum tarihi
-  if (!i.plan) yil.forEach(d => { const [g, a, y] = d.split('.').map(Number), w = new Date(y, a - 1, g).getDay(); if (RESMI_TATIL[d]) yaz('hata', d + ' resmî tatil (' + RESMI_TATIL[d] + ')'); else if (ARA.some(r => y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) >= r[0] && y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) <= r[1])) yaz('hata', d + ' okulların kapalı olduğu ' + ARA.find(r => y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) >= r[0] && y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) <= r[1])[2] + ' içinde'); else if ((w === 0 || w === 6) && i.s !== 'iyep-ders-plan') yaz('hata', d + ' hafta sonuna denk geliyor'); });
+  if (!i.plan) yil.forEach(d => { const [g, a, y] = d.split('.').map(Number), w = new Date(y, a - 1, g).getDay(); if (RESMI_TATIL[d]) yaz('hata', d + ' resmî tatil (' + RESMI_TATIL[d] + ')'); else if (!(i.s === 'zumre' && MESLEKI.some(r => d.split('.').reverse().join('-') >= r[0] && d.split('.').reverse().join('-') <= r[1])) && ARA.some(r => y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) >= r[0] && y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) <= r[1])) yaz('hata', d + ' okulların kapalı olduğu ' + ARA.find(r => y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) >= r[0] && y + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) <= r[1])[2] + ' içinde'); else if ((w === 0 || w === 6) && i.s !== 'iyep-ders-plan') yaz('hata', d + ' hafta sonuna denk geliyor'); });
   // İYEP hafta sonu da yapılabilir, ama ders yılı bittikten sonra sürmemeli
   const gec = yil.map(d => d.split('.').reverse().join('-')).filter(d => d > DERS_SONU).sort().pop();
   if (gec) yaz('hata', 'Plan ders yılı bittikten sonra da sürüyor, son tarih ' + gec.split('-').reverse().join('.'));
@@ -38,9 +39,9 @@ module.exports = function denetle(o, i, b) {
   const uymaz = o.kademe === 'Okul Öncesi' ? /ortak sınav|yazılı sınav|proje ödev|performans görev|başarı ortalama|destekleme ve yetiştirme|ders notu|sınav kaygısı|ders çalışma yöntem/i
     : o.kademe === 'İlkokul' ? /ortak sınav|LGS|YKS|destekleme ve yetiştirme kurs|sınav kaygısı/i : /Lise/.test(o.kademe) ? /LGS|ilkokul/i : /YKS|üniversite tercih/i;
   const u = t.match(new RegExp('.{0,30}(' + uymaz.source + ').{0,30}', 'i')); if (u) yaz('hata', 'Kademeye uymayan ifade: “' + u[0].trim() + '”');
-  // Doldurulmamış yerler
+  // Doldurulmamış yerler: uygulama önizlemede “boş kalan alan” uyarısı verdiyse öğretmen biliyor demektir
   const nokta = t.split('\n').filter(l => /\.{8,}|…{3,}/.test(l)).map(l => l.trim().slice(0, 60));
-  if (nokta.length) yaz('bos', nokta.length + ' yerde noktalı boşluk kaldı: ' + nokta.slice(0, 3).join(' / '));
+  if (nokta.length && !b.bosUyari) yaz('bos', nokta.length + ' yerde noktalı boşluk kaldı: ' + nokta.slice(0, 3).join(' / '));
   if (b.tasan.length) yaz('gorunum', b.tasan.length + ' hücrede yazı taşıyor: ' + b.tasan.slice(0, 3).join(', '));
   if (i.s === 'gunluk-plan') { const n = (t.match(/^[A-ZÇĞİÖŞÜ]{1,6}\.[A-ZÇĞİÖŞÜ\d.]*\d+\.? /gm) || []).length; if (n > 8) yaz('uzun', 'Tek ders saatlik günlük plana haftanın bütün çıktıları (' + n + ' öğrenme çıktısı) dökülüyor'); if (!/Tema \/ ünite \| \S/.test(t)) yaz('hata', 'Günlük planda tema boş'); }
   if (i.s === 'yillik-plan') {
@@ -48,7 +49,7 @@ module.exports = function denetle(o, i, b) {
     const hf = b.satirlar.filter(r => /hafta/.test(r[1] || '') && /\d/.test(r[1]));
     const bos = hf.filter(r => r.slice(3, 6).every(x => !x)).length;
     if (!hf.length) yaz('hata', 'Yıllık planda hafta yok'); else if (bos) yaz('hata', 'Yıllık planda ' + bos + ' hafta boş');
-    if (b.basliklar.length < 9) yaz('hata', 'MEB planı gelmedi, boş tema tablosu geldi');
+    if (bos > hf.length / 2) yaz('hata', 'MEB planı gelmedi, boş tema tablosu geldi');
   }
   return S;
 };

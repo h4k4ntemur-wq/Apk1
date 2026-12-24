@@ -1,120 +1,32 @@
 {
  "turkce-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 87 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
-   "Tek ders saatlik günlük plana haftanın bütün çıktıları (29 öğrenme çıktısı) dökülüyor"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 15.12.2026 tarihli çıktı"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 15.12.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 15.12.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
   ],
   [
    "kulup-liste | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
   ],
   [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
    "kulup-plan | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
   ],
   [
    "kulup-toplanti | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
   ],
   [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
    "kulup-aylik | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
   ],
   [
    "kulup-rapor | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
   ],
   [
-   "belirli-gun | N okulların kapalı olduğu güne denk geliyor",
-   "12.03.2027 okulların kapalı olduğu 2. dönem ara tatili içinde"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
-  ],
-  [
-   "bep-plan | “…” yazınca asistan soru sormadı, “…” sayfasına gönderdi; evrak orada yeniden seçiliyor",
-   "“bep planı” yazınca asistan soru sormadı, “BEP Planları” sayfasına gönderdi; evrak orada yeniden seçiliyor"
-  ],
-  [
-   "bep-plan | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: .............................. / İmza | .............................. / .............................."
-  ],
-  [
-   "kaba-degerlendirme | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
   ],
   [
    "d-mazeret | Yazım",
@@ -123,68 +35,12 @@
  ],
  "matematik-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
    "Plan metninde 7 yerde cümle arasına tablo başlığı karışmış"
   ],
   [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“2. dönem başı” toplantısı 08.09.2026 tarihli çıktı"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 08.09.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (7/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: MATEMATİK DERSİ .............................. DEĞERLENDİRME"
   ],
   [
    "d-mazeret | Yazım",
@@ -193,96 +49,16 @@
  ],
  "fen-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf, 4. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf, 4. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf, 4. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf, 4. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 20.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Şubat” toplantısı 20.10.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 20.10.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf, 4. sınıf"
   ],
   [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
   ],
   [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: FEN BİLİMLERİ DERSİ .............................. DEĞERLEND"
-  ],
-  [
    "d-gezi | Cümle ortasında büyük harf",
    "Cümle ortasında büyük harf: “Amacıyla”"
-  ],
-  [
-   "d-gezi | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Fen Bilimleri öğretmeni olarak görev yapmaktayım."
-  ],
-  [
-   "gezi-izin | N yerde noktalı boşluk kaldı",
-   "6 yerde noktalı boşluk kaldı: Mimar Sinan Ortaokulu tarafından ..../..../........ tarihind / Öğrenci sınıfı / no: ........... | Veli adı soyadı: ........ / Telefon: ..................."
-  ],
-  [
-   "proje-asistani | N yerde noktalı boşluk kaldı",
-   "8 yerde noktalı boşluk kaldı: Projenin adı | .............................. / Alan / konu | .............................. / Öğrenciler | .............................."
   ],
   [
    "d-mazeret | Yazım",
@@ -291,80 +67,12 @@
  ],
  "sosyal-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 27.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Şubat” toplantısı 27.10.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 27.10.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: SOSYAL BİLGİLER DERSİ .............................. DEĞERLE"
   ],
   [
    "d-mazeret | Yazım",
@@ -373,80 +81,20 @@
  ],
  "ingilizce-ilk-orta": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 7. sınıf, 8. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 63 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 7. sınıf, 8. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Konu | .............................."
+   "Yıllık plan 50 sayfa çıkıyor"
   ],
   [
    "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
    "Tek ders saatlik günlük plana haftanın bütün çıktıları (22 öğrenme çıktısı) dökülüyor"
   ],
   [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 7. sınıf, 8. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 7. sınıf, 8. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 03.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
   ],
   [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | N okulların kapalı olduğu güne denk geliyor",
-   "20.11.2026 okulların kapalı olduğu 1. dönem ara tatili içinde"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 7. sınıf, 8. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (2/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İNGİLİZCE DERSİ .............................. DEĞERLENDİRME"
   ],
   [
    "d-mazeret | Yazım",
@@ -455,80 +103,12 @@
  ],
  "din-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 09.02.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 09.02.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 09.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: DİN KÜLTÜRÜ VE AHLAK BİLGİSİ DERSİ ........................."
   ],
   [
    "deger-kurul | İmza yerinde “…” yazısı kalmış",
@@ -541,84 +121,12 @@
  ],
  "beden-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 06.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Şubat” toplantısı 06.10.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 06.10.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | N okulların kapalı olduğu güne denk geliyor",
-   "18.05.2027 okulların kapalı olduğu Kurban Bayramı içinde"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: BEDEN EĞİTİMİ VE SPOR DERSİ .............................. D"
   ],
   [
    "d-mazeret | Yazım",
@@ -627,10 +135,6 @@
  ],
  "sinif-1": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "yillik-plan | Yıllık planda N hafta boş",
    "Yıllık planda 28 hafta boş"
   ],
@@ -639,28 +143,8 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“2. dönem başı” toplantısı 15.09.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 15.09.2026 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -671,20 +155,8 @@
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (1/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
   ],
   [
    "d-mazeret | Yazım",
@@ -693,10 +165,6 @@
  ],
  "sinif-2": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "yillik-plan | Yıllık planda N hafta boş",
    "Yıllık planda 28 hafta boş"
   ],
@@ -705,32 +173,8 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 09.02.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 09.02.2027 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -741,24 +185,8 @@
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "belirli-gun | “…” yazınca doğru evrak çıkmadı, çıkanlar",
-   "“yerli malı haftası” yazınca doğru evrak çıkmadı, çıkanlar: İlköğretim Haftası, Kızılay Haftası, Yeşilay Haftası, Orman Haftası, Kütüphaneler Haftası, Engelliler Haftası, Müzeler Haftası, Ahilik Kültürü Haftası"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (2/B) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
   ],
   [
    "d-mazeret | Yazım",
@@ -767,14 +195,6 @@
  ],
  "sinif-3": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 42 sayfa çıkıyor"
-  ],
-  [
    "yillik-plan | Yıllık planda N hafta boş",
    "Yıllık planda 28 hafta boş"
   ],
@@ -783,32 +203,8 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 04.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 04.11.2026 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -819,52 +215,8 @@
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (3/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
-  ],
-  [
-   "bep-plan | “…” yazınca asistan soru sormadı, “…” sayfasına gönderdi; evrak orada yeniden seçiliyor",
-   "“bep planı” yazınca asistan soru sormadı, “BEP Planları” sayfasına gönderdi; evrak orada yeniden seçiliyor"
-  ],
-  [
-   "bep-plan | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: .............................. / İmza | .............................. / .............................."
-  ],
-  [
-   "kaba-degerlendirme | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
   ],
   [
    "iyep-ders-plan | Plan ders yılı bittikten sonra da sürüyor, son tarih N",
@@ -877,48 +229,8 @@
  ],
  "sinif-4": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "3 yerde noktalı boşluk kaldı: Sosyal-duygusal öğrenme becerileri | ....................... / Değerler | .............................. / Okuryazarlık becerileri | .............................."
-  ],
-  [
-   "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
-   "Tek ders saatlik günlük plana haftanın bütün çıktıları (10 öğrenme çıktısı) dökülüyor"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Değerler ve okuryazarlık | .............................."
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 14.06.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 14.06.2027 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -929,36 +241,8 @@
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (4/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
   ],
   [
    "d-mazeret | Yazım",
@@ -967,24 +251,12 @@
  ],
  "okul-oncesi": [
   [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
    "zumre | “…” yerine “…” yazıyor",
    "“5 yaş” yerine “5. sınıf” yazıyor"
   ],
   [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle”"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 13.10.2026 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -993,14 +265,6 @@
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
   ],
   [
    "d-mazeret | Yazım",
@@ -1013,68 +277,20 @@
    "İstenen ders (Seçmeli Türk Dili ve Edebiyatı) belgede yok"
   ],
   [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 24.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Nisan” toplantısı 24.11.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 24.11.2026 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | N okulların kapalı olduğu güne denk geliyor",
-   "12.03.2027 okulların kapalı olduğu 2. dönem ara tatili içinde"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRK DİLİ VE EDEBİYATI DERSİ .............................. "
   ],
   [
    "d-mazeret | Yazım",
@@ -1083,92 +299,24 @@
  ],
  "matematik-lise": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "yillik-plan | İstenen ders belgede yok",
    "İstenen ders (Seçmeli Matematik) belgede yok"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 13.04.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
   ],
   [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 13.04.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 13.04.2027 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 29.06.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | N okulların kapalı olduğu güne denk geliyor",
-   "08.03.2027 okulların kapalı olduğu 2. dönem ara tatili içinde"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: MATEMATİK DERSİ .............................. DEĞERLENDİRME"
-  ],
-  [
-   "proje-asistani | N yerde noktalı boşluk kaldı",
-   "8 yerde noktalı boşluk kaldı: Projenin adı | .............................. / Alan / konu | .............................. / Öğrenciler | .............................."
   ],
   [
    "d-mazeret | Yazım",
@@ -1176,10 +324,6 @@
   ]
  ],
  "imam-hatip-ortaokulu": [
-  [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
   [
    "yillik-plan | Yıllık planda N hafta boş",
    "Yıllık planda 28 hafta boş"
@@ -1189,80 +333,12 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "6 yerde noktalı boşluk kaldı: Tema / ünite | .............................. / Konu | .............................. / Öğrenme çıktıları ve süreç bileşenleri | ..................."
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "aylik-rapor | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Tema / ünite | .............................. / Öğrenme çıktıları | .............................. / Beceriler | .............................."
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Şubat” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: ARAPÇA DERSİ .............................. DEĞERLENDİRME ÖL"
   ],
   [
    "d-mazeret | Yazım",
@@ -1271,136 +347,48 @@
  ],
  "meslek-lisesi": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf"
+   "yillik-plan | Yıllık planda N hafta boş",
+   "Yıllık planda 28 hafta boş"
   ],
   [
-   "yillik-plan | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 9. sınıf"
-  ],
-  [
-   "yillik-plan | İstenen sınıf belgede yok",
-   "İstenen sınıf (9. sınıf) belgede yok"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf"
-  ],
-  [
-   "gunluk-plan | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 9/A"
-  ],
-  [
-   "gunluk-plan | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf"
-  ],
-  [
-   "aylik-rapor | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 9. sınıf"
-  ],
-  [
-   "aylik-rapor | İstenen sınıf belgede yok",
-   "İstenen sınıf (9. sınıf) belgede yok"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf"
-  ],
-  [
-   "okul-temelli | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 9. sınıf"
-  ],
-  [
-   "okul-temelli | İstenen sınıf belgede yok",
-   "İstenen sınıf (9. sınıf) belgede yok"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
+   "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
+   "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 13.10.2026 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 03.09.2026 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
    "kulup-liste | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
   ],
   [
    "kulup-plan | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
   ],
   [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
    "kulup-toplanti | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
   ],
   [
    "kulup-aylik | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
   ],
   [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
    "kulup-rapor | “…” sorusunda aradığı seçenek yok",
    "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
   ],
   [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf"
-  ],
-  [
-   "surec-olcek | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 9/A"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: BİLİŞİM TEKNOLOJİLERİ VE YAZILIM DERSİ ....................."
   ],
   [
    "d-mazeret | Yazım",
@@ -1419,56 +407,12 @@
  ],
  "ozel-egitim": [
   [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 87 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Konu | .............................."
-  ],
-  [
-   "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
-   "Tek ders saatlik günlük plana haftanın bütün çıktıları (23 öğrenme çıktısı) dökülüyor"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 13.10.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/Ö) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
-  ],
-  [
-   "bep-plan | “…” yazınca asistan soru sormadı, “…” sayfasına gönderdi; evrak orada yeniden seçiliyor",
-   "“bep planı” yazınca asistan soru sormadı, “BEP Planları” sayfasına gönderdi; evrak orada yeniden seçiliyor"
-  ],
-  [
-   "bep-plan | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: .............................. / İmza | .............................. / .............................."
   ],
   [
    "d-mazeret | Yazım",
@@ -1477,60 +421,8 @@
  ],
  "_genel": [
   [
-   "Alt sayfaların hepsinde solda geri ve anasayfa tuşu var",
-   "Alt sayfaların hepsinde solda geri ve anasayfa tuşu var"
-  ],
-  [
-   "Profilde yazılan sınıflar Sınıflarım bölümüne geliyor",
-   "Profilde yazılan sınıflar Sınıflarım bölümüne geliyor"
-  ],
-  [
-   "Kaydedilen sınıf listesi evraklara geliyor",
-   "Kaydedilen sınıf listesi evraklara geliyor"
-  ],
-  [
-   "Yedek alıp yeni telefona yükleyince her şey geri geliyor",
-   "Yedek alıp yeni telefona yükleyince her şey geri geliyor"
-  ],
-  [
-   "Aynı evrakı asistandan iki kez önizleyince Belgelerim’de tek kayıt oluyor",
-   "Aynı evrakı asistandan iki kez önizleyince Belgelerim’de tek kayıt oluyor"
-  ],
-  [
-   "Belgelerim’de aynı türden kayıtlar birbirinden ayrılabiliyor",
-   "Belgelerim’de aynı türden kayıtlar birbirinden ayrılabiliyor"
-  ],
-  [
-   "Önizlemede sayfa yenilenince belge kaybolmuyor",
-   "Önizlemede sayfa yenilenince belge kaybolmuyor"
-  ],
-  [
-   "Formu doldururken geri basınca yazılanlar kaybolmuyor",
-   "Formu doldururken geri basınca yazılanlar kaybolmuyor"
-  ],
-  [
-   "Öğretmen Dosyası her sınıf düzeyinin yıllık planını ayrı istiyor",
-   "Öğretmen Dosyası her sınıf düzeyinin yıllık planını ayrı istiyor"
-  ],
-  [
-   "Müfettiş kontrol listesi gerçek durumu gösteriyor",
-   "Müfettiş kontrol listesi gerçek durumu gösteriyor"
-  ],
-  [
    "Kulüp planı seçilen kulübe göre değişiyor",
    "Kulüp planı seçilen kulübe göre değişiyor"
-  ],
-  [
-   "İlkokul öğretmeninden ŞÖK istenmiyor",
-   "İlkokul öğretmeninden ŞÖK istenmiyor"
-  ],
-  [
-   "Lise takviminde ŞÖK Kasım ve Nisan’da",
-   "Lise takviminde ŞÖK Kasım ve Nisan’da"
-  ],
-  [
-   "Mazeret izninde hafta sonu başlangıcı uyarılıyor",
-   "Mazeret izninde hafta sonu başlangıcı uyarılıyor"
   ],
   [
    "Bütün yıllık planların metni temiz (551 ders ve sınıf)",
@@ -1539,68 +431,8 @@
  ],
  "aday-ogretmen": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 87 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Konu | .............................. / Öğrenme çıktıları ve süreç bileşenleri | ................... / Sosyal-duygusal öğrenme becerileri | ......................."
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 10.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 10.11.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
-  ],
-  [
-   "aday-gozlem | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Konu | .............................."
-  ],
-  [
-   "aday-etkinlik | N yerde noktalı boşluk kaldı",
-   "3 yerde noktalı boşluk kaldı: Etkinlik | .............................. / Danışman öğretmen | .............................. / İmza | .............................."
-  ],
-  [
-   "d-seminer | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Türkçe öğretmeni olarak görev yapmaktayım. 10.11."
   ],
   [
    "d-mazeret | Yazım",
@@ -1609,36 +441,8 @@
  ],
  "birlestirilmis": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 07.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 07.10.2026 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -1649,24 +453,8 @@
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (1/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
-  ],
-  [
-   "d-serbest | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sınıf öğretmeni olarak görev yapmaktayım. ......."
   ],
   [
    "d-mazeret | Yazım",
@@ -1675,36 +463,8 @@
  ],
  "ucretli": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 02.03.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | Kademeye uymayan ifade",
    "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 02.03.2027 tarihli çıktı"
   ],
   [
    "rehberlik-plan | Kademeye uymayan ifade",
@@ -1715,24 +475,8 @@
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (2/C) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TÜRKÇE DERSİ .............................. DEĞERLENDİRME ÖL"
-  ],
-  [
-   "d-saatlik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sınıf öğretmeni olarak görev yapmaktayım. Özel iş"
   ],
   [
    "d-mazeret | Yazım",
@@ -1741,68 +485,8 @@
  ],
  "destek-egitim": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 21.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Şubat” toplantısı 21.10.2026 tarihli çıktı"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (6/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: MATEMATİK DERSİ .............................. DEĞERLENDİRME"
-  ],
-  [
-   "bep-plan | “…” yazınca asistan soru sormadı, “…” sayfasına gönderdi; evrak orada yeniden seçiliyor",
-   "“bep planı” yazınca asistan soru sormadı, “BEP Planları” sayfasına gönderdi; evrak orada yeniden seçiliyor"
-  ],
-  [
-   "bep-plan | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: .............................. / İmza | .............................. / .............................."
-  ],
-  [
-   "kaba-degerlendirme | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zep-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zep-plan | N yerde noktalı boşluk kaldı",
-   "2 yerde noktalı boşluk kaldı: .............................. / Beklenen ürün / proje | .............................."
   ],
   [
    "d-mazeret | Yazım",
@@ -1811,80 +495,16 @@
  ],
  "izinli": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 12.01.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 12.01.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (6/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: SOSYAL BİLGİLER DERSİ .............................. DEĞERLE"
-  ],
-  [
-   "d-rapor | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sosyal Bilgiler öğretmeni olarak görev yapmaktayı"
-  ],
-  [
-   "d-ucretsiz | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sosyal Bilgiler öğretmeni olarak görev yapmaktayı"
   ],
   [
    "d-evlilik | Cümle ortasında büyük harf",
    "Cümle ortasında büyük harf: “Tarihinde”"
   ],
   [
-   "d-evlilik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sosyal Bilgiler öğretmeni olarak görev yapmaktayı"
-  ],
-  [
-   "d-olum | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sosyal Bilgiler öğretmeni olarak görev yapmaktayı"
-  ],
-  [
-   "d-adres | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sosyal Bilgiler öğretmeni olarak görev yapmaktayı"
-  ],
-  [
    "d-nobet | Cümle ortasında büyük harf",
    "Cümle ortasında büyük harf: “Tarihinde”"
-  ],
-  [
-   "d-nobet | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Sosyal Bilgiler öğretmeni olarak görev yapmaktayı"
   ],
   [
    "d-mazeret | Yazım",
@@ -1893,100 +513,16 @@
  ],
  "gorevli": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 42 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
-   "Tek ders saatlik günlük plana haftanın bütün çıktıları (9 öğrenme çıktısı) dökülüyor"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 04.05.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 04.05.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 04.05.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
   ],
   [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
   ],
   [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: ALMANCA DERSİ .............................. DEĞERLENDİRME Ö"
-  ],
-  [
    "deger-kurul | İmza yerinde “…” yazısı kalmış",
    "İmza yerinde “Ad Soyad” yazısı kalmış"
-  ],
-  [
-   "sosyal-etkinlik | N yerde noktalı boşluk kaldı",
-   "3 yerde noktalı boşluk kaldı: Etkinlik | .............................. / Yeri | .............................. / Katılımcılar | .............................."
-  ],
-  [
-   "proje-asistani | N yerde noktalı boşluk kaldı",
-   "8 yerde noktalı boşluk kaldı: Projenin adı | .............................. / Alan / konu | .............................. / Öğrenciler | .............................."
   ],
   [
    "nobet-cizelgesi | Öğretmenin adı belgede geçmiyor",
@@ -1999,68 +535,8 @@
  ],
  "muzik-ortaokul": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 25.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 25.11.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 9. sınıf, 10. sınıf, 11. sınıf, 12. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: MÜZİK DERSİ .............................. DEĞERLENDİRME ÖLÇ"
   ],
   [
    "d-mazeret | Yazım",
@@ -2069,100 +545,24 @@
  ],
  "gorsel-sanatlar": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 16.02.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
+   "zumre | “…” toplantısı N tarihli çıktı",
    "“Kasım” toplantısı 16.02.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 16.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | N okulların kapalı olduğu güne denk geliyor",
-   "18.05.2027 okulların kapalı olduğu Kurban Bayramı içinde"
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
   ],
   [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: GÖRSEL SANATLAR DERSİ .............................. DEĞERLE"
-  ],
-  [
    "d-gezi | Cümle ortasında büyük harf",
    "Cümle ortasında büyük harf: “Amacıyla”"
-  ],
-  [
-   "d-gezi | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Görsel Sanatlar öğretmeni olarak görev yapmaktayı"
-  ],
-  [
-   "gezi-izin | N yerde noktalı boşluk kaldı",
-   "6 yerde noktalı boşluk kaldı: Cemal Süreya Anadolu Lisesi tarafından ..../..../........ ta / Öğrenci sınıfı / no: ........... | Veli adı soyadı: ........ / Telefon: ..................."
   ],
   [
    "d-mazeret | Yazım",
@@ -2171,48 +571,8 @@
  ],
  "teknoloji-tasarim": [
   [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 08.12.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Ekim” toplantısı 08.12.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (7/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TEKNOLOJİ VE TASARIM DERSİ .............................. DE"
-  ],
-  [
-   "proje-asistani | N yerde noktalı boşluk kaldı",
-   "8 yerde noktalı boşluk kaldı: Projenin adı | .............................. / Alan / konu | .............................. / Öğrenciler | .............................."
   ],
   [
    "d-mazeret | Yazım",
@@ -2237,48 +597,12 @@
    "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
   ],
   [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 14.10.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Şubat” toplantısı 14.10.2026 tarihli çıktı"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
    "surec-olcek | “…” sorusunda aradığı seçenek yok",
    "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
   ],
   [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: BİLİŞİM TEKNOLOJİLERİ VE YAZILIM DERSİ ....................."
   ],
   [
    "d-mazeret | Yazım",
@@ -2291,64 +615,20 @@
    "İstenen ders (Seçmeli Fizik) belgede yok"
   ],
   [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 04.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Nisan” toplantısı 04.11.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 04.11.2026 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: FİZİK DERSİ .............................. DEĞERLENDİRME ÖLÇ"
-  ],
-  [
-   "proje-asistani | N yerde noktalı boşluk kaldı",
-   "8 yerde noktalı boşluk kaldı: Projenin adı | .............................. / Alan / konu | .............................. / Öğrenciler | .............................."
   ],
   [
    "d-mazeret | Yazım",
@@ -2357,60 +637,20 @@
  ],
  "kimya-biyoloji": [
   [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 06.04.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 06.04.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 06.04.2027 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 29.06.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/B) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: KİMYA DERSİ .............................. DEĞERLENDİRME ÖLÇ"
   ],
   [
    "d-mazeret | Yazım",
@@ -2419,84 +659,28 @@
  ],
  "tarih-lise": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 8. sınıf"
-  ],
-  [
    "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
    "Plan metninde 4 yerde cümle arasına tablo başlığı karışmış"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 03.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
   ],
   [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Nisan” toplantısı 03.11.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 03.11.2026 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
   ],
   [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: TARİH DERSİ .............................. DEĞERLENDİRME ÖLÇ"
-  ],
-  [
    "d-gezi | Cümle ortasında büyük harf",
    "Cümle ortasında büyük harf: “Amacıyla”"
-  ],
-  [
-   "d-gezi | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Okulunuzda Tarih öğretmeni olarak görev yapmaktayım. ......."
-  ],
-  [
-   "gezi-izin | N yerde noktalı boşluk kaldı",
-   "6 yerde noktalı boşluk kaldı: Gazi Anadolu Lisesi tarafından ..../..../........ tarihinde  / Öğrenci sınıfı / no: ........... | Veli adı soyadı: ........ / Telefon: ..................."
   ],
   [
    "d-mazeret | Yazım",
@@ -2509,52 +693,16 @@
    "Plan metninde 1 yerde cümle arasına tablo başlığı karışmış"
   ],
   [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“2. dönem başı” toplantısı 22.09.2026 tarihli çıktı"
-  ],
-  [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
+   "zumre | “…” toplantısı N tarihli çıktı",
    "“Kasım” toplantısı 22.09.2026 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
   ],
   [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (10/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: FELSEFE DERSİ .............................. DEĞERLENDİRME Ö"
   ],
   [
    "d-mazeret | Yazım",
@@ -2563,88 +711,24 @@
  ],
  "ingilizce-lise": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 259 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Konu | .............................."
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 23.03.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
+   "Yıllık plan 54 sayfa çıkıyor"
   ],
   [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 23.03.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 23.03.2027 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İNGİLİZCE DERSİ .............................. DEĞERLENDİRME"
   ],
   [
    "d-mazeret | Yazım",
@@ -2653,88 +737,24 @@
  ],
  "ihl-meslek": [
   [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
    "Plan metninde 5 yerde cümle arasına tablo başlığı karışmış"
-  ],
-  [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 24.11.2026 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
   ],
   [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” sorusunda aradığı seçenek yok",
-   "“Hangi dönemin kurulu?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Nisan” toplantısı 24.11.2026 tarihli çıktı"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“2. dönem” toplantısı 24.11.2026 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: DİN KÜLTÜRÜ VE AHLAK BİLGİSİ DERSİ ........................."
   ],
   [
    "d-mazeret | Yazım",
@@ -2742,10 +762,6 @@
   ]
  ],
  "saglik-meslek": [
-  [
-   "yillik-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
   [
    "yillik-plan | “…” sorusunda aradığı seçenek yok",
    "“Hangi ders?” sorusunda aradığı seçenek yok: Sağlık Hizmetleri"
@@ -2759,114 +775,25 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "gunluk-plan | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "gunluk-plan | N yerde noktalı boşluk kaldı",
-   "6 yerde noktalı boşluk kaldı: Tema / ünite | .............................. / Konu | .............................. / Öğrenme çıktıları ve süreç bileşenleri | ..................."
-  ],
-  [
-   "aylik-rapor | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "aylik-rapor | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Tema / ünite | .............................. / Öğrenme çıktıları | .............................. / Beceriler | .............................."
-  ],
-  [
-   "okul-temelli | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Sene başı” toplantısı 16.03.2027 tarihli çıktı"
-  ],
-  [
-   "zumre | Tek kişilik zümrede “…” yazıyor, idareciyle yapıldığı belirtilmiyor",
-   "Tek kişilik zümrede “tüm zümre öğretmenleri hazır bulundu” yazıyor, idareciyle yapıldığı belirtilmiyor"
-  ],
-  [
    "zumre | “…” sorusunda aradığı seçenek yok",
    "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
   ],
   [
-   "sok | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 16.03.2027 tarihli çıktı"
-  ],
-  [
-   "sok | ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor",
-   "ŞÖK’te şubenin diğer öğretmenleri yok, tek kişi görünüyor"
-  ],
-  [
-   "veli-toplanti | “…” toplantısı N tarihli çıktı",
-   "“1. dönem” toplantısı 16.03.2027 tarihli çıktı"
+   "zumre | “…” toplantısı N tarihli çıktı",
+   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
   ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "veli-gorusme | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: Sonraki görüşme tarihi: ..../..../........"
-  ],
-  [
-   "kulup-liste | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan Yardımcısı | .............................. / Sekreter (Yazman) | .............................."
-  ],
-  [
-   "kulup-plan | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: İmza | .............................."
-  ],
-  [
-   "kulup-toplanti | N yerde noktalı boşluk kaldı",
-   "5 yerde noktalı boşluk kaldı: Başkan | .............................. / Başkan yardımcısı | .............................. / Sekreter | .............................."
-  ],
-  [
-   "kulup-aylik | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: .............................."
-  ],
-  [
-   "belirli-gun | Etkinlik yapılmadan “…” raporu çıkıyor",
-   "Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor"
-  ],
-  [
-   "surec-olcek | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 1. sınıf, 2. sınıf, 3. sınıf, 4. sınıf, 5. sınıf, 6. sınıf, 7. sınıf, 8. sınıf"
-  ],
-  [
    "surec-olcek | İstenen sınıf belgede yok",
    "İstenen sınıf (10/A) belgede yok"
-  ],
-  [
-   "surec-olcek | N yerde noktalı boşluk kaldı",
-   "1 yerde noktalı boşluk kaldı: SAĞLIK HİZMETLERİ DERSİ .............................. DEĞER"
   ],
   [
    "d-mazeret | Yazım",
    "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "acemi": [
-  [
-   "arama | “…” yazınca şunlar çıktı",
-   "“klüp planı” yazınca şunlar çıktı: Egzersiz Çalışma Planı, Sosyal Etkinlik Planı / Raporu, Günlük Plan (Maarif Modeli)"
-  ],
-  [
-   "sinif-yazimi | Sınıfa “…” yazınca belgeye aynen geçiyor",
-   "Sınıfa “7a” yazınca belgeye aynen geçiyor: 7A SINIFI 1. DÖNEM VEL"
-  ],
-  [
-   "fikir | Soru sırasında “…” yazınca bunu cevap sanıyor ve sıradaki soruya geçiyor",
-   "Soru sırasında “vazgeçtim, veli toplantısı tutanağı lazım” yazınca bunu cevap sanıyor ve sıradaki soruya geçiyor: Hangi zümre toplantısı?"
-  ],
-  [
-   "fikir | Uygulama kapanıp açılınca asistandaki yarım kalan iş siliniyor",
-   "Uygulama kapanıp açılınca asistandaki yarım kalan iş siliniyor"
-  ],
-  [
-   "kaydetmeden | Bilgilerim doldurulup Kaydet’e basılmadan çıkılırsa uyarı vermeden hepsi siliniyor",
-   "Bilgilerim doldurulup Kaydet’e basılmadan çıkılırsa uyarı vermeden hepsi siliniyor"
-  ]
- ]
+ "acemi": []
 }

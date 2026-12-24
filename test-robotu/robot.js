@@ -123,7 +123,7 @@ async function belgeOku(p) {
     const t = [...s.children].map(e => e.tagName === 'TABLE' ? [...e.rows].map(r => [...r.cells].map(c => c.innerText.trim()).join(' | ')).join('\n') : e.innerText).join('\n');
     const satirlar = [...s.querySelectorAll('.b-tablo:not(.cizgisiz) tr')].map(r => [...r.cells].map(c => c.innerText.trim()));
     const tasan = [...s.querySelectorAll('td,th')].filter(c => c.scrollWidth > c.clientWidth + 3).map(c => c.innerText.trim().slice(0, 40));
-    return { metin: t, satirlar, tasan, yatay: s.classList.contains('yatay-sayfa'), basliklar: [...s.querySelectorAll('th')].map(x => x.innerText) };
+    return { metin: t, bosUyari: !!document.querySelector('#bosUyari'), satirlar, tasan, yatay: s.classList.contains('yatay-sayfa'), basliklar: [...s.querySelectorAll('th')].map(x => x.innerText) };
   });
 }
 async function wordIndir(p, klasor, ad) {
