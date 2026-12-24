@@ -84,16 +84,7 @@
  "tarih-lise": [],
  "felsefe-lise": [],
  "ingilizce-lise": [],
- "ihl-meslek": [
-  [
-   "cami-uygulama | Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor",
-   "Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: 3. sınıf"
-  ],
-  [
-   "cami-uygulama | “…” yazınca yanlış evrak hazırlandı",
-   "“cami uygulaması takip formu” yazınca yanlış evrak hazırlandı: İYEP Öğrenci Takip Formu"
-  ]
- ],
+ "ihl-meslek": [],
  "saglik-meslek": [
   [
    "yillik-plan | “…” sorusunda aradığı seçenek yok",
@@ -106,10 +97,6 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "staj-devam | Aynı soru iki kez soruluyor, ilkinde seçenek çıkmıyor",
-   "Aynı soru iki kez soruluyor, ilkinde seçenek çıkmıyor: Hangi hafta? (haftanın ilk günü)"
   ]
  ],
  "acemi": []
