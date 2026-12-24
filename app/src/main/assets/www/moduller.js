@@ -245,20 +245,12 @@
   // Ders listesi: önce kendi derslerin, sonra kademene göre zorunlu ve seçmeli dersler, en sonda diğer kademeler
   App.dersGruplari = function (benim) {
     var C = window.DERS_KATALOG || [], pr = App.profil(), K = (window.KADEMELER || {})[pr.kademe] || {};
-    var kad = (K.dersler || []).filter(function (d) { return benim.indexOf(d) < 0; });
+    var uygun = function (d) { return window.okulTuruUygun(d, pr); };
+    var kad = (K.dersler || []).filter(function (d) { return benim.indexOf(d) < 0 && uygun(d); });
     var GEN = ['İlkokul', 'Ortaokul', 'Lise'], kb = function (d) { return window.dersKatalogBul(d) || { t: 'Z', g: 'İlkokul' }; };
     var z = kad.filter(function (d) { var k = kb(d); return k.t === 'Z' && GEN.indexOf(k.g) >= 0; });
     var s = kad.filter(function (d) { var k = kb(d); return k.t !== 'Z' && GEN.indexOf(k.g) >= 0; });
     // Okul türüne özel dersler yalnızca o okul türünde: müzik ve spor okulu, imam hatip (ortaokulda yalnız 5-8. sınıf dersleri)
-    var okulT = String((pr.okul || '') + ' ' + (pr.kademe || '')).toLocaleLowerCase('tr-TR'), iho = /imam hatip/.test(okulT), kt = Y.kademeTur(pr);
-    var uygun = function (d) {
-      var k = window.dersKatalogBul(d); if (!k) return true;
-      if (k.g === 'Müzik Okulu') return /müzik|güzel sanat/.test(okulT);
-      if (k.g === 'Spor Ortaokulu') return /spor/.test(okulT);
-      if (k.g === 'AİHL') return iho && kt === 'lise';
-      return true;
-    };
-    kad = kad.filter(uygun);
     var oz = kad.filter(function (d) { return GEN.indexOf(kb(d).g) < 0; });
     var diger = C.filter(function (d) { return uygun(d.ad); }).map(function (d) { return d.ad; }).concat(Object.keys(window.MEB_PLAN_LISTE || {})).filter(function (d, i, a) { return a.indexOf(d) === i; }).filter(function (d) { return benim.indexOf(d) < 0 && kad.indexOf(d) < 0; })
       .sort(function (a, b) { return a.localeCompare(b, 'tr'); });

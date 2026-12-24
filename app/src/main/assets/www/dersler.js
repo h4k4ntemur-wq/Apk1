@@ -17,5 +17,20 @@ window.DERS_KATALOG = [{"ad":"Beden Eğitimi, Oyun ve Müzik","s":[1,2,3,4,5,6,7
   if (K['Lise']) K['Lise'].dersler = sec(9, 12, []);
   if (K['Meslek Lisesi']) K['Meslek Lisesi'].dersler = sec(9, 12, []);
   if (K['İmam Hatip']) K['İmam Hatip'].dersler = sec(5, 12, ['AİHL']);
+  // Okul türüne özel dersler (müzik okulu, spor ortaokulu, imam hatip) yalnızca o okul türünde gösterilir.
+  // p: { okul, kademe, siniflar } — profil ya da profil formunda o an yazılı olanlar
+  window.okulTuruUygun = function (ad, p) {
+    var k = window.dersKatalogBul(ad); if (!k) return true;
+    p = p || {};
+    var t = String((p.okul || '') + ' ' + (p.kademe || '')).toLocaleLowerCase('tr-TR');
+    var g = String(p.siniflar || '').match(/\d+/g) || [], gs = g.map(Number).filter(function (n) { return n >= 1 && n <= 12; });
+    var ar = /ortaokul/.test(t) ? [5, 8] : /lise/.test(t) ? [9, 12] : gs.length ? [Math.min.apply(null, gs), Math.max.apply(null, gs)] : null;
+    if (k.g === 'Müzik Okulu') return /müzik|güzel sanat/.test(t);
+    if (k.g === 'Spor Ortaokulu') return /spor/.test(t);
+    if (k.g === 'AİHL') return /imam hatip/.test(t) && (!ar || ar[1] >= 9);
+    // İmam hatip kademesi 5-12'yi kapsar: ortaokulda lise, lisede ortaokul dersleri gelmesin
+    if (p.kademe === 'İmam Hatip' && ar) return k.s.some(function (n) { return n >= ar[0] && n <= ar[1]; });
+    return true;
+  };
   window.dersKatalogBul = function (ad) { for (var i = 0; i < C.length; i++) if (C[i].ad === ad) return C[i]; return null; };
 })();
