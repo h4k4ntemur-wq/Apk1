@@ -1,6 +1,6 @@
-// Kullanım: node calistir.js [--kaydet] [profil-id ...]   (boşsa hepsi)   Ayrıntı: README.md
+// Kullanım: node calistir.js [--kaydet] [--ekle] [profil-id | acemi | genel ...]   (boşsa hepsi; --ekle: seçilenleri son tam denemenin üstüne yazar)   Ayrıntı: README.md
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const R = require('./robot'), profiller = require('./profiller'), ihtiyaclar = require('./ihtiyac'), denetle = require('./denetim'), genel = require('./genel'), Rapor = require('./rapor');
+const R = require('./robot'), profiller = require('./profiller'), ihtiyaclar = require('./ihtiyac'), denetle = require('./denetim'), genel = require('./genel'), Rapor = require('./rapor'), acemi = require('./acemi'), planTara = require('./plan-tara');
 const CIKTI = path.resolve(process.env.CIKTI || path.join(__dirname, 'cikti'));
 const dosyaAdi = s => s.replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 70);
 
@@ -56,20 +56,25 @@ async function profilTest(tarayici, o) {
   return son;
 }
 (async () => {
-  const kaydet = process.argv.includes('--kaydet'), sec = process.argv.slice(2).filter(a => a !== '--kaydet'), liste = profiller.filter(o => !sec.length || sec.includes(o.id)); fs.mkdirSync(CIKTI, { recursive: true });
-  const tarayici = await R.chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } }), sonuc = { zaman: new Date().toISOString(), profiller: [] };
-  // Profiller üçer üçer çalışır, raporlar yine sırayla yazılır ki "daha önce yazıldı" süzmesi hep aynı sonucu versin
-  const RAPOR = path.join(CIKTI, sec.length ? 'rapor-kismi' : 'rapor'); fs.rmSync(RAPOR, { recursive: true, force: true }); fs.mkdirSync(RAPOR);
-  const biten = new Map(), gorulen = { sorun: new Map(), yok: new Set() }, raporlar = []; let sira = 0;
-  const raporla = () => { while (sira < liste.length && biten.has(liste[sira].id)) { const s = biten.get(liste[sira].id), m = Rapor.profilRaporu(s, gorulen); sira++; raporlar.push(m); fs.writeFileSync(path.join(RAPOR, String(sira).padStart(2, '0') + '-' + s.id + '.md'), m); } };
-  const kuyruk = liste.slice(), isci = async () => { let o; while ((o = kuyruk.shift())) { const t0 = Date.now(), s = await profilTest(tarayici, o); sonuc.profiller.push(s); biten.set(o.id, s); raporla();
-    const say = d => s.belgeler.filter(b => b.durum === d).length;
-    console.log(o.id.padEnd(22), 'ihtiyaç', s.belgeler.length, '| hazır', say('hazır'), '| açıldı', say('açıldı'), '| yok', say('uygulamada yok'), '| sorunlu', s.belgeler.filter(b => b.sorunlar.length).length, '|', Math.round((Date.now() - t0) / 1000) + ' sn'); } };
+  const kaydet = process.argv.includes('--kaydet'), ekle = process.argv.includes('--ekle'), sec = process.argv.slice(2).filter(a => !a.startsWith('--')), var_ = id => !sec.length || sec.includes(id), liste = profiller.filter(o => var_(o.id)), tam = !sec.length || ekle;
+  fs.mkdirSync(CIKTI, { recursive: true });
+  const TAM = path.join(CIKTI, 'sonuc.json'), tarayici = await R.chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
+  const eski = ekle && fs.existsSync(TAM) ? JSON.parse(fs.readFileSync(TAM, 'utf8')) : { profiller: [] }, sonuc = { zaman: new Date().toISOString(), genel: eski.genel, profiller: eski.profiller.filter(s => !sec.includes(s.id)) };
+  // Profiller üçer üçer çalışır; rapor sırayla yazılır ki "daha önce yazıldı" süzmesi hep aynı sonucu versin
+  const bitti = (s, t0) => { sonuc.profiller.push(s); const say = d => s.belgeler.filter(b => b.durum === d).length;
+    console.log(s.id.padEnd(22), 'ihtiyaç', s.belgeler.length, '| hazır', say('hazır'), '| açıldı', say('açıldı'), '| yok', say('uygulamada yok'), '| sorunlu', s.belgeler.filter(b => b.sorunlar.length).length, '|', Math.round((Date.now() - t0) / 1000) + ' sn'); };
+  const kuyruk = liste.slice(), isci = async () => { let o; while ((o = kuyruk.shift())) { const t0 = Date.now(); bitti(await profilTest(tarayici, o), t0); } };
   await Promise.all([isci(), isci(), isci()]);
-  sonuc.profiller.sort((a, b) => profiller.findIndex(o => o.id === a.id) - profiller.findIndex(o => o.id === b.id));
-  if (!sec.length) { sonuc.genel = await genel(tarayici, R, CIKTI); sonuc.genel.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); }
-  await tarayici.close(); fs.writeFileSync(path.join(CIKTI, sec.length ? 'sonuc-kismi.json' : 'sonuc.json'), JSON.stringify(sonuc, null, 1));
+  if (var_('acemi')) { const t0 = Date.now(); bitti(await acemi(tarayici, R), t0); }
+  const sirasi = s => { const n = profiller.findIndex(o => o.id === s.id); return n < 0 ? 999 : n; }; sonuc.profiller.sort((a, b) => sirasi(a) - sirasi(b));
+  if (var_('genel')) {
+    sonuc.genel = await genel(tarayici, R, CIKTI); const P = planTara(), k = P.filter(x => x.sorunlar.some(y => !/birebir aynı/.test(y)));
+    sonuc.genel.push({ ad: 'Bütün yıllık planların metni temiz (' + P.length + ' ders ve sınıf)', gecti: !k.length, ayrinti: k.length + ' planda bozukluk var: ' + k.map(x => x.ders + ' ' + x.sinif).join(', ') });
+    sonuc.genel.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); }
+  await tarayici.close(); fs.writeFileSync(tam ? TAM : path.join(CIKTI, 'sonuc-kismi.json'), JSON.stringify(sonuc, null, 1));
+  const RAPOR = path.join(CIKTI, tam ? 'rapor' : 'rapor-kismi'), gorulen = { sorun: new Map(), yok: new Set() }; fs.rmSync(RAPOR, { recursive: true, force: true }); fs.mkdirSync(RAPOR);
+  const raporlar = sonuc.profiller.map((s, n) => { const m = Rapor.profilRaporu(s, gorulen); fs.writeFileSync(path.join(RAPOR, String(n + 1).padStart(2, '0') + '-' + s.id + '.md'), m); return m; });
   const fark = Rapor.karsilastir(sonuc, kaydet), g = (sonuc.genel || []).map(g => '- ' + (g.gecti ? 'Geçti: ' : '**Kaldı:** ') + g.ad + (g.gecti ? '' : '. ' + g.ayrinti));
   fs.writeFileSync(path.join(RAPOR, '00-tamami.md'), [fark, ...raporlar, g.length ? '## Her öğretmende denenen kullanım testleri\n\n' + g.join('\n') : ''].join('\n'));
-  if (!sec.length) fs.writeFileSync(path.join(CIKTI, 'tablo.csv'), Rapor.tablo(sonuc)); console.log('Rapor: ' + path.join(RAPOR, '00-tamami.md'));
+  if (tam) fs.writeFileSync(path.join(CIKTI, 'tablo.csv'), Rapor.tablo(sonuc)); console.log('Rapor: ' + path.join(RAPOR, '00-tamami.md'));
 })();

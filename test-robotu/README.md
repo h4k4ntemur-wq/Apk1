@@ -6,10 +6,13 @@ Uygulamanın web sürümünü telefon boyutunda açar, bir öğretmenin yerine g
 
 ```
 cd test-robotu
-node calistir.js                    # 18 profilin hepsi, yaklaşık 5 dakika
+node calistir.js                    # 35 öğretmen + acemi kullanıcı + genel testler, yaklaşık 11 dakika
 node calistir.js fen-ortaokul pdr   # yalnız bu profiller
 HIZLI=1 node calistir.js            # Word dosyalarının sayfasını saymadan
 node calistir.js --kaydet           # sonucu yeni "son durum" olarak kaydeder
+node calistir.js --ekle acemi genel   # yalnız bunları çalıştırıp son tam denemenin üstüne yazar (deneme parça parça yapılabilir)
+node acemi.js                       # yalnız acemi kullanıcı testi, 20 saniye
+node plan-tara.js                   # 551 ders ve sınıfın plan metnini tarar, birkaç saniye
 ```
 
 Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu olmalı.
@@ -33,6 +36,8 @@ Yalnız birkaç profil çalıştırılırsa sonuçlar `rapor-kismi/` ve `sonuc-k
 - `robot.js`: ekranda yapılanlar (profil doldurma, asistanla konuşma, Word indirme)
 - `denetim.js`: belge kontrolleri (tatil günü, toplantı tarihi, boş yer, kademeye uymayan ifade)
 - `genel.js`: branştan bağımsız kullanım testleri (yedek, geri tuşu, dar ekran)
+- `acemi.js`: yanlış yazan, yarım dolduran, iki kez basan, vazgeçen kullanıcı
+- `plan-tara.js`: bütün yıllık planlarda bozuk metin, boş hafta ve aynı kalmış plan arar
 - `rapor.js`: raporlar, tekrar süzme, son denemeyle karşılaştırma
 - `bilinen.json`: son kaydedilen durum
 

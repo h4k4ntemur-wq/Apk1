@@ -37,7 +37,7 @@ module.exports = async function genel(tarayici, R, cikti) {
   await dene('Lise takviminde ŞÖK Kasım ve Nisan’da', async p => { await R.git(p, '#/takvim'); const t = await R.metin(p, '#icerik'); return /ortaokul: Ekim/.test(t) && 'Lise öğretmenine ortaokulun Ekim, Şubat, Haziran ŞÖK tarihleri gösteriliyor, Kasım ve Nisan yok'; }, lise.tarih, lise);
   const iho = profiller.find(x => x.id === 'imam-hatip-ortaokulu');
   await dene('İmam hatip ortaokulunda ŞÖK Ekim, Şubat, Haziran', async p => { await R.git(p, '#/form/sok/yeni'); const s = await p.locator('#f_donem option').allInnerTexts(); return !s.some(x => /Ekim/.test(x)) && 'Seçenekler: ' + s.join(', ') + ' (bunlar lise ayları)'; }, iho.tarih, iho);
-  await dene('Mazeret izninde hafta sonu başlangıcı uyarılıyor', async p => { await R.git(p, '#/form/d-mazeret/yeni'); await p.fill('#f_baslangic', '2026-12-19'); await p.click('#onizleBtn'); await R.onizlemeBekle(p); return 'Cumartesi seçilince uyarı çıkmıyor'; });
+  await dene('Mazeret izninde hafta sonu başlangıcı uyarılıyor', async p => { await R.git(p, '#/form/d-mazeret/yeni'); await p.fill('#f_baslangic', '2026-12-19'); await p.click('#onizleBtn'); await R.bekle(p, 400); return !/hafta sonu|cumartesi|okul günü/i.test(await p.locator('body').innerText()) && 'Cumartesi seçilince uyarı çıkmıyor'; });
   await dene('Bilgi girmemiş yeni kullanıcı evrak açabiliyor', async p => { await R.git(p, '#/form/zumre/yeni'); return !await p.locator('#onizleBtn').count() && 'Form açılmadı'; }, null, null);
   return S;
 };
