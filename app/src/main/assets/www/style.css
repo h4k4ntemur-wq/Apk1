@@ -492,3 +492,4 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 .d-gerekmez .ad { opacity: .55; text-decoration: line-through; }
 .alan select.listeden-ekle { margin-top: 6px; font-size: 13.5px; color: var(--ana); }
 #bosUyari { flex-wrap: wrap; } #bosUyari span { flex-basis: 60%; } #bosUyari > a + a { margin-left: 6px; }
+.b-sayfa { border-top: 1px dashed #bbb; margin: 28px 0 18px; } @media print { .b-sayfa { border: 0; margin: 0; break-before: page; page-break-before: always; } }

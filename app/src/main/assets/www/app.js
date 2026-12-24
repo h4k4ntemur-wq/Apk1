@@ -335,7 +335,7 @@
     'egzersiz-plan.alan': 'Hangi egzersiz alanı?', 'egzersiz-plan.brans': 'Hangi dal veya çalışma?', 'belirli-gun.tur': 'Hangi belge lazım?', 'aday-etkinlik.tur': 'Hangi etkinlik türü?',
     'proje-asistani.tur': 'Hangi proje türü?', 'gezi-izin.adet': 'Bir sayfada kaç izin belgesi olsun?', 'yillik-plan.kaynak': 'Plan MEB çerçeve planından mı gelsin, kendi temalarından mı?', 'yillik-plan.ayrinti': 'Tabloda neler gösterilsin?'
   };
-  var SH_ESANLAM = { 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
+  var SH_ESANLAM = { 'yazili-sinav': 'yazili sorulari sinav kagidi yazili kagidi cevap anahtari konu soru dagilim tablosu', 'karne-gorusu': 'karne gorusu ogretmen gorusu karne cumleleri', 'oturma-plani': 'oturma plani oturma duzeni sira duzeni', 'nobet-raporu': 'nobet raporu nobet defteri nobetci ogretmen', 'toplum-hizmeti': 'toplum hizmeti cizelgesi', 'gezi-plani': 'gezi plani okul disi ogrenme', 'oo-aylik-plan': 'okul oncesi aylik plan anaokulu', 'oo-gunluk-plan': 'okul oncesi gunluk plan gunluk akis anaokulu', 'oo-beceri-raporu': 'gelisim raporu beceri edinim raporu okul oncesi karne gorusu', 'riba-rapor': 'riba rehberlik ihtiyaci belirleme anketi', 'okul-rehberlik-programi': 'okul rehberlik programi yillik rehberlik', 'okul-risk-haritasi': 'okul risk haritasi', 'koordinator-ziyaret': 'koordinator isletme ziyaret raporu koordinatorluk beceri egitimi staj', 'toren-programi': 'okuma bayrami mevlid nebi bilisim haftasi program', 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
     'veli-katilim': 'veli imza listesi katilim', 'risk-haritasi': 'risk haritasi',  'nobet-cizelgesi': 'nobet cizelgesi', 'egzersiz-plan': 'egzersiz spor', 'sosyal-etkinlik': 'sosyal etkinlik',
     'aday-gozlem': 'aday ogretmen ders gozlem', 'd-mazeret': 'mazeret izni dilekce gelemeyecegim izin almak', 'bep-plan': 'bep kaynastirma ogrencisi plani bireysellestirilmis', 'ogrenci-bilgi': 'ogrenci bilgi formu tanima fisi', 'd-saatlik': 'saatlik izin dilekce', 'd-rapor': 'saglik raporu', 'd-gezi': 'gezi dilekcesi', 'gezi-izin': 'gezi veli izin', 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk ders plani gunluk plan', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
   var SH_SORU = { _dk: 'Hangi kademede ders veriyorsunuz?', ders: 'Hangi ders?', sinif: 'Kaçıncı sınıf?', donem: 'Hangi toplantı / dönem için?', tur: 'Hangisi gerekiyor?', gun: 'Hangi gün veya hafta için?', ay: 'Hangi ay için?', kulup: 'Hangi kulüp?' };
@@ -379,6 +379,7 @@
     (App.menu || []).forEach(function (bol) {
       bol.ogeler.forEach(function (o) {
         if (!o.git || /^#\/form\//.test(o.git) || gor[o.git]) return;
+        var ktS = Y.kademeTur(P); if ((o.kt && o.kt.indexOf(ktS) < 0) || (o.ktDegil && o.ktDegil.indexOf(ktS) >= 0)) return;
         gor[o.git] = 1; out.push({ id: 'p:' + o.git, ad: o.ad, git: o.git, ana: SH_SAYFA_ES[o.git] || '', k: (o.alt || '') + ' ' + bol.ad });
       });
     });
@@ -388,7 +389,8 @@
   function shHedefler() {
     var bg = Sablonlar.bul('belirli-gun');
     var gunler = bg ? (window.BELIRLI_GUNLER || []).map(function (g) { return { id: 'g:' + g.ad, ad: g.ad, s: bg, on: { gun: g.ad }, k: 'belirli gun hafta ' + (g.kural || ''), gun: 1 }; }) : [];
-    return Sablonlar.liste.map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
+    var kt = Y.kademeTur(P);
+    return Sablonlar.liste.filter(function (s) { return !s.kt || s.kt.indexOf(kt) >= 0; }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
   }
   function shHedefBul(id) { return shHedefler().filter(function (h) { return h.id === id || h.id === 's:' + id; })[0]; }
   // Yazım hatası toleransı: en fazla 1 harf farkı
@@ -414,6 +416,16 @@
   }
   var SH_DOLGU = ['bir', 'bana', 'lazim', 'lazım', 'istiyorum', 've', 'icin', 'hazirla', 'olustur', 'yap', 'yapmak', 'yapmam', 'gerek', 'gerekiyor', 'nasil', 'nerede', 'nereden', 'ac', 'bul', 'benim', 'bu', 'su', 'de', 'da', 'mi', 'mu', 'lutfen', 'ile', 'ait', 'olan', 'ne', 'yazayim', 'acmak', 'goster'];
   function shSablonAra(yazi, hepsi) {
+    // Gündelik cümlelerdeki açık niyetler (ör. "babam vefat etti" ölüm iznidir, Babalar Günü değil)
+    if (!hepsi) {
+      var ny = String(yazi || '').toLocaleLowerCase('tr-TR');
+      var NIYET = [[/(vefat|öldü|ölüm|cenaze|rahmet|kaybett)/, 'd-olum'], [/(düğün|evlen|nikah|nikâh)/, 'd-evlilik'], [/(taşındım|taşınd|taşın|adresim|yeni ev|ev değiş)/, 'd-adres'],
+        [/(eşim doğum|bebeğim|çocuğum oldu|baba oldum|babalık)/, 'd-babalik'], [/(rapor ald|doktor rapor|sağlık rapor|hastane rapor)/, 'd-rapor']];
+      for (var ni = 0; ni < NIYET.length; ni++) if (NIYET[ni][0].test(ny)) {
+        var nh = shHedefler().filter(function (h) { return h.id === 's:' + NIYET[ni][1]; })[0];
+        if (nh) return [nh];
+      }
+    }
     var DUZ = { klup: 'kulup', klub: 'kulub', kulub: 'kulup', kaynastirma: 'bep', bireysellestirilmis: 'bep', gelemeyecegim: 'mazeret', gelemicem: 'mazeret', gelemem: 'mazeret', gelemeyecem: 'mazeret', hastayim: 'saglik', yerli: 'tutum', mali: 'tutum', mallari: 'tutum', izni: 'izin', izinli: 'izin', teftis: 'mufettis', denetim: 'mufettis', rubrik: 'dereceli', tutanak: 'tutanak', ogretmenlergunu: 'ogretmenler' };
     var k = shNorm(yazi).split(' ').filter(function (w) { return w.length > 1 && SH_DOLGU.indexOf(w) < 0; }).map(function (w) { return DUZ[w] || w; });
     if (!k.length) return [];
@@ -551,11 +563,29 @@
     if (/^bugün/.test(t)) return iso(b);
     if (/^yarın/.test(t)) return iso(new Date(b.getTime() + 86400000));
     var AY = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+    // Gün adı: "cuma", "haftaya pazartesi", "gelecek salı"
+    var GUN = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];
+    var gm = /^(haftaya|gelecek hafta|önümüzdeki hafta|gelecek|önümüzdeki|bu)?\s*(pazartesi|salı|sali|çarşamba|carsamba|perşembe|persembe|cumartesi|cuma|pazar)(\s*(günü|gunu))?(\s*(den|dan|ten|tan|'den|'dan))?$/.exec(t.replace(/\s+/g, ' '));
+    if (gm) {
+      var ad = gm[2].replace('sali', 'salı').replace('carsamba', 'çarşamba').replace('persembe', 'perşembe'), hedef = GUN.indexOf(ad);
+      var fark = (hedef - b.getDay() + 7) % 7;
+      if (gm[1] && /hafta/.test(gm[1])) fark += fark === 0 ? 7 : (b.getDay() === 0 || hedef > b.getDay() ? 7 : 0);
+      return iso(new Date(b.getTime() + fark * 86400000));
+    }
+    // "ayın 21'i", "21'i", "21'inde"
+    var am = /^(?:ayın\s*)?(\d{1,2})\s*['’]?\s*(?:i|ı|u|ü|si|sı|su|sü|inde|ında|unda|ünde|sinde|sında|sunda|sünde)?$/.exec(t);
+    if (am && (/^ayın/.test(t) || /['’]|[a-zçğıöşü]$/.test(t))) {
+      var gg = +am[1], d0 = new Date(b.getFullYear(), b.getMonth(), gg);
+      if (gg < 1 || d0.getMonth() !== b.getMonth()) return '';
+      if (gg < b.getDate()) d0 = new Date(b.getFullYear(), b.getMonth() + 1, gg);
+      return iso(d0);
+    }
     var m = /^(\d{1,2})[.\/\-\s]+(\d{1,2}|[a-zçğıöşü]+)(?:[.\/\-\s]+(\d{2,4}))?$/.exec(t); if (!m) return '';
     var g = +m[1], a = /^\d+$/.test(m[2]) ? +m[2] : AY.findIndex(function (x) { return x.indexOf(m[2].slice(0, 3)) === 0; }) + 1, y = m[3] ? +m[3] : 0;
     if (!a || a > 12 || g < 1 || g > 31) return '';
     if (y && y < 100) y += 2000;
     if (!y) y = a >= 8 ? 2026 : 2027;
+    if (new Date(y, a - 1, g).getDate() !== g) return '';
     return y + '-' + String(a).padStart(2, '0') + '-' + String(g).padStart(2, '0');
   }
   function shCevapla(q, deger, gosterim) {
@@ -568,7 +598,13 @@
       return;
     }
     if (q.k === 'sinif' && typeof deger === 'string') deger = Y.sinifDuzelt(deger);
-    if (q.a && q.a.tip === 'tarih') deger = tarihCoz(deger) || deger;
+    if (q.a && q.a.tip === 'sayi' && typeof deger === 'string') { var sx = deger.match(/\d+/); if (sx) deger = sx[0]; }
+    if (q.a && q.a.tip === 'tarih') {
+      var tc = tarihCoz(deger);
+      if (!tc && /^(bilmiyorum|bilmem|emin değilim|sonra|geç|boş|bos|yok)\b/i.test(String(deger).trim())) { SH.cev[q.k] = ''; SH.i++; return; }
+      if (!tc) { shBot('Bu tarihi anlayamadım. “21.01.2027”, “yarın” ya da “cuma” gibi yazabilirsin. Bilmiyorsan “bilmiyorum” yaz, formda boş bırakırım.', shSoruMetni(q)); return; }
+      deger = tc;
+    }
     // Kayıtlı öğrenci seçilince sınıfı ve numarası da bilinir, sınıf ayrıca sorulmaz
     if (q.k === 'ogrenci') Y.kayitliSiniflar().some(function (x) { var o = x.ogrenciler.filter(function (y) { return y.ad === deger; })[0]; if (!o) return false; SH.cev.sinif = x.ad; if (o.no) SH.cev.no = o.no; SH.onceden = Object.assign({}, SH.onceden || {}, { sinif: x.ad }); return true; });
     SH.cev[q.k] = deger;
@@ -748,7 +784,8 @@
   function bolumEkrani(i) {
     var bol = App.menu[i]; if (!bol) return git('#/');
     ust(bol.ad, true);
-    $('#icerik').innerHTML = '<div class="liste kademeli r' + (i % 5) + '">' + bol.ogeler.map(function (o) {
+    var kt = Y.kademeTur(P);
+    $('#icerik').innerHTML = '<div class="liste kademeli r' + (i % 5) + '">' + bol.ogeler.filter(function (o) { return (!o.kt || o.kt.indexOf(kt) >= 0) && (!o.ktDegil || o.ktDegil.indexOf(kt) < 0); }).map(function (o) {
       var ic = '<span class="ik-kap">' + window.ikonSvg(o.ik || BOLUM_IK[i]) + '</span><span class="ad">' + esc(o.ad) + (o.alt ? '<small>' + esc(o.alt) + '</small>' : '') + '</span>';
       return o.git ? '<a class="satir" href="' + o.git + '">' + ic + CHEV + '</a>' : '<div class="satir pasif">' + ic + '<span class="rozet gri">Yakında</span></div>';
     }).join('') + '</div>';
@@ -1009,6 +1046,8 @@
         var ks = /^ogrenciler$/.test(a.k) ? Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }) : [];
         if (ks.length) h += '<select class="listeden-ekle" data-hedef="' + id + '"><option value="">+ Sınıflarım’dan öğrenci ekle</option>' + ks.map(function (x) {
           return '<option value="' + esc(x.ogrenciler.map(function (o) { return (o.no ? o.no + ' ' : '') + o.ad + (a.k === 'ogrenciler' && /Sınıf\)/.test(a.l) ? ' ' + x.ad : ''); }).join('\n')) + '">' + esc(x.ad) + ' (' + x.ogrenciler.length + ' öğrenci)</option>'; }).join('') + '</select>';
+        var hl = !ks.length && a.ekleListe ? a.ekleListe(P, durum.degerler || {}) : null;
+        if (hl && hl.length) h += '<select class="listeden-ekle" data-hedef="' + id + '"><option value="">+ ' + esc(a.ekleEtiket || 'Listeden ekle') + '</option>' + secenekHtml(hl, null) + '</select>';
         break;
       case 'tarih':
         h += '<input id="' + id + '" type="date" value="' + esc(deger) + '">' +
@@ -1253,6 +1292,7 @@
         case 'p': return '<p class="b-p h-' + (b.h || 'j') + (b.ind ? ' ind' : '') + (b.b ? ' kalin' : '') + '">' + esc(b.m).replace(/\n/g, '<br>') + '</p>';
         case 'liste': return (b.m || []).map(function (s, i) { return '<p class="b-p h-j">' + (i + 1) + '. ' + esc(s) + '</p>'; }).join('');
         case 'bosluk': return '<div style="height:' + ((b.n || 1.5) * 0.6) + 'em"></div>';
+        case 'sayfa': return '<div class="b-sayfa"></div>';
         case 'tablo': return tabloHtml(b.s, b);
         case 'imza': return imzaHtml(b);
         default: return '';

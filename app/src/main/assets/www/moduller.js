@@ -16,10 +16,12 @@
     kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-liste', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'] },
     veli: { ad: 'Veli Toplantı Tutanakları', ids: ['veli-toplanti', 'veli-katilim'] },
     aday: { ad: 'Aday Öğretmenlik Dosyası', ids: ['aday-gozlem', 'aday-etkinlik', 'gunluk-plan'] },
-    rehberlik: { ad: 'Rehberlik Raporları', ids: ['rehberlik-plan', 'rehberlik-rapor', 'risk-haritasi'] },
+    rehberlik: { ad: 'Rehberlik Raporları', ids: ['rehberlik-plan', 'rehberlik-rapor', 'risk-haritasi', 'okul-rehberlik-programi', 'riba-rapor', 'okul-risk-haritasi'] },
     gorusme: { ad: 'Görüşme Formları', ids: ['veli-gorusme', 'ogrenci-gorusme', 'ev-ziyareti'] },
     dilekce: { ad: 'Dilekçeler', kat: 'Dilekçeler' },
-    diger: { ad: 'Diğer Evraklar', ids: ['nobet-cizelgesi', 'gezi-izin', 'ev-ziyareti'] },
+    diger: { ad: 'Diğer Evraklar', ids: ['nobet-cizelgesi', 'nobet-raporu', 'gezi-plani', 'gezi-izin', 'toplum-hizmeti', 'toren-programi', 'koordinator-ziyaret', 'ev-ziyareti'] },
+    sinav: { ad: 'Sınav ve Karne', ids: ['yazili-sinav', 'karne-gorusu'] },
+    okuloncesi: { ad: 'Okul Öncesi Planları', ids: ['oo-aylik-plan', 'oo-gunluk-plan', 'oo-beceri-raporu'] },
     degerler: { ad: 'Değerler Eğitimi', kat: 'Değerler Eğitimi' },
     rehberlikArac: { ad: 'Rehberlik Araçları', ids: ['ogrenci-bilgi', 'risk-haritasi', 'ogrenci-gorusme', 'veli-gorusme'] }
   };
@@ -32,7 +34,8 @@
       { ik: 'etkinlik', ad: 'Sosyal Etkinlik', git: f('sosyal-etkinlik') }] },
     { ad: 'Planlar', ogeler: [
       { ik: 'yillik', ad: 'Yıllık Plan', alt: '2026-2027 haftalarına göre otomatik', git: f('yillik-plan') },
-      { ik: 'gunluk', ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan') },
+      { ik: 'gunluk', ad: 'Okul Öncesi Planları', alt: 'Aylık plan, günlük plan, beceri edinim raporu', git: g('okuloncesi'), kt: ['okuloncesi'] },
+      { ik: 'gunluk', ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan'), ktDegil: ['okuloncesi'] },
       { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: '#/etkinlik' },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
       { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
@@ -60,6 +63,8 @@
       { ik: 'kulaklik', ad: 'Yazılı Konuşma Dinleme Ortalaması', git: '#/cizelge/dil' },
       { ik: 'zar', ad: 'Rastgele Öğrenci Seçici', git: '#/rastgele' },
       { ik: 'olcek', ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
+      { ik: 'kalem', ad: 'Yazılı Sınav ve Karne Görüşü', alt: 'Sınav kâğıdı, cevap anahtarı, konu soru dağılımı', git: g('sinav'), ktDegil: ['okuloncesi'] },
+      { ik: 'sinif', ad: 'Oturma Planı', git: f('oturma-plani') },
       { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav' },
       { ik: 'kupa', ad: 'Performans Proje', alt: 'Performans görevi ve proje puanları', git: '#/cizelge/performans' },
       { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
@@ -77,6 +82,8 @@
     var gr = GRUPLAR[p[1]]; if (!gr) return App.git('#/');
     App.ust(gr.ad, true);
     var list = gr.kat ? Sablonlar.liste.filter(function (s) { return s.kat === gr.kat; }) : gr.ids.map(Sablonlar.bul).filter(Boolean);
+    var kt = Sablonlar.yardimci.kademeTur(App.profil ? App.profil() : {});
+    list = list.filter(function (s) { return !s.kt || s.kt.indexOf(kt) >= 0; });
     $('#icerik').innerHTML = '<div class="liste">' + list.map(function (s) {
       return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>';
     }).join('') + '</div>';
