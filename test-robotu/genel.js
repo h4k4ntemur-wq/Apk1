@@ -81,6 +81,10 @@ module.exports = async function genel(tarayici, R, cikti) {
       const css = await p.locator('#sayfaYonu').evaluate(e => e.textContent); if (!css.includes(yon === 'yatay' ? 'landscape' : 'portrait')) y.push(id + ' yazdırma ' + yon + ' değil');
       await p.reload(); await R.bekle(p, 400); if (await p.locator('[data-yon=' + yon + '].secili').count() !== 1) y.push(id + ' seçimi sayfa yenilenince kayboluyor'); }
     return y.join(', '); });
-  await dene('Ders programında seçilen sayfa yönü sınıf listesini değiştirmiyor', async p => { await p.evaluate(() => App.onizle('Ders programı', [{ t: 'p', m: 'a' }])); await R.onizlemeBekle(p); await p.click('[data-yon=yatay]'); await R.bekle(p, 150); await R.git(p, '#/'); await p.evaluate(() => App.onizle('7/A sınıf listesi', [{ t: 'p', m: 'b' }])); await R.bekle(p, 300); return await p.locator('[data-yon=yatay].secili').count() && 'Ders programı yatay seçilince sınıf listesi, not çizelgesi ve sınav analizi de yatay açılıyor'; });
+  await dene('Ders programında seçilen sayfa yönü öbür çizelgeleri değiştirmiyor', async p => {
+    await sinifEkle(p, '7/A', LISTE); const ac = async e => { await R.git(p, e); await R.bekle(p, 150); await p.locator('#icerik button').filter({ hasText: /PDF/ }).first().click(); await R.onizlemeBekle(p); };
+    await ac('#/program'); await p.click('[data-yon=yatay]'); await R.bekle(p, 150); const y = [];
+    for (const [e, ad] of [['#/sinav', 'Sınav analizi'], ['#/cizelge/puan', 'Not çizelgesi']]) { await ac(e); if (await p.locator('[data-yon=yatay].secili').count()) y.push(ad); }
+    await ac('#/program'); if (!await p.locator('[data-yon=yatay].secili').count()) y.push('Ders programı seçimi unutuyor'); return y.join(', '); });
   return S;
 };
