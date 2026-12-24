@@ -173,6 +173,15 @@
     return 'Bilgi toplama\nKarşılaştırma\nSınıflandırma\nÇıkarım yapma\nYorumlama';
   }
 
+  var TUM_CIKTI = 'Haftanın bütün çıktıları';
+  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+)\.?\s/); return m ? m[1] : ''; }
+  // O haftanın ana öğrenme çıktıları (kod ve ad)
+  function haftaCiktilari(v) {
+    var r = H(v); if (!r) return [];
+    var g = {};
+    return String(r.icerik || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { var k = ciktiKodu(l); if (!k || g[k]) return false; g[k] = 1; return true; })
+      .map(function (l) { return l.length > 110 ? l.slice(0, 107) + '…' : l; });
+  }
   ekle({
     id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
     acik: 'Ders, sınıf ve tarihi seçince o haftanın tema, konu, öğrenme çıktıları, değerler ve ölçme bilgileri MEB çerçeve planından otomatik dolar. Diğer bölümler için hazır öneri metni gelir; istediğin gibi düzenleyebilirsin.',
@@ -183,12 +192,22 @@
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },
       { k: 'tema', l: 'Tema / ünite', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'tema'); } },
       { k: 'konu', l: 'Konu / içerik çerçevesi', tip: 'metin', bagli: GB, v: function (p, v) { return hs(v, 'konu'); } },
-      { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', bagli: GB, v: function (p, v) {
+      { k: 'secCikti', l: 'Bu derste işlenecek öğrenme çıktısı', tip: 'secim', bagli: GB, se: function (p, v) { var c = haftaCiktilari(v); return c.length > 1 ? c.concat([TUM_CIKTI]) : c.length ? c : [TUM_CIKTI]; },
+        goster: function (v) { return haftaCiktilari(v).length > 1; }, v: function (p, v) { return haftaCiktilari(v)[0] || TUM_CIKTI; } },
+      { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', bagli: GB.concat(['secCikti']), v: function (p, v) {
         var r = H(v); if (!r) return '';
-        if (!r.surec) return r.icerik;
-        var tam = {};
-        String(r.icerik || '').split('\n').forEach(function (l) { var m = l.match(/^(\S+\.\d[\d.]*\.?)\s/); if (m) tam[m[1].replace(/\.$/, '')] = l; });
-        return r.surec.split('\n').map(function (l) { var k = l.trim().replace(/\.$/, ''); return tam[k] || l; }).join('\n');
+        var metin = r.icerik;
+        if (r.surec) {
+          var tam = {};
+          String(r.icerik || '').split('\n').forEach(function (l) { var m = l.match(/^(\S+\.\d[\d.]*\.?)\s/); if (m) tam[m[1].replace(/\.$/, '')] = l; });
+          metin = r.surec.split('\n').map(function (l) { var k = l.trim().replace(/\.$/, ''); return tam[k] || l; }).join('\n');
+        }
+        // Tek çıktı seçildiyse yalnızca o çıktı ve süreç bileşenleri gelir
+        var sec = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
+        if (!sec) return metin;
+        var out = [], al = false, gruplu = false;
+        String(metin || '').split('\n').forEach(function (l) { var k = ciktiKodu(l); if (k) { gruplu = true; al = k === sec; } if (al) out.push(l); });
+        return gruplu && out.length ? out.join('\n') : metin;
       } },
       { k: 'alanBec', l: 'Alan becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return alanBecerisi(v.ders); } },
       { k: 'kavBec', l: 'Kavramsal beceriler', tip: 'metin', bagli: GB, v: function (p, v) { return kavramsal(v.ders); } },
@@ -244,9 +263,9 @@
   var DYK_IHO = ['Arapça', 'Kur’an-ı Kerim'];
   var DYK_LISE = ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'T.C. İnkılap Tarihi ve Atatürkçülük', 'Coğrafya', 'Felsefe', 'Din Kültürü ve Ahlak Bilgisi', 'İngilizce', 'Almanca'];
   function dykTum(p) {
-    var k = String(p.kademe || ''), l;
-    if (/lise/i.test(k)) l = DYK_LISE.concat(/imam/i.test(k + ' ' + (p.okul || '')) ? DYK_IHO : []);
-    else l = DYK_ORTA.concat(/imam/i.test(k + ' ' + (p.okul || '')) ? DYK_IHO : []);
+    var iho = /imam/.test((String(p.kademe || '') + ' ' + (p.okul || '')).toLocaleLowerCase('tr-TR')), l;
+    if (Y.kademeLise(p)) l = DYK_LISE.concat(iho ? DYK_IHO : []);
+    else l = DYK_ORTA.concat(iho ? DYK_IHO : []);
     return l;
   }
   function dykDersleri(p) {
@@ -259,7 +278,7 @@
   function dykIlk(p) { var l = dykDersleri(p); return l[0] && l[0].g ? l[0].l[0] : l[0] || ''; }
 
   ekle({
-    id: 'dyk-plan', kat: 'Planlar', sinifAraligi: function (p) { return /lise|meslek/i.test(p.kademe || '') ? [9, 10, 11, 12] : /imam/i.test(p.kademe || '') ? [5, 6, 7, 8, 9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
+    id: 'dyk-plan', kat: 'Planlar', sinifAraligi: function (p) { return Y.kademeLise(p) ? [9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
     acik: 'Ders, sınıf ve kurs tarihlerine göre haftalık konular ve öğrenme çıktıları MEB çerçeve planından otomatik dolar.',
     planli: true,
     alanlar: [
@@ -461,10 +480,10 @@
     id: 'bep-plan', kat: 'Planlar', ad: 'BEP (Bireyselleştirilmiş Eğitim Programı)',
     acik: 'Özel eğitim gereksinimli öğrenci için BEP: performans düzeyi, uzun ve kısa dönemli amaçlar, yöntem ve değerlendirme.',
     alanlar: [
-      { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '', sor: true },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'dogum', l: 'Doğum tarihi', tip: 'tarih', v: '' },
-      { k: 'tani', l: 'Eğitsel tanı (RAM raporu)', tip: 'yazi', v: '' },
+      { k: 'tani', l: 'Eğitsel tanı (RAM raporu)', tip: 'secim', serbest: true, se: ['Hafif düzeyde zihinsel yetersizlik', 'Özel öğrenme güçlüğü', 'Dikkat eksikliği ve hiperaktivite bozukluğu', 'Otizm spektrum bozukluğu', 'Dil ve konuşma güçlüğü', 'İşitme yetersizliği', 'Görme yetersizliği', 'Ortopedik yetersizlik', 'Süreğen hastalık', 'Özel yetenek'], v: '' },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
       { k: 'yerlesim', l: 'Eğitim ortamı', tip: 'secim', se: ['Kaynaştırma / bütünleştirme (tam zamanlı)', 'Kaynaştırma + destek eğitim odası', 'Özel eğitim sınıfı'], v: 'Kaynaştırma / bütünleştirme (tam zamanlı)' },
       { k: 'performans', l: 'Eğitsel performans düzeyi (yapabildikleri / yapamadıkları)', tip: 'metin', v: '' },
@@ -778,7 +797,7 @@
       { k: 'olcutler', l: 'Ölçütler (başlık: ölçüt, açıklama: puan)', tip: 'maddeler', baslikEtiketi: 'Ölçüt', v: [
         { b: 'Konuyu doğru ve eksiksiz ele alma', m: '25' }, { b: 'Araştırma ve kaynak kullanımı', m: '20' }, { b: 'Yaratıcılık ve özgünlük', m: '20' },
         { b: 'Sunum / görsel düzen', m: '15' }, { b: 'Zamanında teslim ve sorumluluk', m: '20' }] },
-      { k: 'ogrenciler', l: 'Öğrenciler (her satıra bir, isteğe bağlı)', tip: 'metin', v: '' },
+      { k: 'ogrenciler', l: 'Öğrenciler (her satıra bir, isteğe bağlı)', tip: 'metin', bagli: ['sinif'], v: function (p, v) { return Y.ogrenciSatirlari(v.sinif); } },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
@@ -808,7 +827,7 @@
         var B = (window.App && App.belgeler) ? App.belgeler() : [];
         var say = function (ids) { return B.filter(function (b) { return ids.indexOf(b.sablon) >= 0; }).length; };
         var durum = function (ids, yoksa) { var n = say(ids); return n ? 'Hazır (' + n + ' belge)' : (yoksa || 'Eksik'); };
-        var kucuk = /ilkokul|okul öncesi|anaokul/i.test(p.kademe || '');
+        var kucuk = Y.kademeKucuk(p);
         var yp = (function () {
           var gerek = [], var_ = {};
           B.filter(function (b) { return b.sablon === 'yillik-plan'; }).forEach(function (b) { var_[(App.dersEslestir(b.degerler.ders) || '') + '|' + ((String(b.degerler.sinif).match(/\d+/) || [''])[0])] = 1; });
@@ -837,7 +856,7 @@
           ['Nöbet çizelgesi ve ders programı', progVar || say(['nobet-cizelgesi']) ? 'Hazır' : 'Eksik']
         ].filter(Boolean);
         if (Y.kademeKucuk(p)) a.push(['Okuma-yazma takip / İYEP evrakları', durum(['iyep-plan', 'iyep-ders-plan'], 'İYEP sınıfı varsa hazırla')]);
-        if (/okul öncesi|anaokul/i.test(p.kademe || '')) a.push(['Gelişim raporları (okul öncesi)', 'Eksik']);
+        if (Y.kademeTur(p) === 'okuloncesi') a.push(['Gelişim raporları (okul öncesi)', 'Eksik']);
         return a.map(function (x) { return { b: x[0], m: x[1] }; });
       } },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }

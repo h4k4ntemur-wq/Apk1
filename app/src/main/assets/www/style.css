@@ -490,3 +490,5 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 .d-eksik .dosya-ik { border-color: #E2673E; color: #E2673E; }
 .d-zamani .dosya-ik, .d-gerekmez .dosya-ik { opacity: .55; }
 .d-gerekmez .ad { opacity: .55; text-decoration: line-through; }
+.alan select.listeden-ekle { margin-top: 6px; font-size: 13.5px; color: var(--ana); }
+#bosUyari { flex-wrap: wrap; } #bosUyari span { flex-basis: 60%; } #bosUyari > a + a { margin-left: 6px; }

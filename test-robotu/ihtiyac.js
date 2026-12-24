@@ -3,7 +3,8 @@
 const no = x => (String(x).match(/\d+/) || [''])[0];
 const uniq = a => a.filter((x, i) => a.indexOf(x) === i);
 // Dersin gerçekten okutulduğu düzeyler (öğretmenin girdiği sınıflarla kesiştirilir)
-const DERS_DUZEY = { 'T.C. İnkılap Tarihi ve Atatürkçülük': [8, 12], 'Sosyal Bilgiler': [4, 5, 6, 7], 'Seçmeli Türk Dili ve Edebiyatı': [11, 12], 'Seçmeli Matematik': [11, 12] };
+const DERS_DUZEY = { 'T.C. İnkılap Tarihi ve Atatürkçülük': [8, 12], 'Sosyal Bilgiler': [4, 5, 6, 7], 'Seçmeli Türk Dili ve Edebiyatı': [11, 12], 'Seçmeli Matematik': [11, 12], 'Seçmeli Fizik': [11, 12], 'Tarih': [9, 10, 11], 'Çağdaş Türk ve Dünya Tarihi': [12], 'Felsefe': [10, 11], 'Psikoloji': [11, 12], 'Sosyoloji': [11, 12], 'Mantık': [11, 12],
+  'Teknoloji ve Tasarım': [7, 8], 'Bilişim Teknolojileri': [5, 6, 9, 10, 11, 12], 'Temel Dinî Bilgiler': [9], 'Hadis': [10], 'Fıkıh': [10], 'Siyer': [10], 'Tefsir': [11], 'Akaid': [11], 'Hitabet ve Mesleki Uygulama': [11] };
 
 module.exports = function ihtiyaclar(p) {
   const L = [], ek = (grup, x) => L.push({ grup, ...x });
@@ -87,6 +88,7 @@ module.exports = function ihtiyaclar(p) {
     ek('Rehberlik servisi', { k: 'okulRisk', ad: 'Okul risk haritası', soz: 'okul risk haritası', s: null, neden: 'Sınıf risk haritalarının birleşimi' });
     ek('Rehberlik servisi', { k: 'ogrGor', ad: 'Öğrenci görüşme formu', soz: 'öğrenci görüşme formu', s: 'ogrenci-gorusme', cev: { sinif: '7/A', ogrenci: ogr }, neden: 'Bireysel görüşme' });
   }
+  (p.ekler || []).forEach(([grup, ad, soz, s, cev, neden], n) => ek(grup, { k: 'ek:' + n + ':' + (s || soz).replace('#/', ''), ad, soz, s, cev, neden }));
   // 8. Herkes
   ek('Genel', { k: 'program', ad: 'Ders programı', soz: 'ders programım', s: '#/program', neden: 'Öğretmen dosyası' });
   ek('Genel', { k: 'nobet', ad: 'Nöbet raporu / nöbet defteri yazısı', soz: 'nöbet raporu', s: null, neden: 'Her nöbet sonunda' });

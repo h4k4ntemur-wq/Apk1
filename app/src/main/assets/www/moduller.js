@@ -338,7 +338,7 @@
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', bagli: ['ders', 'sinif'],
         se: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? ['Kendi temalarım'] : ['MEB çerçeve planı', 'Kendi temalarım']; },
         v: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? 'Kendi temalarım' : 'MEB çerçeve planı'; } },
-      { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Tam plan (süreç bileşenleri dahil)', 'Sade plan (öğrenme çıktıları)'], v: 'Tam plan (süreç bileşenleri dahil)' },
+      { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Kısa plan (yazdırmaya uygun)', 'Ayrıntılı plan (süreç bileşenleri dahil)'], v: 'Kısa plan (yazdırmaya uygun)' },
       { k: 'temalar', l: 'Kendi temaların (başlık: tema, açıklama: her satır bir haftanın konusu)', goster: function (v) { return v.kaynak === 'Kendi temalarım'; }, tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
         { b: '1. Tema', m: '1. hafta konusu\n2. hafta konusu' }] },
       { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.satirlar(p.zumre).join('\n') || ((p.ogretmen || 'Ad Soyad') + ' - ' + (p.brans || '') + ' Öğretmeni'); } },
@@ -347,9 +347,12 @@
     hazirla: function (v, cb) { planYukle(planAnahtar(v.ders, v.sinif), cb); },
     olustur: function (v, p) {
       var satir = planSatirlari(v), meb = satir.some(function (r) { return r.meb; });
-      var tam = (v.ayrinti || '').indexOf('Tam') === 0;
+      var tam = /^(Tam|Ayrıntılı)/.test(v.ayrinti || '');
       var rows, g;
-      if (meb) {
+      if (meb && !tam) {
+        rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Konu', 'Öğrenme Çıktıları', 'Belirli Gün ve Haftalar']];
+        g = [7, 10, 5, 16, 18, 32, 12];
+      } else if (meb) {
         rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Konu (İçerik Çerçevesi)', 'Öğrenme Çıktıları ve Süreç Bileşenleri', 'Ölçme ve Değerlendirme', 'Programlar Arası Bileşenler', 'Belirli Gün ve Haftalar']];
         g = [6, 8, 4, 11, 12, 27, 11, 12, 9];
       } else {
@@ -360,7 +363,7 @@
       satir.forEach(function (r) {
         var ay = r.h.ay === oncekiAy ? '' : r.h.ay; oncekiAy = r.h.ay;
         var hafta = (r.h.no ? r.h.no + '. hafta\n' : '') + kisaTarih(r.h.bas) + '-' + kisaTarih(r.h.bit);
-        if (r.tatil) { rows.push(meb ? [ay, hafta, '', r.h.tatil, '', '', '', '', ''] : [ay, hafta, '', r.h.tatil, '', '']); return; }
+        if (r.tatil) { rows.push(meb ? (tam ? [ay, hafta, '', r.h.tatil, '', '', '', '', ''] : [ay, hafta, '', r.h.tatil, '', '', '']) : [ay, hafta, '', r.h.tatil, '', '']); return; }
         toplam++; if (!r.icerik && !r.otp) bos++;
         var gun = [r.gun, r.h.not].filter(Boolean).join('\n');
         if (meb) {
@@ -370,7 +373,8 @@
           // MEB planında bir tema birkaç haftaya yayılır: aynı içerik her hafta tekrar yazılmaz
           var ck = tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : ciktiKisa(r.icerik);
           var ayni = r.konu && r.konu === sonKonu && ck === sonCikti; sonKonu = r.konu; sonCikti = ck;
-          rows.push([ay, hafta, r.saat, r.tema, ayni ? '(Önceki haftanın devamı)' : r.konu, ayni ? '(Önceki haftanın devamı)' : ck, tam ? olc : '', tam ? pa2 : '', gun]);
+          var dv = '(Önceki haftanın devamı)';
+          rows.push(tam ? [ay, hafta, r.saat, r.tema, ayni ? dv : r.konu, ayni ? dv : ck, olc, pa2, gun] : [ay, hafta, r.saat, r.tema, ayni ? dv : r.konu, ayni ? dv : ck, gun]);
         } else {
           rows.push([ay, hafta, '', r.tema, r.icerik, gun]);
         }
@@ -451,17 +455,26 @@
       return m ? { no: m[1], ad: m[2].trim() } : { no: '', ad: l };
     });
   }
+  // Profilde yazılı şubeler Sınıflarım'a kendiliğinden eklenir (öğretmen ikinci kez yazmasın)
+  function profilSiniflariniEkle() {
+    var l = siniflar(), var_ = l.map(function (s) { return Y.sinifNorm(s.ad); }), ek = 0;
+    Y.siniflar(App.profil()).forEach(function (ad, i) { if (var_.indexOf(Y.sinifNorm(ad)) < 0) { l.push({ id: 's' + Date.now().toString(36) + i, ad: ad, ogrenciler: [] }); var_.push(Y.sinifNorm(ad)); ek++; } });
+    if (ek) sinifKaydet(l);
+    return l;
+  }
+  App.profilSiniflariniEkle = profilSiniflariniEkle;
   E.siniflar = function () {
     App.ust('Sınıflar', true);
-    var l = siniflar();
+    var l = profilSiniflariniEkle();
     $('#icerik').innerHTML = '<p class="acik">Sınıflarını ve öğrenci listelerini bir kez ekle; öğrenci kontrol, sözlü takip, sınav analizi ve rastgele seçici bu listeleri kullanır.</p>' +
       (l.length ? '<div class="liste">' + l.map(function (s) {
-        return '<a class="satir" href="#/sinif/' + s.id + '">' + App.ikon('Sınıf İşlemleri') + '<span class="ad">' + App.esc(s.ad) + '<small>' + s.ogrenciler.length + ' öğrenci</small></span>' + App.CHEV + '</a>';
+        return '<a class="satir" href="#/sinif/' + s.id + '">' + App.ikon('Sınıf İşlemleri') + '<span class="ad">' + App.esc(s.ad) + '<small>' + (s.ogrenciler.length ? s.ogrenciler.length + ' öğrenci' : 'Öğrenci listesi ekle') + '</small></span>' + App.CHEV + '</a>';
       }).join('') + '</div>' : '<p class="bos">Henüz sınıf yok.</p>') +
       '<div class="kart"><b>Yeni sınıf</b><input id="yeniSinif" placeholder="ör. 7/A"><button class="birincil genis" id="sinifEkle" style="margin-top:8px">Ekle</button></div>';
     $('#sinifEkle').onclick = function () {
       var ad = $('#yeniSinif').value.trim(); if (!ad) return;
-      var l2 = siniflar(), id = 's' + Date.now().toString(36);
+      var l2 = siniflar(), id = 's' + Date.now().toString(36), aynisi = l2.filter(function (x) { return Y.sinifNorm(x.ad) === Y.sinifNorm(ad); })[0];
+      if (aynisi) return App.git('#/sinif/' + aynisi.id);
       l2.push({ id: id, ad: ad, ogrenciler: [] }); sinifKaydet(l2); App.git('#/sinif/' + id);
     };
   };
@@ -489,6 +502,8 @@
       App.onizle(s.ad + ' sınıf listesi', [{ t: 'baslik', m: Y.ustBaslik(App.profil(), s.ad + ' sınıf listesi') }, { t: 'tablo', bas: true, g: [8, 12, 40, 13, 13, 14], s: rows }]);
     };
   };
+  // Varsayılan sınıf: öğrenci listesi girilmiş ilk sınıf
+  function ilkDolu(l) { var d = l.filter(function (x) { return x.ogrenciler.length; })[0] || l[0]; return d && d.id; }
   function sinifSecici(secili) {
     var l = siniflar();
     if (!l.length) return '<p class="bos">Önce <a href="#/siniflar">Sınıflar</a> bölümünden bir sınıf ve öğrenci listesi ekle.</p>';
@@ -507,7 +522,7 @@
   E.cizelge = function (p) {
     var tur = TURLER[p[1]]; if (!tur) return App.git('#/');
     App.ust(tur.ad, true);
-    var l = siniflar(), sid = p[2] || (l[0] && l[0].id), s = l.filter(function (x) { return x.id === sid; })[0];
+    var l = siniflar(), sid = p[2] || ilkDolu(l), s = l.filter(function (x) { return x.id === sid; })[0];
     var html = '<p class="acik">' + App.esc(tur.acik) + '</p>' + sinifSecici(sid);
     if (!s) { $('#icerik').innerHTML = html; bagSinif(p[1]); return; }
     var hepsi = cizelgeler(), key = p[1] + ':' + s.id;
@@ -574,7 +589,7 @@
   // ---------------- Rastgele seçici ----------------
   E.rastgele = function (p) {
     App.ust('Rastgele Öğrenci Seçici', true);
-    var l = siniflar(), sid = p[1] || (l[0] && l[0].id), s = l.filter(function (x) { return x.id === sid; })[0];
+    var l = siniflar(), sid = p[1] || ilkDolu(l), s = l.filter(function (x) { return x.id === sid; })[0];
     $('#icerik').innerHTML = sinifSecici(sid) + (s ? '<div class="secici"><div class="isim" id="isim">?</div><div class="no" id="kalan"></div>' +
       '<button class="birincil buyuk-btn" id="sec">Öğrenci seç</button><p><label class="anahtar" style="display:inline-flex"><input type="checkbox" id="tekrar" checked> Seçilen tekrar gelmesin</label></p></div>' : '');
     bagSinif(null, '#/rastgele');
@@ -594,7 +609,7 @@
   // ---------------- Sınav analizi ----------------
   E.sinav = function (p) {
     App.ust('Sınav Analizi', true);
-    var l = siniflar(), sid = p[1] || (l[0] && l[0].id), s = l.filter(function (x) { return x.id === sid; })[0];
+    var l = siniflar(), sid = p[1] || ilkDolu(l), s = l.filter(function (x) { return x.id === sid; })[0];
     var html = '<p class="acik">Soruların puanını ve öğrenme çıktısını gir, sonra her öğrencinin sorudan aldığı puanı yaz. Soru bazında başarı yüzdesi ve %50 altında kalan çıktılar raporlanır.</p>' + sinifSecici(sid);
     if (!s) { $('#icerik').innerHTML = html; bagSinif(null, '#/sinav'); return; }
     var hepsi = App.oku('oe_sinav', {}), key = s.id;

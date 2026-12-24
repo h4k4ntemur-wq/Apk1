@@ -15,8 +15,12 @@
     ['2027-01-25', '2027-02-05', 'yarıyıl tatili'], ['2027-03-08', '2027-03-12', '2. dönem ara tatili ve Ramazan Bayramı'], ['2027-04-23', '2027-04-23', '23 Nisan'],
     ['2027-05-01', '2027-05-01', '1 Mayıs'], ['2027-05-15', '2027-05-19', 'Kurban Bayramı ve 19 Mayıs'], ['2027-06-26', '2027-09-12', 'yaz tatili']];
   function isoT(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // Öğrenciler tatildeyken öğretmenlerin okulda olduğu mesleki çalışma haftaları (zümre bu günlerde yapılır)
+  var MESLEKI = [['2026-09-01', '2026-09-11'], ['2027-02-01', '2027-02-05'], ['2027-06-28', '2027-07-02']];
+  function meslekiGun(t) { var w = new Date(t + 'T00:00:00').getDay(); return w > 0 && w < 6 && MESLEKI.some(function (m) { return t >= m[0] && t <= m[1]; }); }
   // Tarih okulun kapalı olduğu bir güne düşüyorsa sebebi, değilse null
-  function kapaliGun(t) {
+  function kapaliGun(t, mesleki) {
+    if (mesleki && meslekiGun(t)) return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t || '')) return null;
     var w = new Date(t + 'T00:00:00').getDay();
     if (w === 0 || w === 6) return w === 6 ? 'Cumartesi' : 'Pazar';
@@ -24,12 +28,26 @@
     return null;
   }
   // En yakın okul günü (yon: 1 sonraki, -1 önceki)
-  function okulGunu(t, yon) {
-    if (!kapaliGun(t)) return t;
+  function okulGunu(t, yon, mesleki) {
+    if (!kapaliGun(t, mesleki)) return t;
     var d = new Date(t + 'T00:00:00');
-    for (var i = 0; i < 120; i++) { d = new Date(d.getTime() + (yon || 1) * 86400000); var x = isoT(d); if (!kapaliGun(x)) return x; }
+    for (var i = 0; i < 120; i++) { d = new Date(d.getTime() + (yon || 1) * 86400000); var x = isoT(d); if (!kapaliGun(x, mesleki)) return x; }
     return t;
   }
+  // Sınıflarım'da kayıtlı öğrenci listeleri ("7a", "7-A", "7/A" aynı sınıf sayılır)
+  function sinifNorm(s) { return String(s || '').toLocaleUpperCase('tr-TR').replace(/ŞUBES[İI]|SINIFI?/g, '').replace(/[^0-9A-ZÇĞİÖŞÜ]/g, ''); }
+  // Serbest yazılan sınıfı düzgün yazar: "7a", "7-a", "7 a", "yedi a", "7/A sınıfı" → "7/A"
+  var SAYI_AD = { bir: 1, iki: 2, uc: 3, 'üç': 3, dort: 4, 'dört': 4, bes: 5, 'beş': 5, alti: 6, 'altı': 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, onbir: 11, oniki: 12 };
+  function sinifDuzelt(s) {
+    var t = String(s || '').trim(), k = t.toLocaleLowerCase('tr-TR').replace(/\s*(sınıfı|sınıf|sinifi|sinif|şubesi|şube)\s*$/, '').replace(/^on (bir|iki)\b/, 'on$1').trim();
+    k = k.replace(/^([a-zçğıöşü]+)\b/, function (w) { return SAYI_AD[w] ? String(SAYI_AD[w]) : w; });
+    var m = /^(\d{1,2})\s*[\/\-\.\s]?\s*([a-zçğıöşü])$/.exec(k);
+    if (m && +m[1] >= 1 && +m[1] <= 12) return m[1] + '/' + m[2].toLocaleUpperCase('tr-TR');
+    return t;
+  }
+  function kayitliSiniflar() { try { return JSON.parse(localStorage.getItem('oe_siniflar') || '[]') || []; } catch (e) { return []; } }
+  function kayitliSinif(ad) { var n = sinifNorm(ad); return n ? kayitliSiniflar().filter(function (s) { return sinifNorm(s.ad) === n; })[0] || null : null; }
+  function ogrenciSatirlari(ad, noIle) { var s = kayitliSinif(ad); return s ? s.ogrenciler.map(function (o) { return (noIle && o.no ? o.no + ' ' : '') + o.ad; }).join('\n') : ''; }
   function bugun() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -53,16 +71,33 @@
     if (satirlar(p.zumre).length) return satirlar(p.zumre).join('\n');
     return bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, 'Branş') + ' Öğretmeni';
   }
-  function kademeLise(p) { return /lise|meslek|imam/i.test(p.kademe || ''); }
-  function kademeKucuk(p) { return /okul öncesi|ilkokul/i.test(p.kademe || ''); }
+  // Kademe türü: okuloncesi, ilkokul, ortaokul, lise, ozel, rehberlik. İmam Hatip'te okul adı ya da sınıflar ortaokul/lise ayrımını verir.
+  // (Türkçe "İ" büyük harfi /i bayrağıyla "i" ile eşleşmediği için önce tr-TR küçük harfe çevrilir.)
+  function kademeTur(p) {
+    p = p || {}; var k = String(p.kademe || '').toLocaleLowerCase('tr-TR'), o = String(p.okul || '').toLocaleLowerCase('tr-TR');
+    if (/okul öncesi|anaokul/.test(k)) return 'okuloncesi';
+    if (/ilkokul/.test(k)) return 'ilkokul';
+    if (/özel eğitim/.test(k)) return 'ozel';
+    if (/rehberlik/.test(k)) return 'rehberlik';
+    if (/lise|meslek/.test(k)) return 'lise';
+    if (/imam/.test(k)) {
+      if (/lise/.test(o)) return 'lise';
+      if (/ortaokul/.test(o)) return 'ortaokul';
+      var g = siniflar(p).concat([p.rehberSinif || '']).map(function (s) { return +((String(s).match(/\d+/) || [0])[0]); }).filter(Boolean);
+      return g.length && Math.min.apply(null, g) >= 9 ? 'lise' : 'ortaokul';
+    }
+    return 'ortaokul';
+  }
+  function kademeLise(p) { return kademeTur(p) === 'lise'; }
+  function kademeKucuk(p) { var t = kademeTur(p); return t === 'okuloncesi' || t === 'ilkokul'; }
   // İlkokulda "Sınıf Öğretmeni", ortaokul ve lisede "Sınıf Rehber Öğretmeni"
-  function sinifUnvan(p) { return /okul öncesi/i.test(p.kademe || '') ? 'Okul Öncesi Öğretmeni' : kademeKucuk(p) ? 'Sınıf Öğretmeni' : 'Sınıf Rehber Öğretmeni'; }
+  function sinifUnvan(p) { return kademeTur(p) === 'okuloncesi' ? 'Okul Öncesi Öğretmeni' : kademeKucuk(p) ? 'Sınıf Öğretmeni' : 'Sınıf Rehber Öğretmeni'; }
   function ayNo() { return new Date().getMonth() + 1; }
   // Eğitim Kurulları ve Zümreleri Yönergesi: ŞÖK ortaokulda Ekim, Şubat, Haziran; ortaöğretimde Kasım ve Nisan
   function sokDonemleri(p) { return kademeLise(p) ? ['1. dönem (Kasım)', '2. dönem (Nisan)'] : ['1. dönem (Ekim)', '2. dönem (Şubat)', 'Ders yılı sonu (Haziran)']; }
   // Toplantı tarihi seçilen döneme göre önerilir: bugün o toplantının zamanına yakınsa bugün, değilse takvimdeki tarih
   var TOPLANTI_TARIHI = {
-    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-08', 'Sene sonu': '2027-06-29',
+    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-01', 'Sene sonu': '2027-06-29',
     '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
     '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
     '1. dönem': '2026-10-23', '2. dönem': '2027-02-26'
@@ -320,7 +355,7 @@
   function idareciV(p) { return idareciSecenek(p)[0]; }
 
   S.push({
-    id: 'zumre', kat: 'Toplantılar', ad: 'Zümre Öğretmenler Toplantısı Tutanağı',
+    id: 'zumre', mesleki: true, kat: 'Toplantılar', ad: 'Zümre Öğretmenler Toplantısı Tutanağı',
     acik: 'Sene başı, 2. dönem başı ve sene sonu zümre toplantıları için. Gündem döneme göre otomatik dolar.',
     alanlar: [
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: ['Sene başı', '2. dönem başı', 'Sene sonu'], v: function () { var m = ayNo(); return m >= 7 && m <= 10 ? 'Sene başı' : (m >= 11 || m <= 3) ? '2. dönem başı' : 'Sene sonu'; } },
@@ -444,7 +479,7 @@
     alanlar: [
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { return p.rehberSinif || siniflar(p)[0] || ''; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
-      { k: 'ogrenciler', l: 'Öğrenci adları (her satıra bir, isteğe bağlı)', tip: 'metin', v: '' },
+      { k: 'ogrenciler', l: 'Öğrenci adları (her satıra bir, isteğe bağlı)', tip: 'metin', bagli: ['sinif'], v: function (p, v) { return ogrenciSatirlari(v.sinif); } },
       { k: 'satir', l: 'Toplam satır sayısı', tip: 'sayi', v: '30' }
     ],
     olustur: function (v, p) {
@@ -944,6 +979,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { S.push(x); },
-    yardimci: { tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();
