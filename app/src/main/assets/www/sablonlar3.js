@@ -567,14 +567,25 @@
     var r = haftaOf(v.ders, sn, v.gunu); if (!r) return '';
     return satirlar(r.icerik).filter(function (l) { return ciktiKodu(l); }).join('\n') || satirlar(r.icerik).slice(0, 3).join('\n');
   }
+  // Profildeki sınıflardan iki farklı düzey (yoksa 1 ve 3)
+  function birlesikSinif(p) {
+    var g = []; Y.siniflar(p).forEach(function (x) { var m = String(x).match(/\d/); if (m && +m[0] >= 1 && +m[0] <= 4 && g.indexOf(+m[0]) < 0) g.push(+m[0]); });
+    g.sort(); if (!g.length) g = [1, 3]; if (g.length === 1) g.push(g[0] === 4 ? 3 : g[0] + (g[0] <= 2 ? 2 : 1));
+    return [g[0] + '. sınıf', g[1] + '. sınıf'];
+  }
+  function birlesikDers(p) {
+    var ad = [p.brans].concat(p.dersler || []).filter(Boolean).map(function (d) { return window.App && App.dersEslestir ? App.dersEslestir(d) : d; });
+    var plan = ad.filter(function (d) { return window.App && App.planAnahtar && App.planAnahtar(d, '1'); })[0];
+    return plan || 'Türkçe';
+  }
   ekle({
     id: 'birlesik-gunluk', kat: 'Planlar', ad: 'Birleştirilmiş Sınıf Günlük Planı', kt: ['ilkokul'], planli: true, planAlanlari: ['sinif2', 'gunu'],
     planlar: function (v) { return [[v.ders, v.sinif], [v.ders, v.sinif2]]; },
     acik: 'İki sınıfın aynı derste birlikte işlendiği birleştirilmiş sınıflar için günlük plan. Her sınıfın o haftaki öğrenme çıktıları MEB planından gelir; doğrudan ve bağımsız çalışma sırası hazırlanır.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { return /sınıf öğretmen/i.test(p.brans || '') || !p.brans ? ((p.dersler || [])[0] && window.App && App.dersEslestir ? App.dersEslestir(p.dersler[0]) : 'Türkçe') : dersEs(p); } },
-      { k: 'sinif', l: '1. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: '1. sınıf', sor: true },
-      { k: 'sinif2', l: '2. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: '3. sınıf', sor: true },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: birlesikDers },
+      { k: 'sinif', l: '1. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: function (p) { return birlesikSinif(p)[0]; }, sor: true },
+      { k: 'sinif2', l: '2. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: function (p) { return birlesikSinif(p)[1]; }, sor: true },
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk', sorma: true },
       { k: 'c1', l: '1. grubun öğrenme çıktıları (MEB planından)', tip: 'metin', bagli: ['ders', 'sinif', 'gunu', '_plan'], v: function (p, v) { return birlesikCikti(v, v.sinif); }, sorma: true },

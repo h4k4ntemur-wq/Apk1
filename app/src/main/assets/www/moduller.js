@@ -273,10 +273,18 @@
   function kisalt(t, n) {
     return String(t || '').split('\n').map(function (l) { if (l.length <= n) return l; var c = l.slice(0, n); var b = c.lastIndexOf(' '); return (b > n * 0.6 ? c.slice(0, b) : c).replace(/[,;:\s]+$/, '') + '…'; }).join('\n');
   }
-  function kisaCikti(t) {
-    var l = Y.satirlar(ciktiKisa(t)), kod = l.filter(function (x) { return /^[A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[\dA-Z]+\.?\s/.test(x); });
-    var k = kod.length ? kod : l;
-    return kisalt(k.join('\n'), k.length > 8 ? 70 : 160);
+  // Kısa plan: öğrenme çıktısı ilk geçtiği haftada tam metniyle, sonraki haftalarda yalnızca koduyla yazılır (metin kesilmez)
+  function kisaCikti(t, gor) {
+    var l = Y.satirlar(ciktiKisa(t)), re = /^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[\dA-Z]+)\.?\s/;
+    var kod = l.filter(function (x) { return re.test(x); });
+    if (!kod.length) return l.join('\n');
+    var tam = [], kisa = [];
+    kod.forEach(function (x) { var k = x.match(re)[1]; if (gor[k]) kisa.push(k); else { gor[k] = 1; tam.push(x); } });
+    return tam.concat(kisa.length ? [kisa.join(', ')] : []).join('\n');
+  }
+  function kisaKonu(t, gor) {
+    var l = Y.satirlar(t), yeni = l.filter(function (x) { if (gor[x]) return false; gor[x] = 1; return true; });
+    return (yeni.length ? yeni : l.slice(0, 1)).join('\n');
   }
   function ciktiKisa(t) {
     // e-Okul için: yalnızca kodlu öğrenme çıktısı satırlarını al (a), b) süreç bileşenlerini atla)
@@ -377,6 +385,7 @@
         rows = [['Ay', 'Hafta', 'Saat', 'Tema / Ünite', 'Öğrenme Çıktıları / Konular', 'Belirli Gün ve Haftalar']];
         g = [8, 12, 5, 20, 35, 20];
       }
+      var gorKod = {}, gorKonu = {};
       var oncekiAy = '', toplam = 0, bos = 0, sonOlcme = null, sonPa = null, sonKonu = null, sonCikti = null;
       satir.forEach(function (r) {
         var ay = r.h.ay === oncekiAy ? '' : r.h.ay; oncekiAy = r.h.ay;
@@ -389,9 +398,9 @@
           var olc = r.olcme === sonOlcme ? '' : r.olcme; sonOlcme = r.olcme;
           var pa2 = pa === sonPa ? '' : pa; sonPa = pa;
           // MEB planında bir tema birkaç haftaya yayılır: aynı içerik her hafta tekrar yazılmaz
-          var ck = tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : kisaCikti(r.icerik);
-          var konuK = tam ? r.konu : kisalt(Y.satirlar(r.konu).slice(0, 4).join('\n'), 120) + (Y.satirlar(r.konu).length > 4 ? '\n…' : '');
-          var ayni = r.konu && r.konu === sonKonu && ck === sonCikti; sonKonu = r.konu; sonCikti = ck;
+          var ck = tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : kisaCikti(r.icerik, gorKod);
+          var konuK = tam ? r.konu : kisaKonu(r.konu, gorKonu);
+          var ayni = r.konu && r.konu === sonKonu && r.icerik === sonCikti; sonKonu = r.konu; sonCikti = r.icerik;
           var dv = '(Önceki haftanın devamı)';
           rows.push(tam ? [ay, hafta, r.saat, r.tema, ayni ? dv : r.konu, ayni ? dv : ck, olc, pa2, gun] : [ay, hafta, r.saat, r.tema, ayni ? dv : konuK, ayni ? dv : ck, gun]);
         } else {
