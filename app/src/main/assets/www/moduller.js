@@ -40,7 +40,7 @@
       { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: '#/etkinlik' },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
       { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
-      { ik: 'yapboz', ad: 'İYEP', alt: 'Tema ve günlük ders planı, öğrenci takip', git: g('iyep') },
+      { ik: 'yapboz', ad: 'İYEP', alt: 'Tema ve günlük ders planı, öğrenci takip', git: g('iyep'), kt: ['ilkokul'] },
       { ik: 'kalp', ad: 'BEP Planları', git: g('bep') },
       { ik: 'roket', ad: 'ZEP Planları', git: f('zep-plan') },
       { ik: 'kupa', ad: 'Egzersiz Planları', git: f('egzersiz-plan') }] },
@@ -85,7 +85,7 @@
     var list = gr.kat ? Sablonlar.liste.filter(function (s) { return s.kat === gr.kat; }) : gr.ids.map(Sablonlar.bul).filter(Boolean);
     var kt = Sablonlar.yardimci.kademeTur(App.profil ? App.profil() : {});
     var pr = App.profil ? App.profil() : {};
-    list = list.filter(function (s) { return (!s.kt || s.kt.indexOf(kt) >= 0) && (!s.iho || /imam hatip/i.test((pr.kademe || '') + ' ' + (pr.okul || ''))); });
+    list = list.filter(function (s) { return (!s.kt || s.kt.indexOf(kt) >= 0) && (!s.iho || /imam hatip/.test(((pr.kademe || '') + ' ' + (pr.okul || '')).toLocaleLowerCase('tr-TR'))); });
     $('#icerik').innerHTML = '<div class="liste">' + list.map(function (s) {
       return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>';
     }).join('') + '</div>';
