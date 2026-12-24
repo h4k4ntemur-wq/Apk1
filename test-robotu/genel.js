@@ -42,9 +42,9 @@ module.exports = async function genel(tarayici, R, cikti) {
   // Aylarca kullanılan telefon: öğretmen merak edip başka ders ve sınıfların planını da indirmiş. Listeler yalnız girdiği dersleri göstermeli
   const bil = { ...profiller.find(x => x.id === 'bilisim-ortaokul'), siniflar: '5/A, 6/A', rehber: '', dersler: ['Bilişim Teknolojileri ve Yazılım'] };
   const BASKA = [['Matematik', '7. sınıf'], ['Fen Bilimleri', '8. sınıf'], ['Türkçe', '5. sınıf'], ['Bilişim Teknolojileri ve Yazılım', '8. sınıf']];
-  const secenekler = p => p.$$eval('#icerik select', l => l.map(x => [...x.options].map(o => o.textContent.trim())));
+  const secenekler = p => p.$$eval('#icerik select', l => l.map(x => [...x.options].map(o => o.textContent.trim()).filter(t => !/^Başka ders seç/.test(t))));
   await dene('Defter Doldur, plan indirilmeden de girilen derslerin metnini veriyor', async p => { await R.git(p, '#/defter'); await R.bekle(p, 400); const l = (await secenekler(p)).flat().join(' | '); return !(/5\. ?s/.test(l) && /6\. ?s/.test(l)) && 'Profilde 5/A ve 6/A yazılı, ama ' + (l ? 'listede yalnız: ' + l : 'öğretmenden önce plan oluşturması isteniyor'); }, bil.tarih, bil);
-  await dene('Defter Doldur yalnız girilen dersleri listeliyor', async p => { await p.evaluate(b => { [['Bilişim Teknolojileri ve Yazılım', '5. sınıf'], ['Bilişim Teknolojileri ve Yazılım', '6. sınıf'], ...b].forEach(x => App.belgeEkle('yillik-plan', { ders: x[0], sinif: x[1] })); }, BASKA); await R.git(p, '#/defter'); await R.bekle(p, 600); const f = (await secenekler(p)).flat().filter(x => !/Bilişim.*[56]\. ?s/.test(x)); return f.length && 'Öğretmen yalnız 5 ve 6. sınıf Bilişim dersine giriyor, listede ayrıca çıkanlar: ' + f.join(' | '); }, bil.tarih, bil);
+  await dene('Defter Doldur yalnız girilen dersleri listeliyor', async p => { await p.evaluate(b => { [['Bilişim Teknolojileri ve Yazılım', '5. sınıf'], ['Bilişim Teknolojileri ve Yazılım', '6. sınıf'], ...b].forEach(x => App.belgeEkle('yillik-plan', { ders: x[0], sinif: x[1] })); }, BASKA); await R.git(p, '#/defter'); await R.bekle(p, 600); const f = (await secenekler(p)).flat().filter(x => !(/Bilişim/.test(x) && /[56]\. ?s/.test(x))); return f.length && 'Öğretmen yalnız 5 ve 6. sınıf Bilişim dersine giriyor, listede ayrıca çıkanlar: ' + f.join(' | '); }, bil.tarih, bil);
   await dene('Başka ders planı indirmek öbür sayfaların listelerini değiştirmiyor', async p => {
     const hepsi = async () => { const r = {}; const f = await p.evaluate(() => Sablonlar.liste.map(s => '#/form/' + s.id + '/yeni')); for (const e of [...EKRAN.filter(x => !/defter|belgeler/.test(x)), ...f]) { await R.git(p, e); await R.bekle(p, 30); r[e] = JSON.stringify(await secenekler(p)); } return r; };
     const once = await hepsi(); await p.evaluate(b => b.forEach(x => App.belgeEkle('yillik-plan', { ders: x[0], sinif: x[1] })), BASKA); const sonra = await hepsi();
@@ -56,7 +56,7 @@ module.exports = async function genel(tarayici, R, cikti) {
     await dene('Defter Doldur listesi anlaşılır ve dolu: ' + o2.baslik, async p => {
       await R.git(p, '#/defter'); await R.bekle(p, 600);
       const l = (await secenekler(p))[0] || [], y = [], tam = [o2.brans, ...(o2.dersler || []), ...KISA];
-      const kopuk = l.filter(x => !tam.includes(x.replace(/,? *\d+\. ?sınıf.*$/, '').trim())); if (kopuk.length) y.push('ders adı yarım: ' + kopuk.join(', '));
+      const kopuk = l.filter(x => !tam.includes(x.replace(/^\d+\. ?sınıf · /, '').trim())); if (kopuk.length) y.push('ders adı yarım: ' + kopuk.join(', '));
       const cift = l.filter((x, n) => l.indexOf(x) !== n); if (cift.length) y.push('aynı ad iki kez: ' + cift.join(', '));
       const bos = []; for (let n = 0; n < l.length; n++) { await p.selectOption('#icerik select', { index: n }); await R.bekle(p, 200); if (/planda içerik yok/.test(await R.metin(p, '#icerik'))) bos.push(l[n]); }
       if (bos.length) y.push('metni boş: ' + bos.join(', ')); return y.join('; '); }, bil.tarih, o2);
