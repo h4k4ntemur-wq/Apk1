@@ -62,6 +62,8 @@ async function acemi(tarayici, R) {
       if (!await p.locator('.sh-son').count()) return ''; await p.click('#shOnizle'); await R.onizlemeBekle(p); return (await R.belgeOku(p)).metin; };
     const kalan = []; for (const d of ['haftaya pazartesi', 'cuma', 'ayın 21i', '32.13.2026', 'bilmiyorum']) if ((await bitir('evlilik izni', 'd-evlilik', ['26 aralık', d])).includes(d + ' tarihinden')) kalan.push('“' + d + '”');
     if (kalan.length) s.push(['hata', 'Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor: ' + kalan.join(', ')]);
+    const dunCevap = await bitir('nöbet raporu', 'nobet-raporu', ['dün', 'Bahçe', 'boş geç']); if (!dunCevap) s.push(['hata', '“Nöbet hangi gündü?” sorusuna “dün” yazınca anlamıyor']);
+    if (/\nboş geç/.test(await bitir('nöbet raporu', 'nobet-raporu', ['bugün', 'Bahçe', 'boş geç']))) s.push(['hata', 'Asistan “boş geç” diyor ama “boş geç” yazınca bu söz rapora yazılıyor']);
     if (/gün gün/.test(await bitir('sağlık raporu bildirimi', 'd-rapor', ['bugün', '3 gün', 'Devlet hastanesi']))) s.push(['hata', 'Rapor süresine “3 gün” yazınca belgede “3 gün gün” çıkıyor']);
     return s;
   });

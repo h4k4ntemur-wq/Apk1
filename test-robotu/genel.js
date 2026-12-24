@@ -39,5 +39,37 @@ module.exports = async function genel(tarayici, R, cikti) {
   await dene('İmam hatip ortaokulunda ŞÖK Ekim, Şubat, Haziran', async p => { await R.git(p, '#/form/sok/yeni'); const s = await p.locator('#f_donem option').allInnerTexts(); return !s.some(x => /Ekim/.test(x)) && 'Seçenekler: ' + s.join(', ') + ' (bunlar lise ayları)'; }, iho.tarih, iho);
   await dene('Mazeret izninde hafta sonu başlangıcı uyarılıyor', async p => { await R.git(p, '#/form/d-mazeret/yeni'); await p.fill('#f_baslangic', '2026-12-19'); await p.click('#onizleBtn'); await R.bekle(p, 400); return !/hafta sonu|cumartesi|okul günü/i.test(await p.locator('body').innerText()) && 'Cumartesi seçilince uyarı çıkmıyor'; });
   await dene('Bilgi girmemiş yeni kullanıcı evrak açabiliyor', async p => { await R.git(p, '#/form/zumre/yeni'); return !await p.locator('#onizleBtn').count() && 'Form açılmadı'; }, null, null);
+  // Aylarca kullanılan telefon: öğretmen merak edip başka ders ve sınıfların planını da indirmiş. Listeler yalnız girdiği dersleri göstermeli
+  const bil = { ...profiller.find(x => x.id === 'bilisim-ortaokul'), siniflar: '5/A, 6/A', rehber: '', dersler: ['Bilişim Teknolojileri ve Yazılım'] };
+  const BASKA = [['Matematik', '7. sınıf'], ['Fen Bilimleri', '8. sınıf'], ['Türkçe', '5. sınıf'], ['Bilişim Teknolojileri ve Yazılım', '8. sınıf']];
+  const secenekler = p => p.$$eval('#icerik select', l => l.map(x => [...x.options].map(o => o.textContent.trim()).filter(t => !/^Başka ders seç/.test(t))));
+  await dene('Defter Doldur, plan indirilmeden de girilen derslerin metnini veriyor', async p => { await R.git(p, '#/defter'); await R.bekle(p, 400); const l = (await secenekler(p)).flat().join(' | '); return !(/5\. ?s/.test(l) && /6\. ?s/.test(l)) && 'Profilde 5/A ve 6/A yazılı, ama ' + (l ? 'listede yalnız: ' + l : 'öğretmenden önce plan oluşturması isteniyor'); }, bil.tarih, bil);
+  await dene('Defter Doldur yalnız girilen dersleri listeliyor', async p => { await p.evaluate(b => { [['Bilişim Teknolojileri ve Yazılım', '5. sınıf'], ['Bilişim Teknolojileri ve Yazılım', '6. sınıf'], ...b].forEach(x => App.belgeEkle('yillik-plan', { ders: x[0], sinif: x[1] })); }, BASKA); await R.git(p, '#/defter'); await R.bekle(p, 600); const f = (await secenekler(p)).flat().filter(x => !(/Bilişim/.test(x) && /[56]\. ?s/.test(x))); return f.length && 'Öğretmen yalnız 5 ve 6. sınıf Bilişim dersine giriyor, listede ayrıca çıkanlar: ' + f.join(' | '); }, bil.tarih, bil);
+  await dene('Başka ders planı indirmek öbür sayfaların listelerini değiştirmiyor', async p => {
+    const hepsi = async () => { const r = {}; const f = await p.evaluate(() => Sablonlar.liste.map(s => '#/form/' + s.id + '/yeni')); for (const e of [...EKRAN.filter(x => !/defter|belgeler/.test(x)), ...f]) { await R.git(p, e); await R.bekle(p, 30); r[e] = JSON.stringify(await secenekler(p)); } return r; };
+    const once = await hepsi(); await p.evaluate(b => b.forEach(x => App.belgeEkle('yillik-plan', { ders: x[0], sinif: x[1] })), BASKA); const sonra = await hepsi();
+    const y = Object.keys(once).filter(k => once[k] !== sonra[k]); return y.length && 'Değişen sayfalar: ' + y.join(', '); }, bil.tarih, bil);
+  // Listeyi öğretmen gibi okur: her ad anlaşılır mı, aynı ad iki kez mi, ilk açılan metin boş mu
+  const KISA = ['Bilişim', 'Türk Dili', 'Edebiyat', 'Din Kültürü', 'Beden Eğitimi', 'İnkılap Tarihi', 'T.C. İnkılap Tarihi'];
+  for (const id of ['sosyal-ortaokul', 'matematik-ortaokul', 'sinif-1', 'edebiyat-lise', 'ihl-meslek']) {
+    const o2 = profiller.find(x => x.id === id);
+    await dene('Defter Doldur listesi anlaşılır ve dolu: ' + o2.baslik, async p => {
+      await R.git(p, '#/defter'); await R.bekle(p, 600);
+      const l = (await secenekler(p))[0] || [], y = [], tam = [o2.brans, ...(o2.dersler || []), ...KISA];
+      const kopuk = l.filter(x => !tam.includes(x.replace(/^\d+\. ?sınıf · /, '').trim())); if (kopuk.length) y.push('ders adı yarım: ' + kopuk.join(', '));
+      const cift = l.filter((x, n) => l.indexOf(x) !== n); if (cift.length) y.push('aynı ad iki kez: ' + cift.join(', '));
+      const bos = []; for (let n = 0; n < l.length; n++) { await p.selectOption('#icerik select', { index: n }); await R.bekle(p, 200); if (/planda içerik yok/.test(await R.metin(p, '#icerik'))) bos.push(l[n]); }
+      if (bos.length) y.push('metni boş: ' + bos.join(', ')); return y.join('; '); }, bil.tarih, o2);
+  }
+  // Katalogda yalnız özel okul türüne ait dersler, o okulda olmayan öğretmenin hiçbir ders listesinde (profil, Defter Doldur, formlar) çıkmamalı
+  for (const [id, yasak] of [['sinif-4', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['bilisim-ortaokul', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['matematik-lise', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['imam-hatip-ortaokulu', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['ihl-meslek', 'Müzik Okulu|Spor Ortaokulu']]) {
+    const o3 = profiller.find(x => x.id === id);
+    await dene('Ders listelerinde başka okul türünün dersi yok: ' + o3.baslik, async p => { const y = [];
+      for (const [e, ad] of [['#/profil', 'Profil'], ['#/defter/b', 'Defter Doldur, Başka ders seç'], ['#/form/yillik-plan/yeni', 'Yıllık plan'], ['#/form/gunluk-plan/yeni', 'Günlük plan'], ['#/form/yazili-sinav/yeni', 'Yazılı sınav']]) {
+        await R.git(p, e); await R.bekle(p, 300);
+        const f = await p.evaluate(re => { const ozel = new RegExp(re), g = {}; DERS_KATALOG.forEach(d => (g[d.ad] = g[d.ad] || []).push(d.g)); return [...new Set([...document.querySelectorAll('#icerik select option, #icerik button, #icerik label')].map(x => x.textContent.trim()))].filter(x => g[x] && g[x].every(t => ozel.test(t))); }, yasak);
+        if (f.length) y.push(ad + ': ' + f.length + ' ders (' + f.slice(0, 3).join(', ') + ')'); }
+      return y.join('; '); }, bil.tarih, o3);
+  }
   return S;
 };

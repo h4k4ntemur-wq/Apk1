@@ -1,45 +1,11 @@
 {
- "turkce-ortaokul": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "turkce-ortaokul": [],
  "matematik-ortaokul": [],
- "fen-ortaokul": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "sosyal-ortaokul": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "ingilizce-ilk-orta": [
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 50 sayfa çıkıyor"
-  ],
-  [
-   "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
-   "Tek ders saatlik günlük plana haftanın bütün çıktıları (22 öğrenme çıktısı) dökülüyor"
-  ]
- ],
- "din-ortaokul": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "beden-ortaokul": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "fen-ortaokul": [],
+ "sosyal-ortaokul": [],
+ "ingilizce-ilk-orta": [],
+ "din-ortaokul": [],
+ "beden-ortaokul": [],
  "sinif-1": [
   [
    "yillik-plan | Yıllık planda N hafta boş",
@@ -48,10 +14,6 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "sinif-2": [
@@ -62,10 +24,6 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "sinif-3": [
@@ -76,58 +34,13 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
- "sinif-4": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "okul-oncesi": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "edebiyat-lise": [
-  [
-   "yillik-plan | İstenen ders belgede yok",
-   "İstenen ders (Seçmeli Türk Dili ve Edebiyatı) belgede yok"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "matematik-lise": [
-  [
-   "yillik-plan | İstenen ders belgede yok",
-   "İstenen ders (Seçmeli Matematik) belgede yok"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "imam-hatip-ortaokulu": [
-  [
-   "yillik-plan | Yıllık planda N hafta boş",
-   "Yıllık planda 28 hafta boş"
-  ],
-  [
-   "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
-   "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "sinif-4": [],
+ "okul-oncesi": [],
+ "edebiyat-lise": [],
+ "matematik-lise": [],
+ "imam-hatip-ortaokulu": [],
  "meslek-lisesi": [
   [
    "yillik-plan | Yıllık planda N hafta boş",
@@ -136,119 +49,40 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
+  ]
+ ],
+ "pdr": [],
+ "ozel-egitim": [],
+ "_genel": [
+  [
+   "Ders listelerinde başka okul türünün dersi yok: Sınıf öğretmeni, 4. sınıf (sene sonu)",
+   "Ders listelerinde başka okul türünün dersi yok: Sınıf öğretmeni, 4. sınıf (sene sonu)"
   ],
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "pdr": [
+   "Ders listelerinde başka okul türünün dersi yok: Bilişim Teknolojileri öğretmeni, ortaokul",
+   "Ders listelerinde başka okul türünün dersi yok: Bilişim Teknolojileri öğretmeni, ortaokul"
+  ],
   [
-   "ogrenci-gorusme | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 7/A"
+   "Ders listelerinde başka okul türünün dersi yok: Arapça öğretmeni, imam hatip ortaokulu",
+   "Ders listelerinde başka okul türünün dersi yok: Arapça öğretmeni, imam hatip ortaokulu"
   ]
  ],
- "ozel-egitim": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "_genel": [],
  "aday-ogretmen": [],
- "birlestirilmis": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "ucretli": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "birlestirilmis": [],
+ "ucretli": [],
  "destek-egitim": [],
  "izinli": [],
- "gorevli": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "nobet-cizelgesi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "gorevli": [],
  "muzik-ortaokul": [],
- "gorsel-sanatlar": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "gorsel-sanatlar": [],
  "teknoloji-tasarim": [],
- "bilisim-ortaokul": [
-  [
-   "yillik-plan | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "gunluk-plan | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "aylik-rapor | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "okul-temelli | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "surec-olcek | “…” sorusunda aradığı seçenek yok",
-   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ]
- ],
- "fizik-lise": [
-  [
-   "yillik-plan | İstenen ders belgede yok",
-   "İstenen ders (Seçmeli Fizik) belgede yok"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "kimya-biyoloji": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "tarih-lise": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "bilisim-ortaokul": [],
+ "fizik-lise": [],
+ "kimya-biyoloji": [],
+ "tarih-lise": [],
  "felsefe-lise": [],
- "ingilizce-lise": [
-  [
-   "yillik-plan | Yıllık plan N sayfa çıkıyor",
-   "Yıllık plan 54 sayfa çıkıyor"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
- "ihl-meslek": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "ingilizce-lise": [],
+ "ihl-meslek": [],
  "saglik-meslek": [
   [
    "yillik-plan | “…” sorusunda aradığı seçenek yok",
@@ -261,24 +95,7 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
- "acemi": [
-  [
-   "arama | “…” yazınca şunlar çıktı",
-   "“babam vefat etti” yazınca şunlar çıktı: Babalar Günü, Babalık İzni Dilekçesi"
-  ],
-  [
-   "dilekce-cevap | Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor",
-   "Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor: “haftaya pazartesi”, “cuma”, “ayın 21i”, “32.13.2026”, “bilmiyorum”"
-  ],
-  [
-   "dilekce-cevap | Rapor süresine “…” yazınca belgede “…” çıkıyor",
-   "Rapor süresine “3 gün” yazınca belgede “3 gün gün” çıkıyor"
-  ]
- ]
+ "acemi": []
 }
