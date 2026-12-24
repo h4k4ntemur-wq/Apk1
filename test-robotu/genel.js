@@ -61,5 +61,15 @@ module.exports = async function genel(tarayici, R, cikti) {
       const bos = []; for (let n = 0; n < l.length; n++) { await p.selectOption('#icerik select', { index: n }); await R.bekle(p, 200); if (/planda içerik yok/.test(await R.metin(p, '#icerik'))) bos.push(l[n]); }
       if (bos.length) y.push('metni boş: ' + bos.join(', ')); return y.join('; '); }, bil.tarih, o2);
   }
+  // Katalogda yalnız özel okul türüne ait dersler, o okulda olmayan öğretmenin hiçbir ders listesinde (profil, Defter Doldur, formlar) çıkmamalı
+  for (const [id, yasak] of [['sinif-4', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['bilisim-ortaokul', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['matematik-lise', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['imam-hatip-ortaokulu', 'Müzik Okulu|Spor Ortaokulu|AİHL'], ['ihl-meslek', 'Müzik Okulu|Spor Ortaokulu']]) {
+    const o3 = profiller.find(x => x.id === id);
+    await dene('Ders listelerinde başka okul türünün dersi yok: ' + o3.baslik, async p => { const y = [];
+      for (const [e, ad] of [['#/profil', 'Profil'], ['#/defter/b', 'Defter Doldur, Başka ders seç'], ['#/form/yillik-plan/yeni', 'Yıllık plan'], ['#/form/gunluk-plan/yeni', 'Günlük plan'], ['#/form/yazili-sinav/yeni', 'Yazılı sınav']]) {
+        await R.git(p, e); await R.bekle(p, 300);
+        const f = await p.evaluate(re => { const ozel = new RegExp(re), g = {}; DERS_KATALOG.forEach(d => (g[d.ad] = g[d.ad] || []).push(d.g)); return [...new Set([...document.querySelectorAll('#icerik select option, #icerik button, #icerik label')].map(x => x.textContent.trim()))].filter(x => g[x] && g[x].every(t => ozel.test(t))); }, yasak);
+        if (f.length) y.push(ad + ': ' + f.length + ' ders (' + f.slice(0, 3).join(', ') + ')'); }
+      return y.join('; '); }, bil.tarih, o3);
+  }
   return S;
 };
