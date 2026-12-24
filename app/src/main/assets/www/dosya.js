@@ -35,13 +35,21 @@
     ek('Temel', { k: 'program', a: 'Ders programı', git: '#/program', bloklar: programBloklari, bul: function () { var d = App.oku('oe_program', null); return d && d.hucre && Object.keys(d.hucre).some(function (k) { return String(d.hucre[k] || '').trim(); }) ? { guncel: null } : null; } });
     var dersler = App.benimDerslerim ? App.benimDerslerim() : [];
     if (!dersler.length) dersler = [p.brans || 'Dersim'];
+    // Her ders ve her sınıf düzeyi için ayrı yıllık plan
+    var pg = Y.siniflar(p).map(function (x) { return (String(x).match(/\d+/) || [''])[0]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var gno = function (s) { return (String(s || '').match(/\d+/) || [''])[0]; };
     dersler.forEach(function (d) {
-      ek('Temel', { k: 'yillik:' + d, a: 'Yıllık plan: ' + d, s: 'yillik-plan', on: { ders: d }, bul: kayitVar('yillik-plan', function (b) { return duz(dersEs(b.degerler.ders)) === duz(d); }) });
+      var ds = App.dersSiniflari ? App.dersSiniflari(d).map(String) : [], gs = pg.filter(function (g) { return ds.indexOf(g) >= 0; });
+      if (!gs.length) gs = pg.length ? pg : [''];
+      gs.forEach(function (g) {
+        ek('Temel', { k: 'yillik:' + d + ':' + g, a: 'Yıllık plan: ' + d + (g ? ' ' + g + '. sınıf' : ''), s: 'yillik-plan', on: g ? { ders: d, sinif: g + '. sınıf' } : { ders: d },
+          bul: kayitVar('yillik-plan', function (b) { return duz(dersEs(b.degerler.ders)) === duz(d) && (!g || gno(b.degerler.sinif) === g); }) });
+      });
     });
     [['Sene başı', 0], ['2. dönem başı', 5], ['Sene sonu', 9]].forEach(function (x) {
       ek('Toplantılar', { k: 'zumre:' + x[0], a: 'Zümre tutanağı: ' + x[0], s: 'zumre', on: { donem: x[0] }, ay: x[1], bul: kayitVar('zumre', function (b) { return b.degerler.donem === x[0]; }) });
     });
-    (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
+    if (!/ilkokul|okul öncesi|anaokul/i.test(p.kademe || '')) (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
       ek('Toplantılar', { k: 'sok:' + x[0], a: 'ŞÖK tutanağı: ' + x[0], s: 'sok', on: { donem: x[0] }, ay: x[1], bul: kayitVar('sok', function (b) { return b.degerler.donem === x[0]; }) });
     });
     var rehber = String(p.rehberSinif || '').trim() || ilk;

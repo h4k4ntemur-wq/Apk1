@@ -81,6 +81,10 @@
   ekle({
     id: 'deger-aylik', kat: KAT, ad: 'Değerler Eğitimi Aylık Sınıf Raporu',
     acik: 'Ayın değeri ve o ay sınıfta yapılan etkinliklerin raporu. Seçilen değere göre etkinlikler hazır gelir.',
+    uyari: function (v) {
+      var i = AYLAR.indexOf(v.ay), ay = i < 0 ? 0 : (i + 8) % 12 + 1, son = ay ? new Date(ay >= 9 ? 2026 : 2027, ay, 0) : null;
+      return son && new Date() < son ? v.ay + ' ayı henüz bitmedi. Rapor ay sonunda hazırlanır; yapılmayan etkinlikleri listeden çıkar.' : null;
+    },
     alanlar: [
       sinifAlan, ayAlan, degerAlan(true),
       { k: 'etkinlikler', l: 'Bu ay yapılan etkinlikler', tip: 'maddeler', baslikEtiketi: 'Etkinlik', bagli: ['deger'], v: function (p, v) {

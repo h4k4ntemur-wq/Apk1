@@ -613,7 +613,8 @@
       SH.eksik = SH.sablon.alanlar.filter(function (a) { return !(typeof a.goster === 'function' && !a.goster(v)) && ['yazi', 'metin', 'tarih', 'sayi', 'saat', 'sinif'].indexOf(a.tip) >= 0 && (v[a.k] == null || v[a.k] === '') && !(a.tip === 'tarih' && otoTarih(a)) || (typeof a.goster === 'function' && a.goster(v)); }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
       // Bu ders ve sınıf için MEB planı/öğretim programı yoksa açıkça söyle
       var planYok = (SH.sablon.planli || SH.sablon.id === 'yillik-plan') && v.ders && v.sinif && App.planAnahtar && !App.planAnahtar(v.ders, v.sinif);
-      shBot((ozet ? ozet + '. ' : '') + (planYok ? 'Dikkat: MEB bu ders ve sınıf için yıllık plan ya da öğretim programı yayımlamadı, bu yüzden haftalık konular kendiliğinden gelmez. Formda temaları ve konuları senin yazman gerekiyor. ' : 'Okul bilgilerin ve seçtiklerinle dolduruldu. ') +
+      var fu = formUyarilari(SH.sablon, v).map(function (x) { return x.m; }).join(' ');
+      shBot((ozet ? ozet + '. ' : '') + (fu ? 'Dikkat: ' + fu + ' ' : '') + (planYok ? 'Dikkat: MEB bu ders ve sınıf için yıllık plan ya da öğretim programı yayımlamadı, bu yüzden haftalık konular kendiliğinden gelmez. Formda temaları ve konuları senin yazman gerekiyor. ' : 'Okul bilgilerin ve seçtiklerinle dolduruldu. ') +
         (SH.eksik.length ? 'Formda senin yazman gerekenler: ' + SH.eksik.slice(0, 5).join(', ') + (SH.eksik.length > 5 ? ' vb.' : '') + '.' : 'Önizleyip indirebilir ya da önce formda kontrol edebilirsin.'),
         SH.sablon.ad + ' hazır', shKaynak(SH.sablon));
       SH.bittiYazildi = true;
@@ -720,7 +721,7 @@
   }
 
   function formEkrani(id, belgeId, onJson) {
-    var s = Sablonlar.bul(id);
+    var s = Sablonlar.bul(id), taslakVar = false;
     if (!s) return git('#/');
     var kayit = belgeId && belgeId !== 'yeni' ? BELGELER.filter(function (b) { return b.id === belgeId; })[0] : null;
 
@@ -736,13 +737,16 @@
         try { on = onJson ? JSON.parse(onJson) : {}; } catch (e) { on = {}; }
         s.alanlar.forEach(function (a) { v[a.k] = on[a.k] != null ? on[a.k] : varsayilan(a, v); });
       }
+      // Yarım kalan taslak varsa geri getir (yeni form ya da kayıttan sonra değiştirilmiş form)
+      var tsl = onJson ? null : taslakAl(s.id, kayit ? kayit.id : null);
+      if (tsl && (!kayit || tsl.zaman > new Date(kayit.guncel).getTime())) { v = tsl.degerler; durum.kirli = tsl.kirli || {}; taslakVar = true; }
       durum.degerler = v;
     }
     durum.devam = false;
-    var v2 = durum.degerler;
+    var v2 = durum.degerler, ilk = JSON.stringify(v2);
 
     ust(s.ad, true);
-    var html = (s.acik ? '<p class="acik">' + esc(s.acik) + '</p>' : '') + profilCipi() + '<form id="form" onsubmit="return false" class="kademeli">';
+    var html = (s.acik ? '<p class="acik">' + esc(s.acik) + '</p>' : '') + profilCipi() + '<div id="formUyari"></div><form id="form" onsubmit="return false" class="kademeli">';
     s.alanlar.forEach(function (a) { html += alanHtml(a, v2[a.k]); });
     html += '</form><div class="altbar"><button class="ikincil" id="kaydetBtn">' + window.ikonSvg('kaydet', 'ui') + 'Kaydet</button>' +
       '<button class="birincil" id="onizleBtn">' + window.ikonSvg('indir', 'ui') + 'Önizle ve İndir</button></div>';
@@ -766,6 +770,16 @@
         if (a.tip === 'maddeler') maddeCiz(a); else { var el = $('#f_' + a.k); if (el) el.value = durum.degerler[a.k]; }
       });
     };
+    // Her değişiklikte taslak saklanır
+    var tz = null, sakla = function () { if (durum.sablon !== s) return; if (JSON.stringify(durum.degerler) !== ilk) taslakKaydet(); clearTimeout(tz); tz = setTimeout(function () { if (durum.sablon === s) uyariCiz(s); }, 250); };
+    uyariCiz(s);
+    $('#form').addEventListener('input', sakla); $('#form').addEventListener('change', sakla); $('#form').addEventListener('click', sakla);
+    if (taslakVar) {
+      var tb = document.createElement('div'); tb.className = 'bilgi-cip taslak-cip';
+      tb.innerHTML = window.ikonSvg('kaydet', 'ui') + '<span>Yarım kalan yazdıkların geri getirildi.</span><a href="javascript:void 0" id="taslakSifirla">Baştan başla</a>';
+      $('#form').parentNode.insertBefore(tb, $('#form'));
+      $('#taslakSifirla').onclick = function () { taslakSil(s.id); durum.sablon = null; formEkrani(id, belgeId, onJson); };
+    }
     $('#kaydetBtn').onclick = function () { kaydet(); bildir('Belgelerim’e kaydedildi'); };
     $('#onizleBtn').onclick = function () { kaydet(); git('#/onizle'); };
     otoBoyut();
@@ -827,8 +841,17 @@
     var g = App.dersSiniflari(ders), s = durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null, kr = dkAraligi(durum.dersKademe);
     if (ar) g = g.filter(function (x) { return ar.indexOf(x) >= 0; });
     if (kr) { var g2 = g.filter(function (x) { return kr.indexOf(x) >= 0; }); if (g2.length) g = g2; }
+    // Profilde sınıflar yazılıysa yalnız onlar çıkar. Öğretmenin kendi dersi bu sınıflarda MEB planında yoksa
+    // (ör. meslek lisesinde Bilişim) yine öğretmenin sınıfları çıkar, plan yoksa evrak bunu açıkça söyler.
+    var pg = Y.siniflar(P).map(sinifNo).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+    if (pg.length && !kr) {
+      var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
+      var kendi = ders && benimDerslerim().some(function (d) { return d === ders || App.dersEslestir(d) === App.dersEslestir(ders); });
+      if (ort.length) g = ort; else if (kendi) g = pg;
+    }
     return g;
   }
+  (window.App = window.App || {}).gecerliSiniflar = function (d) { return gecerliSiniflar(d); };
   function sinifSecenekleri(ders) {
     var g = gecerliSiniflar(ders), out = [];
     Y.siniflar(P).forEach(function (x) { if (g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) out.push(x); });
@@ -1086,6 +1109,45 @@
       BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v });
     }
     yaz('oe_belgeler', BELGELER);
+    // Kaydedilen formun taslağı silinir; önizleme sayfası yenilenirse bu belge açılır
+    taslakSil(s.id); yaz('oe_son_belge', durum.belgeId);
+  }
+
+  // ---------- Form uyarıları: tatile/hafta sonuna düşen tarih, yapılmamış etkinliğin raporu ----------
+  var GUN_ADI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  function gunYaz(t) { return Y.tarih(t) + ' ' + GUN_ADI[new Date(t + 'T00:00:00').getDay()]; }
+  function formUyarilari(s, v) {
+    var out = [];
+    (s.alanlar || []).forEach(function (a) {
+      if (a.tip !== 'tarih' || /dogum|bitis|son$/i.test(a.k) || (typeof a.goster === 'function' && !a.goster(v))) return;
+      var t = v[a.k], k = Y.kapaliGun && Y.kapaliGun(t);
+      if (k) { var o = Y.okulGunu(t, 1); out.push({ m: a.l.replace(/\s*\(.*\)\s*$/, '') + ' ' + Y.tarih(t) + ': okul kapalı (' + k + '). En yakın okul günü ' + gunYaz(o) + '.', alan: a.k, oneri: o }); }
+    });
+    if (typeof s.uyari === 'function') { var u = s.uyari(v, P); if (u) out.push({ m: u }); }
+    return out;
+  }
+  function uyariCiz(s) {
+    var el = $('#formUyari'); if (!el) return;
+    var u = formUyarilari(s, durum.degerler);
+    el.innerHTML = u.map(function (x, i) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span>' + (x.oneri ? '<a href="javascript:void 0" data-oneri="' + i + '">Bunu kullan</a>' : '') + '</div>'; }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-oneri]'), function (b) {
+      b.onclick = function () { var x = u[+b.getAttribute('data-oneri')]; durum.degerler[x.alan] = x.oneri; durum.kirli[x.alan] = true; var f = $('#f_' + x.alan); if (f) { f.value = x.oneri; f.dispatchEvent(new Event('change', { bubbles: true })); } uyariCiz(s); };
+    });
+  }
+  (window.App = window.App || {}).formUyarilari = formUyarilari;
+
+  // ---------- Taslak: formda geri basılınca ya da uygulama kapanınca yazılanlar kaybolmasın ----------
+  function taslakKaydet() {
+    if (!durum.sablon || !durum.degerler) return;
+    var t = oku('oe_taslak', {});
+    t[durum.sablon.id] = { belgeId: durum.belgeId || null, degerler: durum.degerler, kirli: durum.kirli || {}, zaman: Date.now() };
+    yaz('oe_taslak', t);
+  }
+  function taslakSil(id) { var t = oku('oe_taslak', {}); if (t[id]) { delete t[id]; yaz('oe_taslak', t); } }
+  function taslakAl(id, belgeId) {
+    var x = oku('oe_taslak', {})[id];
+    if (!x || (x.belgeId || null) !== (belgeId || null) || Date.now() - x.zaman > 14 * 86400000) return null;
+    return x;
   }
 
   // ---------- Önizleme ve çıktı ----------
@@ -1135,7 +1197,12 @@
   }
 
   function onizleEkrani() {
-    if (!durum.sablon) return git('#/');
+    if (!durum.sablon) {
+      // Sayfa yenilendiyse son önizlenen belgeyi aç
+      var sb = oku('oe_son_belge', null), b = sb && BELGELER.filter(function (x) { return x.id === sb; })[0], ss = b && Sablonlar.bul(b.sablon);
+      if (!ss) return git('#/');
+      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = {};
+    }
     if (durum.sablon.hazirla && !durum.hazir) {
       ust('Önizleme', true);
       $('#icerik').innerHTML = '<p class="bos">Plan hazırlanıyor…</p>';
@@ -1153,6 +1220,7 @@
       B('wordKayBtn', 'word', 'Word', 'vurgu') + B('wordPayBtn', 'paylas', 'Paylaş') + '</div>');
     $('#icerik').innerHTML =
       '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(belgeAdi(durum.sablon, dv)) + '</b>A4 ' + (yatay ? 'yatay' : 'dikey') + ' · ' + Y.tarih(dv.tarih) + '</span></div>' +
+      formUyarilari(durum.sablon, dv).map(function (x) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span></div>'; }).join('') +
       '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
       '<p class="ipucu">İncelemek için iki parmakla yakınlaştırabilir ya da çift dokunarak büyütebilirsin. Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
 
@@ -1327,6 +1395,7 @@
     { ad: 'Sınıfların ve zümren', ik: 'sinif', alanlar: [
       { k: 'siniflar', l: 'Girdiğin sınıflar', ph: '5/A, 6/B' },
       { k: 'rehberSinif', l: 'Rehber öğretmeni olduğun sınıf', ph: 'ör. 7/A' },
+      { k: 'subeOgretmenleri', l: 'Rehber sınıfına giren öğretmenler (ŞÖK için, her satıra "Ad Soyad - Ders")', metin: true },
       { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Branş Öğretmeni", ilk satır zümre başkanı)', metin: true }] },
     { ad: 'Dilekçe bilgileri', ik: 'kalem', alanlar: [
       { k: 'telefon', l: 'Telefon', tel: 1 },
@@ -1482,7 +1551,10 @@
       if (ilkKurulum || yigin.length < 2) { ilkKurulum = false; yigin = []; location.replace('#/'); } else history.back();
     };
     $('#yedekAl').onclick = function () {
-      var veri = JSON.stringify({ surum: 1, profil: P, belgeler: BELGELER, takvim: OZEL, ayar: AYAR, hatira: HATIRA });
+      // Uygulamanın bütün kayıtları (sınıflar, ders programı, çizelgeler, sınavlar, Öğretmen Dosyası, ek ders...) yedeğe girer
+      var tum = {};
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^oe_/.test(k)) tum[k] = oku(k, null); }
+      var veri = JSON.stringify({ surum: 2, profil: P, belgeler: BELGELER, takvim: OZEL, ayar: AYAR, hatira: HATIRA, tum: tum });
       var b64 = Docx.toBase64(new TextEncoder().encode(veri));
       var ad = 'ogretmen-evrak-yedek-' + Y.bugun() + '.json';
       if (A) A.saveFile(ad, b64, 'application/json'); else indir(ad, b64, 'application/json');
@@ -1496,7 +1568,10 @@
           if (!d.profil) throw new Error();
           P = d.profil; BELGELER = d.belgeler || []; HATIRA = d.hatira || HATIRA; yaz('oe_hatira', HATIRA); OZEL = d.takvim || []; AYAR = d.ayar || AYAR;
           yaz('oe_profil', P); yaz('oe_belgeler', BELGELER); yaz('oe_takvim', OZEL); yaz('oe_ayar', AYAR);
-          hatirlatmalariKur(); bildir('Yedek yüklendi'); profilEkrani();
+          // Yeni yedeklerde bütün kayıtlar var; eski yedekler yukarıdaki dört kayıtla açılmaya devam eder
+          if (d.tum) Object.keys(d.tum).forEach(function (k) { if (/^oe_/.test(k) && d.tum[k] != null) yaz(k, d.tum[k]); });
+          hatirlatmalariKur(); bildir('Yedek yüklendi');
+          setTimeout(function () { location.replace(location.href.split('#')[0] + '#/'); location.reload(); }, 600);
         } catch (e) { bildir('Bu dosya geçerli bir yedek değil'); }
       };
       r.readAsText(f);
