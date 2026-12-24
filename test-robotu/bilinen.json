@@ -3,12 +3,7 @@
  "matematik-ortaokul": [],
  "fen-ortaokul": [],
  "sosyal-ortaokul": [],
- "ingilizce-ilk-orta": [
-  [
-   "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
-   "Tek ders saatlik günlük plana haftanın bütün çıktıları (22 öğrenme çıktısı) dökülüyor"
-  ]
- ],
+ "ingilizce-ilk-orta": [],
  "din-ortaokul": [],
  "beden-ortaokul": [],
  "sinif-1": [
@@ -56,12 +51,7 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ]
  ],
- "pdr": [
-  [
-   "okul-rehberlik-programi | N yerde noktalı boşluk kaldı",
-   "3 yerde noktalı boşluk kaldı: İmza | .............................. / .............................. / İmza | .............................."
-  ]
- ],
+ "pdr": [],
  "ozel-egitim": [],
  "_genel": [],
  "aday-ogretmen": [],
@@ -69,12 +59,7 @@
  "ucretli": [],
  "destek-egitim": [],
  "izinli": [],
- "gorevli": [
-  [
-   "nobet-cizelgesi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "gorevli": [],
  "muzik-ortaokul": [],
  "gorsel-sanatlar": [],
  "teknoloji-tasarim": [],
