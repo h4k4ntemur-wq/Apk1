@@ -186,7 +186,7 @@
     id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
     acik: 'Ders, sınıf ve tarihi seçince o haftanın tema, konu, öğrenme çıktıları, değerler ve ölçme bilgileri MEB çerçeve planından otomatik dolar. Diğer bölümler için hazır öneri metni gelir; istediğin gibi düzenleyebilirsin.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); } },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); } },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },
@@ -197,6 +197,24 @@
       { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', bagli: GB.concat(['secCikti']), v: function (p, v) {
         var r = H(v); if (!r) return '';
         var metin = r.icerik;
+        var cl = String(r.icerik || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l, i, a) { return ciktiKodu(l) && a.map(ciktiKodu).indexOf(ciktiKodu(l)) === i; });
+        var sKod = String(r.surec || '').split('\n').some(function (l) { return ciktiKodu(l.trim()); });
+        var sec0 = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
+        // Süreç bileşenleri kodsuzsa (yalnız "a) b) c)"): her "a)" yeni çıktının grubu sayılır; çıktı satırı her zaman başa yazılır
+        if (r.surec && !sKod && cl.length) {
+          var gr = [];
+          String(r.surec).split('\n').forEach(function (l) { l = l.trim(); if (!l) return; if (/^a\)/.test(l) || !gr.length) gr.push([]); gr[gr.length - 1].push(l); });
+          var eslesir = gr.length === cl.length;
+          var out2 = [];
+          cl.forEach(function (c, i) {
+            if (sec0 && ciktiKodu(c) !== sec0) return;
+            out2.push(c);
+            if (eslesir) out2 = out2.concat(gr[i]);
+          });
+          if (!out2.length) out2 = cl.slice();
+          if (!eslesir) out2 = out2.concat([].concat.apply([], gr));
+          return out2.join('\n');
+        }
         if (r.surec) {
           var tam = {};
           String(r.icerik || '').split('\n').forEach(function (l) { var m = l.match(/^(\S+\.\d[\d.]*\.?)\s/); if (m) tam[m[1].replace(/\.$/, '')] = l; });

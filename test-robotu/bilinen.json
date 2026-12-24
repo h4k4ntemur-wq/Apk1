@@ -55,16 +55,16 @@
  "ozel-egitim": [],
  "_genel": [
   [
-   "Ders listelerinde başka okul türünün dersi yok: Sınıf öğretmeni, 4. sınıf (sene sonu)",
-   "Ders listelerinde başka okul türünün dersi yok: Sınıf öğretmeni, 4. sınıf (sene sonu)"
+   "Art arda haftaların günlük planlarında aynı öğrenme çıktısı tekrarlanmıyor",
+   "Art arda haftaların günlük planlarında aynı öğrenme çıktısı tekrarlanmıyor"
   ],
   [
-   "Ders listelerinde başka okul türünün dersi yok: Bilişim Teknolojileri öğretmeni, ortaokul",
-   "Ders listelerinde başka okul türünün dersi yok: Bilişim Teknolojileri öğretmeni, ortaokul"
+   "Günlük planda seçilen öğrenme çıktısı yazıyor (Bilişim)",
+   "Günlük planda seçilen öğrenme çıktısı yazıyor (Bilişim)"
   ],
   [
-   "Ders listelerinde başka okul türünün dersi yok: Arapça öğretmeni, imam hatip ortaokulu",
-   "Ders listelerinde başka okul türünün dersi yok: Arapça öğretmeni, imam hatip ortaokulu"
+   "Sınıf öğretmeninin günlük plan formu boş dersle açılmıyor",
+   "Sınıf öğretmeninin günlük plan formu boş dersle açılmıyor"
   ]
  ],
  "aday-ogretmen": [],

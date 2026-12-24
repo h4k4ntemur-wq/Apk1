@@ -71,5 +71,31 @@ module.exports = async function genel(tarayici, R, cikti) {
         if (f.length) y.push(ad + ': ' + f.length + ' ders (' + f.slice(0, 3).join(', ') + ')'); }
       return y.join('; '); }, bil.tarih, o3);
   }
+  // Sayfa yönü: önizleme, Word dosyası, yazdırma ve Öğretmen Dosyası aynı yönü vermeli; seçim öbür evraklara bulaşmamalı
+  const wordYonu = async p => { const y = await R.wordIndir(p, cikti, 'yon-' + Math.random().toString(36).slice(2, 7)); const x = require('child_process').execFileSync('unzip', ['-p', y.yol, 'word/document.xml'], { maxBuffer: 1e9 }).toString(); fs.unlinkSync(y.yol); return /orient="landscape"/.test(x) ? 'yatay' : 'dikey'; };
+  await dene('Dikey ve yatay yazdırma seçimi önizleme, Word ve yazdırmada aynı', async p => { const y = []; await p.setViewportSize({ width: 360, height: 740 });
+    for (const [id, yon] of [['yillik-plan', 'dikey'], ['zumre', 'yatay']]) { await R.git(p, '#/form/' + id + '/yeni'); await p.click('#onizleBtn'); await R.onizlemeBekle(p); await p.click('[data-yon=' + yon + ']'); await R.bekle(p, 200);
+      if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) > 2) y.push(id + ' telefonda yana taşıyor');
+      if (await p.evaluate(() => { const s = document.querySelector('#sayfa'), r = s.getBoundingClientRect().right; return [...s.querySelectorAll('td,th')].some(e => e.getBoundingClientRect().right > r + 1); })) y.push(id + ' tablosu sayfa dışına çıkıyor');
+      if (await wordYonu(p) !== yon) y.push(id + ' Word dosyası ' + yon + ' değil');
+      const css = await p.locator('#sayfaYonu').evaluate(e => e.textContent); if (!css.includes(yon === 'yatay' ? 'landscape' : 'portrait')) y.push(id + ' yazdırma ' + yon + ' değil');
+      await p.reload(); await R.bekle(p, 400); if (await p.locator('[data-yon=' + yon + '].secili').count() !== 1) y.push(id + ' seçimi sayfa yenilenince kayboluyor'); }
+    return y.join(', '); });
+  await dene('Ders programında seçilen sayfa yönü öbür çizelgeleri değiştirmiyor', async p => {
+    await sinifEkle(p, '7/A', LISTE); const ac = async e => { await R.git(p, e); await R.bekle(p, 150); await p.locator('#icerik button').filter({ hasText: /PDF/ }).first().click(); await R.onizlemeBekle(p); };
+    await ac('#/program'); await p.click('[data-yon=yatay]'); await R.bekle(p, 150); const y = [];
+    for (const [e, ad] of [['#/sinav', 'Sınav analizi'], ['#/cizelge/puan', 'Not çizelgesi']]) { await ac(e); if (await p.locator('[data-yon=yatay].secili').count()) y.push(ad); }
+    await ac('#/program'); if (!await p.locator('[data-yon=yatay].secili').count()) y.push('Ders programı seçimi unutuyor'); return y.join(', '); });
+  // Günlük planlar: tek tek ve birden çok hafta
+  await dene('Birden çok haftanın günlük planı eksiksiz iniyor', async p => { await p.setViewportSize({ width: 360, height: 740 }); const y = []; await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700);
+    if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) > 2) y.push('telefonda yana taşıyor');
+    await p.click('#gtSimdi'); await R.bekle(p, 150); const n = await p.locator('.hafta-sec input:checked').count(); if (n !== 14) y.push('24 Aralık’a kadar 14 hafta seçilmeliydi, ' + n + ' seçildi');
+    const inen = []; p.on('download', d => inen.push(d.suggestedFilename())); await p.click('#gtAyri'); await R.bekle(p, n * 430 + 1500); if (new Set(inen).size !== n) y.push(n + ' hafta seçildi, ' + new Set(inen).size + ' ayrı dosya indi');
+    await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 200); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 }); const m = await p.locator('.toplu .sayfa').allInnerTexts(); if (m.length !== n) y.push('tek dosyada ' + m.length + ' plan var');
+    return y.join('; '); }, '2026-12-24T10:00:00');
+  await dene('Art arda haftaların günlük planlarında aynı öğrenme çıktısı tekrarlanmıyor', async p => { await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700); await p.click('#gtSimdi'); await R.bekle(p, 150); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 });
+    const k = (await p.locator('.toplu .sayfa').allInnerTexts()).map(x => (x.match(/T\.[A-ZÇĞİÖŞÜ]\.\d\.\d+/) || [''])[0]).filter(Boolean); let en = 1, a = 1; k.forEach((x, i) => { a = i && x === k[i - 1] ? a + 1 : 1; en = Math.max(en, a); }); return en > 2 && 'Türkçe 5: ' + en + ' hafta üst üste aynı çıktı yazıyor (' + k.join(', ') + ')'; }, '2026-12-24T10:00:00');
+  await dene('Günlük planda seçilen öğrenme çıktısı yazıyor (Bilişim)', async p => { await R.git(p, '#/form/gunluk-plan/yeni'); await R.bekle(p, 400); await p.click('#onizleBtn'); await R.onizlemeBekle(p); const m = (await R.belgeOku(p)).metin, y = []; if (!/BTY\.\d/.test(m)) y.push('çıktının kodu ve adı yok, yalnız a) b) c) maddeleri var'); if (/^\s*\/\s*$/m.test(m)) y.push('Konu satırında tek başına “/” kalıyor'); return y.join('; '); }, bil.tarih, bil);
+  await dene('Sınıf öğretmeninin günlük plan formu boş dersle açılmıyor', async p => { await R.git(p, '#/form/gunluk-plan/yeni'); await R.bekle(p, 400); const d = await p.locator('#form select').first().evaluate(e => e.selectedOptions[0].textContent); return d === 'Sınıf' && 'Ders olarak “Sınıf” seçili geliyor, plan boş çıkıyor'; }, bil.tarih, ilk);
   return S;
 };

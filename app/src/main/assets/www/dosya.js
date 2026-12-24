@@ -171,8 +171,10 @@
   E['gunluk-toplu'] = function () {
     App.ust('Günlük Planları İndir', true);
     var P = App.profil() || {}, A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(function (d) { return App.planAnahtar(d, '5') || Y.siniflar(P).some(function (s) { return App.planAnahtar(d, s); }); });
-    var siniflar = Y.siniflar(P);
+    var siniflar = Y.siniflar(P), planli = function (d) { return siniflar.some(function (s) { return App.planAnahtar(d, s); }); };
+    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(planli);
+    // Sınıf öğretmeni: ana dersler
+    if (!dersler.length && Y.kademeKucuk(P)) dersler = ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce'].filter(planli);
     if (!GT.ders || dersler.indexOf(GT.ders) < 0) GT.ders = dersler[0] || '';
     var sinifUygun = siniflar.filter(function (s) { return App.planAnahtar(GT.ders, s); });
     if (!GT.sinif || sinifUygun.indexOf(GT.sinif) < 0) { GT.sinif = sinifUygun[0] || ''; GT.sec = null; }
@@ -212,11 +214,35 @@
       var l = secilen();
       if (!l.length) { App.bildir('Önce en az bir hafta seç'); return; }
       $('#gtTek').disabled = $('#gtAyri').disabled = true; App.bildir(l.length + ' plan hazırlanıyor…');
-      App.topluHazirla(l.map(function (r) { return { sablon: 'gunluk-plan', degerler: App.degerlerDoldur('gunluk-plan', { ders: GT.ders, sinif: GT.sinif, gunu: r.h.bas }) }; }), function (parcalar) {
+      // Her haftaya önceki haftalarda kullanılmamış bir öğrenme çıktısı verilir (aynı çıktı haftalarca tekrar etmesin)
+      var kul = {}, kod = function (t) { var m = String(t || '').match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)\.?\s/); return m ? m[1] : ''; };
+      var isler = l.map(function (r) {
+        var cs = String(r.icerik || '').split('\n').map(function (x) { return x.trim(); }).filter(kod);
+        var c = cs.filter(function (x) { return !kul[kod(x)]; })[0] || '';
+        if (c) kul[kod(c)] = 1;
+        var on = { ders: GT.ders, sinif: GT.sinif, gunu: dersGunu(r.h) };
+        if (c && cs.length > 1) on.secCikti = c;
+        return { sablon: 'gunluk-plan', degerler: App.degerlerDoldur('gunluk-plan', on) };
+      });
+      App.topluHazirla(isler, function (parcalar) {
         parcalar.forEach(function (x, i) { x.hafta = l[i]; });
         cb(parcalar);
       });
     };
+    // Ders programı doluysa planın tarihi o sınıfın dersinin olduğu gün olur; yoksa haftanın ilk okul günü
+    function dersGunu(h) {
+      var prog = App.oku ? App.oku('oe_program', null) : null, n = function (x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9]/g, ''); };
+      var sn = n(GT.sinif), dn = n(GT.ders).slice(0, 6), gunler = [];
+      if (prog && prog.hucre) for (var gi = 0; gi < 5; gi++) for (var s = 0; s < (prog.saat || 10); s++) {
+        var c = n(prog.hucre[gi + '-' + s]); if (!c) continue;
+        var sinifVar = /\d/.test(c) ? c.indexOf(sn) >= 0 : true;
+        if (sinifVar && (c.indexOf(sn) >= 0 || c.indexOf(dn) >= 0) && gunler.indexOf(gi) < 0) gunler.push(gi);
+      }
+      var gun = function (i) { var d = new Date(h.bas + 'T00:00:00'); d.setDate(d.getDate() + i); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+      var aday = gunler.map(gun).concat([0, 1, 2, 3, 4].map(gun));
+      for (var i = 0; i < aday.length; i++) if (aday[i] <= h.bit && !Y.kapaliGun(aday[i])) return aday[i];
+      return h.bas;
+    }
     var temiz = function (t) { return t.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim(); };
     $('#gtTek').onclick = function () {
       hazirla(function (parcalar) {
