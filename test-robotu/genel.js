@@ -49,5 +49,17 @@ module.exports = async function genel(tarayici, R, cikti) {
     const hepsi = async () => { const r = {}; const f = await p.evaluate(() => Sablonlar.liste.map(s => '#/form/' + s.id + '/yeni')); for (const e of [...EKRAN.filter(x => !/defter|belgeler/.test(x)), ...f]) { await R.git(p, e); await R.bekle(p, 30); r[e] = JSON.stringify(await secenekler(p)); } return r; };
     const once = await hepsi(); await p.evaluate(b => b.forEach(x => App.belgeEkle('yillik-plan', { ders: x[0], sinif: x[1] })), BASKA); const sonra = await hepsi();
     const y = Object.keys(once).filter(k => once[k] !== sonra[k]); return y.length && 'Değişen sayfalar: ' + y.join(', '); }, bil.tarih, bil);
+  // Listeyi öğretmen gibi okur: her ad anlaşılır mı, aynı ad iki kez mi, ilk açılan metin boş mu
+  const KISA = ['Bilişim', 'Türk Dili', 'Edebiyat', 'Din Kültürü', 'Beden Eğitimi', 'İnkılap Tarihi', 'T.C. İnkılap Tarihi'];
+  for (const id of ['sosyal-ortaokul', 'matematik-ortaokul', 'sinif-1', 'edebiyat-lise', 'ihl-meslek']) {
+    const o2 = profiller.find(x => x.id === id);
+    await dene('Defter Doldur listesi anlaşılır ve dolu: ' + o2.baslik, async p => {
+      await R.git(p, '#/defter'); await R.bekle(p, 600);
+      const l = (await secenekler(p))[0] || [], y = [], tam = [o2.brans, ...(o2.dersler || []), ...KISA];
+      const kopuk = l.filter(x => !tam.includes(x.replace(/,? *\d+\. ?sınıf.*$/, '').trim())); if (kopuk.length) y.push('ders adı yarım: ' + kopuk.join(', '));
+      const cift = l.filter((x, n) => l.indexOf(x) !== n); if (cift.length) y.push('aynı ad iki kez: ' + cift.join(', '));
+      const bos = []; for (let n = 0; n < l.length; n++) { await p.selectOption('#icerik select', { index: n }); await R.bekle(p, 200); if (/planda içerik yok/.test(await R.metin(p, '#icerik'))) bos.push(l[n]); }
+      if (bos.length) y.push('metni boş: ' + bos.join(', ')); return y.join('; '); }, bil.tarih, o2);
+  }
   return S;
 };
