@@ -10,6 +10,26 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
     return m ? (m[3] + '.' + m[2] + '.' + m[1]) : t;
   }
+  // 2026-2027 okulların kapalı olduğu günler (MEB çalışma takvimi) ve resmî tatiller
+  var KAPALI = [['2026-10-29', '2026-10-29', '29 Ekim Cumhuriyet Bayramı'], ['2026-11-16', '2026-11-20', '1. dönem ara tatili'], ['2027-01-01', '2027-01-01', 'Yılbaşı'],
+    ['2027-01-25', '2027-02-05', 'yarıyıl tatili'], ['2027-03-08', '2027-03-12', '2. dönem ara tatili ve Ramazan Bayramı'], ['2027-04-23', '2027-04-23', '23 Nisan'],
+    ['2027-05-01', '2027-05-01', '1 Mayıs'], ['2027-05-15', '2027-05-19', 'Kurban Bayramı ve 19 Mayıs'], ['2027-06-26', '2027-09-12', 'yaz tatili']];
+  function isoT(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // Tarih okulun kapalı olduğu bir güne düşüyorsa sebebi, değilse null
+  function kapaliGun(t) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t || '')) return null;
+    var w = new Date(t + 'T00:00:00').getDay();
+    if (w === 0 || w === 6) return w === 6 ? 'Cumartesi' : 'Pazar';
+    for (var i = 0; i < KAPALI.length; i++) if (t >= KAPALI[i][0] && t <= KAPALI[i][1]) return KAPALI[i][2];
+    return null;
+  }
+  // En yakın okul günü (yon: 1 sonraki, -1 önceki)
+  function okulGunu(t, yon) {
+    if (!kapaliGun(t)) return t;
+    var d = new Date(t + 'T00:00:00');
+    for (var i = 0; i < 120; i++) { d = new Date(d.getTime() + (yon || 1) * 86400000); var x = isoT(d); if (!kapaliGun(x)) return x; }
+    return t;
+  }
   function bugun() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -40,6 +60,31 @@
   function ayNo() { return new Date().getMonth() + 1; }
   // Eğitim Kurulları ve Zümreleri Yönergesi: ŞÖK ortaokulda Ekim, Şubat, Haziran; ortaöğretimde Kasım ve Nisan
   function sokDonemleri(p) { return kademeLise(p) ? ['1. dönem (Kasım)', '2. dönem (Nisan)'] : ['1. dönem (Ekim)', '2. dönem (Şubat)', 'Ders yılı sonu (Haziran)']; }
+  // Toplantı tarihi seçilen döneme göre önerilir: bugün o toplantının zamanına yakınsa bugün, değilse takvimdeki tarih
+  var TOPLANTI_TARIHI = {
+    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-08', 'Sene sonu': '2027-06-29',
+    '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
+    '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
+    '1. dönem': '2026-10-23', '2. dönem': '2027-02-26'
+  };
+  function donemTarihi(p, v) {
+    var d = TOPLANTI_TARIHI[(v && v.donem) || ''], b = bugun();
+    if (!d) return b;
+    var fark = (new Date(b) - new Date(d)) / 86400000;
+    return fark >= -10 && fark <= 20 ? b : d;
+  }
+  // ŞÖK katılımcıları: profilde şubenin öğretmenleri yazılıysa onlar, yoksa o sınıf düzeyinin zorunlu dersleri adları boş bırakılarak
+  function subeOgretmenleri(p, v) {
+    var ilk = bos(p.ogretmen, 'Ad Soyad') + ' - Sınıf Rehber Öğretmeni' + (p.brans ? ', ' + p.brans : '');
+    var yazili = satirlar(p.subeOgretmenleri);
+    if (yazili.length) return [ilk].concat(yazili).join('\n');
+    var g = +((String((v && v.sinif) || p.rehberSinif || '').match(/\d+/) || [0])[0]), K = window.DERS_KATALOG || [];
+    var kendi = String(p.brans || '').toLocaleLowerCase('tr-TR');
+    var dersler = K.filter(function (d) { return d.t === 'Z' && /^(İlkokul|Ortaokul|Lise)$/.test(d.g) && d.s.indexOf(g) >= 0 && d.ad.toLocaleLowerCase('tr-TR').indexOf(kendi) < 0 && (!kendi || kendi.indexOf(d.ad.toLocaleLowerCase('tr-TR')) < 0); })
+      .map(function (d) { return d.ad + ' Öğretmeni'; });
+    if (g >= 5) dersler.push('Rehber Öğretmen (Psikolojik Danışman)');
+    return [ilk].concat(dersler).join('\n');
+  }
   function sokDonemV(p) { var d = sokDonemleri(p), m = ayNo(); if (kademeLise(p)) return m >= 9 || m <= 1 ? d[0] : d[1]; return m >= 9 || m <= 1 ? d[0] : m <= 4 ? d[1] : d[2]; }
 
   function ustBaslik(p, yazi) {
@@ -69,7 +114,10 @@
     var k = kademeKucuk(p);
     var donem = v.donem || 'Sene başı';
     var baskan = (kisiler(v.katilimcilar)[0] || {}).ad || 'Zümre başkanı';
-    var ac = { b: 'Açılış ve yoklama', m: 'Toplantı zümre başkanı ' + baskan + ' tarafından açıldı. Yoklama yapıldı, tüm zümre öğretmenlerinin toplantıda hazır bulunduğu görüldü. Gündem maddeleri okunarak görüşmelere geçildi.' };
+    var tek = kisiler(v.katilimcilar).length <= 1, idr = (kisiler(v.idareci)[0] || {});
+    var ac = tek
+      ? { b: 'Açılış ve yoklama', m: 'Okulda ' + br + ' dersini okutan tek öğretmen olduğundan zümre toplantısı ' + (idr.ad ? (idr.unvan || 'okul idarecisi') + ' ' + idr.ad : 'okul idarecisi') + ' ile birlikte yapıldı. Gündem maddeleri okunarak görüşmelere geçildi.' }
+      : { b: 'Açılış ve yoklama', m: 'Toplantı zümre başkanı ' + baskan + ' tarafından açıldı. Yoklama yapıldı, tüm zümre öğretmenlerinin toplantıda hazır bulunduğu görüldü. Gündem maddeleri okunarak görüşmelere geçildi.' };
     var son = { b: 'Dilek ve temenniler, kapanış', m: 'Zümre öğretmenleri eğitim-öğretim yılının başarılı geçmesi dileklerini ilettiler. Başka görüşülecek konu olmadığından toplantı zümre başkanı tarafından kapatıldı.' };
     if (donem === '2. dönem başı') {
       return [ac,
@@ -278,12 +326,12 @@
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: ['Sene başı', '2. dönem başı', 'Sene sonu'], v: function () { var m = ayNo(); return m >= 7 && m <= 10 ? 'Sene başı' : (m >= 11 || m <= 3) ? '2. dönem başı' : 'Sene sonu'; } },
       { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { return p.brans && window.App && App.dersEslestir ? App.dersEslestir(p.brans) : (p.brans || ''); } },
       { k: 'sinifDuzeyi', l: 'Sınıf düzeyleri (ör. 5, 6, 7, 8. sınıflar)', tip: 'yazi', v: function (p) { var g = []; siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; } },
-      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['donem'] },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '14:00' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
       { k: 'idareci', l: 'Toplantıya katılan idareci (Yönerge md. 12: müdür veya görevlendirdiği müdür yardımcısı)', tip: 'secim', serbest: true, se: idareciSecenek, v: idareciV, hatirla: 'zumre_idareci' },
       { k: 'katilimcilar', l: 'Katılan öğretmenler (her satıra "Ad Soyad - Görev"; ilk satır zümre başkanı)', tip: 'metin', v: zumreListesi },
-      { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem'] },
+      { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem', 'katilimcilar', 'idareci'] },
       { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: zumreKararlar, bagli: ['donem'] }
     ],
     olustur: function (v, p) {
@@ -317,17 +365,18 @@
     alanlar: [
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { return p.rehberSinif || siniflar(p)[0] || ''; } },
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: sokDonemleri, v: sokDonemV },
-      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['donem'] },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '15:00' },
       { k: 'baskan', l: 'Kurul başkanı (okul müdürü veya görevlendirdiği müdür yardımcısı)', tip: 'secim', serbest: true, se: idareciSecenek, v: idareciV, hatirla: 'sok_baskan' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
-      { k: 'katilimcilar', l: 'Şubeye giren öğretmenler (her satıra "Ad Soyad - Ders"; ilk satır sınıf rehber öğretmeni)', tip: 'metin',
-        v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - Sınıf Rehber Öğretmeni'; } },
+      { k: 'katilimcilar', l: 'Şubeye giren öğretmenler (her satıra "Ad Soyad - Ders"; ilk satır sınıf rehber öğretmeni)', tip: 'metin', bagli: ['sinif'], hatirla: 'sok_katilimcilar',
+        v: subeOgretmenleri },
       { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: sokGundem, bagli: ['sinif', 'donem', 'baskan'] },
       { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: sokKararlar, bagli: ['donem'] }
     ],
     olustur: function (v, p) {
-      var k = kisiler(v.katilimcilar), bk = kisiler(v.baskan)[0];
+      // Adı yazılmamış satırlar ("Türkçe Öğretmeni") yalnızca unvan olarak gelir, ad imza sırasında elle yazılır
+      var k = satirlar(v.katilimcilar).map(function (l) { return /-/.test(l) ? kisiler(l)[0] : { ad: '', unvan: l }; }), bk = kisiler(v.baskan)[0];
       var imz = (bk ? [{ ad: bk.ad, unvan: 'Kurul Başkanı (' + (bk.unvan || 'Okul Müdürü') + ')' }] : []).concat(k);
       return [
         { t: 'baslik', m: ustBaslik(p, bos(v.sinif, '') + ' şubesi ' + String(v.donem || '').replace(/\s*\(.*\)/, '') + ' şube öğretmenler kurulu toplantı tutanağı') },
@@ -335,7 +384,7 @@
           ['Toplantı tarihi', tarih(v.tarih) + (v.saat ? ' - ' + v.saat : '')],
           ['Toplantı yeri', bos(v.yer)],
           ['Kurul başkanı', bk ? bk.ad + (bk.unvan ? ' (' + bk.unvan + ')' : '') : bos('')],
-          ['Katılanlar', k.map(function (x) { return x.ad + ' (' + x.unvan + ')'; }).join(', ')]
+          ['Katılanlar', k.map(function (x) { return x.ad ? x.ad + ' (' + x.unvan + ')' : x.unvan; }).join(', ')]
         ] },
         { t: 'bas2', m: 'GÜNDEM' },
         gundemListesi(v.gundem),
@@ -355,7 +404,7 @@
     alanlar: [
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { return p.rehberSinif || siniflar(p)[0] || ''; } },
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: ['1. dönem', '2. dönem'], v: function () { var m = ayNo(); return m >= 8 || m <= 1 ? '1. dönem' : '2. dönem'; } },
-      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['donem'] },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '15:00' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Sınıf' },
       { k: 'veliSayisi', l: 'Katılan veli sayısı', tip: 'sayi', v: '' },
@@ -690,6 +739,10 @@
   S.push({
     id: 'kulup-aylik', kat: 'Kulüp Evrakları', ad: 'Kulüp Aylık Çalışma Raporu',
     acik: 'Her ay sonunda kulübün o ay yaptığı çalışmaların raporu. Seçilen aya göre yıllık plandaki çalışmalar hazır gelir.',
+    uyari: function (v) {
+      var i = AYLAR_OKUL.indexOf(v.ay), ay = i < 0 ? null : (i + 8) % 12 + 1, yil = ay >= 9 ? 2026 : 2027, son = new Date(yil, ay, 0);
+      return ay && new Date() < son ? v.ay + ' ayı henüz bitmedi. Rapor ay sonunda hazırlanır; yapılmayan çalışmaları listeden çıkar.' : null;
+    },
     alanlar: [
       kulupAlan,
       { k: 'ay', l: 'Rapor ayı', tip: 'secim', se: AYLAR_OKUL, v: buAy },
@@ -891,6 +944,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { S.push(x); },
-    yardimci: { tarih: tarih, bugun: bugun, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

@@ -115,6 +115,7 @@
   ekle({
     id: 'sosyal-etkinlik', kat: 'Maarif Evrakları', ad: 'Sosyal Etkinlik Planı / Raporu',
     acik: 'Sosyal etkinlikler kapsamında yapılacak veya yapılan etkinliğin planı ve sonuç raporu.',
+    uyari: function (v) { return /rapor/i.test(v.tur || '') && v.gunu && v.gunu > bugun() ? 'Etkinlik henüz yapılmadı (' + tarih(v.gunu) + '). Sonuç raporu etkinlikten sonra hazırlanır.' : null; },
     alanlar: [
       { k: 'tur', l: 'Belge türü', tip: 'secim', se: ['Etkinlik planı', 'Etkinlik sonuç raporu'], v: 'Etkinlik planı' },
       { k: 'etkinlik', l: 'Etkinliğin adı', tip: 'yazi', v: '' },
@@ -129,7 +130,7 @@
       } },
       { k: 'akis', l: 'Etkinliğin akışı / yapılanlar', tip: 'metin', v: '1. Etkinlik hazırlık toplantısı ve görev dağılımı\n2. Gerekli izin ve araç-gereçlerin temin edilmesi\n3. Etkinliğin uygulanması\n4. Fotoğraf ve öğrenci ürünleriyle belgelendirme\n5. Etkinliğin değerlendirilmesi' },
       { k: 'sonuc', l: 'Sonuç ve değerlendirme (rapor için)', tip: 'metin', v: 'Etkinlik planlandığı şekilde gerçekleştirilmiş, öğrencilerin istekli katılımıyla hedeflenen amaçlara ulaşılmıştır.' },
-      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', v: bugun }
+      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', bagli: ['tur', 'gunu'], v: function (p, v) { var b = bugun(); return /rapor/i.test(v.tur || '') && v.gunu && v.gunu > b ? v.gunu : b; } }
     ],
     olustur: function (v, p) {
       var r = v.tur === 'Etkinlik sonuç raporu';
@@ -634,10 +635,11 @@
   ekle({
     id: 'belirli-gun', kat: 'Belirli Gün ve Haftalar', ad: 'Belirli Gün ve Hafta Evrakı',
     acik: 'Belirli gün veya haftayı seç: kutlama/anma programı, etkinlik planı ya da etkinlik raporu; anlam ve önemi, amaç ve program akışı dolu gelir.',
+    uyari: function (v) { return /rapor/i.test(v.tur || '') && v.gunu && v.gunu > bugun() ? 'Etkinlik henüz yapılmadı (' + tarih(v.gunu) + '). Rapor etkinlikten sonra hazırlanır; belge tarihi etkinlik günü olarak ayarlandı.' : null; },
     alanlar: [
       { k: 'gun', l: 'Belirli gün / hafta', tip: 'secim', se: function () { return BG().map(function (g) { return g.ad; }); }, v: bgSiradaki },
       { k: 'tur', l: 'Belge türü', tip: 'secim', se: ['Kutlama / anma programı', 'Etkinlik planı', 'Etkinlik raporu (tutanak)'], v: 'Kutlama / anma programı' },
-      { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', bagli: ['gun'], v: function (p, v) { return bgBul(v.gun).d || bugun(); } },
+      { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', bagli: ['gun'], v: function (p, v) { var g = bgBul(v.gun), d = g.d; return d ? Y.okulGunu(d, g.t === 'bayram' || g.t === 'anma' ? -1 : 1) : bugun(); } },
       { k: 'yer', l: 'Yeri', tip: 'yazi', bagli: ['gun'], v: function (p, v) { var t = bgBul(v.gun).t; return t === 'bayram' || t === 'anma' ? 'Okul bahçesi / çok amaçlı salon' : 'Sınıflar ve okul panosu'; } },
       { k: 'katilim', l: 'Katılan sınıflar', tip: 'yazi', v: function (p) { return Y.siniflar(p).join(', ') || 'Tüm sınıflar'; } },
       { k: 'sorumlu', l: 'Sorumlu öğretmenler (her satıra "Ad Soyad - Branş")', tip: 'metin', v: function (p) { return bos(p.ogretmen, '..............................') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } },
@@ -650,7 +652,7 @@
       } },
       { k: 'akis', l: 'Program akışı / yapılanlar (her satıra bir)', tip: 'metin', bagli: ['gun', 'tur'], v: function (p, v) { return bgProgram(bgBul(v.gun), v.tur || ''); } },
       { k: 'degerler', l: 'İlişkili değerler', tip: 'yazi', bagli: ['gun'], v: function (p, v) { var t = bgBul(v.gun).t; return t === 'bayram' || t === 'anma' ? 'D19. Vatanseverlik, D14. Saygı, D16. Sorumluluk' : 'D16. Sorumluluk, D5. Duyarlılık, D20. Yardımseverlik'; } },
-      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', v: bugun }
+      { k: 'tarih', l: 'Belge tarihi', tip: 'tarih', bagli: ['tur', 'gunu'], v: function (p, v) { var b = bugun(); return /rapor/i.test(v.tur || '') && v.gunu && v.gunu > b ? v.gunu : b; } }
     ],
     olustur: function (v, p) {
       var g = bgBul(v.gun), rapor = /rapor/i.test(v.tur || ''), prog = /program/i.test(v.tur || '');
@@ -802,13 +804,41 @@
     acik: 'Denetim öncesi öğretmen dosyasında bulunması gereken evrakların kontrol listesi.',
     alanlar: [
       { k: 'liste', l: 'Evraklar (başlık: evrak, açıklama: durum / not)', tip: 'maddeler', baslikEtiketi: 'Evrak', v: function (p) {
-        var a = ['Yıllık planlar (tüm dersler/sınıflar)', 'Zümre toplantı tutanakları (sene başı, 2. dönem, sene sonu)', 'Şube öğretmenler kurulu tutanakları',
-          'Veli toplantısı tutanakları ve katılım listeleri', 'Veli ve öğrenci görüşme formları', 'Sınıf rehberlik planı ve yıl sonu raporu',
-          'Kulüp yıllık planı, tutanaklar ve yıl sonu raporu', 'Ortak sınav analizleri', 'Performans görevi / proje ölçekleri ve puanları',
-          'Süreç değerlendirme ölçekleri', 'BEP dosyaları (kaynaştırma öğrencisi varsa)', 'DYK planı ve yoklamaları (kurs varsa)',
-          'e-Okul ders defteri işlemleri güncel', 'Belirli gün ve haftalar etkinlik kayıtları', 'Nöbet çizelgesi ve ders programı'];
-        if (Y.kademeKucuk(p)) a.push('Okuma-yazma takip / İYEP evrakları', 'Gelişim raporları (okul öncesi)');
-        return a.map(function (b) { return { b: b, m: 'Hazır' }; });
+        // Durum, Belgelerim'deki gerçek kayıtlardan hesaplanır; hazırlanmamış evrak "Hazır" görünmez
+        var B = (window.App && App.belgeler) ? App.belgeler() : [];
+        var say = function (ids) { return B.filter(function (b) { return ids.indexOf(b.sablon) >= 0; }).length; };
+        var durum = function (ids, yoksa) { var n = say(ids); return n ? 'Hazır (' + n + ' belge)' : (yoksa || 'Eksik'); };
+        var kucuk = /ilkokul|okul öncesi|anaokul/i.test(p.kademe || '');
+        var yp = (function () {
+          var gerek = [], var_ = {};
+          B.filter(function (b) { return b.sablon === 'yillik-plan'; }).forEach(function (b) { var_[(App.dersEslestir(b.degerler.ders) || '') + '|' + ((String(b.degerler.sinif).match(/\d+/) || [''])[0])] = 1; });
+          var dersler = App.benimDerslerim ? App.benimDerslerim() : [], pg = Y.siniflar(p).map(function (x) { return (x.match(/\d+/) || [''])[0]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+          dersler.forEach(function (d) { var ds = App.dersSiniflari ? App.dersSiniflari(d).map(String) : pg, gs = pg.filter(function (g) { return ds.indexOf(g) >= 0; }); (gs.length ? gs : pg).forEach(function (g) { gerek.push(App.dersEslestir(d) + '|' + g); }); });
+          var eks = gerek.filter(function (k) { return !var_[k]; });
+          if (!gerek.length) return durum(['yillik-plan']);
+          return eks.length ? 'Eksik: ' + eks.map(function (k) { var x = k.split('|'); return x[0] + ' ' + x[1] + '. sınıf'; }).join(', ') : 'Hazır (' + gerek.length + ' plan)';
+        })();
+        var prog = App.oku ? App.oku('oe_program', null) : null, progVar = prog && prog.hucre && Object.keys(prog.hucre).some(function (k) { return String(prog.hucre[k] || '').trim(); });
+        var a = [
+          ['Yıllık planlar (tüm dersler/sınıflar)', yp],
+          ['Zümre toplantı tutanakları (sene başı, 2. dönem, sene sonu)', durum(['zumre'])],
+          kucuk ? null : ['Şube öğretmenler kurulu tutanakları', durum(['sok'])],
+          ['Veli toplantısı tutanakları ve katılım listeleri', durum(['veli-toplanti', 'veli-katilim'])],
+          ['Veli ve öğrenci görüşme formları', durum(['veli-gorusme', 'ogrenci-gorusme'], 'Görüşme yapıldıysa ekle')],
+          ['Sınıf rehberlik planı ve yıl sonu raporu', p.rehberSinif || kucuk ? durum(['rehberlik-plan', 'rehberlik-rapor']) : 'Rehber sınıfı yok'],
+          ['Kulüp yıllık planı, tutanaklar ve yıl sonu raporu', durum(['kulup-plan', 'kulup-liste', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'])],
+          kucuk ? null : ['Ortak sınav analizleri', (App.oku && (App.oku('oe_sinav', []) || []).length) ? 'Hazır' : 'Eksik'],
+          ['Performans görevi / proje ölçekleri ve puanları', durum(['surec-olcek'], 'Kontrol et')],
+          ['Süreç değerlendirme ölçekleri', durum(['surec-olcek'])],
+          ['BEP dosyaları (kaynaştırma öğrencisi varsa)', durum(['bep-plan'], 'Kaynaştırma öğrencisi varsa hazırla')],
+          kucuk ? null : ['DYK planı ve yoklamaları (kurs varsa)', durum(['dyk-plan'], 'Kurs varsa hazırla')],
+          ['e-Okul ders defteri işlemleri güncel', 'e-Okul’dan kontrol et'],
+          ['Belirli gün ve haftalar etkinlik kayıtları', durum(['belirli-gun'])],
+          ['Nöbet çizelgesi ve ders programı', progVar || say(['nobet-cizelgesi']) ? 'Hazır' : 'Eksik']
+        ].filter(Boolean);
+        if (Y.kademeKucuk(p)) a.push(['Okuma-yazma takip / İYEP evrakları', durum(['iyep-plan', 'iyep-ders-plan'], 'İYEP sınıfı varsa hazırla')]);
+        if (/okul öncesi|anaokul/i.test(p.kademe || '')) a.push(['Gelişim raporları (okul öncesi)', 'Eksik']);
+        return a.map(function (x) { return { b: x[0], m: x[1] }; });
       } },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }
     ],
