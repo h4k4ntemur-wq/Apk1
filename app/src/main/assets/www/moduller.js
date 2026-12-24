@@ -12,14 +12,14 @@
   // ---------------- Gruplar ----------------
   var GRUPLAR = {
     iyep: { ad: 'İYEP', ids: ['iyep-ders-plan', 'iyep-plan'] },
-    bep: { ad: 'BEP Planları', ids: ['bep-plan', 'kaba-degerlendirme'] },
+    bep: { ad: 'BEP Planları', ids: ['bep-plan', 'kaba-degerlendirme', 'destek-odasi'] },
     kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-liste', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'] },
     veli: { ad: 'Veli Toplantı Tutanakları', ids: ['veli-toplanti', 'veli-katilim'] },
-    aday: { ad: 'Aday Öğretmenlik Dosyası', ids: ['aday-gozlem', 'aday-etkinlik', 'gunluk-plan'] },
+    aday: { ad: 'Aday Öğretmenlik Dosyası', ids: ['aday-kapak', 'aday-gozlem', 'aday-etkinlik', 'gunluk-plan'] },
     rehberlik: { ad: 'Rehberlik Raporları', ids: ['rehberlik-plan', 'rehberlik-rapor', 'risk-haritasi', 'okul-rehberlik-programi', 'riba-rapor', 'okul-risk-haritasi'] },
     gorusme: { ad: 'Görüşme Formları', ids: ['veli-gorusme', 'ogrenci-gorusme', 'ev-ziyareti'] },
     dilekce: { ad: 'Dilekçeler', kat: 'Dilekçeler' },
-    diger: { ad: 'Diğer Evraklar', ids: ['nobet-cizelgesi', 'nobet-raporu', 'gezi-plani', 'gezi-izin', 'toplum-hizmeti', 'toren-programi', 'koordinator-ziyaret', 'ev-ziyareti'] },
+    diger: { ad: 'Diğer Evraklar', ids: ['nobet-cizelgesi', 'nobet-raporu', 'gezi-plani', 'gezi-izin', 'toplum-hizmeti', 'toren-programi', 'koordinator-ziyaret', 'staj-devam', 'deney-foyu', 'lab-talimat', 'ezber-takip', 'cami-uygulama', 'ev-ziyareti'] },
     sinav: { ad: 'Sınav ve Karne', ids: ['yazili-sinav', 'karne-gorusu'] },
     okuloncesi: { ad: 'Okul Öncesi Planları', ids: ['oo-aylik-plan', 'oo-gunluk-plan', 'oo-beceri-raporu'] },
     degerler: { ad: 'Değerler Eğitimi', kat: 'Değerler Eğitimi' },
@@ -36,6 +36,7 @@
       { ik: 'yillik', ad: 'Yıllık Plan', alt: '2026-2027 haftalarına göre otomatik', git: f('yillik-plan') },
       { ik: 'gunluk', ad: 'Okul Öncesi Planları', alt: 'Aylık plan, günlük plan, beceri edinim raporu', git: g('okuloncesi'), kt: ['okuloncesi'] },
       { ik: 'gunluk', ad: 'Günlük Plan', alt: 'Maarif Modeli ders planı', git: f('gunluk-plan'), ktDegil: ['okuloncesi'] },
+      { ik: 'gunluk', ad: 'Birleştirilmiş Sınıf Günlük Planı', git: f('birlesik-gunluk'), kt: ['ilkokul'] },
       { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: '#/etkinlik' },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
       { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
@@ -83,7 +84,8 @@
     App.ust(gr.ad, true);
     var list = gr.kat ? Sablonlar.liste.filter(function (s) { return s.kat === gr.kat; }) : gr.ids.map(Sablonlar.bul).filter(Boolean);
     var kt = Sablonlar.yardimci.kademeTur(App.profil ? App.profil() : {});
-    list = list.filter(function (s) { return !s.kt || s.kt.indexOf(kt) >= 0; });
+    var pr = App.profil ? App.profil() : {};
+    list = list.filter(function (s) { return (!s.kt || s.kt.indexOf(kt) >= 0) && (!s.iho || /imam hatip/i.test((pr.kademe || '') + ' ' + (pr.okul || ''))); });
     $('#icerik').innerHTML = '<div class="liste">' + list.map(function (s) {
       return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>';
     }).join('') + '</div>';
@@ -237,7 +239,7 @@
     var meb = Object.keys(window.MEB_PLAN_LISTE || {}).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
     var pr = App.profil(), benim = [];
     var bE = pr.brans ? dersEslestir(pr.brans, null) : null;
-    (bE ? [bE] : []).concat(pr.dersler || []).forEach(function (d) { d = App.dersEslestir(d); if (benim.indexOf(d) < 0) benim.push(d); });
+    (bE ? [bE] : []).concat(pr.dersler || []).forEach(function (d) { d = /^seçmeli /i.test(String(d || '').trim()) ? String(d).trim() : App.dersEslestir(d); if (benim.indexOf(d) < 0) benim.push(d); });
     return App.dersGruplari(benim);
   }
   // Ders listesi: önce kendi derslerin, sonra kademene göre zorunlu ve seçmeli dersler, en sonda diğer kademeler
@@ -266,6 +268,15 @@
     t = t.replace(/([^.:;!?\n])\n(?![a-zçğıöşü]\)\s)(?=[a-zçğıöşüâîû“"'(0-9,])/g, '$1 ');
     if (kodlu) t = t.replace(/[ \t]+(?=[A-ZÇĞİÖŞÜ]{2,6}\.\d+\.\d+\.[A-Z]{0,2}\d+\.\s)/g, '\n');
     return t.replace(/[ \t]{2,}/g, ' ');
+  }
+  // Kısa planda çok uzun satırları keser (ayrıntılı plan tam metni verir)
+  function kisalt(t, n) {
+    return String(t || '').split('\n').map(function (l) { if (l.length <= n) return l; var c = l.slice(0, n); var b = c.lastIndexOf(' '); return (b > n * 0.6 ? c.slice(0, b) : c).replace(/[,;:\s]+$/, '') + '…'; }).join('\n');
+  }
+  function kisaCikti(t) {
+    var l = Y.satirlar(ciktiKisa(t)), kod = l.filter(function (x) { return /^[A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[\dA-Z]+\.?\s/.test(x); });
+    var k = kod.length ? kod : l;
+    return kisalt(k.join('\n'), k.length > 8 ? 70 : 160);
   }
   function ciktiKisa(t) {
     // e-Okul için: yalnızca kodlu öğrenme çıktısı satırlarını al (a), b) süreç bileşenlerini atla)
@@ -340,7 +351,7 @@
     id: 'yillik-plan', kat: 'Planlar', ad: 'Yıllık Plan',
     acik: 'Ders ve sınıfı seç: MEB’in 2026-2027 Maarif Modeli çerçeve yıllık planı (öğrenme çıktıları, süreç bileşenleri, ölçme, değerler, belirli gün ve haftalar) okul bilgilerinle hazır gelir. Planı olmayan dersler için “Kendi temalarım” seçeneğini kullan.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans ? App.dersEslestir(p.brans) : ''; } },
+      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans ? (/^seçmeli /i.test(p.brans) ? p.brans : App.dersEslestir(p.brans)) : ''; } },
       { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { return (App.gecerliSiniflar || App.dersSiniflari)(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { var g = (App.gecerliSiniflar || App.dersSiniflari)(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', bagli: ['ders', 'sinif'],
         se: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? ['Kendi temalarım'] : ['MEB çerçeve planı', 'Kendi temalarım']; },
@@ -378,10 +389,11 @@
           var olc = r.olcme === sonOlcme ? '' : r.olcme; sonOlcme = r.olcme;
           var pa2 = pa === sonPa ? '' : pa; sonPa = pa;
           // MEB planında bir tema birkaç haftaya yayılır: aynı içerik her hafta tekrar yazılmaz
-          var ck = tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : ciktiKisa(r.icerik);
+          var ck = tam ? [r.icerik, r.surec].filter(Boolean).join('\n') : kisaCikti(r.icerik);
+          var konuK = tam ? r.konu : kisalt(Y.satirlar(r.konu).slice(0, 4).join('\n'), 120) + (Y.satirlar(r.konu).length > 4 ? '\n…' : '');
           var ayni = r.konu && r.konu === sonKonu && ck === sonCikti; sonKonu = r.konu; sonCikti = ck;
           var dv = '(Önceki haftanın devamı)';
-          rows.push(tam ? [ay, hafta, r.saat, r.tema, ayni ? dv : r.konu, ayni ? dv : ck, olc, pa2, gun] : [ay, hafta, r.saat, r.tema, ayni ? dv : r.konu, ayni ? dv : ck, gun]);
+          rows.push(tam ? [ay, hafta, r.saat, r.tema, ayni ? dv : r.konu, ayni ? dv : ck, olc, pa2, gun] : [ay, hafta, r.saat, r.tema, ayni ? dv : konuK, ayni ? dv : ck, gun]);
         } else {
           rows.push([ay, hafta, '', r.tema, r.icerik, gun]);
         }

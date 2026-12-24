@@ -560,4 +560,234 @@
       ];
     }
   });
+  // ---------------- 4. paket ek: birleştirilmiş sınıf, staj, deney, laboratuvar, destek odası, ezber, cami, aday kapağı ----------------
+  var SINIF_NO = ['1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf'];
+  function haftaOf(ders, sinif, gunu) { return window.App && App.haftaSatiri ? App.haftaSatiri({ ders: ders, sinif: sinif, gunu: gunu }) : null; }
+  function birlesikCikti(v, sn) {
+    var r = haftaOf(v.ders, sn, v.gunu); if (!r) return '';
+    return satirlar(r.icerik).filter(function (l) { return ciktiKodu(l); }).join('\n') || satirlar(r.icerik).slice(0, 3).join('\n');
+  }
+  ekle({
+    id: 'birlesik-gunluk', kat: 'Planlar', ad: 'Birleştirilmiş Sınıf Günlük Planı', kt: ['ilkokul'], planli: true, planAlanlari: ['sinif2', 'gunu'],
+    planlar: function (v) { return [[v.ders, v.sinif], [v.ders, v.sinif2]]; },
+    acik: 'İki sınıfın aynı derste birlikte işlendiği birleştirilmiş sınıflar için günlük plan. Her sınıfın o haftaki öğrenme çıktıları MEB planından gelir; doğrudan ve bağımsız çalışma sırası hazırlanır.',
+    alanlar: [
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { return /sınıf öğretmen/i.test(p.brans || '') || !p.brans ? ((p.dersler || [])[0] && window.App && App.dersEslestir ? App.dersEslestir(p.dersler[0]) : 'Türkçe') : dersEs(p); } },
+      { k: 'sinif', l: '1. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: '1. sınıf', sor: true },
+      { k: 'sinif2', l: '2. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: '3. sınıf', sor: true },
+      { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
+      { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk', sorma: true },
+      { k: 'c1', l: '1. grubun öğrenme çıktıları (MEB planından)', tip: 'metin', bagli: ['ders', 'sinif', 'gunu', '_plan'], v: function (p, v) { return birlesikCikti(v, v.sinif); }, sorma: true },
+      { k: 'c2', l: '2. grubun öğrenme çıktıları (MEB planından)', tip: 'metin', bagli: ['ders', 'sinif2', 'gunu', '_plan'], v: function (p, v) { return birlesikCikti(v, v.sinif2); }, sorma: true },
+      { k: 'akis', l: 'Ders akışı (başlık: süre, açıklama: her satırda bir grubun çalışması)', tip: 'maddeler', baslikEtiketi: 'Süre', bagli: ['sinif', 'sinif2'], v: function (p, v) {
+        var a = bos(v.sinif, '1. grup'), b = bos(v.sinif2, '2. grup');
+        return [
+          { b: '0-15 dk', m: a + ': Öğretmenle doğrudan öğretim (giriş, kavramların açıklanması)\n' + b + ': Bağımsız çalışma (önceki dersin pekiştirme etkinliği)' },
+          { b: '15-30 dk', m: a + ': Bağımsız çalışma (çalışma kâğıdı / uygulama)\n' + b + ': Öğretmenle doğrudan öğretim' },
+          { b: '30-40 dk', m: a + ' ve ' + b + ': Birlikte değerlendirme, kontrol ve ödevlendirme' }];
+      }, sorma: true },
+      { k: 'materyal', l: 'Araç-gereç', tip: 'metin', v: 'Ders kitapları, çalışma kâğıtları, etkileşimli tahta', sorma: true },
+      { k: 'olcme', l: 'Ölçme ve değerlendirme', tip: 'metin', v: 'Gözlem, soru-cevap ve çalışma kâğıtlarının kontrolü', sorma: true }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Süre', 'Çalışmalar']];
+      (v.akis || []).forEach(function (m) { rows.push([m.b || '', satirlar(m.m).join('\n')]); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'birleştirilmiş sınıf günlük planı') },
+        bilgi([['Ders', bos(v.ders)], ['Gruplar', bos(v.sinif, '') + ' - ' + bos(v.sinif2, '')], ['Tarih', tarih(v.gunu)], ['Süre', bos(v.sure)]]),
+        bilgi([[bos(v.sinif, '1. grup') + ' öğrenme çıktıları', bos(v.c1)], [bos(v.sinif2, '2. grup') + ' öğrenme çıktıları', bos(v.c2)]]),
+        { t: 'bas2', m: 'DERS AKIŞI' }, { t: 'tablo', bas: true, g: [18, 82], s: rows },
+        bilgi([['Araç-gereç', bos(v.materyal)], ['Ölçme ve değerlendirme', bos(v.olcme)]]),
+        onayli(p, 'Sınıf Öğretmeni', v.gunu)
+      ];
+    }
+  });
+
+  var GUNLER5 = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  ekle({
+    id: 'staj-devam', kat: 'Diğer Evraklar', ad: 'İşletmede Mesleki Eğitim (Staj) Devam Çizelgesi', kt: ['lise'],
+    acik: 'İşletmelerde mesleki eğitim gören öğrencilerin haftalık devam durumunu koordinatör öğretmen ve işletme yetkilisinin imzasıyla kaydetmek için.',
+    alanlar: [
+      { k: 'isletme', l: 'İşletmenin adı', tip: 'yazi', v: '', sor: true, soru: 'Hangi işletme?' },
+      { k: 'hafta', l: 'Haftanın ilk günü', tip: 'tarih', v: bugun, sor: true, soru: 'Hangi hafta? (haftanın ilk günü)' },
+      { k: 'gunler', l: 'İşletmeye gidilen günler', tip: 'secim', se: ['Pazartesi-Çarşamba (3 gün)', 'Pazartesi-Perşembe (4 gün)', 'Salı-Perşembe (3 gün)', 'Çarşamba-Cuma (3 gün)', 'Bütün hafta (5 gün)'], v: 'Pazartesi-Çarşamba (3 gün)', sor: true },
+      { k: 'ogrenciler', l: 'Öğrenciler (her satıra "No Ad Soyad")', tip: 'metin', v: '', sorma: true }
+    ],
+    olustur: function (v, p) {
+      var g = v.gunler || '', bas = GUNLER5.indexOf((g.match(/^(\S+)-/) || [])[1]), son = GUNLER5.indexOf((g.match(/-(\S+)/) || [])[1]);
+      var gl = /Bütün/.test(g) || bas < 0 ? GUNLER5 : GUNLER5.slice(bas, son + 1);
+      var d0 = new Date((v.hafta || bugun()) + 'T00:00:00'), iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      var pzt = new Date(d0.getTime() - ((d0.getDay() + 6) % 7) * 86400000);
+      var bas2 = gl.map(function (x) { return x + '\n' + tarih(iso(new Date(pzt.getTime() + GUNLER5.indexOf(x) * 86400000))); });
+      var rows = [['S.No', 'Öğrenci'].concat(bas2).concat(['Açıklama'])];
+      var o = satirlar(v.ogrenciler); if (!o.length) o = ['', '', '', '', '', ''];
+      o.forEach(function (s, i) { rows.push([String(i + 1), s].concat(gl.map(function () { return ''; })).concat([''])); });
+      var gw = [7, 33].concat(gl.map(function () { return Math.floor(45 / gl.length); })).concat([15]);
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, 'işletmede mesleki eğitim devam çizelgesi') },
+        bilgi([['İşletme', bos(v.isletme)], ['Hafta', tarih(iso(pzt)) + ' haftası'], ['Koordinatör öğretmen', bos(p.ogretmen)]]),
+        { t: 'tablo', bas: true, g: gw, s: rows },
+        { t: 'p', m: 'Gelen öğrenci için “+”, gelmeyen için “-” yazılır; izinli ve raporlu öğrenciler açıklamada belirtilir.' },
+        { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Koordinatör Öğretmen' }, { ad: '', unvan: 'İşletme Yetkilisi / Usta Öğretici' }], kolon: 2 }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'deney-foyu', kat: 'Diğer Evraklar', ad: 'Deney Föyü', kt: ['ortaokul', 'lise', 'ozel'], planli: true,
+    acik: 'Öğrencilere dağıtılan deney föyü: amaç, malzemeler, güvenlik uyarıları, işlem basamakları, gözlem tablosu ve sonuç soruları. İlgili öğrenme çıktısı MEB planından seçilir.',
+    alanlar: [
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
+      { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
+      { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun, sorma: true },
+      { k: 'deney', l: 'Deneyin adı', tip: 'yazi', v: '', sor: true, soru: 'Deneyin adı ne?' },
+      { k: 'cikti', l: 'İlgili öğrenme çıktısı (o haftanın MEB planından)', tip: 'metin', bagli: ['ders', 'sinif', 'gunu', '_plan'], v: function (p, v) { var r = haftaOf(v.ders, v.sinif, v.gunu); return r ? satirlar(r.icerik).filter(function (l) { return ciktiKodu(l); }).join('\n') : ''; }, sorma: true },
+      { k: 'amac', l: 'Deneyin amacı', tip: 'metin', v: '', sorma: true },
+      { k: 'malzeme', l: 'Araç-gereç ve malzemeler (her satıra bir)', tip: 'metin', v: '', sorma: true },
+      { k: 'guvenlik', l: 'Güvenlik uyarıları', tip: 'metin', v: 'Deneyi öğretmenin gözetiminde yapınız.\nGerekli koruyucu ekipmanı (önlük, gözlük, eldiven) kullanınız.\nMalzemeleri tatmayınız, koklarken elinizle yelpaze yapınız.\nDeneyden sonra masanızı temizleyip ellerinizi yıkayınız.', sorma: true },
+      { k: 'adimlar', l: 'İşlem basamakları (her satıra bir)', tip: 'metin', v: '', sorma: true },
+      { k: 'sorular', l: 'Sonuç ve değerlendirme soruları (her satıra bir)', tip: 'metin', v: 'Deneyde ne gözlemlediniz?\nGözlemlerinizi nasıl açıklarsınız?\nDeneyin sonucu günlük hayatta nerede karşımıza çıkar?', sorma: true }
+    ],
+    olustur: function (v, p) {
+      var sat = function (x, n) { var l = satirlar(x); while (l.length < n) l.push(NOKTA + NOKTA); return l; };
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi deney föyü') },
+        { t: 'tablo', g: [18, 42, 18, 22], s: [['Adı Soyadı', '', 'Sınıfı / No', bos(v.sinif, '')], ['Deneyin adı', bos(v.deney), 'Tarih', tarih(v.gunu)]] },
+        bilgi([['Öğrenme çıktısı', bos(v.cikti)], ['Amaç', bos(v.amac)]]),
+        { t: 'bas2', m: 'ARAÇ-GEREÇ VE MALZEMELER' }, { t: 'liste', m: sat(v.malzeme, 3), numara: false },
+        { t: 'bas2', m: 'GÜVENLİK UYARILARI' }, { t: 'liste', m: satirlar(v.guvenlik), numara: false },
+        { t: 'bas2', m: 'İŞLEM BASAMAKLARI' }, { t: 'liste', m: sat(v.adimlar, 4) },
+        { t: 'bas2', m: 'GÖZLEM VE VERİLER' }, { t: 'tablo', bas: true, g: [10, 45, 45], s: [['No', 'Gözlem / ölçüm', 'Açıklama'], ['1', '', ''], ['2', '', ''], ['3', '', ''], ['4', '', '']] },
+        { t: 'bas2', m: 'SONUÇ VE DEĞERLENDİRME' }
+      ].concat(satirlar(v.sorular).reduce(function (o, q, i) { return o.concat([{ t: 'p', b: true, h: 'l', m: (i + 1) + '. ' + q }, { t: 'bosluk', n: 3 }]); }, []))
+        .concat([imza(p)]);
+    }
+  });
+
+  var LAB_KURAL = ['Laboratuvara öğretmen olmadan girilmez.', 'Laboratuvarda önlük giyilir; gerektiğinde koruyucu gözlük ve eldiven kullanılır.', 'Laboratuvarda yiyecek ve içecek tüketilmez.',
+    'Kimyasal maddeler tadılmaz, doğrudan koklanmaz; etiketsiz madde kullanılmaz.', 'Deneyler öğretmenin anlattığı sırayla ve izin verilen miktarlarla yapılır.', 'Isıtılan tüp başkasına doğru tutulmaz.',
+    'Kırılan cam malzeme ve her türlü kaza hemen öğretmene bildirilir.', 'Elektrikli araçlar ıslak elle kullanılmaz.', 'Atıklar lavaboya dökülmez, öğretmenin gösterdiği atık kabına konur.',
+    'Deney bitince malzemeler temizlenip yerine konur, eller yıkanır.', 'Yangın tüpü, ilk yardım dolabı ve acil çıkışın yeri bilinir.'];
+  ekle({
+    id: 'lab-talimat', kat: 'Diğer Evraklar', ad: 'Laboratuvar Kullanım Talimatı', kt: ['ortaokul', 'lise', 'ozel'],
+    acik: 'Fen, kimya, fizik, biyoloji veya bilişim laboratuvarına asılan kullanım ve güvenlik talimatı.',
+    alanlar: [
+      { k: 'lab', l: 'Laboratuvar', tip: 'secim', serbest: true, se: ['Fen Bilimleri Laboratuvarı', 'Kimya Laboratuvarı', 'Fizik Laboratuvarı', 'Biyoloji Laboratuvarı', 'Bilişim Teknolojileri Sınıfı'], v: function (p) { return /bilişim/i.test(p.brans || '') ? 'Bilişim Teknolojileri Sınıfı' : /kimya/i.test(p.brans || '') ? 'Kimya Laboratuvarı' : /fizik/i.test(p.brans || '') ? 'Fizik Laboratuvarı' : /biyoloji/i.test(p.brans || '') ? 'Biyoloji Laboratuvarı' : 'Fen Bilimleri Laboratuvarı'; }, sor: true },
+      { k: 'kurallar', l: 'Kurallar (her satıra bir)', tip: 'metin', bagli: ['lab'], v: function (p, v) {
+        if (/bilişim/i.test(v.lab || '')) return ['Bilgisayarlar öğretmenin izniyle açılır ve kapatılır.', 'Sınıfta yiyecek ve içecek tüketilmez.', 'Kişisel bilgiler ve şifreler kimseyle paylaşılmaz.', 'İzin verilmeyen program kurulmaz, ayarlar değiştirilmez.', 'Arızalar hemen öğretmene bildirilir.', 'Kablolar ve prizlerle oynanmaz.', 'İnternette yalnızca derse ilişkin güvenli sitelere girilir.', 'Ders bitince bilgisayar kapatılır, masa ve sandalye düzenlenir.'].join('\n');
+        return LAB_KURAL.join('\n');
+      }, sorma: true },
+      { k: 'sorumlu', l: 'Laboratuvar sorumlusu', tip: 'yazi', v: function (p) { return p.ogretmen || ''; }, sorma: true }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.lab, 'laboratuvar') + ' kullanım talimatı') },
+        { t: 'liste', m: satirlar(v.kurallar) },
+        { t: 'imza', k: [{ ad: bos(v.sorumlu, ''), unvan: 'Laboratuvar Sorumlusu' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'destek-odasi', kat: 'Planlar', ad: 'Destek Eğitim Odası Haftalık Çizelgesi', kt: ['ilkokul', 'ortaokul', 'lise', 'ozel', 'rehberlik'],
+    acik: 'Destek eğitim odasından yararlanan öğrencilerin haftalık ders, gün, saat ve öğretmen dağılımı (Özel Eğitim Hizmetleri Yönetmeliği).',
+    alanlar: [
+      { k: 'donem', l: 'Dönem', tip: 'secim', se: ['1. dönem', '2. dönem'], v: function () { return bugun() < IKINCI_DONEM ? '1. dönem' : '2. dönem'; }, sor: true },
+      { k: 'satirlar', l: 'Dersler (başlık: öğrenci ve sınıfı, açıklama: her satıra "Gün saat - Ders - Öğretmen")', tip: 'maddeler', baslikEtiketi: 'Öğrenci', v: function (p) { return [{ b: '', m: 'Pazartesi 6. ders - ' + bos(p.brans, 'Ders') + ' - ' + bos(p.ogretmen, '') }]; }, sorma: true }
+    ],
+    olustur: function (v, p) {
+      var rows = [['Öğrenci / Sınıf', 'Gün ve Saat', 'Ders', 'Öğretmen']];
+      (v.satirlar || []).forEach(function (m) {
+        var l = satirlar(m.m); if (!l.length) l = [''];
+        l.forEach(function (s, i) { var x = s.split(/\s+-\s+/); rows.push([i ? '' : (m.b || ''), x[0] || '', x[1] || '', x[2] || '']); });
+      });
+      for (var i = rows.length; i < 8; i++) rows.push(['', '', '', '']);
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.donem, '') + ' destek eğitim odası haftalık ders çizelgesi') },
+        { t: 'tablo', bas: true, g: [28, 22, 25, 25], s: rows },
+        { t: 'p', m: 'Destek eğitim odasında öğrenci başına haftalık ders saati, BEP geliştirme biriminin kararı ve Özel Eğitim Hizmetleri Yönetmeliği hükümlerine göre belirlenir.' },
+        onayli(p, 'BEP Geliştirme Birimi adına', bugun())
+      ];
+    }
+  });
+
+  function ezberListesi(v) {
+    var out = [], gor = {};
+    mebHaftalar({ ders: 'Kur’an-ı Kerim', sinif: v.sinif }).forEach(function (w) {
+      satirlar(w.icerik).forEach(function (l) {
+        if (!/ezber/i.test(l) || !ciktiKodu(l)) return;
+        var t = l.replace(/^\S+\s+/, '').replace(/\s*(ezbere|ezberden)\s+okuyabilme.*$/i, '').replace(/([aeıioöuü])(nı|ni|nu|nü)$/, '$1').trim();
+        if (t && !gor[t]) { gor[t] = 1; out.push(t); }
+      });
+    });
+    return out;
+  }
+  ekle({
+    id: 'ezber-takip', kat: 'Diğer Evraklar', ad: 'Kur’an-ı Kerim Ezber Takip Çizelgesi', kt: ['ortaokul', 'lise'], planli: true,
+    planlar: function (v) { return [['Kur’an-ı Kerim', v.sinif]]; },
+    acik: 'Kur’an-ı Kerim dersinde ezberlenecek sure ve duaların öğrenci bazında takibi. Liste MEB planındaki “ezbere okuyabilme” çıktılarından gelir.',
+    alanlar: [
+      { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
+      { k: 'ezberler', l: 'Ezberlenecek sure ve dualar (her satıra bir)', tip: 'metin', bagli: ['sinif', '_plan'], v: function (p, v) { return ezberListesi(v).join('\n'); }, sorma: true },
+      { k: 'ogrenciler', l: 'Öğrenciler (her satıra bir)', tip: 'metin', bagli: ['sinif'], v: function (p, v) { return ogrListesi(v); }, sorma: true }
+    ],
+    olustur: function (v, p) {
+      var ez = satirlar(v.ezberler); if (!ez.length) ez = ['', '', '', ''];
+      var o = satirlar(v.ogrenciler); if (!o.length) o = ['', '', '', '', '', '', '', ''];
+      var rows = [['No', 'Öğrenci'].concat(ez)];
+      o.forEach(function (s, i) { rows.push([String(i + 1), s].concat(ez.map(function () { return ''; }))); });
+      var w = Math.max(6, Math.floor(62 / ez.length));
+      return [
+        { t: 'ayar', yatay: ez.length > 5 },
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı Kur’an-ı Kerim ezber takip çizelgesi') },
+        { t: 'tablo', bas: true, g: [6, 32].concat(ez.map(function () { return w; })), s: rows },
+        { t: 'p', m: 'Ezberini tamamlayan öğrenci için tarih yazılır.' },
+        imza(p, 'Kur’an-ı Kerim Öğretmeni')
+      ];
+    }
+  });
+
+  ekle({
+    id: 'cami-uygulama', kat: 'Diğer Evraklar', ad: 'Cami Uygulaması Takip Formu', iho: true,
+    acik: 'İmam hatip okullarında öğrencilerin cami uygulamalarını (ezan, kamet, kıraat, hutbe dinleme vb.) görevli imzasıyla kaydetmek için.',
+    alanlar: [
+      { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
+      { k: 'cami', l: 'Cami', tip: 'yazi', v: '', sor: true, soru: 'Hangi camide?' },
+      { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
+      { k: 'uygulama', l: 'Uygulama', tip: 'secim', serbest: true, se: ['Ezan okuma', 'Kamet getirme', 'Kur’an-ı Kerim kıraati', 'Cemaatle namaz', 'Cuma hutbesi dinleme', 'Mukabele', 'Vaaz / sohbet dinleme'], v: 'Ezan okuma', sorma: true },
+      { k: 'ogrenciler', l: 'Öğrenciler (her satıra bir)', tip: 'metin', bagli: ['sinif'], v: function (p, v) { return ogrListesi(v); }, sorma: true }
+    ],
+    olustur: function (v, p) {
+      var rows = [['No', 'Öğrenci', 'Uygulama', 'Tarih', 'Değerlendirme', 'Görevli İmzası']];
+      var o = satirlar(v.ogrenciler); if (!o.length) o = ['', '', '', '', '', ''];
+      o.forEach(function (s, i) { rows.push([String(i + 1), s, s ? bos(v.uygulama, '') : '', s ? tarih(v.tarih) : '', '', '']); });
+      return [
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı cami uygulaması takip formu') },
+        bilgi([['Cami', bos(v.cami)], ['Tarih', tarih(v.tarih)]]),
+        { t: 'tablo', bas: true, g: [6, 28, 20, 13, 15, 18], s: rows },
+        { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Sorumlu Öğretmen' }, { ad: '', unvan: 'Cami Görevlisi' }], kolon: 2 }
+      ];
+    }
+  });
+
+  ekle({
+    id: 'aday-kapak', kat: 'Aday Öğretmenlik', ad: 'Aday Öğretmen Dosyası Kapağı',
+    acik: 'Aday öğretmen performans dosyasının kapak sayfası ve içindekiler listesi.',
+    alanlar: [
+      { k: 'danisman', l: 'Danışman (rehber) öğretmen', tip: 'yazi', v: '', sor: true, soru: 'Danışman öğretmenin kim?' },
+      { k: 'baslama', l: 'Göreve başlama tarihi', tip: 'tarih', v: '', sorma: true },
+      { k: 'icerik', l: 'Dosya içeriği (her satıra bir)', tip: 'metin', v: 'Aday öğretmen bilgi formu\nYetiştirme programı yıllık planı\nDers gözlem formları\nOkul içi ve okul dışı etkinlik formları\nDanışman öğretmen değerlendirmeleri\nAday öğretmen performans değerlendirme formları', sorma: true }
+    ],
+    olustur: function (v, p) {
+      return [
+        { t: 'bosluk', n: 6 },
+        { t: 'baslik', m: Y.ustBaslik(p, 'aday öğretmen dosyası') },
+        { t: 'bosluk', n: 3 },
+        bilgi([['Aday öğretmen', bos(p.ogretmen)], ['Branşı', bos(p.brans)], ['Okulu', bos(p.okul)], ['Danışman öğretmen', bos(v.danisman)], ['Göreve başlama tarihi', tarih(v.baslama)], ['Okul müdürü', bos(p.mudur)]]),
+        { t: 'sayfa' },
+        { t: 'baslik', m: 'İÇİNDEKİLER' },
+        { t: 'liste', m: satirlar(v.icerik) }
+      ];
+    }
+  });
 })();

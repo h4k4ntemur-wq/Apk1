@@ -335,7 +335,7 @@
     'egzersiz-plan.alan': 'Hangi egzersiz alanı?', 'egzersiz-plan.brans': 'Hangi dal veya çalışma?', 'belirli-gun.tur': 'Hangi belge lazım?', 'aday-etkinlik.tur': 'Hangi etkinlik türü?',
     'proje-asistani.tur': 'Hangi proje türü?', 'gezi-izin.adet': 'Bir sayfada kaç izin belgesi olsun?', 'yillik-plan.kaynak': 'Plan MEB çerçeve planından mı gelsin, kendi temalarından mı?', 'yillik-plan.ayrinti': 'Tabloda neler gösterilsin?'
   };
-  var SH_ESANLAM = { 'yazili-sinav': 'yazili sorulari sinav kagidi yazili kagidi cevap anahtari konu soru dagilim tablosu', 'karne-gorusu': 'karne gorusu ogretmen gorusu karne cumleleri', 'oturma-plani': 'oturma plani oturma duzeni sira duzeni', 'nobet-raporu': 'nobet raporu nobet defteri nobetci ogretmen', 'toplum-hizmeti': 'toplum hizmeti cizelgesi', 'gezi-plani': 'gezi plani okul disi ogrenme', 'oo-aylik-plan': 'okul oncesi aylik plan anaokulu', 'oo-gunluk-plan': 'okul oncesi gunluk plan gunluk akis anaokulu', 'oo-beceri-raporu': 'gelisim raporu beceri edinim raporu okul oncesi karne gorusu', 'riba-rapor': 'riba rehberlik ihtiyaci belirleme anketi', 'okul-rehberlik-programi': 'okul rehberlik programi yillik rehberlik', 'okul-risk-haritasi': 'okul risk haritasi', 'koordinator-ziyaret': 'koordinator isletme ziyaret raporu koordinatorluk beceri egitimi staj', 'toren-programi': 'okuma bayrami mevlid nebi bilisim haftasi program', 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
+  var SH_ESANLAM = { 'yazili-sinav': 'yazili sorulari sinav kagidi yazili kagidi cevap anahtari konu soru dagilim tablosu', 'karne-gorusu': 'karne gorusu ogretmen gorusu karne cumleleri', 'oturma-plani': 'oturma plani oturma duzeni sira duzeni', 'nobet-raporu': 'nobet raporu nobet defteri nobetci ogretmen', 'toplum-hizmeti': 'toplum hizmeti cizelgesi', 'gezi-plani': 'gezi plani okul disi ogrenme', 'oo-aylik-plan': 'okul oncesi aylik plan anaokulu', 'oo-gunluk-plan': 'okul oncesi gunluk plan gunluk akis anaokulu', 'oo-beceri-raporu': 'gelisim raporu beceri edinim raporu okul oncesi karne gorusu', 'riba-rapor': 'riba rehberlik ihtiyaci belirleme anketi', 'okul-rehberlik-programi': 'okul rehberlik programi yillik rehberlik', 'okul-risk-haritasi': 'okul risk haritasi', 'koordinator-ziyaret': 'koordinator isletme ziyaret raporu koordinatorluk beceri egitimi staj', 'd-tayin': 'tayin yer degistirme atama dilekcesi', 'birlesik-gunluk': 'birlestirilmis sinif gunluk plan', 'staj-devam': 'staj devam cizelgesi isletme beceri egitimi devam', 'deney-foyu': 'deney foyu deney raporu', 'lab-talimat': 'laboratuvar talimati laboratuvar kurallari', 'destek-odasi': 'destek egitim odasi cizelgesi', 'ezber-takip': 'ezber takip cizelgesi sure ezberi', 'cami-uygulama': 'cami uygulamasi takip formu', 'aday-kapak': 'aday dosyasi kapagi aday ogretmen dosya kapak', 'toren-programi': 'okuma bayrami mevlid nebi bilisim haftasi program', 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
     'veli-katilim': 'veli imza listesi katilim', 'risk-haritasi': 'risk haritasi',  'nobet-cizelgesi': 'nobet cizelgesi', 'egzersiz-plan': 'egzersiz spor', 'sosyal-etkinlik': 'sosyal etkinlik',
     'aday-gozlem': 'aday ogretmen ders gozlem', 'd-mazeret': 'mazeret izni dilekce gelemeyecegim izin almak', 'bep-plan': 'bep kaynastirma ogrencisi plani bireysellestirilmis', 'ogrenci-bilgi': 'ogrenci bilgi formu tanima fisi', 'd-saatlik': 'saatlik izin dilekce', 'd-rapor': 'saglik raporu', 'd-gezi': 'gezi dilekcesi', 'gezi-izin': 'gezi veli izin', 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk ders plani gunluk plan', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
   var SH_SORU = { _dk: 'Hangi kademede ders veriyorsunuz?', ders: 'Hangi ders?', sinif: 'Kaçıncı sınıf?', donem: 'Hangi toplantı / dönem için?', tur: 'Hangisi gerekiyor?', gun: 'Hangi gün veya hafta için?', ay: 'Hangi ay için?', kulup: 'Hangi kulüp?' };
@@ -390,7 +390,7 @@
     var bg = Sablonlar.bul('belirli-gun');
     var gunler = bg ? (window.BELIRLI_GUNLER || []).map(function (g) { return { id: 'g:' + g.ad, ad: g.ad, s: bg, on: { gun: g.ad }, k: 'belirli gun hafta ' + (g.kural || ''), gun: 1 }; }) : [];
     var kt = Y.kademeTur(P);
-    return Sablonlar.liste.filter(function (s) { return !s.kt || s.kt.indexOf(kt) >= 0; }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
+    return Sablonlar.liste.filter(function (s) { return (!s.kt || s.kt.indexOf(kt) >= 0) && (!s.iho || ihoMu(P)); }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
   }
   function shHedefBul(id) { return shHedefler().filter(function (h) { return h.id === id || h.id === 's:' + id; })[0]; }
   // Yazım hatası toleransı: en fazla 1 harf farkı
@@ -519,6 +519,7 @@
   function shBot(m, t, k) { SH.log.push({ b: 1, m: m || '', t: t || '', k: k || '' }); }
   function shSen(m) { SH.log.push({ b: 0, m: m }); }
   var SH_BOS = 'Boş geç';
+  function ihoMu(p) { return /imam hatip/i.test((p.kademe || '') + ' ' + (p.okul || '')); }
   var SH_BASKA_DERS = 'Başka bir ders…', SH_BASKA_KADEME = 'Başka kademeden seç…';
   function profilKademe() { return { 'İlkokul': 'İlkokul', 'Ortaokul': 'Ortaokul', 'Lise': 'Lise', 'Meslek Lisesi': 'Lise', 'İmam Hatip': 'İmam Hatip' }[P.kademe] || null; }
   function shSiradaki() {
@@ -772,7 +773,7 @@
       var s = SH.sablon; hazirla();
       // Aynı sohbetten ikinci önizleme yeni kayıt açmaz, ilk kaydı günceller
       var bitir = function () { hazirla(); if (SH.belgeId && BELGELER.some(function (b) { return b.id === SH.belgeId; })) durum.belgeId = SH.belgeId; kaydet(); SH.belgeId = durum.belgeId; shSakla(); git('#/onizle'); };
-      if (s.planli && App.planAnahtar) App.planYukle(App.planAnahtar(durum.degerler.ders, durum.degerler.sinif), bitir); else bitir();
+      if (s.planli && App.planAnahtar) planlariYukle(s, durum.degerler, bitir); else bitir();
     };
     if ($('#shForm')) $('#shForm').onclick = function () { hazirla(); durum.devam = true; git('#/form/' + SH.sablon.id + '/yeni'); };
   }
@@ -939,7 +940,8 @@
   function sinifListesi() { var l = Y.siniflar(P); (P.okullar || []).forEach(function (o) { String(o.siniflar || '').split(/[,;\n]/).forEach(function (x) { x = x.trim(); if (x && l.indexOf(x) < 0) l.push(x); }); }); return l; }
   // Branş + girdiği dersler, MEB'deki ders adlarıyla (plan eşleşsin diye)
   function benimDerslerim() {
-    var out = [], es = App.dersEslestir || function (d) { return d; };
+    var es0 = App.dersEslestir || function (d) { return d; }, out = [];
+    var es = function (d) { return /^seçmeli /i.test(String(d || '').trim()) ? String(d).trim() : es0(d); };
     (P.brans ? [P.brans] : []).concat(P.dersler || []).forEach(function (d) { d = es(d); if (d && out.indexOf(d) < 0) out.push(d); });
     return out;
   }
@@ -1186,8 +1188,13 @@
   function planiYukle() {
     var s = durum.sablon, v = durum.degerler;
     if (!s || !s.planli || !App.planAnahtar) return;
-    var key = App.planAnahtar(v.ders, v.sinif);
-    App.planYukle(key, function () { if (durum.sablon === s) bagimlilariGuncelle('_plan'); });
+    planlariYukle(s, v, function () { if (durum.sablon === s) bagimlilariGuncelle('_plan'); });
+  }
+  // Şablon birden çok ders/sınıf planına bakıyorsa (birleştirilmiş sınıf) hepsini yükler
+  function planlariYukle(s, v, cb) {
+    var l = s.planlar ? s.planlar(v) : [[v.ders, v.sinif]], kalan = l.length;
+    if (!kalan) return cb();
+    l.forEach(function (x) { App.planYukle(App.planAnahtar(x[0], x[1]), function () { if (--kalan === 0) cb(); }); });
   }
 
   // Koşullu alanlar: yalnızca ilgili seçenek seçiliyken görünür (ör. "Kendi temalarım")
@@ -1204,7 +1211,7 @@
   function bagimlilariGuncelle(k) {
     kosulluGuncelle();
     if (k === 'ders') sinifUyarla();
-    if ((k === 'ders' || k === 'sinif') && durum.sablon.planli) planiYukle();
+    if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
     durum.sablon.alanlar.forEach(function (b) {
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
