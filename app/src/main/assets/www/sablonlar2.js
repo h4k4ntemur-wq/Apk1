@@ -177,7 +177,8 @@
   // Öğrenme çıktısı kodu: "BTY.5.2.6 …", "ENG.9.2.L1." (tek başına), "SB.5.2.3.Yaşadığı" (boşluksuz), "MÜZ. 5.1.6." (boşluklu), "9.2.2. …" (yalnız sayı)
   function ciktiKodu(l) {
     var s = String(l || '').trim().replace(/^["“”']+/, '');
-    var m = s.match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.\s?(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)(?:\.?(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/) || s.match(/^(\d{1,2}\.\d+\.\d+(?:\.\d+)?)(?:\.?(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/);
+    var m = s.match(/^([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]{0,5}\d*(?:\.\s?|\s)(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ])|\.?(?=[a-zçğ]\)))/) ||
+      s.match(/^(\d{1,2}\.\d+(?:\.\d+){0,2})(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/);
     return m ? m[1].replace(/\s+/g, '') : '';
   }
   window.ciktiKoduBul = ciktiKodu;
@@ -187,6 +188,43 @@
     var g = {};
     return String(r.icerik || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { var k = ciktiKodu(l); if (!k || g[k]) return false; g[k] = 1; return true; })
       .map(function (l) { return l.length > 110 ? l.slice(0, 107) + '…' : l; });
+  }
+  // Günlük planın öğrenme çıktısı metni: seçilen çıktı ve onun süreç bileşenleri
+  function ciktiMetni(r, v) {
+    var metin = r.icerik;
+    var cl = String(r.icerik || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l, i, a) { return ciktiKodu(l) && a.map(ciktiKodu).indexOf(ciktiKodu(l)) === i; });
+    var sKod = String(r.surec || '').split('\n').some(function (l) { return ciktiKodu(l.trim()); });
+    var sec0 = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
+    // Süreç bileşenleri kodsuzsa (yalnız "a) b) c)"): her "a)" yeni çıktının grubu sayılır; çıktı satırı her zaman başa yazılır
+    if (r.surec && !sKod && cl.length) {
+      var gr = [];
+      String(r.surec).split('\n').forEach(function (l) { l = l.trim(); if (!l) return; if (/^a\)/.test(l) || !gr.length) gr.push([]); gr[gr.length - 1].push(l); });
+      var eslesir = gr.length === cl.length;
+      var out2 = [];
+      cl.forEach(function (c, i) {
+        if (sec0 && ciktiKodu(c) !== sec0) return;
+        out2.push(c);
+        if (eslesir) out2 = out2.concat(gr[i]);
+      });
+      if (!out2.length) out2 = cl.slice();
+      // Bileşenler çıktılarla eşleştirilemiyorsa yanlış çıktının altına yazılmaz, ayrı başlıkla verilir
+      // Tek çıktı seçiliyse yalnız çıktı satırı kalır; bütün çıktılar isteniyorsa bileşenler ayrı başlıkla verilir
+      if (!eslesir && !sec0) out2 = out2.concat(['Haftanın süreç bileşenleri:'], [].concat.apply([], gr));
+      return out2.join('\n');
+    }
+    if (r.surec) {
+      var tam = {};
+      String(r.icerik || '').split('\n').forEach(function (l) { var k = ciktiKodu(l); if (k && !tam[k]) tam[k] = l.trim(); });
+      // Tek başına kod satırı tam çıktı satırıyla değişir; art arda aynı satır bir kez yazılır
+      metin = r.surec.split('\n').map(function (l) { var t = l.trim(), k = ciktiKodu(t); return k && t.replace(/^["“”']+|["“”']+$/g, '').replace(/\.$/, '').replace(/\s+/g, '') === k && tam[k] ? tam[k] : l; })
+        .filter(function (l, i, a) { return !i || l.trim() !== a[i - 1].trim(); }).join('\n');
+    }
+    // Tek çıktı seçildiyse yalnızca o çıktı ve süreç bileşenleri gelir
+    var sec = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
+    if (!sec) return metin;
+    var out = [], al = false, gruplu = false;
+    String(metin || '').split('\n').forEach(function (l) { var k = ciktiKodu(l); if (k) { gruplu = true; al = k === sec; } if (al) out.push(l); });
+    return gruplu && out.length ? out.join('\n') : metin;
   }
   ekle({
     id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
@@ -202,40 +240,11 @@
         goster: function (v) { return haftaCiktilari(v).length > 1; }, v: function (p, v) { return haftaCiktilari(v)[0] || TUM_CIKTI; } },
       { k: 'cikti', l: 'Öğrenme çıktıları ve süreç bileşenleri', tip: 'metin', bagli: GB.concat(['secCikti']), v: function (p, v) {
         var r = H(v); if (!r) return '';
-        var metin = r.icerik;
-        var cl = String(r.icerik || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l, i, a) { return ciktiKodu(l) && a.map(ciktiKodu).indexOf(ciktiKodu(l)) === i; });
-        var sKod = String(r.surec || '').split('\n').some(function (l) { return ciktiKodu(l.trim()); });
-        var sec0 = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
-        // Süreç bileşenleri kodsuzsa (yalnız "a) b) c)"): her "a)" yeni çıktının grubu sayılır; çıktı satırı her zaman başa yazılır
-        if (r.surec && !sKod && cl.length) {
-          var gr = [];
-          String(r.surec).split('\n').forEach(function (l) { l = l.trim(); if (!l) return; if (/^a\)/.test(l) || !gr.length) gr.push([]); gr[gr.length - 1].push(l); });
-          var eslesir = gr.length === cl.length;
-          var out2 = [];
-          cl.forEach(function (c, i) {
-            if (sec0 && ciktiKodu(c) !== sec0) return;
-            out2.push(c);
-            if (eslesir) out2 = out2.concat(gr[i]);
-          });
-          if (!out2.length) out2 = cl.slice();
-          // Bileşenler çıktılarla eşleştirilemiyorsa yanlış çıktının altına yazılmaz, ayrı başlıkla verilir
-          // Tek çıktı seçiliyse yalnız çıktı satırı kalır; bütün çıktılar isteniyorsa bileşenler ayrı başlıkla verilir
-          if (!eslesir && !sec0) out2 = out2.concat(['Haftanın süreç bileşenleri:'], [].concat.apply([], gr));
-          return out2.join('\n');
-        }
-        if (r.surec) {
-          var tam = {};
-          String(r.icerik || '').split('\n').forEach(function (l) { var k = ciktiKodu(l); if (k && !tam[k]) tam[k] = l.trim(); });
-          // Tek başına kod satırı tam çıktı satırıyla değişir; art arda aynı satır bir kez yazılır
-          metin = r.surec.split('\n').map(function (l) { var t = l.trim(), k = ciktiKodu(t); return k && t.replace(/^["“”']+|["“”']+$/g, '').replace(/\.$/, '').replace(/\s+/g, '') === k && tam[k] ? tam[k] : l; })
-            .filter(function (l, i, a) { return !i || l.trim() !== a[i - 1].trim(); }).join('\n');
-        }
-        // Tek çıktı seçildiyse yalnızca o çıktı ve süreç bileşenleri gelir
-        var sec = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
-        if (!sec) return metin;
-        var out = [], al = false, gruplu = false;
-        String(metin || '').split('\n').forEach(function (l) { var k = ciktiKodu(l); if (k) { gruplu = true; al = k === sec; } if (al) out.push(l); });
-        return gruplu && out.length ? out.join('\n') : metin;
+        // Kod hiç tanınmazsa satır boş kalmasın: içeriğin ilk satırı başa yazılır
+        var ilk = String(r.icerik || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean)[0] || '';
+        var sonuc = ciktiMetni(r, v);
+        if (ilk && !String(sonuc).split('\n').some(function (l) { return ciktiKodu(l); }) && String(sonuc).indexOf(ilk) < 0) sonuc = ilk + (sonuc ? '\n' + sonuc : '');
+        return sonuc;
       } },
       { k: 'alanBec', l: 'Alan becerileri', tip: 'metin', bagli: GB, v: function (p, v) { return alanBecerisi(v.ders); } },
       { k: 'kavBec', l: 'Kavramsal beceriler', tip: 'metin', bagli: GB, v: function (p, v) { return kavramsal(v.ders); } },
