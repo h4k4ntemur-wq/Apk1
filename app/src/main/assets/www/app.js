@@ -1378,7 +1378,7 @@
       return;
     }
     var dv = tamamla(durum.degerler);
-    var bl = durum.sablon.olustur(dv, aktifP(dv));
+    var bl = yonUygula(durum.sablon.olustur(dv, aktifP(dv)), durum.sablon.id);
     var yatay = bl.some(function (b) { return b.t === 'ayar' && b.yatay; });
     var ps = document.getElementById('sayfaYonu');
     if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
@@ -1389,11 +1389,15 @@
     $('#icerik').innerHTML =
       '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(belgeAdi(durum.sablon, dv)) + '</b>A4 ' + (yatay ? 'yatay' : 'dikey') + ' · ' + Y.tarih(dv.tarih) + '</span></div>' +
       (function () { var b = durum.sablon.id === '_ozel' || durum.bosGizle === durum.belgeId ? [] : bosAlanlar(durum.sablon, dv); durum.ilkBos = b.length ? b[0].k : null; return b.length ? '<div class="bilgi-cip uyari" id="bosUyari">' + window.ikonSvg('bilgi', 'ui') + '<span><b>Boş kalan ' + b.length + ' alan</b>' + esc(b.slice(0, 4).map(function (x) { return x.l; }).join(', ') + (b.length > 4 ? '…' : '')) + '</span><a href="javascript:void 0" id="bosDoldur">Doldur</a><a href="javascript:void 0" id="bosGec">Böyle indir</a></div>' : ''; })() +
+      '<div class="cipler yon-cipler" role="radiogroup" aria-label="Sayfa yönü"><button type="button" role="radio" class="cip' + (!yatay ? ' secili' : '') + '" aria-checked="' + !yatay + '" data-yon="dikey">Dikey yazdır</button><button type="button" role="radio" class="cip' + (yatay ? ' secili' : '') + '" aria-checked="' + yatay + '" data-yon="yatay">Yatay yazdır</button></div>' +
       formUyarilari(durum.sablon, dv).map(function (x) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span></div>'; }).join('') +
       '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
       '<p class="ipucu">İncelemek için iki parmakla yakınlaştırabilir ya da çift dokunarak büyütebilirsin. Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
 
     olcekle();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-yon]'), function (b) {
+      b.onclick = function () { var y = oku('oe_yon', {}); y[durum.sablon.id] = b.getAttribute('data-yon'); yaz('oe_yon', y); onizleEkrani(); };
+    });
     if ($('#bosGec')) $('#bosGec').onclick = function () { durum.bosGizle = durum.belgeId; $('#bosUyari').remove(); };
     if ($('#bosDoldur')) $('#bosDoldur').onclick = function () { var k = durum.ilkBos; $('#duzenleBtn').click(); setTimeout(function () { var el = document.getElementById('f_' + k), sel = document.querySelector('[data-hedef="f_' + k + '"]'); var h = el && !el.hidden ? el : sel || el; if (h) { h.scrollIntoView({ block: 'center' }); h.focus(); } }, 350); };
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
@@ -1412,6 +1416,13 @@
     $('#duzenleBtn').onclick = function () { durum.devam = true; history.back(); };
   }
 
+  // Önizlemede seçilen sayfa yönü (evrak türüne göre saklanır) Word, PDF ve önizlemeye uygulanır
+  function yonUygula(bl, sid) {
+    var y = (oku('oe_yon', {}) || {})[sid];
+    if (!y) return bl;
+    return [{ t: 'ayar', yatay: y === 'yatay' }].concat(bl.filter(function (b) { return !(b.t === 'ayar' && 'yatay' in b); }));
+  }
+
   // Birden çok kayıtlı belgeyi blok listesine çevirir (planlı şablonlar için önce planı yükler)
   window.App = window.App || {};
   window.App.topluHazirla = function (liste, cb) {
@@ -1420,7 +1431,7 @@
       if (i >= liste.length) return cb(out);
       var b = liste[i++], s = Sablonlar.bul(b.sablon); if (!s) return sonraki();
       var calis = function () {
-        try { var v = tamamla(b.degerler, s), bl = s.olustur(v, aktifP(v)); out.push({ ad: belgeAdi(s, v), bl: bl, yatay: bl.some(function (x) { return x.t === 'ayar' && x.yatay; }) }); } catch (e) { console.error(e); }
+        try { var v = tamamla(b.degerler, s), bl = yonUygula(s.olustur(v, aktifP(v)), s.id); out.push({ ad: belgeAdi(s, v), bl: bl, yatay: bl.some(function (x) { return x.t === 'ayar' && x.yatay; }) }); } catch (e) { console.error(e); }
         setTimeout(sonraki, 0);
       };
       if (s.hazirla) s.hazirla(b.degerler, calis); else calis();
