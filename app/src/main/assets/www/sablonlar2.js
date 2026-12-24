@@ -403,7 +403,7 @@
     return (s || '3. sınıf') + ' İYEP grubu';
   }
   ekle({
-    id: 'iyep-ders-plan', kat: 'Planlar', sinifSerbest: true, ad: 'İYEP Tema ve Günlük Ders Planı',
+    id: 'iyep-ders-plan', kat: 'Planlar', kt: ['ilkokul', 'ozel'], sinifSerbest: true, ad: 'İYEP Tema ve Günlük Ders Planı',
     acik: 'İYEP Türkçe veya Matematik için her tema için program bilgileri (beceriler, öğrenme çıktıları, içerik, ölçme, farklılaştırma) ve ders günlerine göre tarihli günlük plan otomatik hazırlanır.',
     uyari: function (v) {
       var n = iyepToplamSaat(v); if (!n) return null;
@@ -462,7 +462,7 @@
   });
 
   ekle({
-    id: 'iyep-plan', kat: 'Planlar', sinifSerbest: true, ad: 'İYEP Öğrenci Takip Formu',
+    id: 'iyep-plan', kat: 'Planlar', kt: ['ilkokul', 'ozel'], sinifSerbest: true, ad: 'İYEP Öğrenci Takip Formu',
     acik: 'İlkokullarda Yetiştirme Programı (3. ve 4. sınıflar, Türkçe ve Matematik) için öğrenci bazlı plan.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },

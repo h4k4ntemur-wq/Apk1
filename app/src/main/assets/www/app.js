@@ -519,7 +519,7 @@
   function shBot(m, t, k) { SH.log.push({ b: 1, m: m || '', t: t || '', k: k || '' }); }
   function shSen(m) { SH.log.push({ b: 0, m: m }); }
   var SH_BOS = 'Boş geç';
-  function ihoMu(p) { return /imam hatip/i.test((p.kademe || '') + ' ' + (p.okul || '')); }
+  function ihoMu(p) { return /imam hatip/.test(((p.kademe || '') + ' ' + (p.okul || '')).toLocaleLowerCase('tr-TR')); }
   var SH_BASKA_DERS = 'Başka bir ders…', SH_BASKA_KADEME = 'Başka kademeden seç…';
   function profilKademe() { return { 'İlkokul': 'İlkokul', 'Ortaokul': 'Ortaokul', 'Lise': 'Lise', 'Meslek Lisesi': 'Lise', 'İmam Hatip': 'İmam Hatip' }[P.kademe] || null; }
   function shSiradaki() {
@@ -564,6 +564,9 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
     if (/^bugün/.test(t)) return iso(b);
     if (/^yarın/.test(t)) return iso(new Date(b.getTime() + 86400000));
+    if (/^bu hafta/.test(t)) return iso(b);
+    if (/^geçen hafta$|^geçtiğimiz hafta$/.test(t)) return iso(new Date(b.getTime() - 7 * 86400000));
+    if (/^(gelecek hafta|haftaya|önümüzdeki hafta)$/.test(t)) return iso(new Date(b.getTime() + 7 * 86400000));
     if (/^dün/.test(t)) return iso(new Date(b.getTime() - 86400000));
     if (/^(evvelsi gün|önceki gün|dünden önceki)/.test(t)) return iso(new Date(b.getTime() - 2 * 86400000));
     var gc = /^(geçen|geçtiğimiz|önceki)\s*(hafta)?\s*(pazartesi|salı|sali|çarşamba|carsamba|perşembe|persembe|cumartesi|cuma|pazar)/.exec(t.replace(/\s+/g, ' '));

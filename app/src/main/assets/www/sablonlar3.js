@@ -620,7 +620,7 @@
     acik: 'İşletmelerde mesleki eğitim gören öğrencilerin haftalık devam durumunu koordinatör öğretmen ve işletme yetkilisinin imzasıyla kaydetmek için.',
     alanlar: [
       { k: 'isletme', l: 'İşletmenin adı', tip: 'yazi', v: '', sor: true, soru: 'Hangi işletme?' },
-      { k: 'hafta', l: 'Haftanın ilk günü', tip: 'tarih', v: bugun, sor: true, soru: 'Hangi hafta? (haftanın ilk günü)' },
+      { k: 'hafta', l: 'Haftanın ilk günü', tip: 'tarih', v: bugun, sor: true, oneri: ['Bu hafta', 'Geçen hafta', 'Gelecek hafta'], soru: 'Hangi hafta?' },
       { k: 'gunler', l: 'İşletmeye gidilen günler', tip: 'secim', se: ['Pazartesi-Çarşamba (3 gün)', 'Pazartesi-Perşembe (4 gün)', 'Salı-Perşembe (3 gün)', 'Çarşamba-Cuma (3 gün)', 'Bütün hafta (5 gün)'], v: 'Pazartesi-Çarşamba (3 gün)', sor: true },
       { k: 'ogrenciler', l: 'Öğrenciler (her satıra "No Ad Soyad")', tip: 'metin', v: '', sorma: true }
     ],
