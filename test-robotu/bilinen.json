@@ -1,21 +1,21 @@
 {
  "turkce-ortaokul": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "matematik-ortaokul": [],
  "fen-ortaokul": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "sosyal-ortaokul": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "ingilizce-ilk-orta": [
@@ -30,14 +30,14 @@
  ],
  "din-ortaokul": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "beden-ortaokul": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "sinif-1": [
@@ -48,10 +48,6 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "sinif-2": [
@@ -62,10 +58,6 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "sinif-3": [
@@ -76,56 +68,35 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "sinif-4": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
- "okul-oncesi": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "okul-oncesi": [],
  "edebiyat-lise": [
   [
    "yillik-plan | İstenen ders belgede yok",
    "İstenen ders (Seçmeli Türk Dili ve Edebiyatı) belgede yok"
   ],
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "matematik-lise": [
   [
    "yillik-plan | İstenen ders belgede yok",
    "İstenen ders (Seçmeli Matematik) belgede yok"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "imam-hatip-ortaokulu": [
   [
-   "yillik-plan | Yıllık planda N hafta boş",
-   "Yıllık planda 28 hafta boş"
-  ],
-  [
-   "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
-   "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "meslek-lisesi": [
@@ -136,58 +107,69 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "pdr": [
   [
-   "ogrenci-gorusme | “…” sorusunda aradığı seçenek yok",
-   "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 7/A"
+   "okul-rehberlik-programi | N yerde noktalı boşluk kaldı",
+   "3 yerde noktalı boşluk kaldı: İmza | .............................. / .............................. / İmza | .............................."
   ]
  ],
  "ozel-egitim": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "_genel": [],
- "aday-ogretmen": [],
- "birlestirilmis": [
+ "aday-ogretmen": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
- "ucretli": [
+ "birlestirilmis": [],
+ "ucretli": [],
+ "destek-egitim": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
- "destek-egitim": [],
- "izinli": [],
+ "izinli": [
+  [
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
+  ]
+ ],
  "gorevli": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ],
   [
    "nobet-cizelgesi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ]
  ],
- "muzik-ortaokul": [],
- "gorsel-sanatlar": [
+ "muzik-ortaokul": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
- "teknoloji-tasarim": [],
+ "gorsel-sanatlar": [
+  [
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
+  ]
+ ],
+ "teknoloji-tasarim": [
+  [
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
+  ]
+ ],
  "bilisim-ortaokul": [
   [
    "yillik-plan | “…” sorusunda aradığı seçenek yok",
@@ -206,6 +188,14 @@
    "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
   ],
   [
+   "yazili-sinav | “…” sorusunda aradığı seçenek yok",
+   "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
+  ],
+  [
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
+  ],
+  [
    "surec-olcek | “…” sorusunda aradığı seçenek yok",
    "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
   ]
@@ -216,37 +206,33 @@
    "İstenen ders (Seçmeli Fizik) belgede yok"
   ],
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
- "kimya-biyoloji": [
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
-  ]
- ],
+ "kimya-biyoloji": [],
  "tarih-lise": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
- "felsefe-lise": [],
+ "felsefe-lise": [
+  [
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
+  ]
+ ],
  "ingilizce-lise": [
   [
    "yillik-plan | Yıllık plan N sayfa çıkıyor",
    "Yıllık plan 54 sayfa çıkıyor"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
  "ihl-meslek": [
   [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
+   "yazili-sinav | Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor",
+   "Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor"
   ]
  ],
  "saglik-meslek": [
@@ -261,24 +247,7 @@
   [
    "yillik-plan | MEB planı gelmedi, boş tema tablosu geldi",
    "MEB planı gelmedi, boş tema tablosu geldi"
-  ],
-  [
-   "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
-   "Öğretmenin adı belgede geçmiyor"
   ]
  ],
- "acemi": [
-  [
-   "arama | “…” yazınca şunlar çıktı",
-   "“babam vefat etti” yazınca şunlar çıktı: Babalar Günü, Babalık İzni Dilekçesi"
-  ],
-  [
-   "dilekce-cevap | Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor",
-   "Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor: “haftaya pazartesi”, “cuma”, “ayın 21i”, “32.13.2026”, “bilmiyorum”"
-  ],
-  [
-   "dilekce-cevap | Rapor süresine “…” yazınca belgede “…” çıkıyor",
-   "Rapor süresine “3 gün” yazınca belgede “3 gün gün” çıkıyor"
-  ]
- ]
+ "acemi": []
 }
