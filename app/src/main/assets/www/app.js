@@ -1003,8 +1003,9 @@
   var DK_AR = { 'İlkokul': [1, 2, 3, 4], 'Ortaokul': [5, 6, 7, 8], 'Lise': [9, 10, 11, 12] };
   function dkUygun(liste) { return !!(window.DERS_KATALOG && liste && liste.some && liste.some(function (x) { return x && x.g; })); }
   function dkAraligi(k) { return DK_AR[k] || null; }
+  function okulT() { return String((P.okul || '') + ' ' + (P.kademe || '')).toLocaleLowerCase('tr-TR'); }
   function dkSecenekler() {
-    var okul = String((P.okul || '') + ' ' + (P.kademe || '')).toLocaleLowerCase('tr-TR');
+    var okul = okulT();
     return DK.filter(function (k) {
       if (k === 'Derslerim') return benimDerslerim().length;
       if (k === 'Müzik / Spor okulu') return /müzik|spor|güzel sanat/.test(okul);
@@ -1018,7 +1019,8 @@
     var ar = DK_AR[k], kes = function (s) { return s.some(function (n) { return ar.indexOf(n) >= 0; }); };
     C.forEach(function (d) {
       var al = ar ? (['İlkokul', 'Ortaokul', 'Lise'].indexOf(d.g) >= 0 && kes(d.s))
-        : k === 'İmam Hatip' ? (d.iho || d.g === 'AİHL') : (d.g === 'Müzik Okulu' || d.g === 'Spor Ortaokulu');
+        : k === 'İmam Hatip' ? ((d.iho || d.g === 'AİHL') && (Y.kademeTur(P) !== 'ortaokul' || d.s.some(function (n) { return n <= 8; })))
+        : (d.g === 'Müzik Okulu' ? /müzik|güzel sanat/.test(okulT()) : d.g === 'Spor Ortaokulu' && /spor/.test(okulT()));
       if (al) ek(d.t === 'Z' || (k === 'İmam Hatip' && d.iho) ? z : se, d.ad);
     });
     // Müzik, spor ve imam hatip okullarına özel dersler genel kademe listesine girmez
