@@ -448,7 +448,7 @@
       return;
     }
     if (!liste.length && p[1] !== 'b') {
-      $('#icerik').innerHTML = '<p class="bos">Profilindeki dersler için MEB yıllık plan yayımlamadı, bu yüzden hazır metin yok. Başka bir dersin planından metin almak için aşağıdaki düğmeye bas.</p><a class="dugme birincil genis" href="#/defter/b">Başka ders seç</a>';
+      $('#icerik').innerHTML = '<p class="bos">Profilindeki derslerin yıllık planı uygulamada yok, bu yüzden hazır metin gelmiyor. Başka bir dersin planından metin almak için aşağıdaki düğmeye bas.</p><a class="dugme birincil genis" href="#/defter/b">Başka ders seç</a>';
       return;
     }
     // "Başka ders seç": #/defter/b/<ders>/<sınıf>/<hafta>
@@ -481,13 +481,14 @@
     if (p[2] != null) idx = Math.max(0, Math.min(satir.length - 1, parseInt(p[2], 10) || 0));
     var r = satir[idx];
     var bos = !planAnahtar(it.dv.ders, it.dv.sinif) && !(it.kayit && it.dv.kaynak === 'Kendi temalarım');
-    var metin = r ? [r.tema, r.konu, ciktiKisa(r.icerik)].filter(Boolean).join('\n') || '(Bu hafta için planda içerik yok)' : '';
+    var metin = r ? [r.tema, r.konu, ciktiKisa(r.icerik)].filter(Boolean).join('\n').split('\n').map(function (l) { return l.trim(); })
+      .filter(function (l, i, a) { return l && !/^[\/|\-–]+$/.test(l) && a.indexOf(l) === i; }).join('\n') || '(Bu hafta için planda içerik yok)' : '';
     $('#icerik').innerHTML = '<div class="alan"><label>Ders ve sınıf</label><select id="planSec">' + liste.filter(function (x) { return !x.baska; }).map(function (x, i) {
         return '<option value="' + i + '"' + (i === sec ? ' selected' : '') + '>' + App.esc((x.g ? x.g + '. sınıf · ' : '') + x.ders) + '</option>';
       }).join('') + '<option value="b"' + (it.baska ? ' selected' : '') + '>Başka ders seç…</option></select></div>' +
       (it.baska ? '<div class="alan"><label>Ders</label><select id="bDers">' + bGr.map(function (gr) { return { g: gr.g, l: gr.l.filter(function (d) { return bTum.indexOf(d) >= 0; }) }; }).filter(function (gr) { return gr.l.length; }).map(function (gr) { return '<optgroup label="' + App.esc(gr.g) + '">' + gr.l.map(function (d) { return '<option' + (d === it.ders ? ' selected' : '') + '>' + App.esc(d) + '</option>'; }).join('') + '</optgroup>'; }).join('') +
         '</select></div><div class="alan"><label>Sınıf düzeyi</label><select id="bSinif">' + it.gl.map(function (g) { return '<option value="' + g + '"' + (g === it.g ? ' selected' : '') + '>' + g + '. sınıf</option>'; }).join('') + '</select></div>' : '') +
-      (bos ? '<p class="ipucu">MEB bu ders ve sınıf için yıllık plan yayımlamadı. Yıllık planda “Kendi temalarım” bölümünü doldurursan metin buraya gelir.</p>' : '') +
+      (bos ? '<p class="ipucu">Bu ders ve sınıfın yıllık planı uygulamada yok. Yıllık planda “Kendi temalarım” bölümünü doldurursan metin buraya gelir.</p>' : '') +
       '<div class="gezgin"><button class="kucuk" id="onceki">&#8592; Önceki</button><b>' + (r ? r.h.no + '. hafta · ' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) : '') + '</b><button class="kucuk" id="sonraki">Sonraki &#8594;</button></div>' +
       '<div class="defter" id="defterMetin">' + App.esc(metin) + '</div>' +
       (r && r.h.not ? '<p class="ipucu">Bu hafta: ' + App.esc(r.h.not) + '</p>' : '') +
