@@ -49,7 +49,7 @@
     [['Sene başı', 0], ['2. dönem başı', 5], ['Sene sonu', 9]].forEach(function (x) {
       ek('Toplantılar', { k: 'zumre:' + x[0], a: 'Zümre tutanağı: ' + x[0], s: 'zumre', on: { donem: x[0] }, ay: x[1], bul: kayitVar('zumre', function (b) { return b.degerler.donem === x[0]; }) });
     });
-    if (!/ilkokul|okul öncesi|anaokul/i.test(p.kademe || '')) (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
+    if (!Y.kademeKucuk(p)) (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
       ek('Toplantılar', { k: 'sok:' + x[0], a: 'ŞÖK tutanağı: ' + x[0], s: 'sok', on: { donem: x[0] }, ay: x[1], bul: kayitVar('sok', function (b) { return b.degerler.donem === x[0]; }) });
     });
     var rehber = String(p.rehberSinif || '').trim() || ilk;
@@ -154,15 +154,32 @@
       goster(parcalar);
     });
   };
-  function goster(parcalar) {
+  // Bütün yıllık planlar: eksik ders ve sınıf planlarını varsayılanlarla oluşturur, hepsini tek dosyada gösterir
+  App.yillikEksikleri = function () {
+    var l = evraklar().filter(function (x) { return x.s === 'yillik-plan'; });
+    return { toplam: l.length, eksik: l.filter(function (x) { return !x.bul(); }) };
+  };
+  E['tum-planlar'] = function () {
+    App.ust('Yıllık Planlarım', true);
+    $('#icerik').innerHTML = '<p class="bos">Planlar hazırlanıyor…</p>';
+    var l = evraklar().filter(function (x) { return x.s === 'yillik-plan'; }), yeni = 0;
+    l.forEach(function (x) { if (!x.bul()) { App.belgeEkle('yillik-plan', x.on); yeni++; } });
+    var kayitlar = l.map(function (x) { return x.bul(); }).filter(Boolean);
+    App.topluHazirla(kayitlar, function (parcalar) {
+      if (yeni) App.bildir(yeni + ' yeni plan Belgelerim’e kaydedildi');
+      var P = App.profil() || {};
+      goster(parcalar, 'Yıllık Planlarım', ('Yıllık planlar ' + (P.ogretmen || '') + ' ' + (P.egitimYili || '')).replace(/\s+/g, ' ').trim().replace(/[\\/:*?"<>|]/g, '-'), parcalar.length + ' plan');
+    });
+  };
+  function goster(parcalar, baslik, dosyaAdi, ozet) {
     var A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    var P = App.profil() || {}, ad = ('Öğretmen Dosyası ' + (P.ogretmen || '') + ' ' + (P.egitimYili || '')).replace(/\s+/g, ' ').trim().replace(/[\\/:*?"<>|]/g, '-');
+    var P = App.profil() || {}, ad = dosyaAdi || ('Öğretmen Dosyası ' + (P.ogretmen || '') + ' ' + (P.egitimYili || '')).replace(/\s+/g, ' ').trim().replace(/[\\/:*?"<>|]/g, '-');
     var B = function (id, ik, yazi, cls) { return '<button class="ust-arac' + (cls ? ' ' + cls : '') + '" id="' + id + '" aria-label="' + yazi + '">' + window.ikonSvg(ik, 'ui') + '<span>' + yazi + '</span></button>'; };
-    App.ust('Toplu Dosya', true, '<div class="ust-araclar">' + B('tPdf', 'pdf', 'PDF', 'vurgu') + B('tWord', 'word', 'Word', 'vurgu') + B('tPay', 'paylas', 'Paylaş') + '</div>');
+    App.ust(baslik || 'Toplu Dosya', true, '<div class="ust-araclar">' + B('tPdf', 'pdf', 'PDF', 'vurgu') + B('tWord', 'word', 'Word', 'vurgu') + B('tPay', 'paylas', 'Paylaş') + '</div>');
     var ps = document.getElementById('sayfaYonu');
     if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
     ps.textContent = '@media print { @page { size: A4 portrait; margin: 2cm; } @page yatay { size: A4 landscape; margin: 1.2cm; } .toplu .yatay-sayfa { page: yatay; } .toplu .sayfa-kap + .sayfa-kap { break-before: page; page-break-before: always; } }';
-    $('#icerik').innerHTML = '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(ad) + '</b>' + parcalar.length + ' bölüm · kapak ve içindekiler dahil</span></div>' +
+    $('#icerik').innerHTML = '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(ad) + '</b>' + (ozet || parcalar.length + ' bölüm · kapak ve içindekiler dahil') + '</span></div>' +
       '<div class="toplu">' + parcalar.map(function (x) {
         return '<div class="sayfa-kap"><div class="sayfa' + (x.yatay ? ' yatay-sayfa' : '') + '">' + App.bloklarHtml(x.bl) + '</div></div>';
       }).join('') + '</div>' +
