@@ -227,7 +227,8 @@ body.onizleme-modu .altbar { background: linear-gradient(rgba(238, 233, 225, 0),
 .altbar.cikti { gap: 6px; padding-left: 10px; padding-right: 10px; }
 .altbar.cikti button { flex-direction: column; padding: 10px 4px; font-size: 12.5px; gap: 3px; border-radius: 16px; }
 .altbar.cikti button svg.ui { width: 22px; height: 22px; }
-.sayfa-kap { overflow: hidden; margin: 4px 0 12px; border-radius: 8px; box-shadow: 0 18px 46px rgba(35, 29, 54, .18); animation: yukari .55s .05s var(--egri) both; }
+.sayfa-kap.yakin { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sayfa-kap { touch-action: pan-x pan-y; overflow: hidden; margin: 4px 0 12px; border-radius: 8px; box-shadow: 0 18px 46px rgba(35, 29, 54, .18); animation: yukari .55s .05s var(--egri) both; }
 
 /* Belge sayfası */
 .sayfa { background: #fff; padding: 18px 16px; font-family: "Times New Roman", Times, serif; font-size: 13px; line-height: 1.45; color: #000; }

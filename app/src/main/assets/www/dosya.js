@@ -159,7 +159,7 @@
         return '<div class="sayfa-kap"><div class="sayfa' + (x.yatay ? ' yatay-sayfa' : '') + '">' + App.bloklarHtml(x.bl) + '</div></div>';
       }).join('') + '</div>' +
       '<p class="ipucu">Her evrak yeni sayfadan başlar; yatay evraklar yatay sayfada kalır. PDF için yazdırma ekranında “PDF olarak kaydet”i seç.</p>';
-    var olc = function () { Array.prototype.forEach.call(document.querySelectorAll('.toplu .sayfa'), function (s) { s.style.zoom = Math.min(1, s.parentNode.clientWidth / (s.classList.contains('yatay-sayfa') ? 1123 : 794)); }); };
+    var olc = function () { Array.prototype.forEach.call(document.querySelectorAll('.toplu .sayfa'), function (s) { s.dataset.taban = s.style.zoom = Math.min(1, s.parentNode.clientWidth / (s.classList.contains('yatay-sayfa') ? 1123 : 794)); }); };
     olc();
     var docx = function () { return Docx.toBase64(Docx.make(parcalar.map(function (x) { return x.bl; }), true)); };
     $('#tPdf').onclick = function () { if (A) A.printPdf(ad); else window.print(); };

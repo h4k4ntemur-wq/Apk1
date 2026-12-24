@@ -1145,14 +1145,14 @@
     var yatay = bl.some(function (b) { return b.t === 'ayar' && b.yatay; });
     var ps = document.getElementById('sayfaYonu');
     if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
-    ps.textContent = '@media print { @page { size: A4 ' + (yatay ? 'landscape' : 'portrait') + '; margin: ' + (yatay ? '1.2cm' : '2cm') + '; } }';
+    ps.textContent = '@media print { .sayfa { zoom: 1 !important; }  @page { size: A4 ' + (yatay ? 'landscape' : 'portrait') + '; margin: ' + (yatay ? '1.2cm' : '2cm') + '; } }';
     var B = function (id, ik, yazi, cls) { return '<button class="ust-arac' + (cls ? ' ' + cls : '') + '" id="' + id + '" aria-label="' + yazi + '">' + window.ikonSvg(ik, 'ui') + '<span>' + yazi + '</span></button>'; };
     ust('Önizleme', true, '<div class="ust-araclar">' + B('duzenleBtn', 'duzenle', 'Düzenle') + B('pdfBtn', 'pdf', 'PDF', 'vurgu') +
       B('wordKayBtn', 'word', 'Word', 'vurgu') + B('wordPayBtn', 'paylas', 'Paylaş') + '</div>');
     $('#icerik').innerHTML =
       '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(belgeAdi(durum.sablon, dv)) + '</b>A4 ' + (yatay ? 'yatay' : 'dikey') + ' · ' + Y.tarih(dv.tarih) + '</span></div>' +
       '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
-      '<p class="ipucu">Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
+      '<p class="ipucu">İncelemek için iki parmakla yakınlaştırabilir ya da çift dokunarak büyütebilirsin. Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
 
     olcekle();
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
@@ -1191,9 +1191,48 @@
   function olcekle() {
     var k = $('#sayfaKap'), s = $('#sayfa'); if (!k || !s) return;
     var o = Math.min(1, k.clientWidth / (s.classList.contains('yatay-sayfa') ? 1123 : 794));
-    s.style.zoom = o;
+    s.dataset.taban = o; s.style.zoom = o;
   }
   window.addEventListener('resize', olcekle);
+
+  // Önizlemede iki parmakla yakınlaştırma ve çift dokunuşla büyütme/geri alma (tüm .sayfa-kap sayfaları için)
+  (function () {
+    var p = null, sonDokunus = 0;
+    var mesafe = function (a, b) { return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
+    var taban = function (s) { return +s.dataset.taban || parseFloat(s.style.zoom) || 1; };
+    // z0 ölçeğinden z ölçeğine geçerken (mx, my) ekran noktası yerinde kalsın
+    function uygula(kap, s, z0, z, mx, my) {
+      var r = kap.getBoundingClientRect(), cx = (kap.scrollLeft + mx - r.left) / z0, cy = (my - r.top) / z0;
+      s.style.zoom = z;
+      kap.classList.toggle('yakin', z > taban(s) * 1.01);
+      kap.scrollLeft = cx * z - (mx - r.left);
+      window.scrollBy(0, kap.getBoundingClientRect().top + cy * z - my);
+    }
+    document.addEventListener('touchstart', function (e) {
+      var kap = e.target.closest && e.target.closest('.sayfa-kap'); if (!kap) return;
+      var s = kap.querySelector('.sayfa'); if (!s) return;
+      if (e.touches.length === 2) {
+        var a = e.touches[0], b = e.touches[1];
+        p = { kap: kap, s: s, d0: mesafe(a, b), z0: parseFloat(s.style.zoom) || 1 };
+        e.preventDefault();
+      } else if (e.touches.length === 1) {
+        var t = Date.now(), d = e.touches[0];
+        if (t - sonDokunus < 300) {
+          var z0 = parseFloat(s.style.zoom) || 1, tb = taban(s);
+          uygula(kap, s, z0, z0 > tb * 1.05 ? tb : Math.min(tb * 2.5, 3), d.clientX, d.clientY);
+          e.preventDefault(); sonDokunus = 0;
+        } else sonDokunus = t;
+      }
+    }, { passive: false });
+    document.addEventListener('touchmove', function (e) {
+      if (!p || e.touches.length !== 2) return;
+      e.preventDefault();
+      var a = e.touches[0], b = e.touches[1], tb = taban(p.s);
+      var z = Math.max(tb, Math.min(tb * 5, p.z0 * mesafe(a, b) / p.d0));
+      uygula(p.kap, p.s, parseFloat(p.s.style.zoom) || 1, z, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    }, { passive: false });
+    document.addEventListener('touchend', function (e) { if (e.touches.length < 2) p = null; });
+  })();
 
   function indir(ad, b64, mime) {
     var bin = atob(b64), u = new Uint8Array(bin.length);
