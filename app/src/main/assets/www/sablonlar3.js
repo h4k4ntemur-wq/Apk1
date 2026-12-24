@@ -14,6 +14,7 @@
   var AY_NO = { 'Eylül': 9, 'Ekim': 10, 'Kasım': 11, 'Aralık': 12, 'Ocak': 1, 'Şubat': 2, 'Mart': 3, 'Nisan': 4, 'Mayıs': 5, 'Haziran': 6 };
   function buAy() { var m = new Date().getMonth() + 1; for (var k in AY_NO) if (AY_NO[k] === m) return k; return 'Eylül'; }
   var IKINCI_DONEM = '2027-01-25';
+  function rehberMi(p) { return Y.kademeTur(p) == 'rehberlik' || /rehber|psikolojik/i.test(p.brans || ''); }
   function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+)\.?\s/); return m ? m[1] : ''; }
   function mebHaftalar(v) {
     if (!window.App || !App.planSatirlari || !App.planAnahtar) return [];
@@ -456,7 +457,7 @@
     id: 'okul-rehberlik-programi', kat: 'Rehberlik Araçları', ad: 'Okul Rehberlik ve Psikolojik Danışma Programı',
     acik: 'Okul rehberlik hizmetlerinin aylara göre yıllık çalışma programı. Aylık çalışmaları okulunun ihtiyacına göre düzenle.',
     alanlar: [
-      { k: 'komisyon', l: 'Yürütme komisyonu (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.mudur, NOKTA) + ' - Okul Müdürü (Başkan)\n' + NOKTA + ' - Müdür Yardımcısı\n' + (Y.kademeTur(p) === 'rehberlik' ? bos(p.ogretmen, NOKTA) : NOKTA) + ' - Rehber Öğretmen\n' + NOKTA + ' - Sınıf Rehber Öğretmeni\n' + NOKTA + ' - Okul Aile Birliği Temsilcisi'; }, sor: true, soru: 'Yürütme komisyonunda kimler var? Bilmiyorsan boş geç.' },
+      { k: 'komisyon', l: 'Yürütme komisyonu (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return bos(p.mudur, NOKTA) + ' - Okul Müdürü (Başkan)\n' + NOKTA + ' - Müdür Yardımcısı\n' + (rehberMi(p) ? bos(p.ogretmen, NOKTA) : NOKTA) + ' - Rehber Öğretmen\n' + NOKTA + ' - Sınıf Rehber Öğretmeni\n' + NOKTA + ' - Okul Aile Birliği Temsilcisi'; }, sor: true, soru: 'Yürütme komisyonunda kimler var? Bilmiyorsan boş geç.' },
       { k: 'aylar', l: 'Aylara göre çalışmalar (başlık: ay, açıklama: çalışmalar)', tip: 'maddeler', baslikEtiketi: 'Ay', v: AYLAR.map(function (a) { return { b: a, m: REH_AY[a] }; }), sorma: true },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun, sorma: true }
     ],
@@ -495,7 +496,7 @@
         bilgi([['Sınıf / okul', bos(v.sinif)], ['Uygulama tarihi', tarih(v.tarih)], ['Uygulama', bos(v.katilim)]]),
         { t: 'tablo', bas: true, g: [40, 60], s: rows },
         { t: 'bas2', m: 'GENEL DEĞERLENDİRME' }, { t: 'p', m: bos(v.sonuc) },
-        imza(p, Y.kademeTur(p) === 'rehberlik' ? 'Rehber Öğretmen' : 'Sınıf Rehber Öğretmeni')
+        imza(p, rehberMi(p) ? 'Rehber Öğretmen' : 'Sınıf Rehber Öğretmeni')
       ];
     }
   });
@@ -523,7 +524,7 @@
         { t: 'p', m: 'Tarih: ' + tarih(v.tarih) },
         { t: 'tablo', bas: true, g: [35, 50, 15], s: rows },
         { t: 'bas2', m: 'PLANLANAN ÇALIŞMALAR' }, { t: 'p', m: bos(v.oneri) },
-        { t: 'imza', k: [{ ad: Y.kademeTur(p) === 'rehberlik' ? bos(p.ogretmen, '') : '', unvan: 'Rehber Öğretmen' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }
+        { t: 'imza', k: [{ ad: rehberMi(p) ? bos(p.ogretmen, '') : '', unvan: 'Rehber Öğretmen' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }
       ];
     }
   });
