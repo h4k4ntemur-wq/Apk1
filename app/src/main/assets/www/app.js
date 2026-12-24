@@ -480,7 +480,7 @@
       return sinifListesi();
     } });
     // "sor" işaretli yazı alanları (ör. BEP'te öğrenci adı) en başta sorulur; kayıtlı öğrenciler seçenek olur
-    s.alanlar.filter(function (a) { return a.sor; }).reverse().forEach(function (a) {
+    s.alanlar.filter(function (a) { return a.sor && a.k !== 'ders' && a.k !== 'sinif' && a.tip !== 'secim'; }).reverse().forEach(function (a) {
       q.unshift({ k: a.k, serbest: true, hepSor: true, a: a, l: function () {
         if (a.k === 'ogrenci') return Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
         return a.oneri || [];
@@ -580,7 +580,7 @@
       if (gg < b.getDate()) d0 = new Date(b.getFullYear(), b.getMonth() + 1, gg);
       return iso(d0);
     }
-    var m = /^(\d{1,2})[.\/\-\s]+(\d{1,2}|[a-zçğıöşü]+)(?:[.\/\-\s]+(\d{2,4}))?$/.exec(t); if (!m) return '';
+    var m = /^(\d{1,2})[.\/\-\s]+(\d{1,2}|[a-zçğıöşü]{3,})(?:[.\/\-\s]+(\d{2,4}))?$/.exec(t); if (!m) return '';
     var g = +m[1], a = /^\d+$/.test(m[2]) ? +m[2] : AY.findIndex(function (x) { return x.indexOf(m[2].slice(0, 3)) === 0; }) + 1, y = m[3] ? +m[3] : 0;
     if (!a || a > 12 || g < 1 || g > 31) return '';
     if (y && y < 100) y += 2000;
