@@ -174,7 +174,13 @@
   }
 
   var TUM_CIKTI = 'Haftanın bütün çıktıları';
-  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)\.?\s/); return m ? m[1] : ''; }
+  // Öğrenme çıktısı kodu: "BTY.5.2.6 …", "ENG.9.2.L1." (tek başına), "SB.5.2.3.Yaşadığı" (boşluksuz), "MÜZ. 5.1.6." (boşluklu), "9.2.2. …" (yalnız sayı)
+  function ciktiKodu(l) {
+    var s = String(l || '').trim().replace(/^["“”']+/, '');
+    var m = s.match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.\s?(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)(?:\.?(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/) || s.match(/^(\d{1,2}\.\d+\.\d+(?:\.\d+)?)(?:\.?(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/);
+    return m ? m[1].replace(/\s+/g, '') : '';
+  }
+  window.ciktiKoduBul = ciktiKodu;
   // O haftanın ana öğrenme çıktıları (kod ve ad)
   function haftaCiktilari(v) {
     var r = H(v); if (!r) return [];
@@ -212,13 +218,17 @@
             if (eslesir) out2 = out2.concat(gr[i]);
           });
           if (!out2.length) out2 = cl.slice();
-          if (!eslesir) out2 = out2.concat([].concat.apply([], gr));
+          // Bileşenler çıktılarla eşleştirilemiyorsa yanlış çıktının altına yazılmaz, ayrı başlıkla verilir
+          // Tek çıktı seçiliyse yalnız çıktı satırı kalır; bütün çıktılar isteniyorsa bileşenler ayrı başlıkla verilir
+          if (!eslesir && !sec0) out2 = out2.concat(['Haftanın süreç bileşenleri:'], [].concat.apply([], gr));
           return out2.join('\n');
         }
         if (r.surec) {
           var tam = {};
-          String(r.icerik || '').split('\n').forEach(function (l) { var m = l.match(/^(\S+\.\d[\d.]*\.?)\s/); if (m) tam[m[1].replace(/\.$/, '')] = l; });
-          metin = r.surec.split('\n').map(function (l) { var k = l.trim().replace(/\.$/, ''); return tam[k] || l; }).join('\n');
+          String(r.icerik || '').split('\n').forEach(function (l) { var k = ciktiKodu(l); if (k && !tam[k]) tam[k] = l.trim(); });
+          // Tek başına kod satırı tam çıktı satırıyla değişir; art arda aynı satır bir kez yazılır
+          metin = r.surec.split('\n').map(function (l) { var t = l.trim(), k = ciktiKodu(t); return k && t.replace(/^["“”']+|["“”']+$/g, '').replace(/\.$/, '').replace(/\s+/g, '') === k && tam[k] ? tam[k] : l; })
+            .filter(function (l, i, a) { return !i || l.trim() !== a[i - 1].trim(); }).join('\n');
         }
         // Tek çıktı seçildiyse yalnızca o çıktı ve süreç bileşenleri gelir
         var sec = v.secCikti && v.secCikti !== TUM_CIKTI ? ciktiKodu(v.secCikti) : '';
