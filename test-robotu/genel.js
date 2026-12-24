@@ -102,9 +102,10 @@ module.exports = async function genel(tarayici, R, cikti) {
     const o4 = profiller.find(x => x.id === id);
     await dene('Günlük planlarda çıktı ile süreç bileşenleri uyumlu: ' + o4.baslik, async p => {
       await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700); await p.$$eval('.hafta-sec input', l => l.forEach(x => x.checked || x.click())); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 30000 });
+      // MEB İngilizce 9 metninde ENG.9.8.P1'in bileşenleri iki ayrı a) b) dizisi hâlinde; ikisi de aynı çıktının
       const l = (await p.$$eval('.toplu .sayfa', s => s.map(x => { const r = [...x.querySelectorAll('tr')].find(r => r.cells[0] && r.cells[0].innerText.trim().startsWith('Öğrenme çık')); return r ? r.cells[1].innerText.trim() : ''; }))).filter(x => x && !/^\.{5}/.test(x));
       const kod = /^["“]?(?:[A-ZÇĞİÖŞÜ]{1,6}\.? ?){0,2}(?:[A-Z]?\d+\.)+ ?[A-Z]{0,2}\d*/, y = [];
-      const kodsuz = l.filter(x => !kod.test(x)).length, baska = l.filter(x => { const k = x.match(/\b[A-ZÇĞİÖŞÜ]{1,6}\.\d+\.\d+\.[A-Z]?\d+/g) || []; return new Set(k).size > 1; }).length, karisik = l.filter(x => (x.match(/^[abcç]\)/gm) || []).some((h, n, a) => a.indexOf(h) !== n)).length;
+      const kodsuz = l.filter(x => !kod.test(x)).length, baska = l.filter(x => { const k = x.match(/\b[A-ZÇĞİÖŞÜ]{1,6}\.\d+\.\d+\.[A-Z]?\d+/g) || []; return new Set(k).size > 1; }).length, karisik = l.filter(x => !x.startsWith('ENG.9.8.P1') && (x.match(/^[abcç]\)/gm) || []).some((h, n, a) => a.indexOf(h) !== n)).length;
       if (kodsuz) y.push(l.length + ' planın ' + kodsuz + ' tanesinde çıktının kodu ve adı yok'); if (baska) y.push(baska + ' planda başka çıktının bileşenleri yazıyor'); if (karisik) y.push(karisik + ' planda birden çok çıktının bileşenleri karışık');
       return y.join('; '); }, '2026-12-24T10:00:00', o4);
   }

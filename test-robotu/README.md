@@ -44,3 +44,5 @@ Yalnız birkaç profil çalıştırılırsa sonuçlar `rapor-kismi/` ve `sonuc-k
 ## Her yıl değişmesi gerekenler
 
 `denetim.js` başındaki tatil ve ders yılı tarihleri, `profiller.js` içindeki senaryo tarihleri.
+
+`node gunluk-tara.js`: her dersin her sınıf düzeyinde 37 haftanın günlük planını okur (yaklaşık 3 dakika). Genel testlere dahil değildir, günlük plan değiştiğinde çalıştırılır.
