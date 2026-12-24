@@ -24,9 +24,9 @@ module.exports = function ihtiyaclar(p) {
     ek('Planlar', { k: 'otp', ad: 'Okul temelli planlama', soz: 'okul temelli planlama', s: 'okul-temelli', cev: { ders: dersler[0], sinif: duzey[0] + '. sınıf' }, neden: 'Genelge md. 16' });
   }
   if (okulOncesi) {
-    ek('Planlar', { k: 'aylikOkulOncesi', ad: 'Okul öncesi aylık eğitim planı', soz: 'aylık eğitim planı', s: null, neden: 'Okul öncesinde yıllık plan yerine aylık plan yapılır' });
-    ek('Planlar', { k: 'gunlukAkis', ad: 'Okul öncesi günlük eğitim akışı / etkinlik planı', soz: 'günlük eğitim akışı', s: null, neden: 'Okul öncesi eğitim programı' });
-    ek('Planlar', { k: 'beceri', ad: 'Beceri edinim raporu', soz: 'beceri edinim raporu', s: null, neden: 'Genelge md. 20' });
+    ek('Planlar', { k: 'aylikOkulOncesi', ad: 'Okul öncesi aylık eğitim planı', soz: 'aylık eğitim planı', s: 'oo-aylik-plan', cev: {}, neden: 'Okul öncesinde yıllık plan yerine aylık plan yapılır' });
+    ek('Planlar', { k: 'gunlukAkis', ad: 'Okul öncesi günlük eğitim akışı / etkinlik planı', soz: 'günlük eğitim akışı', s: 'oo-gunluk-plan', cev: {}, neden: 'Okul öncesi eğitim programı' });
+    ek('Planlar', { k: 'beceri', ad: 'Beceri edinim raporu', soz: 'beceri edinim raporu', s: 'oo-beceri-raporu', cev: { ogrenci: ogr }, neden: 'Genelge md. 20' });
   }
   // 2. Kurullar
   if (!p.pdr) {
@@ -45,7 +45,7 @@ module.exports = function ihtiyaclar(p) {
     ek('Sınıf rehberliği', { k: 'veliGor', ad: 'Veli görüşme formu', soz: 'veli görüşme formu', s: 'veli-gorusme', cev: { ...c, ogrenci: ogr }, neden: 'Görüşme kaydı' });
     ek('Sınıf rehberliği', { k: 'ogrGor', ad: 'Öğrenci görüşme formu', soz: 'öğrenci görüşme formu', s: 'ogrenci-gorusme', cev: { ...c, ogrenci: ogr }, neden: 'Görüşme kaydı' });
     ek('Sınıf rehberliği', { k: 'ev', ad: 'Ev ziyareti formu', soz: 'ev ziyareti', s: 'ev-ziyareti', cev: { ...c, ogrenci: ogr }, neden: 'Rehberlik çalışması' });
-    ek('Sınıf rehberliği', { k: 'oturma', ad: 'Sınıf oturma planı', soz: 'sınıf oturma planı', s: null, neden: 'Sınıfta asılı durması istenir' });
+    ek('Sınıf rehberliği', { k: 'oturma', ad: 'Sınıf oturma planı', soz: 'sınıf oturma planı', s: 'oturma-plani', cev: c, neden: 'Sınıfta asılı durması istenir' });
     ek('Sınıf rehberliği', { k: 'degYil', ad: 'Değerler eğitimi yıllık planı', soz: 'değerler eğitimi yıllık plan', s: 'deger-yillik', cev: { ...c, kapsam: 'Sınıf planı' }, neden: 'Okul uygulaması' });
     ek('Sınıf rehberliği', { k: 'degAy', ad: 'Değerler eğitimi aylık raporu', soz: 'değerler aylık rapor', s: 'deger-aylik', cev: c, neden: 'Okul uygulaması' });
     ek('Sınıf rehberliği', { k: 'rehRapor', ad: 'Sınıf rehberlik yıl sonu raporu', soz: 'rehberlik yıl sonu raporu', s: 'rehberlik-rapor', cev: c, neden: 'Haziran’da rehberlik servisine' });
@@ -55,18 +55,18 @@ module.exports = function ihtiyaclar(p) {
     const c = { kulup: p.kulup };
     [['kulupListe', 'Kulüp öğrenci listesi', 'kulüp öğrenci listesi', 'kulup-liste'], ['kulupPlan', 'Kulüp yıllık çalışma planı', 'kulüp yıllık planı', 'kulup-plan'], ['kulupTop', 'Kulüp toplantı tutanağı', 'kulüp toplantı tutanağı', 'kulup-toplanti'],
      ['kulupAy', 'Kulüp aylık raporu', 'kulüp aylık rapor', 'kulup-aylik'], ['kulupRapor', 'Kulüp yıl sonu raporu', 'kulüp yıl sonu raporu', 'kulup-rapor']].forEach(x => ek('Kulüp', { k: x[0], ad: x[1] + ' (' + p.kulup + ')', soz: x[2], s: x[3], cev: c, neden: 'Sosyal Etkinlikler Yönetmeliği, danışman öğretmen' }));
-    if (!kucuk) ek('Kulüp', { k: 'toplum', ad: 'Toplum hizmeti çizelgesi', soz: 'toplum hizmeti çizelgesi', s: null, neden: 'Sosyal Etkinlikler Yönetmeliği: öğrenci toplum hizmeti saatleri' });
+    if (!kucuk) ek('Kulüp', { k: 'toplum', ad: 'Toplum hizmeti çizelgesi', soz: 'toplum hizmeti çizelgesi', s: 'toplum-hizmeti', cev: {}, neden: 'Sosyal Etkinlikler Yönetmeliği: öğrenci toplum hizmeti saatleri' });
   }
   // 5. Belirli gün görevleri
   (p.gunler || []).forEach(([soz, gun]) => {
-    ek('Belirli günler', { k: 'gun:' + soz, ad: (gun || soz) + ' programı', soz, s: gun ? 'belirli-gun' : null, cev: { gun, tur: 'Kutlama / anma programı' }, neden: 'Okulda verilen görev' });
+    ek('Belirli günler', { k: 'gun:' + soz, ad: (gun || soz) + ' programı', soz, s: gun ? 'belirli-gun' : 'toren-programi', cev: { gun, tur: 'Kutlama / anma programı' }, neden: 'Okulda verilen görev' });
     if (gun) ek('Belirli günler', { k: 'gunR:' + soz, ad: gun + ' etkinlik raporu', soz: soz + ' raporu', s: 'belirli-gun', cev: { gun, tur: 'Etkinlik raporu (tutanak)' }, neden: 'Görev sonrası rapor' });
   });
   // 6. Ölçme (öğretmen derse giriyorsa)
   if (dersler.length && !okulOncesi) {
     if (!(ilkokul && +duzey[duzey.length - 1] < 4)) {
       ek('Ölçme', { k: 'sinav', ad: 'Yazılı sınav analizi', soz: 'sınav analizi', s: '#/sinav', neden: 'Zümre kararı' });
-      ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı ve cevap anahtarı', soz: 'yazılı soruları cevap anahtarı', s: null, neden: 'Teftişte istenen sınav evrakı' });
+      ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı ve cevap anahtarı', soz: 'yazılı soruları cevap anahtarı', s: 'yazili-sinav', cev: { ders: dersler[0], sinif: siniflar[0] }, plan: true, neden: 'Teftişte istenen sınav evrakı' });
     }
     ek('Ölçme', { k: 'olcek', ad: 'Süreç değerlendirme ölçeği', soz: 'dereceli puanlama anahtarı', s: 'surec-olcek', cev: { ders: dersler[0], sinif: siniflar[0] }, neden: 'Performans ve proje görevleri' });
     ek('Ölçme', { k: 'performans', ad: 'Performans/proje not çizelgesi', soz: 'performans notu', s: '#/cizelge/performans', neden: 'Not girişi' });
@@ -76,22 +76,22 @@ module.exports = function ihtiyaclar(p) {
   if (p.dyk) ek('Kurs', { k: 'dyk', ad: 'DYK planı', soz: 'dyk planı', s: 'dyk-plan', cev: { ders: dersler[0], sinif: p.dyk }, neden: 'Kurs veriyor', plan: true });
   if (p.iyep) ek('Kurs', { k: 'iyep', ad: 'İYEP ders planı', soz: 'iyep planı', s: 'iyep-ders-plan', cev: { ders: 'Türkçe', sinif: siniflar[0] }, neden: 'İYEP grubu var' });
   if (p.egzersiz) ek('Kurs', { k: 'egz', ad: 'Egzersiz çalışma planı', soz: 'egzersiz planı', s: 'egzersiz-plan', cev: { alan: 'Spor', brans: 'Futbol' }, neden: 'Ders dışı egzersiz veriyor' });
-  if (p.gezi) { ek('Etkinlik', { k: 'gezi', ad: 'Gezi dilekçesi', soz: 'gezi dilekçesi', s: 'd-gezi', cev: {}, neden: 'Sınıf gezisi' }); ek('Etkinlik', { k: 'geziVeli', ad: 'Gezi veli izin belgesi', soz: 'gezi veli izin', s: 'gezi-izin', cev: {}, neden: 'Sınıf gezisi' }); ek('Etkinlik', { k: 'geziPlan', ad: 'Gezi planı', soz: 'gezi planı', s: null, neden: 'Sosyal Etkinlikler Yönetmeliği gezi planı' }); }
+  if (p.gezi) { ek('Etkinlik', { k: 'gezi', ad: 'Gezi dilekçesi', soz: 'gezi dilekçesi', s: 'd-gezi', cev: {}, neden: 'Sınıf gezisi' }); ek('Etkinlik', { k: 'geziVeli', ad: 'Gezi veli izin belgesi', soz: 'gezi veli izin', s: 'gezi-izin', cev: {}, neden: 'Sınıf gezisi' }); ek('Etkinlik', { k: 'geziPlan', ad: 'Gezi planı', soz: 'gezi planı', s: 'gezi-plani', cev: {}, neden: 'Sosyal Etkinlikler Yönetmeliği gezi planı' }); }
   if (p.tubitak) ek('Etkinlik', { k: 'tubitak', ad: 'TÜBİTAK 4006 proje taslağı', soz: 'tübitak proje', s: 'proje-asistani', cev: {}, neden: 'Bilim fuarı' });
   if (p.degerKurul) ek('Etkinlik', { k: 'degKurul', ad: 'Değerler eğitimi kurul tutanağı', soz: 'değerler eğitimi kurul tutanağı', s: 'deger-kurul', cev: { tur: 'Toplantı tutanağı' }, neden: 'Okul temsilcisi' });
-  if (p.okumaBayrami) ek('Etkinlik', { k: 'okuma', ad: 'Okuma bayramı programı', soz: 'okuma bayramı', s: null, neden: 'Genelge md. 27' });
-  if (sinifOgr || okulOncesi) ek('Etkinlik', { k: 'gelisim', ad: 'Gelişim raporu / karne görüşü', soz: 'karne görüşü', s: null, neden: 'Genelge md. 20' });
-  if (p.koordinator) ek('Meslek', { k: 'koord', ad: 'Koordinatörlük / işletme ziyaret raporu', soz: 'koordinatör işletme raporu', s: null, neden: 'İşletmede mesleki eğitim' });
+  if (p.okumaBayrami) ek('Etkinlik', { k: 'okuma', ad: 'Okuma bayramı programı', soz: 'okuma bayramı', s: 'toren-programi', cev: {}, neden: 'Genelge md. 27' });
+  if (sinifOgr || okulOncesi) ek('Etkinlik', { k: 'gelisim', ad: 'Gelişim raporu / karne görüşü', soz: 'karne görüşü', s: okulOncesi ? 'oo-beceri-raporu' : 'karne-gorusu', cev: { ogrenci: ogr }, neden: 'Genelge md. 20' });
+  if (p.koordinator) ek('Meslek', { k: 'koord', ad: 'Koordinatörlük / işletme ziyaret raporu', soz: 'koordinatör işletme raporu', s: 'koordinator-ziyaret', cev: {}, neden: 'İşletmede mesleki eğitim' });
   if (p.pdr) {
-    ek('Rehberlik servisi', { k: 'okulReh', ad: 'Okul rehberlik ve psikolojik danışma programı', soz: 'okul rehberlik programı', s: null, neden: 'Rehber öğretmenin yıllık planı' });
-    ek('Rehberlik servisi', { k: 'riba', ad: 'RİBA sonuç raporu', soz: 'riba', s: null, neden: 'Rehberlik ihtiyaç analizi' });
-    ek('Rehberlik servisi', { k: 'okulRisk', ad: 'Okul risk haritası', soz: 'okul risk haritası', s: null, neden: 'Sınıf risk haritalarının birleşimi' });
+    ek('Rehberlik servisi', { k: 'okulReh', ad: 'Okul rehberlik ve psikolojik danışma programı', soz: 'okul rehberlik programı', s: 'okul-rehberlik-programi', cev: {}, neden: 'Rehber öğretmenin yıllık planı' });
+    ek('Rehberlik servisi', { k: 'riba', ad: 'RİBA sonuç raporu', soz: 'riba', s: 'riba-rapor', cev: {}, neden: 'Rehberlik ihtiyaç analizi' });
+    ek('Rehberlik servisi', { k: 'okulRisk', ad: 'Okul risk haritası', soz: 'okul risk haritası', s: 'okul-risk-haritasi', cev: {}, neden: 'Sınıf risk haritalarının birleşimi' });
     ek('Rehberlik servisi', { k: 'ogrGor', ad: 'Öğrenci görüşme formu', soz: 'öğrenci görüşme formu', s: 'ogrenci-gorusme', cev: { sinif: '7/A', ogrenci: ogr }, neden: 'Bireysel görüşme' });
   }
   (p.ekler || []).forEach(([grup, ad, soz, s, cev, neden], n) => ek(grup, { k: 'ek:' + n + ':' + (s || soz).replace('#/', ''), ad, soz, s, cev, neden }));
   // 8. Herkes
   ek('Genel', { k: 'program', ad: 'Ders programı', soz: 'ders programım', s: '#/program', neden: 'Öğretmen dosyası' });
-  ek('Genel', { k: 'nobet', ad: 'Nöbet raporu / nöbet defteri yazısı', soz: 'nöbet raporu', s: null, neden: 'Her nöbet sonunda' });
+  ek('Genel', { k: 'nobet', ad: 'Nöbet raporu / nöbet defteri yazısı', soz: 'nöbet raporu', s: 'nobet-raporu', cev: {}, neden: 'Her nöbet sonunda' });
   ek('Genel', { k: 'mazeret', ad: 'Mazeret izni dilekçesi', soz: 'mazeret izni', s: 'd-mazeret', cev: {}, neden: 'İzin' });
   if (p.mufettis) { ek('Müfettiş', { k: 'mufettis', ad: 'Müfettiş kontrol listesi', soz: 'müfettiş geliyor', s: 'mufettis', cev: {}, neden: 'Denetim' }); ek('Müfettiş', { k: 'dosya', ad: 'Öğretmen dosyası', soz: 'öğretmen dosyası', s: '#/dosya', neden: 'Denetim' }); }
   return L;

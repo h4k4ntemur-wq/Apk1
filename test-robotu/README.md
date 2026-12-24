@@ -12,7 +12,7 @@ HIZLI=1 node calistir.js            # Word dosyalarının sayfasını saymadan
 node calistir.js --kaydet           # sonucu yeni "son durum" olarak kaydeder
 node calistir.js --ekle acemi genel   # yalnız bunları çalıştırıp son tam denemenin üstüne yazar (deneme parça parça yapılabilir)
 node acemi.js                       # yalnız acemi kullanıcı testi, 20 saniye
-node plan-tara.js                   # 551 ders ve sınıfın plan metnini tarar, birkaç saniye
+node plan-tara.js                   # bütün ders ve sınıfların plan metnini tarar, birkaç saniye
 ```
 
 Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu olmalı.

@@ -40,6 +40,8 @@ async function profilDoldur(p, o) {
   return { not, dersSayisi, kayit: await p.evaluate(() => JSON.parse(localStorage.oe_profil)) };
 }
 
+// Seçeneksiz sorulara öğretmenin yazacağı cevaplar
+const YAZARAK = [[/sınıf/i, '7/A'], [/hangi gün|tarih|gündü|ne zaman/i, 'bugün'], [/boş geç|bilmiyorsan/i, 'boş geç'], [/adı soyadı|öğrenci/i, 'Deniz Yılmaz'], [/işletme/i, 'Yıldız Bilgisayar'], [/nöbet yeri/i, 'Bahçe'], [/gezi yeri|nereye/i, 'Anıtkabir'], [/alan/i, 'Bilişim Teknolojileri'], [/adres/i, 'Yeni Mah. Gül Sok. No: 5 Ankara']];
 const uyar = (cev, o) => Object.values(cev || {}).some(c => c instanceof RegExp ? c.test(o) : c === o);
 // Asistana öğretmenin cümlesini yazar, çıkan soruları bildiği cevaplarla yanıtlar
 async function asistanla(p, i) {
@@ -86,15 +88,17 @@ async function asistanla(p, i) {
       // Soruyu metninden değil, seçeneklerinden ve öğretmenin bildiği cevaptan tanır
       const k = /^Hangi kulüp\?/i.test(soru) ? 'kulup' : /^Hangi ders\?/i.test(soru) ? 'ders' : /^Kaçıncı sınıf/i.test(soru) ? 'sinif' : /^Hangi gün/i.test(soru) ? 'gun' : /^Hangi (zümre toplantısı|dönem)/i.test(soru) ? 'donem' : null;
       const istek = k && i.cev && i.cev[k];
-      if (istek) r.notlar.push('“' + soru + '” sorusunda aradığı seçenek yok: ' + (istek.source || istek));
+      if (istek && sec.length) r.notlar.push('“' + soru + '” sorusunda aradığı seçenek yok: ' + (istek.source || istek));
             if (typeof istek === 'string' && k !== 'gun') { await p.fill('#shGiris', istek); await p.keyboard.press('Enter'); }
       else if (sec.find(x => x.oneri)) await p.click('.cip.onerilen');
       else if (sec.length) await p.locator('[data-sh]').first().click();
-      else { await p.fill('#shGiris', '7/A'); await p.keyboard.press('Enter'); }
+      else { await p.fill('#shGiris', (YAZARAK.find(x => x[0].test(soru)) || [0, 'Deneme'])[1]); await p.keyboard.press('Enter'); }
     }
     await bekle(p, 50);
   }
   r.hazir = await p.locator('.sh-son').count() > 0;
+  const adlar = r.sorular.map(x => x.replace(/ \[\d+ seçenek\]$/, '')), cift = adlar.filter((x, n) => adlar.indexOf(x) !== n);
+  if (cift.length) r.notlar.push('Aynı soru iki kez soruluyor, ilkinde seçenek çıkmıyor: ' + [...new Set(cift)].join(', '));
   r.kapanis = r.hazir ? await sonBot(p, true) : '';
   const m = /yazman gerekenler: (.*?)\.(\s|$)/.exec(r.kapanis); r.elle = m ? m[1].split(', ') : [];
   return r;

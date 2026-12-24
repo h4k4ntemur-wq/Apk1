@@ -41,7 +41,8 @@ module.exports = function denetle(o, i, b) {
   const u = t.match(new RegExp('.{0,30}(' + uymaz.source + ').{0,30}', 'i')); if (u) yaz('hata', 'Kademeye uymayan ifade: “' + u[0].trim() + '”');
   // Doldurulmamış yerler: uygulama önizlemede “boş kalan alan” uyarısı verdiyse öğretmen biliyor demektir
   const nokta = t.split('\n').filter(l => /\.{8,}|…{3,}/.test(l)).map(l => l.trim().slice(0, 60));
-  if (nokta.length && !b.bosUyari) yaz('bos', nokta.length + ' yerde noktalı boşluk kaldı: ' + nokta.slice(0, 3).join(' / '));
+  if (i.s === 'yazili-sinav') { if (nokta.length > 4 && !b.bosUyari) yaz('eksik', 'Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor'); }
+  else if (nokta.length && !b.bosUyari) yaz('bos', nokta.length + ' yerde noktalı boşluk kaldı: ' + nokta.slice(0, 3).join(' / '));
   if (b.tasan.length) yaz('gorunum', b.tasan.length + ' hücrede yazı taşıyor: ' + b.tasan.slice(0, 3).join(', '));
   if (i.s === 'gunluk-plan') { const n = (t.match(/^[A-ZÇĞİÖŞÜ]{1,6}\.[A-ZÇĞİÖŞÜ\d.]*\d+\.? /gm) || []).length; if (n > 8) yaz('uzun', 'Tek ders saatlik günlük plana haftanın bütün çıktıları (' + n + ' öğrenme çıktısı) dökülüyor'); if (!/Tema \/ ünite \| \S/.test(t)) yaz('hata', 'Günlük planda tema boş'); }
   if (i.s === 'yillik-plan') {
