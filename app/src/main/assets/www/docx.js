@@ -138,6 +138,7 @@
         case 'tablo': return table(bl.s, bl);
         case 'imza': return imzaXml(bl);
         case 'bosluk': return para('', { after: bl.n ? bl.n * 120 : 200 });
+        case 'sayfa': return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
         default: return '';
       }
     }).join('');

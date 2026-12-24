@@ -494,18 +494,41 @@
     }
   });
 
+  // BEP: seçilen dersin MEB planından uzun dönemli amaç (öğrenme çıktısı) ve kısa dönemli amaçlar (süreç bileşenleri)
+  var BEP_KAPSAM = ['1. dönem', '2. dönem', 'Bütün yıl'];
+  function bepAmaclari(v) {
+    var ws = mebHaftalar(v);
+    if (v.kapsam === BEP_KAPSAM[0]) ws = ws.filter(function (w) { return w.h && w.h.bas < '2027-01-25'; });
+    else if (v.kapsam === BEP_KAPSAM[1]) ws = ws.filter(function (w) { return w.h && w.h.bas >= '2027-01-25'; });
+    var sira = [], ad = {}, kda = {};
+    ws.forEach(function (w) {
+      var ic = satirlar(w.icerik), sc = satirlar(w.surec), kodlar = [];
+      ic.forEach(function (l) { var k = ciktiKodu(l); if (!k) return; kodlar.push(k); if (!ad[k]) { ad[k] = l; sira.push(k); kda[k] = []; } });
+      if (!kodlar.length) return;
+      var hedef = kodlar.length === 1 ? kodlar[0] : null;
+      sc.forEach(function (l) {
+        var k = ciktiKodu(l) || (/^[A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+\.?$/.test(l) ? l.replace(/\.$/, '') : '');
+        if (k && kda[k]) { hedef = k; return; }
+        if (!hedef) return;
+        var t = l.replace(/^[a-zçğıöşü]\)\s*/, '').trim();
+        if (t && kda[hedef].indexOf(t) < 0) kda[hedef].push(t);
+      });
+    });
+    return sira.map(function (k) { return { b: ad[k], m: kda[k].join('\n') }; });
+  }
   ekle({
-    id: 'bep-plan', kat: 'Planlar', ad: 'BEP (Bireyselleştirilmiş Eğitim Programı)',
+    id: 'bep-plan', kat: 'Planlar', ad: 'BEP (Bireyselleştirilmiş Eğitim Programı)', planli: true,
     acik: 'Özel eğitim gereksinimli öğrenci için BEP: performans düzeyi, uzun ve kısa dönemli amaçlar, yöntem ve değerlendirme.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '', sor: true },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'dogum', l: 'Doğum tarihi', tip: 'tarih', v: '' },
       { k: 'tani', l: 'Eğitsel tanı (RAM raporu)', tip: 'secim', serbest: true, se: ['Hafif düzeyde zihinsel yetersizlik', 'Özel öğrenme güçlüğü', 'Dikkat eksikliği ve hiperaktivite bozukluğu', 'Otizm spektrum bozukluğu', 'Dil ve konuşma güçlüğü', 'İşitme yetersizliği', 'Görme yetersizliği', 'Ortopedik yetersizlik', 'Süreğen hastalık', 'Özel yetenek'], v: '' },
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
+      { k: 'kapsam', l: 'Amaçların dönemi', tip: 'secim', se: BEP_KAPSAM, v: function () { var m = new Date().getMonth() + 1; return m >= 2 && m <= 6 ? BEP_KAPSAM[1] : BEP_KAPSAM[0]; } },
       { k: 'yerlesim', l: 'Eğitim ortamı', tip: 'secim', se: ['Kaynaştırma / bütünleştirme (tam zamanlı)', 'Kaynaştırma + destek eğitim odası', 'Özel eğitim sınıfı'], v: 'Kaynaştırma / bütünleştirme (tam zamanlı)' },
       { k: 'performans', l: 'Eğitsel performans düzeyi (yapabildikleri / yapamadıkları)', tip: 'metin', v: '' },
-      { k: 'amaclar', l: 'Uzun dönemli amaçlar ve kısa dönemli amaçlar (başlık: UDA, açıklama: KDA’lar)', tip: 'maddeler', baslikEtiketi: 'Uzun dönemli amaç', v: [{ b: '', m: '' }] },
+      { k: 'amaclar', l: 'Uzun ve kısa dönemli amaçlar (MEB planından gelir; öğrenciye uymayanları sil)', tip: 'maddeler', baslikEtiketi: 'Uzun dönemli amaç', bagli: PB.concat(['kapsam']), v: function (p, v) { var a = bepAmaclari(v); return a.length ? a : [{ b: '', m: '' }]; } },
       { k: 'yontem', l: 'Öğretim yöntem ve teknikleri', tip: 'metin', v: 'Doğrudan öğretim, model olma, ipucuyla öğretim, akran desteği' },
       { k: 'materyal', l: 'Materyaller', tip: 'metin', v: 'Ders kitabı ve BEP hedeflerine uygun uyarlanmış çalışma yaprakları\nSomut materyaller ve görseller\nEğitsel oyunlar ve dijital içerikler' },
       { k: 'degerlendirme', l: 'Değerlendirme (yöntem, ölçüt, tarih)', tip: 'metin', v: 'Kaba değerlendirme formu, gözlem ve öğrenci ürünleri ile dönem sonunda değerlendirilecektir.' },
@@ -786,7 +809,7 @@
           s('Anne adı, mesleği, telefonu'), s('Baba adı, mesleği, telefonu'), s('Anne-baba birlikte mi?'), s('Kardeş sayısı / kaçıncı çocuk'),
           s('Kendine ait odası var mı?'), s('Sürekli bir hastalığı / kullandığı ilaç'), s('Sevdiği dersler'), s('Zorlandığı dersler'),
           s('Hobileri ve ilgi alanları'), s('Gelecekte yapmak istediği meslek'), s('Okul dışında katıldığı kurslar / etkinlikler'), s('Eklemek istedikleri')] },
-        { t: 'imza', k: [{ ad: v.ogrenci || '', unvan: 'Öğrenci' }, { ad: '', unvan: 'Veli' }], kolon: 2 }
+        { t: 'imza', k: [{ ad: v.ogrenci || '', unvan: 'Öğrenci' }, { ad: '', unvan: 'Veli' }, { ad: bos(p.ogretmen, ''), unvan: Y.kademeTur(p) === 'ilkokul' ? 'Sınıf Öğretmeni' : 'Sınıf Rehber Öğretmeni' }], kolon: 3 }
       ];
     }
   });

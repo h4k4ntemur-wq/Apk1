@@ -3,80 +3,19 @@
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "kulup-liste | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "kulup-plan | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "kulup-toplanti | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "kulup-aylik | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "kulup-rapor | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: SİBERAY Kulübü"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "matematik-ortaokul": [
-  [
-   "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
-   "Plan metninde 7 yerde cümle arasına tablo başlığı karışmış"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (7/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
+ "matematik-ortaokul": [],
  "fen-ortaokul": [
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-gezi | Cümle ortasında büyük harf",
-   "Cümle ortasında büyük harf: “Amacıyla”"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "sosyal-ortaokul": [
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "ingilizce-ilk-orta": [
@@ -87,50 +26,18 @@
   [
    "gunluk-plan | Tek ders saatlik günlük plana haftanın bütün çıktıları dökülüyor",
    "Tek ders saatlik günlük plana haftanın bütün çıktıları (22 öğrenme çıktısı) dökülüyor"
-  ],
-  [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (2/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "din-ortaokul": [
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "deger-kurul | İmza yerinde “…” yazısı kalmış",
-   "İmza yerinde “Ad Soyad” yazısı kalmış"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "beden-ortaokul": [
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "sinif-1": [
@@ -143,24 +50,8 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Mart | - Sınav kaygısıyla baş etme”"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (1/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "sinif-2": [
@@ -173,24 +64,8 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Mart | - Sınav kaygısıyla baş etme”"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (2/B) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "sinif-3": [
@@ -203,72 +78,20 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Mart | - Sınav kaygısıyla baş etme”"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (3/A) belgede yok"
-  ],
-  [
-   "iyep-ders-plan | Plan ders yılı bittikten sonra da sürüyor, son tarih N",
-   "Plan ders yılı bittikten sonra da sürüyor, son tarih 31.07.2027"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "sinif-4": [
   [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Mart | - Sınav kaygısıyla baş etme”"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (4/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "okul-oncesi": [
   [
-   "zumre | “…” yerine “…” yazıyor",
-   "“5 yaş” yerine “5. sınıf” yazıyor"
-  ],
-  [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Ekim | - Etkili ders çalışma yöntemleri”"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "edebiyat-lise": [
@@ -277,24 +100,8 @@
    "İstenen ders (Seçmeli Türk Dili ve Edebiyatı) belgede yok"
   ],
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "matematik-lise": [
@@ -303,24 +110,8 @@
    "İstenen ders (Seçmeli Matematik) belgede yok"
   ],
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 29.06.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "imam-hatip-ortaokulu": [
@@ -335,14 +126,6 @@
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "meslek-lisesi": [
@@ -355,230 +138,56 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 03.09.2026 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "kulup-liste | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "kulup-plan | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "kulup-toplanti | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "kulup-aylik | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "kulup-rapor | “…” sorusunda aradığı seçenek yok",
-   "“Hangi kulüp?” sorusunda aradığı seçenek yok: Bilişim ve İnternet Kulübü"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "pdr": [
   [
    "ogrenci-gorusme | “…” sorusunda aradığı seçenek yok",
    "“Kaçıncı sınıf?” sorusunda aradığı seçenek yok: 7/A"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "ozel-egitim": [
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/Ö) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "_genel": [
-  [
-   "Kulüp planı seçilen kulübe göre değişiyor",
-   "Kulüp planı seçilen kulübe göre değişiyor"
-  ],
-  [
-   "Bütün yıllık planların metni temiz (551 ders ve sınıf)",
-   "Bütün yıllık planların metni temiz (551 ders ve sınıf)"
-  ]
- ],
- "aday-ogretmen": [
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
+ "_genel": [],
+ "aday-ogretmen": [],
  "birlestirilmis": [
-  [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Mart | - Sınav kaygısıyla baş etme”"
-  ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (1/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "ucretli": [
   [
-   "zumre | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “9. Destekleme ve yetiştirme kursları ile diğer zümrelerle iş b”"
-  ],
-  [
-   "rehberlik-plan | Kademeye uymayan ifade",
-   "Kademeye uymayan ifade: “Mart | - Sınav kaygısıyla baş etme”"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (2/C) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "destek-egitim": [
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (6/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
- "izinli": [
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (6/A) belgede yok"
-  ],
-  [
-   "d-evlilik | Cümle ortasında büyük harf",
-   "Cümle ortasında büyük harf: “Tarihinde”"
-  ],
-  [
-   "d-nobet | Cümle ortasında büyük harf",
-   "Cümle ortasında büyük harf: “Tarihinde”"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
+ "destek-egitim": [],
+ "izinli": [],
  "gorevli": [
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
   ],
   [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "deger-kurul | İmza yerinde “…” yazısı kalmış",
-   "İmza yerinde “Ad Soyad” yazısı kalmış"
-  ],
-  [
    "nobet-cizelgesi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "muzik-ortaokul": [
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
+ "muzik-ortaokul": [],
  "gorsel-sanatlar": [
-  [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 16.02.2027 tarihli çıktı"
-  ],
   [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-gezi | Cümle ortasında büyük harf",
-   "Cümle ortasında büyük harf: “Amacıyla”"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "teknoloji-tasarim": [
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (7/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
+ "teknoloji-tasarim": [],
  "bilisim-ortaokul": [
   [
    "yillik-plan | “…” sorusunda aradığı seçenek yok",
@@ -599,14 +208,6 @@
   [
    "surec-olcek | “…” sorusunda aradığı seçenek yok",
    "“Hangi ders?” sorusunda aradığı seçenek yok: Bilişim Teknolojileri"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (5/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "fizik-lise": [
@@ -615,150 +216,37 @@
    "İstenen ders (Seçmeli Fizik) belgede yok"
   ],
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "kimya-biyoloji": [
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 29.06.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/B) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "tarih-lise": [
   [
-   "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
-   "Plan metninde 4 yerde cümle arasına tablo başlığı karışmış"
-  ],
-  [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-gezi | Cümle ortasında büyük harf",
-   "Cümle ortasında büyük harf: “Amacıyla”"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "felsefe-lise": [
-  [
-   "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
-   "Plan metninde 1 yerde cümle arasına tablo başlığı karışmış"
-  ],
-  [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 22.09.2026 tarihli çıktı"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (10/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
-  ]
- ],
+ "felsefe-lise": [],
  "ingilizce-lise": [
   [
    "yillik-plan | Yıllık plan N sayfa çıkıyor",
    "Yıllık plan 54 sayfa çıkıyor"
   ],
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "ihl-meslek": [
   [
-   "yillik-plan | Plan metninde N yerde cümle arasına tablo başlığı karışmış",
-   "Plan metninde 5 yerde cümle arasına tablo başlığı karışmış"
-  ],
-  [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (9/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
  "saglik-meslek": [
@@ -775,25 +263,22 @@
    "MEB planı gelmedi, boş tema tablosu geldi"
   ],
   [
-   "zumre | “…” sorusunda aradığı seçenek yok",
-   "“Hangi zümre toplantısı?” sorusunda aradığı seçenek yok: Kasım"
-  ],
-  [
-   "zumre | “…” toplantısı N tarihli çıktı",
-   "“Kasım” toplantısı 01.02.2027 tarihli çıktı"
-  ],
-  [
    "ogrenci-bilgi | Öğretmenin adı belgede geçmiyor",
    "Öğretmenin adı belgede geçmiyor"
-  ],
-  [
-   "surec-olcek | İstenen sınıf belgede yok",
-   "İstenen sınıf (10/A) belgede yok"
-  ],
-  [
-   "d-mazeret | Yazım",
-   "Yazım: “104. Maddesinin” (madde küçük harfle yazılmalı)"
   ]
  ],
- "acemi": []
+ "acemi": [
+  [
+   "arama | “…” yazınca şunlar çıktı",
+   "“babam vefat etti” yazınca şunlar çıktı: Babalar Günü, Babalık İzni Dilekçesi"
+  ],
+  [
+   "dilekce-cevap | Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor",
+   "Tarih sorusuna yazılanı tarihe çevirmeden dilekçeye koyuyor: “haftaya pazartesi”, “cuma”, “ayın 21i”, “32.13.2026”, “bilmiyorum”"
+  ],
+  [
+   "dilekce-cevap | Rapor süresine “…” yazınca belgede “…” çıkıyor",
+   "Rapor süresine “3 gün” yazınca belgede “3 gün gün” çıkıyor"
+  ]
+ ]
 }
