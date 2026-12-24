@@ -63,7 +63,7 @@
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
       { k: 'sinav', l: 'Sınav', tip: 'secim', se: SINAVLAR, v: sinavV, sor: true },
-      { k: 'tarih', l: 'Sınav tarihi', tip: 'tarih', v: bugun, sor: true },
+      { k: 'tarih', l: 'Sınav tarihi', tip: 'tarih', v: bugun, sor: true, soru: 'Sınav hangi gün?' },
       { k: 'sure', l: 'Sınav süresi', tip: 'yazi', v: '40 dakika', sorma: true },
       { k: 'sorular', l: 'Sorular (başlık: soru, açıklama: cevabı). Puan için sonuna “(10 puan)”, dağılım tablosu için başına çıktı kodunu (ör. MAT.7.1.1) yazabilirsin.', tip: 'maddeler', baslikEtiketi: 'Soru',
         v: [{ b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }], sorma: true },
@@ -137,7 +137,7 @@
   var OO_OKUR = 'OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık';
   var ooOrtak = [
     { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: sinifV, sorma: true },
-    { k: 'yas', l: 'Yaş grubu', tip: 'secim', se: YAS, v: '60-72 ay', sor: true }
+    { k: 'yas', l: 'Yaş grubu', tip: 'secim', se: YAS, v: '60-72 ay', sor: true, soru: 'Çocuklar hangi yaş grubunda?' }
   ];
   function ooAlan(k, l, v, ek) { var a = { k: k, l: l, tip: 'metin', v: v, sorma: true }; for (var x in ek || {}) a[x] = ek[x]; return a; }
   ekle({
@@ -332,7 +332,7 @@
     id: 'nobet-raporu', kat: 'Diğer Evraklar', ad: 'Nöbetçi Öğretmen Günlük Raporu',
     acik: 'Nöbet günü sonunda okul müdürüne verilen rapor: nöbet yeri, gözlemler ve gelmeyen öğretmenlerin derslerinde yapılanlar.',
     alanlar: [
-      { k: 'tarih', l: 'Nöbet tarihi', tip: 'tarih', v: bugun, sor: true },
+      { k: 'tarih', l: 'Nöbet tarihi', tip: 'tarih', v: bugun, sor: true, soru: 'Nöbet hangi gündü?' },
       { k: 'yer', l: 'Nöbet yeri', tip: 'yazi', v: 'Bahçe ve koridorlar', sor: true },
       { k: 'saat', l: 'Nöbet saatleri', tip: 'yazi', v: 'İlk dersten 30 dakika önce başlar, son dersten 30 dakika sonra biter.', sorma: true },
       { k: 'olay', l: 'Nöbet süresince gözlemler', tip: 'metin', v: 'Nöbet süresince öğrencilerin teneffüslerde güvenliği sağlanmış, temizlik ve düzen kontrol edilmiştir. Olağan dışı bir durum yaşanmamıştır.', sor: true, soru: 'Nöbette bir olay oldu mu? Olmadıysa boş geç.' },
@@ -413,23 +413,29 @@
 
   // ---------------- Rehberlik: koordinatör ziyareti, okul programı, RİBA, okul risk haritası ----------------
   ekle({
-    id: 'koordinator-ziyaret', kat: 'Rehberlik Araçları', ad: 'Koordinatör Ziyaret Raporu',
-    acik: 'İlçe koordinatörü, RAM ya da rehberlik koordinatörünün okul ziyaretinde görüşülenleri ve kararları kaydetmek için.',
+    id: 'koordinator-ziyaret', kat: 'Diğer Evraklar', ad: 'Koordinatör Öğretmen İşletme Ziyaret Raporu', kt: ['lise'],
+    acik: 'İşletmelerde mesleki eğitim gören öğrencileri ziyaret eden koordinatör öğretmenin raporu: devam, iş güvenliği, eğitim planına uygunluk ve öneriler.',
     alanlar: [
+      { k: 'isletme', l: 'İşletmenin adı', tip: 'yazi', v: '', sor: true, soru: 'Hangi işletmeyi ziyaret ettin?' },
       { k: 'tarih', l: 'Ziyaret tarihi', tip: 'tarih', v: bugun, sor: true },
-      { k: 'ziyaretci', l: 'Ziyaret eden (ad soyad ve görevi)', tip: 'yazi', v: '', sor: true },
-      { k: 'konu', l: 'Ziyaretin konusu', tip: 'secim', serbest: true, se: ['Rehberlik ve psikolojik danışma hizmetleri', 'Maarif Modeli uygulamaları', 'Özel eğitim ve kaynaştırma', 'Devamsızlık ve okul terki', 'Okul güvenliği'], v: 'Rehberlik ve psikolojik danışma hizmetleri', sor: true },
-      { k: 'gorusulen', l: 'Görüşülen kişiler (her satıra bir)', tip: 'metin', v: function (p) { return [p.mudur ? p.mudur + ' - Okul Müdürü' : '', p.ogretmen ? p.ogretmen + ' - ' + bos(p.brans, '') + ' Öğretmeni' : ''].filter(Boolean).join('\n'); }, sorma: true },
-      { k: 'tespit', l: 'Tespitler', tip: 'metin', v: '', sorma: true },
-      { k: 'oneri', l: 'Öneriler ve alınan kararlar', tip: 'metin', v: '', sorma: true }
+      { k: 'alan', l: 'Alan / dal', tip: 'yazi', v: function (p) { return p.brans || ''; }, sor: true },
+      { k: 'usta', l: 'Usta öğretici / eğitici personel', tip: 'yazi', v: '', sorma: true },
+      { k: 'ogrenciler', l: 'İşletmedeki öğrenciler (her satıra bir)', tip: 'metin', v: '', sorma: true },
+      { k: 'kontrol', l: 'Kontrol edilenler (başlık: konu, açıklama: durum)', tip: 'maddeler', baslikEtiketi: 'Konu', v: [
+        { b: 'Öğrencilerin devam durumu', m: 'Uygun' }, { b: 'İş sağlığı ve güvenliği önlemleri', m: 'Uygun' },
+        { b: 'Eğitimin çerçeve öğretim programına uygunluğu', m: 'Uygun' }, { b: 'Öğrenci iş dosyası / beceri eğitimi defteri', m: 'Uygun' },
+        { b: 'Usta öğretici ile görüşme', m: 'Yapıldı' }], sorma: true },
+      { k: 'oneri', l: 'Tespit ve öneriler', tip: 'metin', v: 'Öğrencilerin işletmedeki çalışmaları eğitim planına uygun yürümektedir.', sorma: true }
     ],
     olustur: function (v, p) {
+      var rows = [['Konu', 'Durum']];
+      (v.kontrol || []).forEach(function (m) { rows.push([m.b || '', m.m || '']); });
       return [
-        { t: 'baslik', m: Y.ustBaslik(p, 'koordinatör okul ziyaret raporu') },
-        bilgi([['Ziyaret tarihi', tarih(v.tarih)], ['Ziyaret eden', bos(v.ziyaretci)], ['Ziyaretin konusu', bos(v.konu)], ['Görüşülen kişiler', satirlar(v.gorusulen).join('\n') || NOKTA]]),
-        { t: 'bas2', m: 'TESPİTLER' }, { t: 'p', m: bos(v.tespit) },
-        { t: 'bas2', m: 'ÖNERİLER VE ALINAN KARARLAR' }, { t: 'p', m: bos(v.oneri) },
-        { t: 'imza', k: [{ ad: bos(v.ziyaretci, ''), unvan: 'Ziyaret Eden' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }
+        { t: 'baslik', m: Y.ustBaslik(p, 'koordinatör öğretmen işletme ziyaret raporu') },
+        bilgi([['İşletme', bos(v.isletme)], ['Ziyaret tarihi', tarih(v.tarih)], ['Alan / dal', bos(v.alan)], ['Usta öğretici', bos(v.usta)], ['Öğrenciler', satirlar(v.ogrenciler).join('\n') || NOKTA]]),
+        { t: 'tablo', bas: true, g: [55, 45], s: rows },
+        { t: 'bas2', m: 'TESPİT VE ÖNERİLER' }, { t: 'p', m: bos(v.oneri) },
+        { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Koordinatör Öğretmen' }, { ad: bos(v.usta, ''), unvan: 'Usta Öğretici' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 3 }
       ];
     }
   });
