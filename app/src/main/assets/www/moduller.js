@@ -381,7 +381,7 @@
       });
       var bl = [
         { t: 'ayar', yatay: true },
-        { t: 'baslik', m: Y.ustBaslik(p, Y.bos(v.ders, '') + ' dersi ' + Y.bos(v.sinif, '') + ' yıllık planı') },
+        { t: 'baslik', m: Y.ustBaslik(p, Y.bos(v.ders, '') + (secmeliMi(v.ders) && !/seçmeli/i.test(v.ders || '') ? ' (seçmeli)' : '') + ' dersi ' + Y.bos(v.sinif, '') + ' yıllık planı') },
         { t: 'tablo', bas: true, g: g, s: rows, sz: 14 }
       ];
       bl.push({ t: 'p', m: 'Toplam ' + toplam + ' eğitim-öğretim haftası. ' + (meb
@@ -393,6 +393,11 @@
     }
   });
 
+  function secmeliMi(d) {
+    var n = String(d || '').toLocaleLowerCase('tr-TR');
+    return /^seçmeli/.test(n) || (window.DERS_KATALOG || []).some(function (x) { return x.t === 'S' && x.ad.toLocaleLowerCase('tr-TR') === n; });
+  }
+  App.secmeliMi = secmeliMi;
   // ---------------- Defter doldur ----------------
   E.defter = function (p) {
     App.ust('Defter Doldur', true);

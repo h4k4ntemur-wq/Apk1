@@ -286,7 +286,10 @@
       var d = new Date(g.d + 'T00:00:00');
       L.push({ id: 'belirli-gun', yakin: true, ad: g.ad, on: { gun: g.ad }, b: new Date(d.getTime() - 4 * 864e5), s: new Date((g.s || g.d) + 'T00:00:00'), n: g.kural + ' · program, plan veya rapor hazırla.' });
     });
-    return L.filter(function (g) { return Sablonlar.bul(g.id); });
+    // Kademeye uymayan öneriler çıkarılır: DYK ilkokul ve okul öncesinde yok (ilkokulda İYEP var); okul öncesinde kulüp ve Maarif aylık raporu yok
+    if (kt === 'ilkokul') L.push({ id: 'iyep-ders-plan', ad: 'İYEP planı (3 ve 4. sınıflarda programa alınan öğrenci varsa)', b: T(10, 1), s: T(11, 15), n: 'İYEP başlamadan önce hazırlanır.' });
+    var cikar = kt === 'okuloncesi' ? /^(dyk-plan|kulup|aylik-rapor|iyep)/ : kt === 'ilkokul' ? /^dyk-plan$/ : kt === 'lise' ? /^iyep/ : null;
+    return L.filter(function (g) { return Sablonlar.bul(g.id) && !(cikar && cikar.test(g.id)); });
   }
   function gorevYapildi(g) {
     return BELGELER.some(function (b) {
@@ -328,7 +331,7 @@
     'ogrenci-gorusme.talep': 'Görüşmeyi kim talep etti?', 'ogrenci-gorusme.konu': 'Görüşmenin konusu ne?', 'ogrenci-gorusme.yonlendirme': 'Öğrenci rehberlik servisine yönlendirildi mi?',
     'kulup-toplanti.tur': 'Hangi kulüp toplantısı?', 'kulup-aylik.ay': 'Hangi ayın raporu?', 'aylik-rapor.ay': 'Hangi ayın raporu?',
     'sosyal-etkinlik.tur': 'Plan mı, rapor mu?', 'sosyal-etkinlik.alan': 'Etkinlik hangi alanda?', 'iyep-ders-plan.kapsam': 'Hangi temalar plana girsin?', 'iyep-ders-plan.ayrinti': 'Planın içeriği nasıl olsun?',
-    'iyep-plan.sonuc': 'Öğrencinin durumu ne?', 'bep-plan.yerlesim': 'Öğrencinin eğitim ortamı ne?', 'bep-plan.ogrenci': 'BEP hangi öğrenci için? Listeden seç ya da adını yaz.', 'bep-plan.tani': 'RAM raporundaki eğitsel tanı ne?', 'zep-plan.alan': 'Öğrencinin yetenek alanı ne?',
+    'iyep-plan.sonuc': 'Öğrencinin durumu ne?', 'bep-plan.yerlesim': 'Öğrencinin eğitim ortamı ne?', 'bep-plan.ogrenci': 'BEP hangi öğrenci için? Listeden seç ya da adını yaz.', 'iyep-ders-plan.gunler': 'İYEP hangi gün ve saatlerde yapılacak?', 'egzersiz-plan.gunSaat': 'Egzersiz hangi gün ve saatlerde yapılacak?', 'bep-plan.tani': 'RAM raporundaki eğitsel tanı ne?', 'zep-plan.alan': 'Öğrencinin yetenek alanı ne?',
     'egzersiz-plan.alan': 'Hangi egzersiz alanı?', 'egzersiz-plan.brans': 'Hangi dal veya çalışma?', 'belirli-gun.tur': 'Hangi belge lazım?', 'aday-etkinlik.tur': 'Hangi etkinlik türü?',
     'proje-asistani.tur': 'Hangi proje türü?', 'gezi-izin.adet': 'Bir sayfada kaç izin belgesi olsun?', 'yillik-plan.kaynak': 'Plan MEB çerçeve planından mı gelsin, kendi temalarından mı?', 'yillik-plan.ayrinti': 'Tabloda neler gösterilsin?'
   };
@@ -472,7 +475,7 @@
       } });
     });
     s.alanlar.forEach(function (a) {
-      if (a.tip !== 'secim' || a.k === 'ders' || a.k === 'sinif' || typeof a.goster === 'function') return;
+      if (a.tip !== 'secim' || a.k === 'ders' || a.k === 'sinif' || typeof a.goster === 'function' || a.sorma) return;
       q.push({ k: a.k, serbest: !!a.serbest, a: a, l: function (v) { return typeof a.se === 'function' ? a.se(P, v) : a.se; } });
     });
     return q;
@@ -484,7 +487,7 @@
     return v;
   }
   function shSoruMetni(q) {
-    var oz = SH_SORU_OZEL[SH.sablon.id + '.' + q.k]; if (oz) return oz;
+    var oz = SH_SORU_OZEL[SH.sablon.id + '.' + q.k] || (q.a && q.a.soru); if (oz) return oz;
     if (SH_SORU[q.k] && q.k !== 'tur') return SH_SORU[q.k];
     if (q.a) return 'Hangi ' + q.a.l.replace(/\s*\(.*\)\s*$/, '').toLocaleLowerCase('tr-TR') + '?';
     return q.a ? q.a.l.replace(/\s*\(.*\)\s*$/, '') + '?' : 'Seçer misin?';
@@ -541,6 +544,20 @@
     var q = shSiradaki();
     shBot(q ? 'Tamam, ' + (h.gun ? h.ad + ' için ' : '') + s.ad + ' hazırlayalım. Birkaç soru soracağım.' : 'Tamam, ' + s.ad + ' için gerekli bilgiler hazır.');
   }
+  // Yazılan tarihi ISO biçimine çevirir: "bugün", "yarın", "19.10.2026", "19/10", "19 ekim"
+  function tarihCoz(s) {
+    var t = String(s || '').trim().toLocaleLowerCase('tr-TR'), b = new Date(Y.bugun() + 'T00:00:00'), iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    if (/^bugün/.test(t)) return iso(b);
+    if (/^yarın/.test(t)) return iso(new Date(b.getTime() + 86400000));
+    var AY = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+    var m = /^(\d{1,2})[.\/\-\s]+(\d{1,2}|[a-zçğıöşü]+)(?:[.\/\-\s]+(\d{2,4}))?$/.exec(t); if (!m) return '';
+    var g = +m[1], a = /^\d+$/.test(m[2]) ? +m[2] : AY.findIndex(function (x) { return x.indexOf(m[2].slice(0, 3)) === 0; }) + 1, y = m[3] ? +m[3] : 0;
+    if (!a || a > 12 || g < 1 || g > 31) return '';
+    if (y && y < 100) y += 2000;
+    if (!y) y = a >= 8 ? 2026 : 2027;
+    return y + '-' + String(a).padStart(2, '0') + '-' + String(g).padStart(2, '0');
+  }
   function shCevapla(q, deger, gosterim) {
     shSen(gosterim || deger);
     SH.daralt = null;
@@ -551,6 +568,7 @@
       return;
     }
     if (q.k === 'sinif' && typeof deger === 'string') deger = Y.sinifDuzelt(deger);
+    if (q.a && q.a.tip === 'tarih') deger = tarihCoz(deger) || deger;
     // Kayıtlı öğrenci seçilince sınıfı ve numarası da bilinir, sınıf ayrıca sorulmaz
     if (q.k === 'ogrenci') Y.kayitliSiniflar().some(function (x) { var o = x.ogrenciler.filter(function (y) { return y.ad === deger; })[0]; if (!o) return false; SH.cev.sinif = x.ad; if (o.no) SH.cev.no = o.no; SH.onceden = Object.assign({}, SH.onceden || {}, { sinif: x.ad }); return true; });
     SH.cev[q.k] = deger;
@@ -1207,9 +1225,9 @@
   function bosAlanlar(s, v) {
     return (s.alanlar || []).filter(function (a) {
       if (a.tip === 'maddeler' || a.k.charAt(0) === '_' || (typeof a.goster === 'function' && !a.goster(v))) return false;
-      if (/isteğe bağlı|varsa|boş bırak|seçildiyse|gerekirse/i.test(a.l) || (a.tip === 'tarih' && otoTarih(a))) return false;
+      if (/isteğe bağlı|varsa|boş bırak|seçildiyse|gerekirse/i.test(a.l) || a.k === 'ekler' || (a.tip === 'tarih' && otoTarih(a))) return false;
       var d = v[a.k]; return d == null || String(d).trim() === '';
-    }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
+    }).map(function (a) { return { k: a.k, l: a.l.replace(/\s*\(.*\)\s*$/, '') }; });
   }
 
   // ---------- Taslak: formda geri basılınca ya da uygulama kapanınca yazılanlar kaybolmasın ----------
@@ -1296,14 +1314,14 @@
       B('wordKayBtn', 'word', 'Word', 'vurgu') + B('wordPayBtn', 'paylas', 'Paylaş') + '</div>');
     $('#icerik').innerHTML =
       '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(belgeAdi(durum.sablon, dv)) + '</b>A4 ' + (yatay ? 'yatay' : 'dikey') + ' · ' + Y.tarih(dv.tarih) + '</span></div>' +
-      (function () { var b = durum.sablon.id === '_ozel' || durum.bosGizle === durum.belgeId ? [] : bosAlanlar(durum.sablon, dv); return b.length ? '<div class="bilgi-cip uyari" id="bosUyari">' + window.ikonSvg('bilgi', 'ui') + '<span><b>Boş kalan ' + b.length + ' alan</b>' + esc(b.slice(0, 4).join(', ') + (b.length > 4 ? '…' : '')) + '</span><a href="javascript:void 0" id="bosDoldur">Doldur</a><a href="javascript:void 0" id="bosGec">Böyle indir</a></div>' : ''; })() +
+      (function () { var b = durum.sablon.id === '_ozel' || durum.bosGizle === durum.belgeId ? [] : bosAlanlar(durum.sablon, dv); durum.ilkBos = b.length ? b[0].k : null; return b.length ? '<div class="bilgi-cip uyari" id="bosUyari">' + window.ikonSvg('bilgi', 'ui') + '<span><b>Boş kalan ' + b.length + ' alan</b>' + esc(b.slice(0, 4).map(function (x) { return x.l; }).join(', ') + (b.length > 4 ? '…' : '')) + '</span><a href="javascript:void 0" id="bosDoldur">Doldur</a><a href="javascript:void 0" id="bosGec">Böyle indir</a></div>' : ''; })() +
       formUyarilari(durum.sablon, dv).map(function (x) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span></div>'; }).join('') +
       '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
       '<p class="ipucu">İncelemek için iki parmakla yakınlaştırabilir ya da çift dokunarak büyütebilirsin. Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
 
     olcekle();
     if ($('#bosGec')) $('#bosGec').onclick = function () { durum.bosGizle = durum.belgeId; $('#bosUyari').remove(); };
-    if ($('#bosDoldur')) $('#bosDoldur').onclick = function () { $('#duzenleBtn').click(); };
+    if ($('#bosDoldur')) $('#bosDoldur').onclick = function () { var k = durum.ilkBos; $('#duzenleBtn').click(); setTimeout(function () { var el = document.getElementById('f_' + k), sel = document.querySelector('[data-hedef="f_' + k + '"]'); var h = el && !el.hidden ? el : sel || el; if (h) { h.scrollIntoView({ block: 'center' }); h.focus(); } }, 350); };
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
     var MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     $('#pdfBtn').onclick = function () {

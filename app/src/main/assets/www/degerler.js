@@ -162,8 +162,8 @@
     alanlar: [
       { k: 'tur', l: 'Belge türü', tip: 'secim', se: ['Kurul üye listesi', 'Toplantı tutanağı'], v: 'Toplantı tutanağı' },
       { k: 'uyeler', l: 'Kurul üyeleri (her satıra "Ad Soyad - Görev")', tip: 'metin', hatirla: 'deger_kurul', v: function (p) {
-        return [bos(p.mudur, 'Ad Soyad') + ' - Okul Müdürü (Başkan)', bos(p.mudurYrd, 'Ad Soyad') + ' - Müdür Yardımcısı', bos(p.ogretmen, 'Ad Soyad') + ' - Değerler Eğitimi Okul Temsilcisi',
-          'Ad Soyad - Sınıf Rehber Öğretmeni', 'Ad Soyad - Rehber Öğretmen / Psikolojik Danışman', 'Ad Soyad - Okul Aile Birliği Temsilcisi', 'Ad Soyad - Öğrenci Temsilcisi'].join('\n');
+        return [bos(p.mudur, 'Ad Soyad') + ' - Okul Müdürü (Başkan)', (p.mudurYrd ? p.mudurYrd + ' - ' : '- ') + 'Müdür Yardımcısı', bos(p.ogretmen, 'Ad Soyad') + ' - Değerler Eğitimi Okul Temsilcisi',
+          '- Sınıf Rehber Öğretmeni', '- Rehber Öğretmen / Psikolojik Danışman', '- Okul Aile Birliği Temsilcisi', '- Öğrenci Temsilcisi'].join('\n');
       } },
       { k: 'gunu', l: 'Toplantı tarihi', tip: 'tarih', v: bugun, goster: function (v) { return v.tur === 'Toplantı tutanağı'; } },
       { k: 'saat', l: 'Toplantı saati', tip: 'saat', v: '15:00', goster: function (v) { return v.tur === 'Toplantı tutanağı'; } },

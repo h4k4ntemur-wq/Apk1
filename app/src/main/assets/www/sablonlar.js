@@ -157,11 +157,21 @@
     if (donem === '2. dönem başı') {
       return [ac,
         { b: 'Birinci dönem zümre kararlarının değerlendirilmesi', m: 'Sene başında alınan kararların büyük ölçüde uygulandığı görüldü. Uygulanamayan kararların nedenleri görüşüldü ve ikinci dönemde tamamlanmasına karar verildi.' },
-        { b: 'Birinci dönem başarı durumunun analizi', m: br + ' dersinde birinci dönem ortak sınav ve performans sonuçları şube bazında incelendi. Öğrenme çıktılarına ulaşılamayan konular belirlendi.' },
+        { b: 'Birinci dönem başarı durumunun analizi', m: br + (k ? ' alanında birinci dönem gözlem ve süreç değerlendirme sonuçları sınıf bazında incelendi.' : ' dersinde birinci dönem ortak sınav ve performans sonuçları şube bazında incelendi.') + ' Öğrenme çıktılarına ulaşılamayan konular belirlendi.' },
         { b: 'Öğretim programının uygulanması ve yıllık planlar', m: 'İkinci dönem yıllık plan konuları gözden geçirildi. Türkiye Yüzyılı Maarif Modeli öğretim programındaki beceri ve değerlerin derslerde etkin kullanılması kararlaştırıldı.' },
-        { b: 'Ölçme ve değerlendirme', m: 'İkinci dönem ortak sınav, performans görevi ve proje ödevi takvimi görüşüldü. Süreç değerlendirme araçlarının (gözlem formu, kontrol listesi, dereceli puanlama anahtarı) kullanılmasına devam edilecektir.' },
-        { b: 'Eksik öğrenmelerin telafisi ve destekleme kursları', m: 'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme ve yetiştirme kursları planlandı.' },
+        { b: 'Ölçme ve değerlendirme', m: k ? 'Öğrencilerin gelişiminin gözlem formu, kontrol listesi ve ürün dosyası ile izlenmesine devam edilecektir.' : 'İkinci dönem ortak sınav, performans görevi ve proje ödevi takvimi görüşüldü. Süreç değerlendirme araçlarının (gözlem formu, kontrol listesi, dereceli puanlama anahtarı) kullanılmasına devam edilecektir.' },
+        k ? { b: 'Eksik öğrenmelerin telafisi', m: 'Okuma-yazma ve temel matematik becerilerinde desteğe ihtiyaç duyan öğrenciler için sınıf içi telafi çalışmaları ve gerekirse İYEP planlandı.' } : { b: 'Eksik öğrenmelerin telafisi ve destekleme kursları', m: 'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme ve yetiştirme kursları planlandı.' },
         { b: 'Özel eğitim gereksinimli öğrenciler', m: 'Kaynaştırma öğrencilerinin BEP hedefleri ve birinci dönem gelişimleri değerlendirildi.' },
+        son];
+    }
+    if (/Kasım|Nisan/.test(donem)) {
+      var bir = /Kasım/.test(donem);
+      return [ac,
+        { b: 'Önceki zümre kararlarının uygulanması', m: (bir ? 'Sene başı' : 'İkinci dönem başı') + ' zümre toplantısında alınan kararların uygulanma durumu görüşüldü.' },
+        { b: 'Yıllık planın uygulanma durumu', m: br + ' dersinde yıllık plana göre konuların işlenme durumu şube bazında karşılaştırıldı; geride kalan konular için önlemler görüşüldü.' },
+        { b: 'Sınav ve performans sonuçlarının değerlendirilmesi', m: (bir ? 'Birinci' : 'İkinci') + ' dönem birinci ortak sınav ve performans görevi sonuçları değerlendirildi. Ulaşılamayan öğrenme çıktıları belirlendi.' },
+        { b: 'Destekleme ve yetiştirme kursları', m: 'Desteğe ihtiyaç duyan öğrenciler için destekleme ve yetiştirme kursu ile telafi çalışmaları görüşüldü.' },
+        { b: 'Ortaöğretime ve yükseköğretime hazırlık', m: bir ? 'Öğrencilerin ders seçimi ve sınav hazırlıklarına ilişkin rehberlik iş birliği görüşüldü.' : 'Yükseköğretim kurumları sınavına hazırlık ve tercih süreçlerinde iş birliği görüşüldü.' },
         son];
     }
     if (donem === 'Sene sonu') {
@@ -183,20 +193,32 @@
         : 'Ortak sınavların sayısı ve uygulanma esasları, performans görevi ve proje ödevlerinin verilmesi ile dereceli puanlama anahtarlarının ortak hazırlanması görüşüldü. Süreç değerlendirme araçlarının etkin kullanılmasına karar verildi.' },
       { b: 'Okul temelli planlama, belirli gün ve haftalar, sosyal etkinlikler', m: 'Belirli gün ve haftalara ilişkin etkinlikler ile okul temelli planlama kapsamındaki çalışmalar görüşüldü.' },
       { b: 'Özel eğitim gereksinimli öğrenciler ve BEP', m: 'Kaynaştırma/bütünleştirme yoluyla eğitim alan öğrenciler için BEP geliştirme birimi ile iş birliği yapılmasına ve ders BEP’lerinin hazırlanmasına karar verildi.' },
-      { b: 'Destekleme ve yetiştirme kursları ile diğer zümrelerle iş birliği', m: 'İhtiyaç duyulması hâlinde destekleme ve yetiştirme kursu açılmasına, diğer zümrelerle ortak çalışmalar yapılmasına karar verildi.' },
+      k ? { b: 'Destek ihtiyacı olan öğrenciler ve diğer zümrelerle iş birliği', m: 'Okuma-yazma ve temel becerilerde desteğe ihtiyaç duyan öğrencilerin belirlenmesine, gerekirse İYEP kapsamına alınmasına ve diğer zümrelerle ortak çalışmalar yapılmasına karar verildi.' }
+        : { b: 'Destekleme ve yetiştirme kursları ile diğer zümrelerle iş birliği', m: 'İhtiyaç duyulması hâlinde destekleme ve yetiştirme kursu açılmasına, diğer zümrelerle ortak çalışmalar yapılmasına karar verildi.' },
       son];
   }
   function zumreKararlar(p, v) {
-    var donem = v.donem || 'Sene başı';
+    var donem = v.donem || 'Sene başı', k = kademeKucuk(p);
+    if (/Kasım|Nisan/.test(donem)) return [
+      'Yıllık plana göre geride kalan konular için şubeler arasında ortak telafi planı uygulanacaktır.',
+      'Ortak sınav sonuçlarına göre ulaşılamayan öğrenme çıktıları için tekrar çalışmaları yapılacaktır.',
+      'Desteğe ihtiyaç duyan öğrenciler destekleme ve yetiştirme kurslarına yönlendirilecektir.',
+      'Rehberlik servisiyle iş birliği içinde öğrencilerin sınav ve tercih hazırlıkları desteklenecektir.'].join('\n');
     if (donem === '2. dönem başı') return [
       'Birinci dönemde ulaşılamayan öğrenme çıktıları ikinci dönemin ilk haftalarında tekrar edilecektir.',
-      'İkinci dönem ortak sınav ve performans görevi tarihleri okul takvimine göre belirlenip öğrencilere duyurulacaktır.',
-      'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme kursları planlanacaktır.',
+      k ? 'Öğrencilerin gelişimi gözlem formu ve ürün dosyası ile izlenmeye devam edilecektir.' : 'İkinci dönem ortak sınav ve performans görevi tarihleri okul takvimine göre belirlenip öğrencilere duyurulacaktır.',
+      k ? 'Desteğe ihtiyaç duyan öğrenciler için sınıf içi telafi çalışmaları yapılacaktır.' : 'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme kursları planlanacaktır.',
       'Kaynaştırma öğrencilerinin BEP’leri gözden geçirilecektir.'].join('\n');
     if (donem === 'Sene sonu') return [
       'Gelecek yıl için ders kitabı ve kaynak önerileri idareye bildirilecektir.',
       'Araç-gereç ve materyal ihtiyaçları listelenerek okul idaresine iletilecektir.',
       'Gelecek yıl sene başı zümre toplantısında bu yılki öneriler dikkate alınacaktır.'].join('\n');
+    if (k) return [
+      'Yıllık planlar Bakanlık çerçeve planına uygun hazırlanarak okul idaresine teslim edilecektir.',
+      'Öğrencilerin gelişimi gözlem formu, kontrol listesi ve ürün dosyası ile izlenecektir.',
+      'Belirli gün ve haftalarda zümre olarak ortak etkinlik yapılacaktır.',
+      'Desteğe ihtiyaç duyan öğrenciler erken belirlenerek sınıf içi destek ve gerekirse İYEP planlanacaktır.',
+      'Kaynaştırma öğrencileri için ders BEP’leri hazırlanacaktır.'].join('\n');
     return [
       'Yıllık planlar Bakanlık çerçeve planına uygun hazırlanarak okul idaresine teslim edilecektir.',
       'Ölçme ve değerlendirmede ortak dereceli puanlama anahtarları kullanılacaktır.',
@@ -266,21 +288,16 @@
   }
 
   // ---------------- REHBERLİK ----------------
+  // Sınıf rehberlik planı: MEB sınıf rehberlik programının akademik, sosyal-duygusal ve kariyer alanları, kademeye göre
+  var REHBERLIK = {
+    okuloncesi: [['Eylül', 'Okula uyum ve ayrılık kaygısı\nSınıf kurallarını resimlerle tanıma\nAile bilgi formu'], ['Ekim', 'Duyguları tanıma (mutlu, üzgün, kızgın)\nArkadaşlarla paylaşma'], ['Kasım', 'Bedenini tanıma ve özel alan\nYardım isteme'], ['Aralık', 'Sıra bekleme ve kurallara uyma\nTemizlik alışkanlıkları'], ['Ocak', 'Dönemin değerlendirilmesi, aile görüşmeleri'], ['Şubat', 'Duygularını sözcüklerle ifade etme\nOyunda iş birliği'], ['Mart', 'Kendini tanıma: sevdiklerim, yapabildiklerim'], ['Nisan', 'Meslekleri oyunla tanıma\nGüvenli ve güvensiz durumlar'], ['Mayıs', 'İlkokula hazırlık\nAile katılım etkinliği'], ['Haziran', 'Yılın değerlendirilmesi\nSınıf rehberlik yıl sonu raporu']],
+    ilkokul: [['Eylül', 'Okula ve sınıfa uyum, tanışma etkinlikleri\nSınıf kurallarının birlikte belirlenmesi\nÖğrenci bilgi formunun doldurulması'], ['Ekim', 'Düzenli çalışma alışkanlığı ve ödev sorumluluğu\nSınıf risk haritası için gözlem'], ['Kasım', 'Duyguları tanıma ve ifade etme\nArkadaşlık ve akran zorbalığından korunma\nSınıf risk haritasının rehberlik servisine teslimi'], ['Aralık', 'Güvenli teknoloji kullanımı ve ekran süresi\nPaylaşma ve yardımlaşma'], ['Ocak', 'Birinci dönemin değerlendirilmesi\nYarıyıl tatili için öneriler'], ['Şubat', 'Hedef koyma ve sorumluluk\nÖz bakım becerileri'], ['Mart', 'İlgi ve yeteneklerini fark etme\nKitap okuma alışkanlığı'], ['Nisan', 'Çevremizdeki meslekler\nKendini koruma ve güvenli yaşam'], ['Mayıs', 'Bir üst sınıfa hazırlık\nRehberlik ihtiyaçlarını belirleme anketi (RİBA)'], ['Haziran', 'Yılın değerlendirilmesi\nYaz tatilini verimli geçirme önerileri\nSınıf rehberlik yıl sonu raporunun hazırlanması']],
+    ortaokul: [['Eylül', 'Okula uyum ve tanışma etkinlikleri\nSınıf kurallarının belirlenmesi, sınıf başkanı seçimi\nÖğrenci bilgi formu'], ['Ekim', 'Etkili ders çalışma yöntemleri\nZaman yönetimi\nSınıf risk haritası için gözlem'], ['Kasım', 'Ergenlik dönemi değişimleri\nAkran zorbalığını önleme\nSınıf risk haritasının rehberlik servisine teslimi'], ['Aralık', 'Dijital bağımlılık ve güvenli internet kullanımı\nİletişim becerileri ve çatışma çözme'], ['Ocak', 'Birinci dönemin değerlendirilmesi\nYarıyıl tatili için öneriler'], ['Şubat', 'İkinci dönem için hedef belirleme\nSorumluluk ve öz disiplin'], ['Mart', 'Sınav kaygısıyla baş etme\nİlgi, yetenek ve değerleri tanıma'], ['Nisan', 'Meslekleri ve ortaöğretim kurumlarını tanıma (8. sınıf: LGS ve tercih)\nKendini koruma ve güvenli yaşam'], ['Mayıs', 'Bir üst sınıfa/öğretim kademesine hazırlık\nRehberlik ihtiyaçlarını belirleme anketi (RİBA)'], ['Haziran', 'Yılın değerlendirilmesi\nYaz tatilini verimli geçirme önerileri\nSınıf rehberlik yıl sonu raporunun hazırlanması']],
+    lise: [['Eylül', 'Okula uyum, okulun yönetmelik ve kurallarının tanıtımı\nSınıf başkanı seçimi\nÖğrenci bilgi formu'], ['Ekim', 'Verimli ders çalışma ve zaman planlama\nDevamsızlık ve sınıf geçme kuralları\nSınıf risk haritası için gözlem'], ['Kasım', 'Sağlıklı ilişkiler ve akran baskısı\nBağımlılıktan korunma\nSınıf risk haritasının rehberlik servisine teslimi'], ['Aralık', 'Dijital ayak izi ve güvenli internet kullanımı\nStresle baş etme'], ['Ocak', 'Birinci dönemin değerlendirilmesi\nYarıyıl tatili için öneriler'], ['Şubat', 'İkinci dönem hedefleri\nDers seçimi ve alan/dal tercihleri'], ['Mart', 'Sınav kaygısıyla baş etme\nÜniversite ve meslek alanlarını tanıma'], ['Nisan', 'Kariyer planlama, meslek tanıtımları\nKendini koruma ve güvenli yaşam'], ['Mayıs', 'Üst öğrenim ve tercih süreçleri (YKS)\nRehberlik ihtiyaçlarını belirleme anketi (RİBA)'], ['Haziran', 'Yılın değerlendirilmesi\nYaz tatilini verimli geçirme önerileri\nSınıf rehberlik yıl sonu raporunun hazırlanması']]
+  };
   function rehberlikPlani(p, v) {
-    var lise = kademeLise(p), kucuk = kademeKucuk(p);
-    return [
-      { b: 'Eylül', m: kucuk ? 'Okula ve sınıfa uyum, tanışma etkinlikleri\nSınıf kurallarının birlikte belirlenmesi\nÖğrenci bilgi formunun doldurulması'
-        : 'Okula uyum ve tanışma etkinlikleri\nSınıf kurallarının belirlenmesi, sınıf başkanı seçimi\nÖğrenci bilgi formu' },
-      { b: 'Ekim', m: 'Etkili ders çalışma yöntemleri\nZaman yönetimi\nSınıf risk haritası için gözlem' },
-      { b: 'Kasım', m: 'Duyguları tanıma ve ifade etme\nAkran zorbalığını önleme\nSınıf risk haritasının rehberlik servisine teslimi' },
-      { b: 'Aralık', m: 'Dijital bağımlılık ve güvenli internet kullanımı\nArkadaşlık ilişkileri ve iletişim becerileri' },
-      { b: 'Ocak', m: 'Birinci dönemin değerlendirilmesi\nYarıyıl tatili için öneriler' },
-      { b: 'Şubat', m: 'İkinci dönem için hedef belirleme\nSorumluluk ve öz disiplin' },
-      { b: 'Mart', m: lise ? 'Sınav kaygısıyla baş etme\nÜniversite ve meslek alanlarını tanıma' : 'Sınav kaygısıyla baş etme\nİlgi ve yetenekleri tanıma' },
-      { b: 'Nisan', m: lise ? 'Kariyer planlama, meslek tanıtımları\nKendini koruma ve güvenli yaşam' : 'Meslekleri tanıma\nKendini koruma ve güvenli yaşam' },
-      { b: 'Mayıs', m: lise ? 'Üst öğrenim ve tercih süreçleri\nRehberlik ihtiyaçlarını belirleme anketi (RİBA)' : 'Bir üst sınıfa/öğretim kademesine hazırlık\nRehberlik ihtiyaçlarını belirleme anketi (RİBA)' },
-      { b: 'Haziran', m: 'Yılın değerlendirilmesi\nYaz tatilini verimli geçirme önerileri\nSınıf rehberlik yıl sonu raporunun hazırlanması' }
-    ];
+    var t = kademeTur(p), l = REHBERLIK[t === 'okuloncesi' ? 'okuloncesi' : t === 'ilkokul' ? 'ilkokul' : t === 'lise' ? 'lise' : 'ortaokul'];
+    return l.map(function (x) { return { b: x[0], m: x[1] }; });
   }
 
   // ---------------- KULÜP ----------------
@@ -289,11 +306,48 @@
     'Trafik Güvenliği ve İlk Yardım Kulübü', 'Tiyatro Kulübü', 'Müzik Kulübü', 'Resim Kulübü', 'Fotoğrafçılık Kulübü',
     'Gezi, Tanıtma ve Turizm Kulübü', 'Sivil Savunma Kulübü', 'Değerler Eğitimi Kulübü', 'Yeşilay Kulübü',
     'Hayvanları Sevme ve Koruma Kulübü', 'Halk Oyunları Kulübü', 'Kodlama ve Robotik Kulübü', 'Felsefe ve Düşünce Kulübü',
-    'Bilinçli Tüketici Kulübü', 'Engellilerle Dayanışma Kulübü', 'Okul Güvenliği Kulübü', 'İzcilik Kulübü', 'Münazara Kulübü'];
+    'Bilinçli Tüketici Kulübü', 'Engellilerle Dayanışma Kulübü', 'Okul Güvenliği Kulübü', 'İzcilik Kulübü', 'Münazara Kulübü',
+    'Bilişim ve İnternet Kulübü', 'SİBERAY Kulübü'];
+  // Kulübe özel aylık çalışmalar (ay: yapılacak çalışma); genel plan iskeletine eklenir
+  var KULUP_ICERIK = {
+    'Kültür ve Edebiyat': { Ekim: 'Okuma saati ve kitap tanıtımı', Kasım: 'Atatürk konulu şiir ve kompozisyon çalışması', Aralık: 'Okul gazetesi veya duvar dergisinin hazırlanması', Şubat: 'Sınıflar arası bilgi yarışması', Mart: '21 Mart Dünya Şiir Günü şiir dinletisi', Nisan: 'Kütüphane Haftası söyleşisi (yazar veya şair ile)', Mayıs: 'Öykü ve şiir yarışması ile ödül töreni' },
+    'Bilim, Fen ve Teknoloji': { Ekim: 'Bilim insanlarının hayatları üzerine pano', Kasım: 'Basit deney gösterileri', Aralık: 'Enerji tasarrufu üzerine araştırma', Şubat: 'Bilim fuarı için proje konularının belirlenmesi', Mart: 'Bilim ve Teknoloji Haftası etkinlikleri', Nisan: 'TÜBİTAK proje başvurularının hazırlanması', Mayıs: 'Okul bilim fuarı' },
+    'Çevre Koruma': { Ekim: 'Okul bahçesi ve çevre temizliği', Kasım: 'Atık kâğıt ve pil toplama kampanyası', Aralık: 'Enerji ve su tasarrufu afişleri', Şubat: 'Sıfır atık uygulamalarının tanıtımı', Mart: 'Orman Haftası fidan dikimi', Nisan: 'Okul bahçesinde çiçek ve sebze yetiştirme', Haziran: 'Dünya Çevre Günü ve Çevre Koruma Haftası etkinlikleri' },
+    'Kütüphanecilik': { Ekim: 'Okul kütüphanesinin düzenlenmesi ve kayıt sistemi', Kasım: 'Kitap ödünç verme nöbet çizelgesi', Aralık: 'Kitap bağışı kampanyası', Şubat: 'Ayın kitabı panosu', Mart: 'Kütüphane Haftası etkinlikleri', Nisan: 'Okuma yarışması', Mayıs: 'Yıl sonu kitap sayımı ve onarımı' },
+    'Spor': { Ekim: 'Sınıflar arası futbol ve voleybol turnuvası', Kasım: 'Sağlıklı yaşam ve hareket bilgilendirmesi', Aralık: 'Masa tenisi turnuvası', Şubat: 'Okul takımlarının seçimi ve antrenmanları', Mart: 'İlçe okul sporları müsabakalarına katılım', Nisan: 'Atletizm yarışları', Mayıs: '19 Mayıs gösteri hazırlığı ve spor şenliği' },
+    'Satranç': { Ekim: 'Satranç taşlarının hareketleri ve temel kurallar', Kasım: 'Açılış ilkeleri ve basit taktikler', Aralık: 'Sınıflar arası satranç turnuvası', Şubat: 'Mat kombinasyonları ve oyun sonları', Mart: 'Simültane gösteri maçı', Nisan: 'İlçe satranç turnuvasına hazırlık', Mayıs: 'Okul satranç şampiyonası ve ödül töreni' },
+    'Sağlık, Temizlik ve Beslenme': { Ekim: 'El yıkama ve kişisel temizlik eğitimi', Kasım: 'Sağlıklı beslenme ve kantin denetimi', Aralık: 'Ağız ve diş sağlığı bilgilendirmesi', Şubat: 'Bulaşıcı hastalıklardan korunma panosu', Mart: 'Su içme alışkanlığı kampanyası', Nisan: '7 Nisan Dünya Sağlık Günü etkinliği', Mayıs: 'Sağlıklı beslenme ve hareket haftası' },
+    'Kızılay ve Kan Bağışı': { Ekim: 'Kızılay Haftası hazırlıkları', Kasım: 'Kızılay Haftası etkinlikleri ve yardım kampanyası', Aralık: 'İhtiyaç sahibi öğrenciler için kışlık yardım', Şubat: 'Afetlerde Kızılay’ın görevleri sunumu', Mart: 'Kan bağışının önemi bilgilendirmesi', Nisan: 'Kitap ve kırtasiye yardım kampanyası', Mayıs: 'Gönüllülük çalışmalarının değerlendirilmesi' },
+    'Trafik Güvenliği ve İlk Yardım': { Ekim: 'Okul çevresinde trafik işaretleri gezisi', Kasım: 'Temel ilk yardım bilgilendirmesi', Aralık: 'Okul servis kurallarının tanıtımı', Şubat: 'Yaya geçidi ve güvenli yol kullanımı panosu', Mart: 'İlk yardım uygulamalı tatbikatı', Nisan: 'Bisiklet ve kask kullanımı semineri', Mayıs: 'Karayolu Trafik Güvenliği Haftası etkinlikleri' },
+    'Tiyatro': { Ekim: 'Drama ve doğaçlama çalışmaları', Kasım: 'Atatürk konulu kısa skeç hazırlığı', Aralık: 'Oyun metninin seçimi ve rol dağılımı', Şubat: 'Prova çalışmaları', Mart: '27 Mart Dünya Tiyatro Günü gösterisi', Nisan: '23 Nisan gösterisi hazırlığı', Mayıs: 'Yıl sonu tiyatro gösterisi' },
+    'Müzik': { Ekim: 'Okul korosunun kurulması ve ses çalışmaları', Kasım: '10 Kasım için ağıt ve marş çalışması', Aralık: 'Çalgı tanıtımı ve dinleti', Şubat: 'Türk halk müziği ve sanat müziği eserleri', Mart: 'İstiklal Marşı’nın doğru söylenmesi çalışması', Nisan: '23 Nisan şarkı ve marş hazırlığı', Mayıs: 'Yıl sonu konseri' },
+    'Resim': { Ekim: 'Resim tekniklerinin tanıtımı', Kasım: 'Atatürk portresi ve afiş çalışması', Aralık: 'Okul panolarının süslenmesi', Şubat: 'Doğadan gözlem çizimleri', Mart: 'Belirli gün ve haftalar afiş yarışması', Nisan: '15 Nisan Dünya Sanat Günü etkinliği', Haziran: 'Yıl sonu resim sergisi' },
+    'Fotoğrafçılık': { Ekim: 'Fotoğraf makinesi ve telefonla çekim teknikleri', Kasım: 'Işık ve kompozisyon çalışması', Aralık: 'Okul etkinliklerinin fotoğraflanması', Şubat: 'Doğa ve şehir fotoğrafı gezisi', Mart: 'Fotoğraf seçimi ve düzenleme', Nisan: 'Okulum konulu fotoğraf yarışması', Mayıs: 'Fotoğraf sergisi' },
+    'Gezi, Tanıtma ve Turizm': { Ekim: 'İlimizin tarihî ve turistik yerlerinin araştırılması', Kasım: 'Müze gezisi planlaması', Aralık: 'Yöresel yemek ve el sanatları tanıtım panosu', Şubat: 'Tanıtım broşürü hazırlığı', Mart: 'Tarihî mekân gezisi', Nisan: 'Turizm Haftası etkinlikleri', Mayıs: 'Gezi izlenimlerinin sergilenmesi' },
+    'Sivil Savunma': { Ekim: 'Okul acil durum planı ve tahliye yollarının tanıtımı', Kasım: '12 Kasım Afet Eğitimi Hazırlık Günü deprem tatbikatı', Aralık: 'Yangın söndürme tüpü kullanımı', Şubat: '28 Şubat Sivil Savunma Günü etkinliği', Mart: 'Afet çantası hazırlama', Nisan: 'Tahliye tatbikatı', Mayıs: 'Afet bilinci panosu' },
+    'Değerler Eğitimi': { Ekim: 'Ayın değeri panosu', Kasım: 'Saygı ve sevgi konulu hikâye okuma', Aralık: 'Yardımlaşma kampanyası', Şubat: 'Dostluk ve arkadaşlık etkinliği', Mart: 'Merhamet konulu drama', Nisan: 'Sorumluluk projesi', Mayıs: 'Aile bütünlüğü konulu mektup çalışması' },
+    'Yeşilay': { Ekim: 'Bağımlılık türleri hakkında bilgilendirme', Kasım: 'Sağlıklı yaşam ve spor etkinliği', Aralık: 'Teknoloji bağımlılığı semineri', Şubat: 'Yeşilay Haftası hazırlığı', Mart: '1-7 Mart Yeşilay Haftası etkinlikleri', Nisan: 'Sigara ve zararlı alışkanlıklar afiş yarışması', Mayıs: 'Bağımlılıkla mücadele farkındalık yürüyüşü' },
+    'Hayvanları Sevme ve Koruma': { Ekim: '4 Ekim Hayvanları Koruma Günü etkinliği', Kasım: 'Sokak hayvanları için mama ve su kabı yerleştirme', Aralık: 'Kışın hayvanlara yardım kampanyası', Şubat: 'Hayvan hakları konulu pano', Mart: 'Kuş yuvası yapımı', Nisan: 'Veteriner hekimle söyleşi', Mayıs: 'Doğal yaşam alanları gezisi' },
+    'Halk Oyunları': { Ekim: 'Yöresel oyunların tanıtımı', Kasım: 'Temel figür çalışmaları', Aralık: 'Yöresel kıyafetlerin araştırılması', Şubat: 'Ekip çalışması ve prova', Mart: 'Bölgesel halk oyunları gösterisi hazırlığı', Nisan: '23 Nisan gösterisi', Mayıs: '19 Mayıs gösterisi ve yarışmalara katılım' },
+    'Kodlama ve Robotik': { Ekim: 'Avrupa Kod Haftası blok tabanlı kodlama etkinliği', Kasım: 'Algoritma ve akış şeması çalışmaları', Aralık: 'Basit robot devreleri', Şubat: 'Sensörlerle proje tasarımı', Mart: 'Robot yarışması hazırlığı', Nisan: 'Proje sunumu', Mayıs: 'Okul robotik şenliği' },
+    'Felsefe ve Düşünce': { Ekim: 'Soru sorma ve tartışma kuralları', Kasım: 'Dünya Felsefe Günü etkinliği', Aralık: 'Düşünce deneyleri', Şubat: 'Eleştirel düşünme atölyesi', Mart: 'Felsefi metin okumaları', Nisan: 'Panel ve tartışma', Mayıs: 'Deneme yazma yarışması' },
+    'Bilinçli Tüketici': { Ekim: 'Tüketici hakları ve fatura okuma', Kasım: 'Etiket okuma ve son kullanma tarihi', Aralık: 'Tutum, Yatırım ve Türk Malları Haftası etkinliği', Şubat: 'Bütçe yapma ve tasarruf', Mart: '15 Mart Dünya Tüketici Hakları Günü', Nisan: 'Reklamların etkisi tartışması', Mayıs: 'İsrafı önleme kampanyası' },
+    'Engellilerle Dayanışma': { Ekim: 'Engel türlerinin tanıtımı', Kasım: 'Okulda erişilebilirlik incelemesi', Aralık: '3 Aralık Dünya Engelliler Günü etkinliği', Şubat: 'Türk işaret dili temel ifadeler', Mart: 'Kaynaştırma öğrencileriyle ortak etkinlik', Nisan: 'Özel eğitim kurumu ziyareti', Mayıs: 'Engelliler Haftası etkinlikleri' },
+    'Okul Güvenliği': { Ekim: 'Okul güvenliği kurallarının tanıtımı', Kasım: 'Akran zorbalığını önleme', Aralık: 'Okul çevresi güvenlik incelemesi', Şubat: 'Güvenli internet kullanımı', Mart: 'Acil durum tatbikatı', Nisan: 'Okul kurallarına uyum panosu', Mayıs: 'Güvenli okul anketi ve değerlendirme' },
+    'İzcilik': { Ekim: 'İzci andı ve kuralları', Kasım: 'Düğüm ve bağ çalışmaları', Aralık: 'Pusula ve harita okuma', Şubat: '22 Şubat Dünya İzcilik Günü', Mart: 'Doğa yürüyüşü', Nisan: 'Kamp hazırlığı', Mayıs: 'Günübirlik kamp etkinliği' },
+    'Münazara': { Ekim: 'Münazara kurallarının öğretilmesi', Kasım: 'Konuşma ve diksiyon çalışmaları', Aralık: 'Sınıf içi deneme münazarası', Şubat: 'Kanıt toplama ve argüman kurma', Mart: 'Okul münazara turnuvası', Nisan: 'İlçe münazara yarışmasına hazırlık', Mayıs: 'Final münazarası' },
+    'Bilişim ve İnternet': { Ekim: 'Güvenli internet ve dijital vatandaşlık', Kasım: 'Ofis yazılımlarıyla belge hazırlama', Aralık: 'Okul web sayfası veya dijital pano içeriği', Şubat: 'Güvenli İnternet Günü etkinliği', Mart: 'Bilgi kirliliği ve doğru bilgiye ulaşma', Nisan: 'Kodlama ile basit oyun tasarımı', Mayıs: 'Dijital proje sergisi' },
+    'SİBERAY': { Ekim: 'Siber güvenlik kavramları ve güçlü şifre oluşturma', Kasım: 'Sosyal medyada mahremiyet ve kişisel verilerin korunması', Aralık: 'Siber zorbalık ve bildirme yolları', Şubat: 'Güvenli İnternet Günü etkinliği', Mart: 'Dolandırıcılık ve sahte bağlantıları tanıma', Nisan: 'Ailelere yönelik bilinçli internet broşürü', Mayıs: 'Siber güvenlik farkındalık sunumu' }
+  };
+  function kulupIcerik(k) { k = String(k || '').replace(/\s*Kulübü\s*$/i, ''); return KULUP_ICERIK[k] || null; }
 
   // Ortaokulda "toplum hizmeti çalışmaları", ortaöğretimde "sosyal sorumluluk programı" (MEB 2024 Uygulama Kılavuzu)
   function thAd(p) { return kademeLise(p) && !/ortaokul/i.test(p.okul || '') ? 'sosyal sorumluluk programı' : 'toplum hizmeti çalışmaları'; }
   function kulupPlani(p, v) {
+    var ki = kulupIcerik(v.kulup);
+    return kulupPlaniGenel(p, v).map(function (x) { return ki && ki[x.b] ? { b: x.b, a: x.a, m: x.m + '\n' + ki[x.b] } : x; });
+  }
+  function kulupPlaniGenel(p, v) {
     var k = v.kulup || 'Kulüp', th = thAd(p);
     return [
       { b: 'Eylül', a: 'Kulübü örgütlemek ve yıllık çalışmaları planlamak', m: 'Öğrencilerin kulübe kaydı\nKulüp ilk toplantısı, öğrenci kulübü temsilcisi ve yönetim kurulunun seçimi\nYıllık çalışma planının hazırlanması' },
@@ -319,7 +373,7 @@
       { t: 'p', m: U(bos(p.okul, 'OKUL')) + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
       { t: 'p', m: U(bos(p.ilce, 'İLÇE')), b: true, h: 'r' },
       { t: 'bosluk', n: 2 },
-      { t: 'p', m: String(govde || '').replace(/([.!?]\s+)([a-zçğıöşü])/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr-TR'); }), ind: true },
+      { t: 'p', m: String(govde || '').replace(/(^|[^\d.])([.!?]\s+)([a-zçğıöşü])/g, function (m, o, a, b) { return o + a + b.toLocaleUpperCase('tr-TR'); }), ind: true },
       { t: 'p', m: 'Gereğini bilgilerinize arz ederim.', ind: true },
       { t: 'bosluk' },
       { t: 'tablo', cizgisiz: true, g: [50, 50], s: [['', tarih(v.tarih) + '\n\n' + bos(p.ogretmen, 'Ad Soyad') + '\n' + bos(p.brans, '') + ' ' + bos(p.unvan, 'Öğretmeni') + '\nİmza']], ortala: true },
@@ -358,9 +412,9 @@
     id: 'zumre', mesleki: true, kat: 'Toplantılar', ad: 'Zümre Öğretmenler Toplantısı Tutanağı',
     acik: 'Sene başı, 2. dönem başı ve sene sonu zümre toplantıları için. Gündem döneme göre otomatik dolar.',
     alanlar: [
-      { k: 'donem', l: 'Toplantı', tip: 'secim', se: ['Sene başı', '2. dönem başı', 'Sene sonu'], v: function () { var m = ayNo(); return m >= 7 && m <= 10 ? 'Sene başı' : (m >= 11 || m <= 3) ? '2. dönem başı' : 'Sene sonu'; } },
+      { k: 'donem', l: 'Toplantı', tip: 'secim', se: function (p) { return kademeLise(p) ? ['Sene başı', '1. dönem (Kasım)', '2. dönem başı', '2. dönem (Nisan)', 'Sene sonu'] : ['Sene başı', '2. dönem başı', 'Sene sonu']; }, v: function (p) { var m = ayNo(); if (kademeLise(p) && m === 11) return '1. dönem (Kasım)'; if (kademeLise(p) && m === 4) return '2. dönem (Nisan)'; return m >= 7 && m <= 10 ? 'Sene başı' : (m >= 11 || m <= 3) ? '2. dönem başı' : 'Sene sonu'; } },
       { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { return p.brans && window.App && App.dersEslestir ? App.dersEslestir(p.brans) : (p.brans || ''); } },
-      { k: 'sinifDuzeyi', l: 'Sınıf düzeyleri (ör. 5, 6, 7, 8. sınıflar)', tip: 'yazi', v: function (p) { var g = []; siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; } },
+      { k: 'sinifDuzeyi', l: 'Sınıf düzeyleri (ör. 5, 6, 7, 8. sınıflar)', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'okuloncesi') { var y = []; siniflar(p).forEach(function (x) { var m = x.match(/(\d)\s*ya[şs]/i); if (m && y.indexOf(m[1]) < 0) y.push(m[1]); }); return y.length ? y.sort().join(', ') + ' yaş grupları' : '36-72 ay grupları'; } var g = []; siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['donem'] },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '14:00' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
@@ -882,7 +936,34 @@
   });
 
   // ===== DİLEKÇELER =====
+  // Asistanın dilekçede sorduğu asıl bilgiler (en çok üç) ve hazır cevap önerileri
+  var GUN_ONERI = ['Bugün', 'Yarın'];
+  var DILEKCE_SOR = {
+    'd-mazeret': { baslangic: GUN_ONERI, gun: ['1', '2', '3'], neden: ['ailevi mazeretim', 'çocuğumun hastalığı', 'resmî bir işlemim'] },
+    'd-saatlik': { gunu: GUN_ONERI, saatler: ['08:30-10:00', '10:00-12:00', '13:00-15:00'], neden: ['özel işlerim', 'sağlık kontrolüm', 'resmî bir işlemim'] },
+    'd-nobet': { nobetGunu: GUN_ONERI, yeniGun: [], ogretmen: [] },
+    'd-ders-degisim': { gunu: GUN_ONERI, dersler: [], ogretmen: [] },
+    'd-rapor': { baslangic: GUN_ONERI, gun: ['1', '2', '3', '5'], kurum: ['Devlet hastanesi', 'Aile sağlığı merkezi'] },
+    'd-evlilik': { evlilik: [], baslangic: [] },
+    'd-olum': { yakin: ['annem', 'babam', 'eşim', 'kardeşim', 'çocuğum'], tarih2: GUN_ONERI },
+    'd-babalik': { dogum: GUN_ONERI },
+    'd-ucretsiz': { baslangic: [], sure: ['6 ay', '1 yıl', '2 yıl'], neden: ['çocuk bakımı', 'askerlik', 'eşimin görev yeri'] },
+    'd-adres': { yeniAdres: [] },
+    'd-seminer': { etkinlik: [], baslangic: [], bitis: [] },
+    'd-gezi': { yer: [], gunu: [], sayi: [] }
+  };
+  var DILEKCE_SORU = {
+    baslangic: 'İzin hangi gün başlıyor?', gun: 'Kaç gün?', neden: 'İzin nedeni ne?', gunu: 'Hangi gün?', saatler: 'Hangi saatler arasında?', sure: 'Ne kadar süre?',
+    'd-mazeret.neden': 'Mazeretin ne?', 'd-rapor.baslangic': 'Rapor hangi gün başladı?', 'd-rapor.gun': 'Rapor kaç gün?', 'd-rapor.kurum': 'Raporu hangi sağlık kuruluşu verdi?',
+    'd-nobet.nobetGunu': 'Şu anki nöbet günün hangi tarih?', 'd-nobet.yeniGun': 'Yeni nöbet günün hangi tarih?', 'd-nobet.ogretmen': 'Nöbeti değişeceğin öğretmen kim?',
+    'd-ders-degisim.gunu': 'Değişiklik hangi gün?', 'd-ders-degisim.dersler': 'Hangi dersler değişecek (sınıf ve saat)?', 'd-ders-degisim.ogretmen': 'Dersleri değişeceğin öğretmen kim?',
+    'd-evlilik.evlilik': 'Evlilik tarihin ne?', 'd-olum.yakin': 'Başın sağ olsun. Vefat eden yakının kim?', 'd-olum.tarih2': 'Vefat tarihi ne?', 'd-babalik.dogum': 'Doğum hangi tarihte oldu?',
+    'd-adres.yeniAdres': 'Yeni adresin ne?', 'd-seminer.etkinlik': 'Seminer ya da kursun adı ne?', 'd-seminer.baslangic': 'Hangi gün başlıyor?', 'd-seminer.bitis': 'Hangi gün bitiyor?',
+    'd-gezi.yer': 'Gezi nereye?', 'd-gezi.gunu': 'Gezi hangi tarihte?', 'd-gezi.sayi': 'Kaç öğrenci katılacak?'
+  };
   function D(id, ad, acik, extra, govdeFn) {
+    var sor = DILEKCE_SOR[id];
+    if (sor) extra.forEach(function (a) { if (sor[a.k]) { a.sor = true; a.oneri = sor[a.k]; a.soru = DILEKCE_SORU[id + '.' + a.k] || DILEKCE_SORU[a.k]; } });
     S.push({
       id: id, kat: 'Dilekçeler', ad: ad, acik: acik, alanlar: dilekceAlanlari(extra),
       olustur: function (v, p) { return dilekce(p, v, govdeFn(v, p), v.ekler); }
@@ -967,7 +1048,7 @@
     { k: 'gunu', l: 'Gezi tarihi', tip: 'tarih', v: '' },
     { k: 'sinif', l: 'Katılacak sınıflar', tip: 'yazi', v: function (p) { return p.rehberSinif || ''; } },
     { k: 'sayi', l: 'Öğrenci sayısı', tip: 'sayi', v: '' },
-    { k: 'amac', l: 'Gezinin amacı', tip: 'metin', v: '' }
+    { k: 'amac', l: 'Gezinin amacı', tip: 'metin', bagli: ['yer'], v: function (p, v) { return v.yer ? 'öğrencilerin ' + v.yer + ' hakkında yerinde gözlem yaparak öğrenmeleri ve sosyal-kültürel gelişimlerinin desteklenmesi' : ''; } }
   ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(v.sinif) + (/,/.test(v.sinif || '') ? ' sınıflarından ' : ' sınıfından ') + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine Okul Dışı Eğitim ve Öğretim Faaliyetleri kapsamında gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
 
   D('d-serbest', 'Serbest Dilekçe', 'Konusunu kendin yazdığın genel dilekçe.', [

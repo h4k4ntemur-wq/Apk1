@@ -63,12 +63,13 @@
       ek('Sınıf rehberliği', { k: 'degerYillik', a: 'Değerler eğitimi yıllık planı', s: 'deger-yillik', bul: kayitVar('deger-yillik') });
       ek('Sınıf rehberliği', { k: 'rehRapor', a: 'Sınıf rehberlik yıl sonu raporu', s: 'rehberlik-rapor', ay: 9, bul: kayitVar('rehberlik-rapor') });
     }
-    ek('Etkinlikler', { k: 'kulupPlan', a: 'Kulüp yıllık çalışma planı', s: 'kulup-plan', bul: kayitVar('kulup-plan') });
-    ek('Etkinlikler', { k: 'kulupListe', a: 'Kulüp öğrenci listesi ve yönetim kurulu', s: 'kulup-liste', bul: kayitVar('kulup-liste') });
-    ek('Etkinlikler', { k: 'kulupRapor', a: 'Kulüp yıl sonu raporu', s: 'kulup-rapor', ay: 9, bul: kayitVar('kulup-rapor') });
+    var oo = Y.kademeTur(p) === 'okuloncesi';
+    if (!oo) ek('Etkinlikler', { k: 'kulupPlan', a: 'Kulüp yıllık çalışma planı', s: 'kulup-plan', bul: kayitVar('kulup-plan') });
+    if (!oo) ek('Etkinlikler', { k: 'kulupListe', a: 'Kulüp öğrenci listesi ve yönetim kurulu', s: 'kulup-liste', bul: kayitVar('kulup-liste') });
+    if (!oo) ek('Etkinlikler', { k: 'kulupRapor', a: 'Kulüp yıl sonu raporu', s: 'kulup-rapor', ay: 9, bul: kayitVar('kulup-rapor') });
     ek('Etkinlikler', { k: 'belirliGun', a: 'Belirli gün ve haftalar evrakı', s: 'belirli-gun', bul: kayitVar('belirli-gun') });
     ek('Etkinlikler', { k: 'sosyal', a: 'Sosyal etkinlik planı', s: 'sosyal-etkinlik', bul: kayitVar('sosyal-etkinlik') });
-    if (ilk) ek('Duruma göre', { k: 'iyep', a: 'İYEP tema ve günlük ders planı (İYEP sınıfı varsa)', s: 'iyep-ders-plan', bul: kayitVar('iyep-ders-plan') });
+    if (ilk && !oo) ek('Duruma göre', { k: 'iyep', a: 'İYEP tema ve günlük ders planı (İYEP sınıfı varsa)', s: 'iyep-ders-plan', bul: kayitVar('iyep-ders-plan') });
     ek('Duruma göre', { k: 'bep', a: 'BEP planı (kaynaştırma öğrencisi varsa)', s: 'bep-plan', bul: kayitVar('bep-plan') });
     if (!ilk) ek('Duruma göre', { k: 'dyk', a: 'DYK planı (kurs veriyorsan)', s: 'dyk-plan', bul: kayitVar('dyk-plan') });
     ek('Duruma göre', { k: 'egzersiz', a: 'Egzersiz çalışma planı (egzersiz veriyorsan)', s: 'egzersiz-plan', bul: kayitVar('egzersiz-plan') });
