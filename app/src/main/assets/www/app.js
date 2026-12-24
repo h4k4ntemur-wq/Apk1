@@ -1019,8 +1019,8 @@
     var ar = DK_AR[k], kes = function (s) { return s.some(function (n) { return ar.indexOf(n) >= 0; }); };
     C.forEach(function (d) {
       var al = ar ? (['İlkokul', 'Ortaokul', 'Lise'].indexOf(d.g) >= 0 && kes(d.s))
-        : k === 'İmam Hatip' ? ((d.iho || d.g === 'AİHL') && (Y.kademeTur(P) !== 'ortaokul' || d.s.some(function (n) { return n <= 8; })))
-        : (d.g === 'Müzik Okulu' ? /müzik|güzel sanat/.test(okulT()) : d.g === 'Spor Ortaokulu' && /spor/.test(okulT()));
+        : k === 'İmam Hatip' ? ((d.iho || d.g === 'AİHL') && window.okulTuruUygun(d.ad, P) && (Y.kademeTur(P) !== 'ortaokul' || d.s.some(function (n) { return n <= 8; })) && (Y.kademeTur(P) !== 'lise' || d.s.some(function (n) { return n >= 9; })))
+        : (d.g === 'Müzik Okulu' || d.g === 'Spor Ortaokulu') && window.okulTuruUygun(d.ad, P);
       if (al) ek(d.t === 'Z' || (k === 'İmam Hatip' && d.iho) ? z : se, d.ad);
     });
     // Müzik, spor ve imam hatip okullarına özel dersler genel kademe listesine girmez
@@ -1646,7 +1646,9 @@
       var d = $('#p_bransDiger'); if (d) d.oninput = function () { T.brans = this.value.trim(); };
     }
     function dersCiz() {
-      var k = KADEMELER[T.kademe], liste = (k ? k.dersler : []).slice();
+      var k = KADEMELER[T.kademe], ok = T.okullar.map(function (o, i) { var el = $('#o_' + i + '_okul'); return el ? el.value : o.okul; }).join(' ');
+      var sn = T.okullar.map(function (o, i) { var el = $('#o_' + i + '_siniflar'); return el ? el.value : (o.siniflar || ''); }).join(',') + ',' + (($('#p_siniflar') || {}).value || T.siniflar || '');
+      var liste = (k ? k.dersler : []).filter(function (d) { return window.okulTuruUygun(d, { okul: ok, kademe: T.kademe, siniflar: sn }); });
       T.dersler.forEach(function (d) { if (liste.indexOf(d) < 0) liste.unshift(d); });
       $('#dersKutu').innerHTML = liste.length ? liste.map(function (d) {
         return '<button type="button" class="cip' + (T.dersler.indexOf(d) >= 0 ? ' secili' : '') + '" data-ders="' + esc(d) + '">' + esc(d) + '</button>';
@@ -1668,6 +1670,8 @@
           (i ? '<button type="button" class="ikon-btn tehlike" data-osil="' + i + '" aria-label="Okulu kaldır">' + window.ikonSvg('sil', 'ui') + '</button>' : '') + '</div><div class="grup-ic">' +
           OKUL_ALANLARI.filter(function (a) { return i || !a.ek; }).map(function (a) { return girdi('o_' + i + '_' + a.k, o[a.k], Object.assign({ z: !i, dk: i ? 'o' + i + a.k : a.k }, a)); }).join('') + '</div></div>';
       }).join('');
+      // Okul adı değişince ders listesi okul türüne göre yenilenir
+      Array.prototype.forEach.call(document.querySelectorAll('[id$="_okul"]'), function (el) { if (/^o_\d+_okul$/.test(el.id)) el.addEventListener('change', function () { dersCiz(); }); });
       Array.prototype.forEach.call(document.querySelectorAll('[data-osil]'), function (b) {
         b.onclick = function () { okulOku(); T.okullar.splice(+b.getAttribute('data-osil'), 1); okulCiz(); };
       });
