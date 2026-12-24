@@ -433,20 +433,48 @@
     var liste = (App.yillikListesi ? App.yillikListesi() : []).map(function (x) {
       var dv = x.kayit ? x.kayit.degerler : { ders: x.ders, sinif: x.g ? x.g + '. sınıf' : '', kaynak: 'MEB çerçeve planı' };
       return { ders: x.ders, g: x.g, kayit: x.kayit, dv: dv };
-    }).filter(function (x) { return x.ders; });
+    });
+    var Pr = App.profil() || {};
+    if (Y.kademeTur(Pr) === 'ilkokul' && !liste.some(function (x) { return planAnahtar(x.dv.ders, x.dv.sinif); })) {
+      var ig = Y.siniflar(Pr).map(function (x) { return (String(x).match(/\d+/) || [''])[0]; }).filter(function (g, i, a) { return g && a.indexOf(g) === i; });
+      ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce'].forEach(function (d) { ig.forEach(function (g) {
+        liste.push({ ders: d, g: g, dv: { ders: d, sinif: g + '. sınıf', kaynak: 'MEB çerçeve planı' } }); }); });
+    }
+    liste = liste.filter(function (x) { return x.ders && (planAnahtar(x.dv.ders, x.dv.sinif) || (x.kayit && x.dv.kaynak === 'Kendi temalarım')); });
     var bekle = liste.map(function (x) { return planAnahtar(x.dv.ders, x.dv.sinif); }).filter(function (k, i, a) { return k && !window.MEB_PLAN[k] && a.indexOf(k) === i; });
     if (bekle.length) { var n = bekle.length; bekle.forEach(function (k) { planYukle(k, function () { if (--n === 0) E.defter(p); }); }); return; }
-    if (!liste.length) {
-      $('#icerik').innerHTML = '<p class="bos">Profiline derslerini ve sınıflarını yazınca Defter Doldur o haftanın plan satırını e-Okul ders defterine yapıştırmaya hazır getirir.</p><a class="dugme birincil genis" href="#/profil">Profili aç</a>';
+    if (Y.kademeTur(Pr) === 'okuloncesi' && !liste.length) {
+      $('#icerik').innerHTML = '<p class="bos">Okul öncesinde ders defteri yerine günlük eğitim akışı yazılır. Onu Okul Öncesi Planları içindeki Günlük Plan’dan hazırlayabilirsin.</p><a class="dugme birincil genis" href="#/form/oo-gunluk-plan/yeni">Günlük planı aç</a>';
       return;
     }
-    var kisaAd = function (d) { d = String(d || ''); return d.length <= 18 ? d : d.split(/\s+/)[0].replace(/[,]$/, ''); };
+    if (!liste.length && p[1] !== 'b') {
+      $('#icerik').innerHTML = '<p class="bos">Profilindeki dersler için MEB yıllık plan yayımlamadı, bu yüzden hazır metin yok. Başka bir dersin planından metin almak için aşağıdaki düğmeye bas.</p><a class="dugme birincil genis" href="#/defter/b">Başka ders seç</a>';
+      return;
+    }
+    // "Başka ders seç": #/defter/b/<ders>/<sınıf>/<hafta>
+    var baska = p[1] === 'b';
+    if (baska) {
+      var bGr = mebDersleri().filter(function (gr) { return !/^Diğer kademeler/.test(gr.g); }), bTum = [].concat.apply([], bGr.map(function (gr) { return gr.l; })).filter(function (d) { return Object.keys((window.MEB_PLAN_LISTE || {})[d] || {}).length; });
+      var bd = decodeURIComponent(p[2] || '') || (liste[0] || {}).ders || '';
+      if (bTum.indexOf(bd) < 0) bd = bTum[0] || bd;
+      var bgl = (App.dersSiniflari(bd) || []).map(String), kAr = { ilkokul: [1, 4], ortaokul: [5, 8], lise: [9, 12] }[Y.kademeTur(App.profil() || {})];
+      if (kAr) { var bgk = bgl.filter(function (g) { return +g >= kAr[0] && +g <= kAr[1]; }); if (bgk.length) bgl = bgk; }
+      var pgl = Y.siniflar(App.profil() || {}).map(function (x) { return (String(x).match(/\d+/) || [''])[0]; }).filter(function (g) { return bgl.indexOf(g) >= 0; });
+      var bg = p[3] && bgl.indexOf(p[3]) >= 0 ? p[3] : (pgl[0] || bgl[0] || '');
+      var kay = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan' && App.dersEslestir(b.degerler.ders || '') === App.dersEslestir(bd) && (String(b.degerler.sinif || '').match(/\d+/) || [''])[0] === bg; })[0];
+      var bdv = kay ? kay.degerler : { ders: bd, sinif: bg ? bg + '. sınıf' : '', kaynak: 'MEB çerçeve planı' };
+      var bAn = planAnahtar(bdv.ders, bdv.sinif);
+      if (bAn && !window.MEB_PLAN[bAn]) { planYukle(bAn, function () { E.defter(p); }); return; }
+      liste.push({ ders: bd, g: bg, kayit: kay, dv: bdv, baska: true, gl: bgl });
+      p = [p[0], String(liste.length - 1), p[4]];
+    }
     var sec = 0;
     if (p[1] != null) {
       var bi = liste.findIndex(function (x) { return x.kayit && x.kayit.id === p[1]; });
       sec = bi >= 0 ? bi : Math.max(0, Math.min(liste.length - 1, parseInt(p[1], 10) || 0));
     }
     var it = liste[sec];
+    var hedef = function (h) { return it.baska ? '#/defter/b/' + encodeURIComponent(it.ders) + '/' + it.g + (h != null ? '/' + h : '') : '#/defter/' + sec + (h != null ? '/' + h : ''); };
     var satir = planSatirlari(it.dv).filter(function (r) { return !r.tatil; });
     var bug = Y.bugun(), idx = 0;
     satir.forEach(function (r, i) { if (r.h.bas <= bug) idx = i; });
@@ -454,17 +482,23 @@
     var r = satir[idx];
     var bos = !planAnahtar(it.dv.ders, it.dv.sinif) && !(it.kayit && it.dv.kaynak === 'Kendi temalarım');
     var metin = r ? [r.tema, r.konu, ciktiKisa(r.icerik)].filter(Boolean).join('\n') || '(Bu hafta için planda içerik yok)' : '';
-    $('#icerik').innerHTML = '<div class="alan"><label>Ders ve sınıf</label><select id="planSec">' + liste.map(function (x, i) {
-        return '<option value="' + i + '"' + (i === sec ? ' selected' : '') + '>' + App.esc(kisaAd(x.ders) + (x.g ? ' ' + x.g + '. sınıf' : '')) + '</option>';
-      }).join('') + '</select></div>' +
+    $('#icerik').innerHTML = '<div class="alan"><label>Ders ve sınıf</label><select id="planSec">' + liste.filter(function (x) { return !x.baska; }).map(function (x, i) {
+        return '<option value="' + i + '"' + (i === sec ? ' selected' : '') + '>' + App.esc((x.g ? x.g + '. sınıf · ' : '') + x.ders) + '</option>';
+      }).join('') + '<option value="b"' + (it.baska ? ' selected' : '') + '>Başka ders seç…</option></select></div>' +
+      (it.baska ? '<div class="alan"><label>Ders</label><select id="bDers">' + bGr.map(function (gr) { return { g: gr.g, l: gr.l.filter(function (d) { return bTum.indexOf(d) >= 0; }) }; }).filter(function (gr) { return gr.l.length; }).map(function (gr) { return '<optgroup label="' + App.esc(gr.g) + '">' + gr.l.map(function (d) { return '<option' + (d === it.ders ? ' selected' : '') + '>' + App.esc(d) + '</option>'; }).join('') + '</optgroup>'; }).join('') +
+        '</select></div><div class="alan"><label>Sınıf düzeyi</label><select id="bSinif">' + it.gl.map(function (g) { return '<option value="' + g + '"' + (g === it.g ? ' selected' : '') + '>' + g + '. sınıf</option>'; }).join('') + '</select></div>' : '') +
       (bos ? '<p class="ipucu">MEB bu ders ve sınıf için yıllık plan yayımlamadı. Yıllık planda “Kendi temalarım” bölümünü doldurursan metin buraya gelir.</p>' : '') +
       '<div class="gezgin"><button class="kucuk" id="onceki">&#8592; Önceki</button><b>' + (r ? r.h.no + '. hafta · ' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) : '') + '</b><button class="kucuk" id="sonraki">Sonraki &#8594;</button></div>' +
       '<div class="defter" id="defterMetin">' + App.esc(metin) + '</div>' +
       (r && r.h.not ? '<p class="ipucu">Bu hafta: ' + App.esc(r.h.not) + '</p>' : '') +
       '<button class="birincil genis" id="kopyala">Metni kopyala</button><p class="ipucu">Kopyaladıktan sonra e-Okul’da ders defterindeki kazanım/konu alanına yapıştır.</p>';
-    $('#planSec').onchange = function () { App.git('#/defter/' + this.value); };
-    $('#onceki').onclick = function () { App.git('#/defter/' + sec + '/' + (idx - 1)); };
-    $('#sonraki').onclick = function () { App.git('#/defter/' + sec + '/' + (idx + 1)); };
+    $('#planSec').onchange = function () { App.git(this.value === 'b' ? '#/defter/b/' + encodeURIComponent(it.ders) + '/' + it.g : '#/defter/' + this.value); };
+    if (it.baska) {
+      $('#bDers').onchange = function () { App.git('#/defter/b/' + encodeURIComponent(this.value)); };
+      $('#bSinif').onchange = function () { App.git('#/defter/b/' + encodeURIComponent(it.ders) + '/' + this.value); };
+    }
+    $('#onceki').onclick = function () { App.git(hedef(idx - 1)); };
+    $('#sonraki').onclick = function () { App.git(hedef(idx + 1)); };
     $('#kopyala').onclick = function () { kopyala(metin); };
   };
   App.kopyala = function (t) { kopyala(t); };
