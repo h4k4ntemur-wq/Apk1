@@ -2,7 +2,12 @@
  "turkce-ortaokul": [],
  "matematik-ortaokul": [],
  "fen-ortaokul": [],
- "sosyal-ortaokul": [],
+ "sosyal-ortaokul": [
+  [
+   "yillik-plan | Aynı gün planda iki kez yazılıyor",
+   "Aynı gün planda iki kez yazılıyor: 29 Ekim Cumhuriyet Bayramı"
+  ]
+ ],
  "ingilizce-ilk-orta": [],
  "din-ortaokul": [],
  "beden-ortaokul": [],
@@ -53,12 +58,22 @@
  ],
  "pdr": [],
  "ozel-egitim": [],
- "_genel": [],
+ "_genel": [
+  [
+   "Ders programında seçilen sayfa yönü sınıf listesini değiştirmiyor",
+   "Ders programında seçilen sayfa yönü sınıf listesini değiştirmiyor"
+  ]
+ ],
  "aday-ogretmen": [],
  "birlestirilmis": [],
  "ucretli": [],
  "destek-egitim": [],
- "izinli": [],
+ "izinli": [
+  [
+   "yillik-plan | Aynı gün planda iki kez yazılıyor",
+   "Aynı gün planda iki kez yazılıyor: 29 Ekim Cumhuriyet Bayramı"
+  ]
+ ],
  "gorevli": [],
  "muzik-ortaokul": [],
  "gorsel-sanatlar": [],

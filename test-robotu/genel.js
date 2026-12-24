@@ -71,5 +71,16 @@ module.exports = async function genel(tarayici, R, cikti) {
         if (f.length) y.push(ad + ': ' + f.length + ' ders (' + f.slice(0, 3).join(', ') + ')'); }
       return y.join('; '); }, bil.tarih, o3);
   }
+  // Sayfa yönü: önizleme, Word dosyası, yazdırma ve Öğretmen Dosyası aynı yönü vermeli; seçim öbür evraklara bulaşmamalı
+  const wordYonu = async p => { const y = await R.wordIndir(p, cikti, 'yon-' + Math.random().toString(36).slice(2, 7)); const x = require('child_process').execFileSync('unzip', ['-p', y.yol, 'word/document.xml'], { maxBuffer: 1e9 }).toString(); fs.unlinkSync(y.yol); return /orient="landscape"/.test(x) ? 'yatay' : 'dikey'; };
+  await dene('Dikey ve yatay yazdırma seçimi önizleme, Word ve yazdırmada aynı', async p => { const y = []; await p.setViewportSize({ width: 360, height: 740 });
+    for (const [id, yon] of [['yillik-plan', 'dikey'], ['zumre', 'yatay']]) { await R.git(p, '#/form/' + id + '/yeni'); await p.click('#onizleBtn'); await R.onizlemeBekle(p); await p.click('[data-yon=' + yon + ']'); await R.bekle(p, 200);
+      if (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) > 2) y.push(id + ' telefonda yana taşıyor');
+      if (await p.evaluate(() => { const s = document.querySelector('#sayfa'), r = s.getBoundingClientRect().right; return [...s.querySelectorAll('td,th')].some(e => e.getBoundingClientRect().right > r + 1); })) y.push(id + ' tablosu sayfa dışına çıkıyor');
+      if (await wordYonu(p) !== yon) y.push(id + ' Word dosyası ' + yon + ' değil');
+      const css = await p.locator('#sayfaYonu').evaluate(e => e.textContent); if (!css.includes(yon === 'yatay' ? 'landscape' : 'portrait')) y.push(id + ' yazdırma ' + yon + ' değil');
+      await p.reload(); await R.bekle(p, 400); if (await p.locator('[data-yon=' + yon + '].secili').count() !== 1) y.push(id + ' seçimi sayfa yenilenince kayboluyor'); }
+    return y.join(', '); });
+  await dene('Ders programında seçilen sayfa yönü sınıf listesini değiştirmiyor', async p => { await p.evaluate(() => App.onizle('Ders programı', [{ t: 'p', m: 'a' }])); await R.onizlemeBekle(p); await p.click('[data-yon=yatay]'); await R.bekle(p, 150); await R.git(p, '#/'); await p.evaluate(() => App.onizle('7/A sınıf listesi', [{ t: 'p', m: 'b' }])); await R.bekle(p, 300); return await p.locator('[data-yon=yatay].secili').count() && 'Ders programı yatay seçilince sınıf listesi, not çizelgesi ve sınav analizi de yatay açılıyor'; });
   return S;
 };
