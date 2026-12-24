@@ -160,6 +160,12 @@
     var l = evraklar().filter(function (x) { return x.s === 'yillik-plan'; });
     return { toplam: l.length, eksik: l.filter(function (x) { return !x.bul(); }) };
   };
+  // Defter Doldur için: profildeki her ders ve sınıf düzeyi (kayıtlı plan varsa onunla)
+  App.yillikListesi = function () {
+    return evraklar().filter(function (x) { return x.s === 'yillik-plan'; }).map(function (x) {
+      return { ders: x.on.ders, g: x.on.sinif ? (String(x.on.sinif).match(/\d+/) || [''])[0] : '', kayit: x.bul() };
+    });
+  };
   E['tum-planlar'] = function () {
     App.ust('Yıllık Planlarım', true);
     $('#icerik').innerHTML = '<p class="bos">Planlar hazırlanıyor…</p>';
