@@ -429,44 +429,42 @@
   // ---------------- Defter doldur ----------------
   E.defter = function (p) {
     App.ust('Defter Doldur', true);
-    var pl0 = App.belgeler().filter(function (b) { return b.sablon === 'yillik-plan'; });
-    var bekle = pl0.map(function (b) { return planAnahtar(b.degerler.ders, b.degerler.sinif); }).filter(function (k) { return k && !window.MEB_PLAN[k]; });
+    // Liste yalnızca profildeki ders ve sınıf düzeylerinden kurulur; kayıtlı plan yoksa MEB planı kullanılır
+    var liste = (App.yillikListesi ? App.yillikListesi() : []).map(function (x) {
+      var dv = x.kayit ? x.kayit.degerler : { ders: x.ders, sinif: x.g ? x.g + '. sınıf' : '', kaynak: 'MEB çerçeve planı' };
+      return { ders: x.ders, g: x.g, kayit: x.kayit, dv: dv };
+    }).filter(function (x) { return x.ders; });
+    var bekle = liste.map(function (x) { return planAnahtar(x.dv.ders, x.dv.sinif); }).filter(function (k, i, a) { return k && !window.MEB_PLAN[k] && a.indexOf(k) === i; });
     if (bekle.length) { var n = bekle.length; bekle.forEach(function (k) { planYukle(k, function () { if (--n === 0) E.defter(p); }); }); return; }
-    // Aynı ders ve sınıf için kaydedilmiş birden çok plan varsa yalnızca en yenisi listelenir;
-    // profildeki derslerin planları üstte, diğer kayıtlı planlar ayrı grupta durur
-    var gorulen = {}, profD = ((App.profil() || {}).dersler || []).map(function (d) { return App.dersEslestir(d); });
-    var planlar = App.belgeler().filter(function (b) {
-      if (b.sablon !== 'yillik-plan') return false;
-      var k = App.dersEslestir(b.degerler.ders || '') + '|' + (b.degerler.sinif || '');
-      if (gorulen[k] && b.id !== p[1]) return false; gorulen[k] = 1; return true;
-    });
-    var benim = function (b) { return profD.indexOf(App.dersEslestir(b.degerler.ders || '')) >= 0; };
-    planlar = planlar.filter(benim).concat(planlar.filter(function (b) { return !benim(b); }));
-    if (!planlar.length) {
-      $('#icerik').innerHTML = '<p class="bos">Önce bir yıllık plan oluşturup kaydet. Defter Doldur, yıllık planındaki o haftanın satırını e-Okul ders defterine yapıştırmaya hazır hâle getirir.</p><a class="dugme birincil genis" href="' + f('yillik-plan') + '">Yıllık plan oluştur</a>';
+    if (!liste.length) {
+      $('#icerik').innerHTML = '<p class="bos">Profiline derslerini ve sınıflarını yazınca Defter Doldur o haftanın plan satırını e-Okul ders defterine yapıştırmaya hazır getirir.</p><a class="dugme birincil genis" href="#/profil">Profili aç</a>';
       return;
     }
-    var seciliId = p[1] || planlar[0].id;
-    var plan = planlar.filter(function (b) { return b.id === seciliId; })[0] || planlar[0];
-    var satir = planSatirlari(plan.degerler).filter(function (r) { return !r.tatil; });
+    var kisaAd = function (d) { d = String(d || ''); return d.length <= 18 ? d : d.split(/\s+/)[0].replace(/[,]$/, ''); };
+    var sec = 0;
+    if (p[1] != null) {
+      var bi = liste.findIndex(function (x) { return x.kayit && x.kayit.id === p[1]; });
+      sec = bi >= 0 ? bi : Math.max(0, Math.min(liste.length - 1, parseInt(p[1], 10) || 0));
+    }
+    var it = liste[sec];
+    var satir = planSatirlari(it.dv).filter(function (r) { return !r.tatil; });
     var bug = Y.bugun(), idx = 0;
     satir.forEach(function (r, i) { if (r.h.bas <= bug) idx = i; });
     if (p[2] != null) idx = Math.max(0, Math.min(satir.length - 1, parseInt(p[2], 10) || 0));
     var r = satir[idx];
+    var bos = !planAnahtar(it.dv.ders, it.dv.sinif) && !(it.kayit && it.dv.kaynak === 'Kendi temalarım');
     var metin = r ? [r.tema, r.konu, ciktiKisa(r.icerik)].filter(Boolean).join('\n') || '(Bu hafta için planda içerik yok)' : '';
-    $('#icerik').innerHTML = '<div class="alan"><label>Yıllık plan</label><select id="planSec">' + (function () {
-        var opt = function (b) { return '<option value="' + b.id + '"' + (b.id === plan.id ? ' selected' : '') + '>' + App.esc(b.ad) + '</option>'; };
-        var b1 = planlar.filter(benim), b2 = planlar.filter(function (b) { return !benim(b); });
-        if (!b1.length || !b2.length) return planlar.map(opt).join('');
-        return '<optgroup label="Derslerim">' + b1.map(opt).join('') + '</optgroup><optgroup label="Diğer kayıtlı planlar">' + b2.map(opt).join('') + '</optgroup>';
-      })() + '</select><p class="ipucu">Liste, Belgelerim’e kaydettiğin yıllık planlardan gelir. İstemediklerini Belgelerim’den silebilirsin.</p></div>' +
+    $('#icerik').innerHTML = '<div class="alan"><label>Ders ve sınıf</label><select id="planSec">' + liste.map(function (x, i) {
+        return '<option value="' + i + '"' + (i === sec ? ' selected' : '') + '>' + App.esc(kisaAd(x.ders) + (x.g ? ' ' + x.g + '. sınıf' : '')) + '</option>';
+      }).join('') + '</select></div>' +
+      (bos ? '<p class="ipucu">MEB bu ders ve sınıf için yıllık plan yayımlamadı. Yıllık planda “Kendi temalarım” bölümünü doldurursan metin buraya gelir.</p>' : '') +
       '<div class="gezgin"><button class="kucuk" id="onceki">&#8592; Önceki</button><b>' + (r ? r.h.no + '. hafta · ' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) : '') + '</b><button class="kucuk" id="sonraki">Sonraki &#8594;</button></div>' +
       '<div class="defter" id="defterMetin">' + App.esc(metin) + '</div>' +
       (r && r.h.not ? '<p class="ipucu">Bu hafta: ' + App.esc(r.h.not) + '</p>' : '') +
       '<button class="birincil genis" id="kopyala">Metni kopyala</button><p class="ipucu">Kopyaladıktan sonra e-Okul’da ders defterindeki kazanım/konu alanına yapıştır.</p>';
     $('#planSec').onchange = function () { App.git('#/defter/' + this.value); };
-    $('#onceki').onclick = function () { App.git('#/defter/' + plan.id + '/' + (idx - 1)); };
-    $('#sonraki').onclick = function () { App.git('#/defter/' + plan.id + '/' + (idx + 1)); };
+    $('#onceki').onclick = function () { App.git('#/defter/' + sec + '/' + (idx - 1)); };
+    $('#sonraki').onclick = function () { App.git('#/defter/' + sec + '/' + (idx + 1)); };
     $('#kopyala').onclick = function () { kopyala(metin); };
   };
   App.kopyala = function (t) { kopyala(t); };
