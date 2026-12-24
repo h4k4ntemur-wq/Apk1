@@ -483,7 +483,7 @@
     s.alanlar.filter(function (a) { return a.sor && a.k !== 'ders' && a.k !== 'sinif' && a.tip !== 'secim'; }).reverse().forEach(function (a) {
       q.unshift({ k: a.k, serbest: true, hepSor: true, a: a, l: function () {
         if (a.k === 'ogrenci') return Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
-        return a.oneri || [];
+        return (a.oneri || []).concat(/boş geç|boş bırak/i.test(a.soru || '') || a.tip === 'metin' ? [SH_BOS] : []);
       } });
     });
     s.alanlar.forEach(function (a) {
@@ -518,6 +518,7 @@
   }
   function shBot(m, t, k) { SH.log.push({ b: 1, m: m || '', t: t || '', k: k || '' }); }
   function shSen(m) { SH.log.push({ b: 0, m: m }); }
+  var SH_BOS = 'Boş geç';
   var SH_BASKA_DERS = 'Başka bir ders…', SH_BASKA_KADEME = 'Başka kademeden seç…';
   function profilKademe() { return { 'İlkokul': 'İlkokul', 'Ortaokul': 'Ortaokul', 'Lise': 'Lise', 'Meslek Lisesi': 'Lise', 'İmam Hatip': 'İmam Hatip' }[P.kademe] || null; }
   function shSiradaki() {
@@ -562,6 +563,14 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
     if (/^bugün/.test(t)) return iso(b);
     if (/^yarın/.test(t)) return iso(new Date(b.getTime() + 86400000));
+    if (/^dün/.test(t)) return iso(new Date(b.getTime() - 86400000));
+    if (/^(evvelsi gün|önceki gün|dünden önceki)/.test(t)) return iso(new Date(b.getTime() - 2 * 86400000));
+    var gc = /^(geçen|geçtiğimiz|önceki)\s*(hafta)?\s*(pazartesi|salı|sali|çarşamba|carsamba|perşembe|persembe|cumartesi|cuma|pazar)/.exec(t.replace(/\s+/g, ' '));
+    if (gc) {
+      var gadi = gc[3].replace('sali', 'salı').replace('carsamba', 'çarşamba').replace('persembe', 'perşembe');
+      var gf = (b.getDay() - ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'].indexOf(gadi) + 7) % 7; if (gf === 0) gf = 7;
+      return iso(new Date(b.getTime() - gf * 86400000));
+    }
     var AY = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
     // Gün adı: "cuma", "haftaya pazartesi", "gelecek salı"
     var GUN = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];
@@ -598,6 +607,7 @@
       return;
     }
     if (q.k === 'sinif' && typeof deger === 'string') deger = Y.sinifDuzelt(deger);
+    if (q.a && q.a.tip !== 'tarih' && typeof deger === 'string' && /^\s*(boş geç|boş bırak|boş|geç|yok|bilmiyorum)\s*[.!]*\s*$/i.test(deger)) { if (varsayilan(q.a, shDegerler())) delete SH.cev[q.k]; else SH.cev[q.k] = ''; SH.i++; return; }
     if (q.a && q.a.tip === 'sayi' && typeof deger === 'string') { var sx = deger.match(/\d+/); if (sx) deger = sx[0]; }
     if (q.a && q.a.tip === 'tarih') {
       var tc = tarihCoz(deger);
@@ -695,7 +705,7 @@
     ust('Asistana sor', true, '<button class="ust-arac" id="shYeni" aria-label="Baştan başla">' + window.ikonSvg('arti', 'ui') + '<span>Yeni</span></button>');
     var q = SH.sablon ? shSiradaki() : null, sec = '', bitti = SH.sablon && !q;
     if (bitti && !SH.bittiYazildi) {
-      var v = shDegerler(), ozet = SH.q.filter(function (x) { return SH.cev[x.k] != null && x.k !== '_dk'; }).map(function (x) { return SH.cev[x.k]; }).join(', ');
+      var v = shDegerler(), ozet = SH.q.filter(function (x) { return SH.cev[x.k] != null && x.k !== '_dk'; }).map(function (x) { var c = SH.cev[x.k]; return /^\d{4}-\d{2}-\d{2}$/.test(c) ? Y.tarih(c) : c; }).filter(function (c) { return c !== ''; }).join(', ');
       SH.eksik = SH.sablon.alanlar.filter(function (a) { return !(typeof a.goster === 'function' && !a.goster(v)) && ['yazi', 'metin', 'tarih', 'sayi', 'saat', 'sinif'].indexOf(a.tip) >= 0 && (v[a.k] == null || v[a.k] === '') && !(a.tip === 'tarih' && otoTarih(a)) || (typeof a.goster === 'function' && a.goster(v)); }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
       // Bu ders ve sınıf için MEB planı/öğretim programı yoksa açıkça söyle
       var planYok = (SH.sablon.planli || SH.sablon.id === 'yillik-plan') && v.ders && v.sinif && App.planAnahtar && !App.planAnahtar(v.ders, v.sinif);
