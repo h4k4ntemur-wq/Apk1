@@ -851,6 +851,7 @@
     ust(s.ad, true);
     var tp = s.id === 'yillik-plan' && (!belgeId || belgeId === 'yeni') && App.yillikEksikleri ? App.yillikEksikleri() : null;
     var html = (s.acik ? '<p class="acik">' + esc(s.acik) + '</p>' : '') + profilCipi() +
+      (s.id === 'gunluk-plan' && (!belgeId || belgeId === 'yeni') ? '<a class="bilgi-cip" href="#/gunluk-toplu">' + window.ikonSvg('kitap', 'ui') + '<span><b>Birden çok haftayı indir</b>Haftaları işaretle, tek Word ya da her hafta ayrı Word</span>' + CHEV + '</a>' : '') +
       (tp && tp.toplam > 1 ? '<a class="bilgi-cip" href="#/tum-planlar">' + window.ikonSvg('kitap', 'ui') + '<span><b>Bütün yıllık planlarım</b>' + tp.toplam + ' ders ve sınıf, tek dokunuşla tek Word ve PDF</span>' + CHEV + '</a>' : '') +
       '<div id="formUyari"></div><form id="form" onsubmit="return false" class="kademeli">';
     s.alanlar.forEach(function (a) { html += alanHtml(a, v2[a.k]); });
@@ -1798,6 +1799,12 @@
   App.ikon = ikon; App.CHEV = CHEV; App.profil = function () { return P; }; App.indir = indir;
   App.belgeler = function () { return BELGELER; };
   // Formu açmadan, varsayılan değerlerle belge kaydeder (toplu yıllık plan için)
+  // Kaydetmeden, verilen değerlerle bütün alanları varsayılanlarıyla doldurur (toplu indirme için)
+  App.degerlerDoldur = function (sablonId, on) {
+    var s = Sablonlar.bul(sablonId), v = Object.assign({}, on || {});
+    if (s) s.alanlar.forEach(function (a) { if (v[a.k] == null) v[a.k] = varsayilan(a, v); });
+    return v;
+  };
   App.belgeEkle = function (sablonId, on) {
     var s = Sablonlar.bul(sablonId); if (!s) return null;
     var v = Object.assign({}, on || {});

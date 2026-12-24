@@ -493,3 +493,12 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 .alan select.listeden-ekle { margin-top: 6px; font-size: 13.5px; color: var(--ana); }
 #bosUyari { flex-wrap: wrap; } #bosUyari span { flex-basis: 60%; } #bosUyari > a + a { margin-left: 6px; }
 .b-sayfa { border-top: 1px dashed #bbb; margin: 28px 0 18px; } @media print { .b-sayfa { border: 0; margin: 0; break-before: page; page-break-before: always; } }
+/* Günlük planları indir: hafta seçimi */
+.hafta-liste { padding: 4px 0; display: flex; flex-direction: column; }
+.hafta-sec { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 15px; border-bottom: 1px solid rgba(0, 0, 0, .07); }
+.hafta-sec:last-child { border-bottom: 0; }
+.hafta-sec span { flex: 1; min-width: 0; }
+.hafta-sec input { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; flex: none; margin: 0; padding: 0; border: 2px solid var(--cizgi); border-radius: 7px; background: #fff; position: relative; }
+.hafta-sec input:checked { background: var(--ana); border-color: var(--ana); }
+.hafta-sec input:checked::after { content: ""; position: absolute; left: 6px; top: 1px; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+#gtTek, #gtAyri { margin-top: 10px; }
