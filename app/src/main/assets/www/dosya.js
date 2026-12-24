@@ -166,6 +166,76 @@
       return { ders: x.on.ders, g: x.on.sinif ? (String(x.on.sinif).match(/\d+/) || [''])[0] : '', kayit: x.bul() };
     });
   };
+  // Günlük planlar: istenen haftalar tek Word dosyasında ya da her hafta ayrı Word dosyası olarak
+  var GT = { ders: '', sinif: '', sec: null };
+  E['gunluk-toplu'] = function () {
+    App.ust('Günlük Planları İndir', true);
+    var P = App.profil() || {}, A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(function (d) { return App.planAnahtar(d, '5') || Y.siniflar(P).some(function (s) { return App.planAnahtar(d, s); }); });
+    var siniflar = Y.siniflar(P);
+    if (!GT.ders || dersler.indexOf(GT.ders) < 0) GT.ders = dersler[0] || '';
+    var sinifUygun = siniflar.filter(function (s) { return App.planAnahtar(GT.ders, s); });
+    if (!GT.sinif || sinifUygun.indexOf(GT.sinif) < 0) { GT.sinif = sinifUygun[0] || ''; GT.sec = null; }
+    if (!GT.ders || !GT.sinif) {
+      $('#icerik').innerHTML = '<p class="bos">Profilindeki ders ve sınıflar için MEB planı bulunamadı. Profilde dersini ve girdiğin sınıfları kontrol et.</p><a class="dugme birincil genis" href="#/profil">Profili aç</a>';
+      return;
+    }
+    var key = App.planAnahtar(GT.ders, GT.sinif);
+    if (!window.MEB_PLAN[key]) { $('#icerik').innerHTML = '<p class="bos">Plan hazırlanıyor…</p>'; return App.planYukle(key, function () { E['gunluk-toplu'](); }); }
+    var hafta = App.planSatirlari({ ders: GT.ders, sinif: GT.sinif, kaynak: 'MEB çerçeve planı' }).filter(function (r) { return !r.tatil && r.meb; });
+    var bug = Y.bugun(), simdi = hafta.filter(function (r) { return r.h.bas <= bug; }).length;
+    if (!GT.sec) GT.sec = {};
+    var opt = function (l, v) { return l.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + App.esc(x) + '</option>'; }).join(''); };
+    $('#icerik').innerHTML =
+      '<div class="alan"><label>Ders</label><select id="gtDers">' + opt(dersler, GT.ders) + '</select></div>' +
+      '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' +
+      '<div class="yanyana"><button class="ikincil" id="gtSimdi">Şimdiye kadarki tüm haftalar' + (simdi ? ' (' + simdi + ')' : '') + '</button><button class="ikincil" id="gtTemizle">Seçimi temizle</button></div>' +
+      '<div class="kart hafta-liste">' + hafta.map(function (r, i) {
+        return '<label class="hafta-sec"><input type="checkbox" data-i="' + i + '"' + (GT.sec[r.h.no] ? ' checked' : '') + '><span><b>' + r.h.no + '. hafta</b> (' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) + ')' +
+          (r.h.bas <= bug && r.h.bit >= bug ? ' · bu hafta' : '') + '</span></label>';
+      }).join('') + '</div>' +
+      '<p class="ipucu" id="gtSay"></p>' +
+      '<button class="birincil genis" id="gtTek">Tek Word dosyası</button>' +
+      '<button class="ikincil genis" id="gtAyri">Her hafta ayrı Word dosyası</button>';
+    var secilen = function () { return hafta.filter(function (r) { return GT.sec[r.h.no]; }); };
+    var say = function () { var n = secilen().length; $('#gtSay').textContent = n ? n + ' hafta seçili.' : 'İndirmek istediğin haftaları işaretle.'; };
+    say();
+    $('#gtDers').onchange = function () { GT.ders = this.value; GT.sinif = ''; GT.sec = null; E['gunluk-toplu'](); };
+    $('#gtSinif').onchange = function () { GT.sinif = this.value; GT.sec = null; E['gunluk-toplu'](); };
+    Array.prototype.forEach.call(document.querySelectorAll('.hafta-sec input'), function (c) {
+      c.onchange = function () { GT.sec[hafta[+c.getAttribute('data-i')].h.no] = c.checked; say(); };
+    });
+    // İçinde bulunulan hafta da dahil
+    $('#gtSimdi').onclick = function () { hafta.forEach(function (r) { GT.sec[r.h.no] = r.h.bas <= bug; }); E['gunluk-toplu'](); };
+    $('#gtTemizle').onclick = function () { GT.sec = {}; E['gunluk-toplu'](); };
+    var hazirla = function (cb) {
+      var l = secilen();
+      if (!l.length) { App.bildir('Önce en az bir hafta seç'); return; }
+      $('#gtTek').disabled = $('#gtAyri').disabled = true; App.bildir(l.length + ' plan hazırlanıyor…');
+      App.topluHazirla(l.map(function (r) { return { sablon: 'gunluk-plan', degerler: App.degerlerDoldur('gunluk-plan', { ders: GT.ders, sinif: GT.sinif, gunu: r.h.bas }) }; }), function (parcalar) {
+        parcalar.forEach(function (x, i) { x.hafta = l[i]; });
+        cb(parcalar);
+      });
+    };
+    var temiz = function (t) { return t.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim(); };
+    $('#gtTek').onclick = function () {
+      hazirla(function (parcalar) {
+        goster(parcalar, 'Günlük Planlar', temiz('Günlük planlar ' + GT.ders + ' ' + GT.sinif), parcalar.length + ' hafta · her hafta yeni sayfada');
+      });
+    };
+    $('#gtAyri').onclick = function () {
+      hazirla(function (parcalar) {
+        var i = 0;
+        (function sonraki() {
+          if (i >= parcalar.length) { App.bildir(parcalar.length + ' Word dosyası İndirilenler/Ogretmen Evrak klasörüne kaydedildi'); E['gunluk-toplu'](); return; }
+          var x = parcalar[i++], ad = temiz('Günlük plan ' + GT.ders + ' ' + GT.sinif + ' ' + x.hafta.h.no + '. hafta (' + Y.tarih(x.hafta.h.bas) + ')') + '.docx';
+          var d = Docx.toBase64(Docx.make(x.bl));
+          if (A) A.saveFile(ad, d, MIME); else App.dosyaIndir(ad, d, MIME);
+          setTimeout(sonraki, 400);
+        })();
+      });
+    };
+  };
   E['tum-planlar'] = function () {
     App.ust('Yıllık Planlarım', true);
     $('#icerik').innerHTML = '<p class="bos">Planlar hazırlanıyor…</p>';
