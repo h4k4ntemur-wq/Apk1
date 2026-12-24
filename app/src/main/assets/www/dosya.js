@@ -215,7 +215,7 @@
       if (!l.length) { App.bildir('Önce en az bir hafta seç'); return; }
       $('#gtTek').disabled = $('#gtAyri').disabled = true; App.bildir(l.length + ' plan hazırlanıyor…');
       // Her haftaya önceki haftalarda kullanılmamış bir öğrenme çıktısı verilir (aynı çıktı haftalarca tekrar etmesin)
-      var kul = {}, kod = function (t) { var m = String(t || '').match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)\.?\s/); return m ? m[1] : ''; };
+      var kul = {}, kod = window.ciktiKoduBul;
       var isler = l.map(function (r) {
         var cs = String(r.icerik || '').split('\n').map(function (x) { return x.trim(); }).filter(kod);
         var c = cs.filter(function (x) { return !kul[kod(x)]; })[0] || '';
