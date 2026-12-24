@@ -129,6 +129,21 @@
   ];
   var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // MEB plan satırındaki hafta etiketinden haftanın başladığı gün: "3. Hafta: 28 Eylül-2 Ekim" → 2026-09-28
+  var AYLAR = { 'ocak': 1, 'şubat': 2, 'mart': 3, 'nisan': 4, 'mayıs': 5, 'haziran': 6, 'eylül': 9, 'eylü': 9, 'ekim': 10, 'kasım': 11, 'aralık': 12,
+    'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6, 'september': 9, 'october': 10, 'november': 11, 'december': 12,
+    'januar': 1, 'februar': 2, 'märz': 3, 'mai': 5, 'juni': 6, 'oktober': 10, 'nowember': 11, 'dezember': 12, 'dezemeber': 12 };
+  var AY_RE = '(' + Object.keys(AYLAR).sort(function (a, b) { return b.length - a.length; }).join('|') + ')';
+  function haftaTarihi(l) {
+    l = String(l || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
+    if (/bayram|okul temell|tatil/.test(l)) return null;
+    var m = l.match(new RegExp('(\\d{1,2})\\.?\\s*' + AY_RE + '?\\s*[-–/]?\\s*(\\d{1,2})\\.?\\s*' + AY_RE)), ay, gun;
+    if (m) { ay = AYLAR[m[2] || m[4]]; gun = +m[1]; }
+    else { m = l.match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/]\d{2,4})?\s*[-–]/); if (!m) return null; ay = +m[2]; gun = +m[1]; }
+    if (!ay || gun < 1 || gun > 31) return null;
+    return (ay >= 8 ? 2026 : 2027) + '-' + String(ay).padStart(2, '0') + '-' + String(gun).padStart(2, '0');
+  }
+  function dipnotSatiri(w) { return /^\s*\*?\s*(bu yıllık plan|hafta\s*$)/i.test(w.hafta || '') && !w.cikti; }
   function okulHaftalari() {
     var out = [], d = new Date('2026-09-14T00:00:00'), son = new Date('2027-06-25T00:00:00'), n = 0;
     while (d <= son) {
@@ -261,17 +276,37 @@
     var siradaki = [];
     if (meb) {
       meb.forEach(function (w) {
-        if (w.tatil) return;
-        siradaki.push({ tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : (w.tema || ''), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
+        if (w.tatil || dipnotSatiri(w)) return;
+        siradaki.push({ _t: haftaTarihi(w.hafta), _bos: !w.tema && !w.cikti && !w.konu, _otp: /OKUL TEMELL/i.test(w.hafta || '') || /OKUL TEMELL/i.test(w.tema || '') && !w.cikti, tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : (w.tema || ''), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
           olcme: w.olcme || '', sdb: w.sdb || '', deger: w.deger || '', okur: w.okur || '', gun: w.gun || '', saat: w.saat || '', otp: !!w.otp, yontem: w.yontem || '' });
       });
     } else {
       (v.temalar || []).forEach(function (t) { Y.satirlar(t.m).forEach(function (l) { siradaki.push({ tema: t.b, icerik: l }); }); });
     }
-    var i = 0;
-    return okulHaftalari().map(function (h) {
+    var i = 0, haftalar = okulHaftalari();
+    // MEB planlarında haftalar tarihli: OTP, bayram ve not satırları araya girip planı kaydırmasın diye tarihe göre eşleştir
+    var tarihli = siradaki.filter(function (x) { return x._t; }).length >= 20, son = -1, esle = {};
+    if (tarihli) {
+      haftalar.forEach(function (h, hi) {
+        if (h.tatil) return;
+        var b = new Date(h.bas + 'T00:00:00').getTime();
+        for (var j = Math.max(0, son + 1); j < siradaki.length; j++) {
+          var t = siradaki[j]._t; if (!t) continue;
+          var fark = (new Date(t + 'T00:00:00').getTime() - b) / 86400000;
+          if (fark >= -3 && fark <= 4) { esle[hi] = j; son = j; return; }
+          if (fark > 4) break;
+        }
+        // tarihi okunamayan satır: bir önceki eşleşmenin hemen ardındaki içerikli satırı al
+        var n = son + 1;
+        while (n < siradaki.length && (siradaki[n]._otp || siradaki[n]._bos)) n++;
+        if (n < siradaki.length && !siradaki[n]._t) { esle[hi] = n; son = n; }
+        // MEB planında bu hafta yazılmamışsa (iki hafta tek satırda vb.) önceki haftanın konusu devam eder
+        else if (son >= 0) esle[hi] = son;
+      });
+    } else siradaki = siradaki.filter(function (x) { return !x._bos || x.otp; });
+    return haftalar.map(function (h, hi) {
       if (h.tatil) return { h: h, tatil: true };
-      var x = siradaki[i++] || {};
+      var x = (tarihli ? siradaki[esle[hi]] : siradaki[i++]) || {};
       return { h: h, tema: x.tema || '', konu: x.konu || '', icerik: x.icerik || '', surec: x.surec || '', olcme: x.olcme || '', sdb: x.sdb || '',
         deger: x.deger || '', okur: x.okur || '', gun: x.gun || '', saat: x.saat || '', otp: x.otp, meb: !!meb };
     });
@@ -300,7 +335,9 @@
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { return p.brans ? App.dersEslestir(p.brans) : ''; } },
       { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { return App.dersSiniflari(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { var g = App.dersSiniflari(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
-      { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', se: ['MEB çerçeve planı', 'Kendi temalarım'], v: 'MEB çerçeve planı' },
+      { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', bagli: ['ders', 'sinif'],
+        se: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? ['Kendi temalarım'] : ['MEB çerçeve planı', 'Kendi temalarım']; },
+        v: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? 'Kendi temalarım' : 'MEB çerçeve planı'; } },
       { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Tam plan (süreç bileşenleri dahil)', 'Sade plan (öğrenme çıktıları)'], v: 'Tam plan (süreç bileşenleri dahil)' },
       { k: 'temalar', l: 'Kendi temaların (başlık: tema, açıklama: her satır bir haftanın konusu)', goster: function (v) { return v.kaynak === 'Kendi temalarım'; }, tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
         { b: '1. Tema', m: '1. hafta konusu\n2. hafta konusu' }] },
@@ -346,7 +383,7 @@
       bl.push({ t: 'p', m: 'Toplam ' + toplam + ' eğitim-öğretim haftası. ' + (meb
         ? 'Bu plan, Millî Eğitim Bakanlığı Türkiye Yüzyılı Maarif Modeli 2026-2027 taslak çerçeve yıllık planı esas alınarak hazırlanmıştır. Okul temelli planlama haftalarındaki çalışmalar zümre öğretmenler kurulunca belirlenir.'
         : 'Bu plan Türkiye Yüzyılı Maarif Modeli öğretim programı esas alınarak hazırlanmıştır.') });
-      if (!meb && v.kaynak !== 'Kendi temalarım') bl.push({ t: 'p', m: 'Not: Seçilen ders ve sınıf için uygulamada MEB çerçeve planı bulunamadı; kendi temalarınızı girerek planı doldurabilirsiniz.', b: true });
+      if (!meb && v.kaynak !== 'Kendi temalarım') bl.push({ t: 'p', m: 'Not: MEB bu ders ve sınıf için yıllık plan ya da öğretim programı yayımlamadığından plan içeriği gelmedi; formda “Kendi temalarım” bölümüne temaları yazarak planı doldurabilirsiniz.', b: true });
       bl.push({ t: 'imza', k: Y.kisiler(v.zumre), kolon: 4 }, Y.onay(p, v.tarih));
       return bl;
     }

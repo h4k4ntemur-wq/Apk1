@@ -611,7 +611,9 @@
     if (bitti && !SH.bittiYazildi) {
       var v = shDegerler(), ozet = SH.q.filter(function (x) { return SH.cev[x.k] != null && x.k !== '_dk'; }).map(function (x) { return SH.cev[x.k]; }).join(', ');
       SH.eksik = SH.sablon.alanlar.filter(function (a) { return !(typeof a.goster === 'function' && !a.goster(v)) && ['yazi', 'metin', 'tarih', 'sayi', 'saat', 'sinif'].indexOf(a.tip) >= 0 && (v[a.k] == null || v[a.k] === '') && !(a.tip === 'tarih' && otoTarih(a)) || (typeof a.goster === 'function' && a.goster(v)); }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
-      shBot((ozet ? ozet + '. ' : '') + 'Okul bilgilerin ve seçtiklerinle dolduruldu. ' +
+      // Bu ders ve sınıf için MEB planı/öğretim programı yoksa açıkça söyle
+      var planYok = (SH.sablon.planli || SH.sablon.id === 'yillik-plan') && v.ders && v.sinif && App.planAnahtar && !App.planAnahtar(v.ders, v.sinif);
+      shBot((ozet ? ozet + '. ' : '') + (planYok ? 'Dikkat: MEB bu ders ve sınıf için yıllık plan ya da öğretim programı yayımlamadı, bu yüzden haftalık konular kendiliğinden gelmez. Formda temaları ve konuları senin yazman gerekiyor. ' : 'Okul bilgilerin ve seçtiklerinle dolduruldu. ') +
         (SH.eksik.length ? 'Formda senin yazman gerekenler: ' + SH.eksik.slice(0, 5).join(', ') + (SH.eksik.length > 5 ? ' vb.' : '') + '.' : 'Önizleyip indirebilir ya da önce formda kontrol edebilirsin.'),
         SH.sablon.ad + ' hazır', shKaynak(SH.sablon));
       SH.bittiYazildi = true;
@@ -639,7 +641,7 @@
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
       // Öğretmen Dosyası'ndan gelindiyse indirme yok: evrak kaydedilir, kontrol listesinde işaretlenir
-      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('tamam', 'ui') + 'Kontrol listesine ekle</button>';
+      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + 'Kontrol listesine ekle</button>';
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
         '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
