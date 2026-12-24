@@ -269,7 +269,8 @@
     t = String(t || '');
     t = t.replace(/([^.:;!?\n])\n(?![a-zçğıöşü]\)\s)(?=[a-zçğıöşüâîû“"'(0-9,])/g, '$1 ');
     if (kodlu) t = t.replace(/[ \t]+(?=[A-ZÇĞİÖŞÜ]{2,6}\.\d+\.\d+\.[A-Z]{0,2}\d+\.\s)/g, '\n');
-    return t.replace(/[ \t]{2,}/g, ' ');
+    // MEB tablosunda iki konuyu ayıran tek başına "/" satırları atılır
+    return t.replace(/[ \t]{2,}/g, ' ').split('\n').filter(function (l) { return !/^\s*[\/|–-]+\s*$/.test(l); }).join('\n');
   }
   // Kısa planda çok uzun satırları keser (ayrıntılı plan tam metni verir)
   function kisalt(t, n) {
@@ -305,7 +306,7 @@
     if (meb) {
       meb.forEach(function (w) {
         if (w.tatil || dipnotSatiri(w)) return;
-        siradaki.push({ _t: haftaTarihi(w.hafta), _bos: !w.tema && !w.cikti && !w.konu, _otp: /OKUL TEMELL/i.test(w.hafta || '') || /OKUL TEMELL/i.test(w.tema || '') && !w.cikti, tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : (w.tema || ''), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
+        siradaki.push({ _t: haftaTarihi(w.hafta), _bos: !w.tema && !w.cikti && !w.konu, _otp: /OKUL TEMELL/i.test(w.hafta || '') || /OKUL TEMELL/i.test(w.tema || '') && !w.cikti, tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : String(w.tema || '').split('\n').filter(function (l) { return !/^\s*[\/|–-]+\s*$/.test(l); }).join('\n'), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
           olcme: w.olcme || '', sdb: w.sdb || '', deger: w.deger || '', okur: w.okur || '', gun: w.gun || '', saat: w.saat || '', otp: !!w.otp, yontem: w.yontem || '' });
       });
     } else {
