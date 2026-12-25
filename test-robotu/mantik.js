@@ -22,6 +22,8 @@ async function formaBak({ id, A, B }) {
   if (acik('ogrenci') && acik('sinif') && yer('ogrenci') < yer('sinif')) y.push('Öğrenci sınıftan önce soruluyor');
   if (acik('ogrenci') && acik('sinif') && secici('ogrenci') && !secici('sinif')) y.push('Sınıf listeden seçilmiyor, elle yazılıyor');
   for (const a of S.alanlar) for (const b of a.bagli || []) if (b !== a.k && !(a.k === 'ogrenci' && b === 'sinif') && acik(a.k) && acik(b) && yer(a.k) < yer(b)) y.push(ad(a.k) + ' alanı ' + ad(b) + ' alanına göre doluyor ama ondan önce soruluyor');
+  // Birden çok sınıf istenen kutu ya çok satırlı ya seçenekli olmalı ya da nasıl ayrılacağını söylemeli
+  for (const e of document.querySelectorAll('#form .alan')) { const l = duz((e.querySelector('label') || {}).textContent), i = e.querySelector('input[type=text]:not([hidden])'); if (e.offsetHeight > 0 && i && /sınıflar|şubeler/i.test(l) && !/\(ör\./.test(l) && !e.querySelector('select, button') && !/virgül|satır/i.test(e.innerText + ' ' + i.placeholder)) y.push('“' + l + '” kutusunda alt satıra geçilemiyor, nasıl ayrılacağı da yazmıyor'); }
   const sinifYap = async v => { if (secici('sinif')) return sec('sinif', v); await yaz('sinif', v); return true; };
   // 2. Öğrenci listesi yalnız seçili sınıfın öğrencileri
   const listeler = () => [...document.querySelectorAll('#form select')].filter(s => s.offsetHeight > 0 && [...s.options].some(o => /^(\d+ )?(Birinci|İkinci) /.test(duz(o.textContent))));
