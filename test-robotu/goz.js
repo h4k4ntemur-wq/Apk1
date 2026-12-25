@@ -15,7 +15,7 @@ function kusurlar() {
   if (metin.replace(/\s/g, '').length < 25) y.push('Ekran neredeyse boş');
   for (const s of document.querySelectorAll('#icerik select')) { if (!gor(s)) continue; const ad = kisa((s.closest('.alan') || s.parentElement).querySelector('label')?.textContent || s.id), o = [...s.options].map(x => x.textContent.trim());
     const cift = o.filter((x, i) => x && o.indexOf(x) !== i); if (cift.length) y.push('“' + ad + '” listesinde aynı seçenek iki kez: ' + kisa(cift[0]));
-    const duzey = o.filter(x => /^\d+\. sınıf$/.test(x) && o.some(z => /^\d+ ?[\/-]? ?[A-ZÇĞİÖŞÜ]$/.test(z) && parseInt(z) === parseInt(x))); if (duzey.length) y.push('“' + ad + '” listesinde aynı sınıf hem şube hem düzey olarak var: ' + o.slice(0, 6).join(', '));
+    const duzey = o.filter(x => /^\d+\. sınıf$/.test(x) && o.some(z => /^\d+ ?[\/-]? ?[A-ZÇĞİÖŞÜ]$/.test(z))); if (duzey.length) y.push('“' + ad + '” listesinde şube ile sınıf düzeyi karışık: ' + o.slice(0, 6).join(', '));
     if (!o.length) y.push('“' + ad + '” listesi boş'); }
   for (const e of hepsi) { const s = getComputedStyle(e); if (s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) y.push('Yazı “…” ile kesiliyor: ' + kisa(e.textContent)); }
   for (const e of hepsi.filter(e => e.matches('button, a[href], select, input:not([type=checkbox]):not([type=radio]), textarea'))) { const r = e.getBoundingClientRect(); if ((r.height < 30 || r.width < 24) && !e.closest('p, label')) y.push('Parmakla basmak zor (' + Math.round(r.width) + '×' + Math.round(r.height) + '): ' + kisa(e.textContent || e.id || e.tagName));
