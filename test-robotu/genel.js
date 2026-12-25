@@ -110,5 +110,18 @@ module.exports = async function genel(tarayici, R, cikti) {
       return y.join('; '); }, '2026-12-24T10:00:00', o4);
   }
   await dene('Günlük planın tarihi ders programındaki gün oluyor', async p => { await R.git(p, '#/program'); await p.fill('[data-h="2-0"]', '5/A'); await p.keyboard.press('Tab'); await R.bekle(p, 100); await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 600); await p.click('#gtSimdi'); await R.bekle(p, 100); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 }); const g = (await p.locator('.toplu .sayfa').allInnerTexts()).map(x => (x.match(/(\d\d)\.(\d\d)\.(\d{4})/) || []).slice(1)).filter(x => x.length && new Date(+x[2], x[1] - 1, +x[0]).getDay() !== 3); return g.length && '5/A dersi çarşamba, ' + g.length + ' planın tarihi başka gün'; }, '2026-12-24T10:00:00');
+  // Günlük Planları İndir: önce kendi dersleri, "Başka ders seç…" ile kademedeki öbür dersler
+  for (const id of ['bilisim-ortaokul', 'matematik-lise', 'sinif-2']) {
+    const o5 = profiller.find(x => x.id === id);
+    await dene('Günlük planlarda başka ders seçilebiliyor: ' + o5.baslik, async p => {
+      const y = [], ad = s => p.$$eval(s + ' option', l => l.map(x => x.textContent)); await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700);
+      const kendi = await ad('#gtDers'); if (kendi[kendi.length - 1] !== 'Başka ders seç…') return 'listenin sonunda “Başka ders seç…” yok'; if (kendi.length > 10) y.push('kendi dersleri yerine ' + kendi.length + ' ders listeleniyor');
+      await p.selectOption('#gtDers', '_baska'); await R.bekle(p, 500); const diger = await ad('#gtBaska'), tekrar = diger.filter(x => kendi.includes(x)); if (tekrar.length) y.push('öbür derslerde kendi dersi de var: ' + tekrar.join(', '));
+      await p.selectOption('#gtBaska', diger.find(x => x === 'Fen Bilimleri' || x === 'Coğrafya')); await R.bekle(p, 500); const ders = await p.locator('#gtBaska').inputValue(), s = await ad('#gtSinif'), son = s[s.length - 1]; await p.selectOption('#gtSinif', son); await R.bekle(p, 400);
+      await p.click('#gtSimdi'); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 }); const m = (await p.locator('.toplu .sayfa').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')); if (m.length !== 14 || !m.every(x => x.includes(ders + ' / ' + son))) y.push(ders + ' ' + son + ' planları doğru inmedi');
+      return y.join('; '); }, '2026-12-24T10:00:00', o5);
+  }
+  await dene('Anaokulu öğretmenine ortaokul planı verilmiyor', async p => { await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700); if (!await p.locator('#gtTek').count()) return ''; await p.click('#gtSimdi'); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 });
+    const m = (await p.locator('.toplu .sayfa').first().innerText()).replace(/\s+/g, ' '), k = m.match(/T\.[A-ZÇĞİÖŞÜ]\.5\.\d+/); return k && '“5 Yaş” sınıfı 5. sınıf sayılıyor; ' + (m.match(/Ders \/ sınıf (.*?) Tarih/) || [])[1] + ' için ortaokul çıktısı yazılıyor (' + k[0] + ')'; }, '2026-12-24T10:00:00', profiller.find(x => x.id === 'okul-oncesi'));
   return S;
 };
