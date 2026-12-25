@@ -992,6 +992,15 @@
     var es0 = App.dersEslestir || function (d) { return d; }, out = [];
     var es = function (d) { return /^seçmeli /i.test(String(d || '').trim()) ? String(d).trim() : es0(d); };
     (P.brans ? [P.brans] : []).concat(P.dersler || []).forEach(function (d) { d = es(d); if (d && out.indexOf(d) < 0) out.push(d); });
+    // Sınıf öğretmeninin "Sınıf" diye bir dersi yok: sınıfta okuttuğu ana dersler gelir
+    if (Y.kademeKucuk(P) && out.some(function (d) { return /^sınıf/i.test(d); })) {
+      out = out.filter(function (d) { return !/^sınıf/i.test(d); });
+      var gs = Y.siniflar(P).map(sinifNo).filter(Boolean);
+      ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler'].forEach(function (d) {
+        var ds = App.dersSiniflari ? App.dersSiniflari(d) : [];
+        if (out.indexOf(d) < 0 && (!gs.length || !ds.length || gs.some(function (g) { return ds.indexOf(g) >= 0; }))) out.push(d);
+      });
+    }
     return out;
   }
   (window.App = window.App || {}).benimDerslerim = benimDerslerim;
@@ -1244,7 +1253,7 @@
     if (a.k === 'ogrenci') el.addEventListener('input', function () {
       Y.kayitliSiniflar().some(function (x) {
         var o = x.ogrenciler.filter(function (y) { return y.ad === el.value; })[0]; if (!o) return false;
-        [['no', o.no], ['sinif', x.ad]].forEach(function (d) { var f = $('#f_' + d[0]); if (f && d[1] && !durum.kirli[d[0]]) { f.value = d[1]; durum.degerler[d[0]] = d[1]; f.dispatchEvent(new Event('input')); } });
+        [['no', o.no], ['sinif', x.ad]].forEach(function (d) { var f = $('#f_' + d[0]); if (f && d[1] && !durum.kirli[d[0]]) { f.value = d[1]; durum.degerler[d[0]] = d[1]; serbestEsitle(d[0]); f.dispatchEvent(new Event('input')); } });
         return true;
       });
     });
@@ -1252,6 +1261,12 @@
     if (le) le.onchange = function () { if (!le.value) return; el.value = (el.value.trim() ? el.value.trim() + '\n' : '') + le.value; le.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); };
   }
 
+  // Listeli ve "kendim yazacağım" seçenekli alanın değeri kodla değişince açılır liste de aynı değeri gösterir
+  function serbestEsitle(k) {
+    var el = $('#f_' + k), ss = document.querySelector('select.serbest-sec[data-hedef="f_' + k + '"]'); if (!el || !ss) return;
+    var var_ = Array.prototype.some.call(ss.options, function (o) { return o.value === el.value && o.value !== '__baska'; });
+    ss.value = var_ ? el.value : '__baska'; el.hidden = var_;
+  }
   // Plana dayalı şablonlarda (günlük plan) MEB planını yükleyip bağlı alanları doldur
   function planiYukle() {
     var s = durum.sablon, v = durum.degerler;
@@ -1308,7 +1323,7 @@
       else {
         var el = $('#f_' + b.k); if (el) { el.value = durum.degerler[b.k]; if (el.tagName === 'TEXTAREA') boyut(el); }
         var ss3 = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]');
-        if (ss3 && el) { var var3 = Array.prototype.some.call(ss3.options, function (o) { return o.value === el.value; }); ss3.value = var3 ? el.value : '__baska'; el.hidden = var3; }
+        serbestEsitle(b.k);
       }
     });
     // Değişen alana bağlı alanlar da yenilenir (ör. ay → ayın değeri → değerlendirme cümlesi)

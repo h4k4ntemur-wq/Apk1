@@ -5,7 +5,7 @@
   var ekle = Sablonlar.ekle;
   var NOKTA = '..............................';
   var sinifV = function (p) { return p.rehberSinif || Y.siniflar(p)[0] || ''; };
-  var dersEs = function (p) { return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); };
+  var dersEs = function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); };
   var imza = function (p, unvan) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan || (bos(p.brans, '') + ' Öğretmeni') }], kolon: 1 }; };
   var onayli = function (p, unvan, t) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan }, { ad: 'UYGUNDUR\n' + tarih(t) + '\n\n' + bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }; };
   var bilgi = function (s) { return { t: 'tablo', solBaslik: true, g: [35, 65], s: s }; };
@@ -586,7 +586,7 @@
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: birlesikDers },
       { k: 'sinif', l: '1. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: function (p) { return birlesikSinif(p)[0]; }, sor: true },
-      { k: 'sinif2', l: '2. grup (sınıf)', tip: 'secim', se: function () { return SINIF_NO; }, v: function (p) { return birlesikSinif(p)[1]; }, sor: true },
+      { k: 'sinif2', l: '2. grup (sınıf)', tip: 'secim', bagli: ['sinif'], se: function (p, v) { return SINIF_NO.filter(function (x) { return !v || x !== v.sinif; }); }, v: function (p, v) { var b = birlesikSinif(p)[1]; return v && b === v.sinif ? SINIF_NO.filter(function (x) { return x !== v.sinif; })[0] : b; }, sor: true },
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk', sorma: true },
       { k: 'c1', l: '1. grubun öğrenme çıktıları (MEB planından)', tip: 'metin', bagli: ['ders', 'sinif', 'gunu', '_plan'], v: function (p, v) { return birlesikCikti(v, v.sinif); }, sorma: true },
