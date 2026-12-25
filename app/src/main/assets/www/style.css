@@ -521,3 +521,8 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 header#ust h1.uzun { white-space: normal; font-size: 16px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 /* Küçük düğmeler parmakla rahat basılsın */
 .kucuk { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+/* Satır içi bağlantılar (Düzenle, Doldur, Böyle indir, Tümü) parmakla rahat basılsın: yazı aynı, dokunma alanı 40 piksel */
+.bolum a, .bilgi-cip a, .form-okul a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; margin: -8px -4px; }
+button, input, select, textarea { font-family: inherit; }
+/* "Sayfa" bağlantısı olan asistan düğmesi belge kâğıdının (.sayfa) yazı tipini almasın */
+.cip.sayfa { font-family: "Nunito", system-ui, sans-serif; font-size: 13.5px; line-height: normal; color: var(--yazi); background: var(--zemin); padding: 9px 13px; }

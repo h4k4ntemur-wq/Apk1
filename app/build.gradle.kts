@@ -47,4 +47,6 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.12.1")
+    // Fotoğraftan sınıf listesi: yazı tanıma telefonda, internetsiz (Latin alfabesi, Türkçe harfler dahil)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
