@@ -1,4 +1,4 @@
-// Kullanım: node calistir.js [--kaydet] [--ekle] [profil-id | acemi | genel ...]   (boşsa hepsi; --ekle: seçilenleri son tam denemenin üstüne yazar)   Ayrıntı: README.md
+// Kullanım: node calistir.js [--kaydet] [--ekle] [profil-id | acemi | genel | gezgin ...]   (boşsa hepsi; --ekle: seçilenleri son tam denemenin üstüne yazar)   Ayrıntı: README.md
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const R = require('./robot'), profiller = require('./profiller'), ihtiyaclar = require('./ihtiyac'), denetle = require('./denetim'), genel = require('./genel'), Rapor = require('./rapor'), acemi = require('./acemi'), planTara = require('./plan-tara'), W = require('./word'), dogruluk = require('./dogruluk'), telefon = require('./telefon');
 const CIKTI = path.resolve(process.env.CIKTI || path.join(__dirname, 'cikti'));
@@ -72,6 +72,7 @@ async function profilTest(tarayici, o) {
     sonuc.genel = [...await genel(tarayici, R, CIKTI), ...await dogruluk(tarayici, R, CIKTI), ...await telefon(tarayici, R)]; const P = planTara(), k = P.filter(x => x.sorunlar.some(y => !/birebir aynı/.test(y)));
     sonuc.genel.push({ ad: 'Bütün yıllık planların metni temiz (' + P.length + ' ders ve sınıf)', gecti: !k.length, ayrinti: k.length + ' planda bozukluk var: ' + k.map(x => x.ders + ' ' + x.sinif).join(', ') });
     sonuc.genel.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); }
+  if (var_('gezgin') && sec.length) { const g = await require('./insan')(tarayici, R); g.forEach(x => console.log(x.gecti ? 'GEÇTİ ' : 'KALDI ', x.ad, x.gecti ? '' : '→ ' + x.ayrinti)); sonuc.genel = [...(sonuc.genel || []), ...g]; }
   await tarayici.close(); fs.writeFileSync(tam ? TAM : path.join(CIKTI, 'sonuc-kismi.json'), JSON.stringify(sonuc, null, 1));
   const RAPOR = path.join(CIKTI, tam ? 'rapor' : 'rapor-kismi'), gorulen = { sorun: new Map(), yok: new Set() }; fs.rmSync(RAPOR, { recursive: true, force: true }); fs.mkdirSync(RAPOR);
   const raporlar = sonuc.profiller.map((s, n) => { const m = Rapor.profilRaporu(s, gorulen); fs.writeFileSync(path.join(RAPOR, String(n + 1).padStart(2, '0') + '-' + s.id + '.md'), m); return m; });
@@ -82,7 +83,7 @@ async function profilTest(tarayici, o) {
   if (process.argv.includes('--sart')) {
     const ac = sonuc.profiller.find(s => s.id === 'acemi'), n = (sonuc.genel || []).length + (ac ? ac.belgeler.length : 0);
     const kalan = [...(sonuc.genel || []).filter(g => !g.gecti).map(g => g.ad + ': ' + g.ayrinti), ...(ac ? ac.belgeler : []).filter(b => b.sorunlar.length).map(b => 'Acemi, ' + b.ad + ': ' + b.sorunlar.map(x => x[1]).join('; '))];
-    if (!sonuc.genel || !ac) kalan.push('Genel ve acemi testlerinin ikisi de çalışmalı');
+    if (!sec.includes('genel') || !ac) kalan.push('Genel ve acemi testlerinin ikisi de çalışmalı');
     const yazi = kalan.length ? '### Sürüm yayınlanmadı: ' + kalan.length + ' test kaldı\n\n' + kalan.map(k => '- ' + k.replace(/\s+/g, ' ').slice(0, 600)).join('\n') : '### ' + n + ' testin hepsi geçti';
     console.log('\n' + yazi); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, yazi + '\n\n'); process.exitCode = kalan.length ? 1 : 0;
   }

@@ -1,0 +1,6 @@
+// Gezgin robotun gördüğü ama yayını durdurmaması gereken bulgular. Her satırın nedeni yazılıdır; nedeni olmayan satır eklenmez.
+// tur 'kabul': hata değil. tur 'bekleyen': gerçek hata, düzeltilince satır silinir. "re" bulgunun yazısında aranır.
+module.exports = [
+  { tur: 'kabul', kural: 'yanlis-duzey', yer: 'yazili-sinav', re: /Türkçe 3/, neden: 'MEB 3. sınıf Türkçe planının ilk haftaları “Hatırlatma Haftası”; çıktılar bilerek 2. sınıftan' },
+  { tur: 'kabul', kural: 'eski-secim', yer: 'deger-yillik', re: /Temizlik/, neden: '“temizlik etkinliği” sıradan bir kelime, değerin adı değil' },
+];
