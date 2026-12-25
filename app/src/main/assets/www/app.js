@@ -1325,7 +1325,7 @@
         case 'baslik': return '<div class="b-baslik">' + esc(b.m).replace(/\n/g, '<br>') + '</div>';
         case 'bas2': return '<div class="b-bas2">' + esc(b.m) + '</div>';
         case 'p': return '<p class="b-p h-' + (b.h || 'j') + (b.ind ? ' ind' : '') + (b.b ? ' kalin' : '') + '">' + esc(b.m).replace(/\n/g, '<br>') + '</p>';
-        case 'liste': return (b.m || []).map(function (s, i) { return '<p class="b-p h-j">' + (i + 1) + '. ' + esc(s) + '</p>'; }).join('');
+        case 'liste': return (b.m || []).map(function (s, i) { return '<p class="b-p h-j">' + (b.numara === false ? '- ' : (i + 1) + '. ') + esc(s) + '</p>'; }).join('');
         case 'bosluk': return '<div style="height:' + ((b.n || 1.5) * 0.6) + 'em"></div>';
         case 'sayfa': return '<div class="b-sayfa"></div>';
         case 'tablo': return tabloHtml(b.s, b);
