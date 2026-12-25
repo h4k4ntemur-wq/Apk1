@@ -41,6 +41,16 @@
   var degerAlan = function (bagliAy) {
     return { k: 'deger', l: 'Değer', tip: 'secim', serbest: true, se: DEGERLER, bagli: bagliAy ? ['ay'] : undefined, v: function (p, v) { return ayDegeri((v && v.ay) || buAy()); } };
   };
+  // Başka aya ait etkinlik (ör. Eylül raporunda "29 Ekim hazırlıkları") yapılmış gibi yazılmaz
+  var GUN_AY = { 'anneler günü': 'Mayıs', 'babalar günü': 'Haziran', 'öğretmenler günü': 'Kasım', 'yaşlılar haftası': 'Mart', 'yerli malı': 'Aralık' };
+  function ayaUygun(l, ay) {
+    if (!ay) return l;
+    return (l || []).filter(function (e) {
+      var t = String(e).toLocaleLowerCase('tr-TR'), aylar = AYLAR.filter(function (a) { return new RegExp('\\d\\s*' + a.toLocaleLowerCase('tr-TR')).test(t); });
+      Object.keys(GUN_AY).forEach(function (g) { if (t.indexOf(g) >= 0 && aylar.indexOf(GUN_AY[g]) < 0) aylar.push(GUN_AY[g]); });
+      return !aylar.length || aylar.indexOf(ay) >= 0;
+    });
+  }
   var ayAlan = { k: 'ay', l: 'Ay', tip: 'secim', se: AYLAR, v: buAy };
   var sinifAlan = { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: sinifV };
   function rehberImza(p) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: Y.sinifUnvan(p) }], kolon: 1 }; }
@@ -87,8 +97,8 @@
     },
     alanlar: [
       sinifAlan, ayAlan, degerAlan(true),
-      { k: 'etkinlikler', l: 'Bu ay yapılan etkinlikler', tip: 'maddeler', baslikEtiketi: 'Etkinlik', bagli: ['deger'], v: function (p, v) {
-        return d(v.deger).e.slice(0, 3).map(function (e) { return { b: e, m: 'Planlandığı şekilde yapıldı.' }; });
+      { k: 'etkinlikler', l: 'Bu ay yapılan etkinlikler', tip: 'maddeler', baslikEtiketi: 'Etkinlik', bagli: ['deger', 'ay'], v: function (p, v) {
+        return ayaUygun(d(v.deger).e, v.ay).slice(0, 3).map(function (e) { return { b: e, m: 'Planlandığı şekilde yapıldı.' }; });
       } },
       { k: 'katilim', l: 'Etkinliklere katılan öğrenci sayısı', tip: 'sayi', v: '' },
       { k: 'gozlem', l: 'Öğrencilerde gözlenen davranışlar', tip: 'metin', bagli: ['deger'], v: function (p, v) {
