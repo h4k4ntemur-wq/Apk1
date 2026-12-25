@@ -937,8 +937,11 @@
       $('#form').parentNode.insertBefore(tb, $('#form'));
       $('#taslakSifirla').onclick = function () { taslakSil(s.id); durum.sablon = null; formEkrani(id, belgeId, onJson); };
     }
-    $('#kaydetBtn').onclick = function () { kaydet(); bildir('Belgelerim’e kaydedildi'); };
-    $('#onizleBtn').onclick = function () { kaydet(); git('#/onizle'); };
+    // Kaydedilen yeni formun adresi belgeye bağlanır: önizlemeden "Düzenle" ya da geri tuşuyla dönünce yazılanlar kalır,
+    // ikinci önizleme yeni bir belge kaydı açmaz
+    var adresBagla = function () { var h = '#/form/' + s.id + '/' + durum.belgeId; if (durum.belgeId && location.hash !== h) history.replaceState(null, '', h); };
+    $('#kaydetBtn').onclick = function () { kaydet(); adresBagla(); bildir('Belgelerim’e kaydedildi'); };
+    $('#onizleBtn').onclick = function () { kaydet(); adresBagla(); git('#/onizle'); };
     otoBoyut();
   }
 
@@ -1187,6 +1190,8 @@
 
   function maddeCiz(a) {
     var kutu = $('#f_' + a.k), list = durum.degerler[a.k] || [];
+    // Plan dosyası form kapandıktan sonra yüklenebilir: form ekranda değilse çizilecek kutu yoktur
+    if (!kutu) return;
     kutu.innerHTML = list.map(function (m, i) {
       return '<div class="madde"><div class="madde-ust"><span class="no">' + (i + 1) + '</span>' +
         '<input data-i="' + i + '" data-p="b" value="' + esc(m.b) + '" placeholder="' + esc(a.baslikEtiketi || 'Başlık') + '">' +
