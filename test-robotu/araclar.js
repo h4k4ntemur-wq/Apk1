@@ -1,7 +1,7 @@
 // Araç sayfaları (ders programı, çizelgeler, ek ders, sınav analizi…): her listenin her seçeneğini seçer, her düğmeye bir kez basar.
 // Sorduğu sorular: hata verdi mi, bozuk yazı çıktı mı, düğme bir işe yaradı mı, listede gariplik var mı?
 // Kullanım: node araclar.js [profil-id ...]
-const { gozKur, sinifListesi, topla } = require('./gezgin'), { listeYorumla } = require('./yorum');
+const { topla, telefonAc, nabizla, enCok } = require('./gezgin'), { listeYorumla } = require('./yorum');
 const SAYFA = ['#/', '#/profil', '#/belgeler', '#/takvim', '#/gunler', '#/asistan', '#/siniflar', '#/program', '#/defter', '#/etkinlik', '#/sinav', '#/ekders', '#/rastgele', '#/gelisim', '#/gorev', '#/dosya', '#/gunluk-toplu', '#/tum-planlar', '#/cizelge/kontrol', '#/cizelge/puan', '#/cizelge/dil', '#/kazanim'];
 const BOZUK = /\bundefined\b|\bNaN\b|\bnull\b|\[object |Invalid Date|\$\{|&(?:amp|lt|gt|quot|#\d+);/;
 async function sayfaGez(p, R, h, B, hatalar) {
@@ -19,11 +19,12 @@ async function sayfaGez(p, R, h, B, hatalar) {
     await ac(); const a = await durum(), n0 = hatalar.length, var_ = await p.evaluate(n => { const b = document.querySelectorAll('#icerik button,#icerik [role=button]')[n]; if (!b) return false; b.click(); return true; }, d.n); if (!var_) continue; await R.bekle(p, 160);
     let b = await durum(); if (JSON.stringify(a) === JSON.stringify(b)) { await R.bekle(p, 700); b = await durum(); } if (JSON.stringify(a) === JSON.stringify(b) && !/secili|aktif/.test(d.c)) ekle('dugme-etkisiz', d.t, 'Düğmeye basınca hiçbir şey olmuyor', d.t); await bak('“' + d.t + '” düğmesi'); if (hatalar.length > n0) ekle('js-hatasi', d.t, hatalar[n0], hatalar[n0]); }
 }
+// İndirme, kopyalama ve dosya seçme ekranda iz bırakmaz; sayılır ki düğme "etkisiz" sanılmasın
+const SAY = () => { const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__ind = (window.__ind || 0) + 1; return c.call(this); }; document.addEventListener('copy', () => { window.__kop = (window.__kop || 0) + 1; }); const f = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { window.__ind = (window.__ind || 0) + 1; return f.call(this); }; };
 async function araclar(tarayici, R, { profiller, isci = 4 }) {
   const bulgu = [], isler = profiller.flatMap(o => Array.from({ length: isci }, (_, d) => [o, d]));
-  await Promise.all(Array.from({ length: isci }, async () => { let x; while ((x = isler.shift())) { const [o, d] = x, { p, ctx, hatalar } = await R.ac(tarayici, o.tarih); await p.addInitScript(() => { }); await R.profilDoldur(p, o); await sinifListesi(p, R, o); await p.evaluate(gozKur);
-    await p.evaluate(() => { const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__ind = (window.__ind || 0) + 1; return c.call(this); }; document.addEventListener('copy', () => { window.__kop = (window.__kop || 0) + 1; }); const f = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { window.__ind = (window.__ind || 0) + 1; return f.call(this); }; });
-    for (const h of SAYFA.filter((_, n) => n % isci === d)) { const B = []; try { await sayfaGez(p, R, h, B, hatalar); } catch (e) { B.push({ kural: 'takildi', yer: h, form: h, alan: '', mesaj: e.message.split('\n')[0], iz: '' }); } bulgu.push(...B.map(b => ({ ...b, profil: o.id }))); }
+  await Promise.all(Array.from({ length: isci }, async () => { let x; while ((x = isler.shift())) { const [o, d] = x; let { p, ctx, hatalar } = await telefonAc(tarayici, R, o, SAY);
+    for (const h of SAYFA.filter((_, n) => n % isci === d)) { const B = []; try { await nabizla(p, sayfaGez(p, R, h, B, hatalar)); } catch (e) { B.push({ kural: 'takildi', yer: h, form: h, alan: '', mesaj: e.message.split('\n')[0], iz: '' }); await enCok(ctx.close(), 4000, '').catch(() => {}); ({ p, ctx, hatalar } = await telefonAc(tarayici, R, o, SAY)); } bulgu.push(...B.map(b => ({ ...b, profil: o.id }))); }
     await ctx.close(); } }));
   return { bulgu: topla(bulgu), say: { form: SAYFA.length * profiller.length } };
 }

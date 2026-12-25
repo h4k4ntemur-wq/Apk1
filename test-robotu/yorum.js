@@ -40,6 +40,9 @@ const IKILEME = new Set('tek zaman sık yavaş ayrı adım kısa uzun güzel çe
 // Son sesli harf kalın/ince uyumu; söylenişi farklı olan kelimeler (kemal, hayal, saat, kontrol) atlanır
 function ekUyumu(k, ek) { const s = [...kucuk(k)].filter(c => 'aıoueiöü'.includes(c)).pop(), e = [...ek].find(c => 'aıoueiöü'.includes(c)); if (!s || !e || k === k.toLocaleUpperCase('tr-TR') || /(?:al|âl|at|ol|ul|ûl|âk|ar)$/i.test(k) || /ein$|[wqx]|sch|ch/i.test(k)) return false; return 'aıou'.includes(s) !== 'aıou'.includes(e); }
 
+// Seçeneğin adı aynen ya da kelimelerinin çoğuyla geçiyor mu ("il içi isteğe bağlı olarak" da sayılır)
+const adiGecer = (m, t) => { const ad = t.replace(/ kulübü$/i, '').slice(0, 60); if (yalin(m).includes(yalin(ad))) return true; const k = kucuk(ad).split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 2); return k.length > 2 && k.filter(x => m.includes(x.slice(0, 6))).length >= k.length * 0.6; };
+
 // 3. Seçimin sonucu: "Seçtiğim şey belgeye geçti mi, eskisi kaldı mı, öbür seçeneklerden biri niye farklı?"
 function secimYorumla(r, ekleY) {
   const ilk = r.durumlar[0], grup = {}; r.durumlar.slice(1).forEach(d => { if (d.secim.k !== 'ders+sinif') (grup[d.secim.k + '#' + d.secim.n] = grup[d.secim.k + '#' + d.secim.n] || []).push(d); });
@@ -50,7 +53,7 @@ function secimYorumla(r, ekleY) {
     if (ilk.belge && top.every(d => metin(d) === metin(ilk) && formYazi(d) === formYazi(ilk))) { ekle('secim-etkisiz', 'Hangi seçenek seçilirse seçilsin belge de form da değişmiyor (' + top.length + ' seçenek)'); continue; }
     if (top.length < 4) continue;
     // Seçeneklerin çoğunun adı belgede geçiyor, birkaçınınki geçmiyorsa o birkaçı şüphelidir
-    const yok = top.filter(d => d.belge && d.secim.v !== '' && !/bütün|tüm|hepsi|otomatik|diğer/i.test(d.secim.t) && !yalin(metin(d)).includes(yalin(d.secim.t.replace(/ kulübü$/i, '').slice(0, 60)))); if (yok.length && yok.length <= Math.max(1, top.length * 0.2)) ekle('secim-gecmedi', 'Öbür seçenekler belgeye yazılıyor, bu yazılmıyor: ' + yok.map(d => d.secim.t).slice(0, 5).join(' | '));
+    const yok = top.filter(d => d.belge && d.secim.v !== '' && !/bütün|tüm|hepsi|otomatik|diğer/i.test(d.secim.t) && !adiGecer(metin(d), d.secim.t)); if (yok.length && yok.length <= Math.max(1, top.length * 0.2)) ekle('secim-gecmedi', 'Öbür seçenekler belgeye yazılıyor, bu yazılmıyor: ' + yok.map(d => d.secim.t).slice(0, 5).join(' | '));
     // Açılıştaki seçeneğin adı, başka seçenek seçilince de her belgede kalıyorsa bir yer güncellenmiyordur
     if (a0 && a0.v && yalin(a0.v).length > 3 && !/^(sınıf|seç|tarih|✎.*)$/i.test(a0.v)) { const gecer = (d, x) => (' ' + metin(d).replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ').includes(' ' + kucuk(x).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '), bsk = top.filter(d => d.secim.t !== a0.v && !kucuk(d.secim.t).includes(kucuk(a0.v))), kal = bsk.filter(d => gecer(d, a0.v)), x2 = bsk[0] && bsk[0].secim.t;
       if (kal.length >= 3 && kal.length > bsk.length * 0.8 && x2 && bsk.filter(d => gecer(d, x2)).length <= bsk.length * 0.3) { const sat = kal[0].belge.m.find(m => kucuk(m).includes(kucuk(a0.v))) || '', i = kucuk(sat).indexOf(kucuk(a0.v)); ekle('eski-secim', kal[0].secim.t + ' seçilince de belgede "' + a0.v + '" yazıyor: ' + sat.slice(Math.max(0, i - 50), i + 60)); } }

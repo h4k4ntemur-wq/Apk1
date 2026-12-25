@@ -68,15 +68,19 @@ module.exports = { gozKur, formGez };
 async function sinifListesi(p, R, o) { for (const ad of new Set([(o.siniflar || '').split(',')[0].trim(), (o.rehber || '').trim()])) if (ad) {
   await R.git(p, '#/siniflar'); await p.fill('#yeniSinif', ad); await p.click('#sinifEkle'); await p.waitForSelector('#sOgr'); await p.fill('#sOgr', '101 Deniz Yılmaz\n102 Ece Kara\n103 Kaan Öz\n104 Mert Ak\n105 Su Aydın\n106 Ali Can\n107 Naz Er'); await p.click('#sKaydet'); await R.bekle(p, 80); } }
 const KADEME = { 'İlkokul': [1, 4], 'Ortaokul': [5, 8], 'Lise': [9, 12], 'Meslek Lisesi': [9, 12] };
+// Öğretmenin telefonu: profili ve sınıf listesi girilmiş, okumaya hazır uygulama. Donarsa yenisi açılır
+async function telefonAc(tarayici, R, o, ek) { const s = await R.ac(tarayici, o.tarih); await R.profilDoldur(s.p, o); await sinifListesi(s.p, R, o); await s.p.evaluate(gozKur); if (ek) await s.p.evaluate(ek); return s; }
+const enCok = (is, ms, yazi) => { let z; return Promise.race([is, new Promise((_, h) => { z = setTimeout(() => h(new Error(yazi)), ms); })]).finally(() => clearTimeout(z)); };
+// İş sürerken uygulamanın nabzına bakar: 12 saniye cevap vermezse öğretmenin göreceği şey donmuş ekrandır
+async function nabizla(p, is) { let bitti = false; const nabiz = (async () => { while (!bitti) { await enCok(p.evaluate(() => 1).catch(() => 1), 12000, 'Uygulama dondu, 12 saniye cevap vermedi'); await new Promise(r => setTimeout(r, 500)); } })(); nabiz.catch(() => {}); try { return await Promise.race([is, nabiz.then(() => is)]); } finally { bitti = true; } }
 // Formları işçilere paylaştırır. Her form temiz bir uygulamada açılır: önceki formda yazılanlar sonrakini etkilemesin
 async function gezgin(tarayici, R, { profiller, sinir = 0, isci = 4, formlar } = {}) {
   const yorumla = require('./yorum'), bulgu = [], say = { form: 0, secenek: 0, hata: 0 }, kuyruk = [];
   for (const o of profiller) kuyruk.push(o);
-  const parca = async (o, dilim, adet) => { const { p, ctx, hatalar } = await R.ac(tarayici, o.tarih); await R.profilDoldur(p, o); await sinifListesi(p, R, o);
-    await p.evaluate(gozKur); const ids = (await p.evaluate(() => (Sablonlar.hepsi || Sablonlar.liste || Object.values(Sablonlar).find(Array.isArray)).map(s => s.id))).filter((x, n) => n % adet === dilim && (!formlar || formlar.includes(x)));
+  const parca = async (o, dilim, adet) => { let { p, ctx, hatalar } = await telefonAc(tarayici, R, o); const ids = (await p.evaluate(() => (Sablonlar.hepsi || Sablonlar.liste || Object.values(Sablonlar).find(Array.isArray)).map(s => s.id))).filter((x, n) => n % adet === dilim && (!formlar || formlar.includes(x)));
     const kd = o.okul2 || /iho|birlestirilmis|ozel|ilk-orta/.test(o.id) ? null : KADEME[o.kademe];
-    for (const id of ids) { const n = hatalar.length; try { const r = await p.evaluate(formGez, [id, sinir]); say.form++; say.secenek += r.durumlar.length; yorumla(r, { kademe: kd }).forEach(b => bulgu.push({ ...b, profil: o.id })); }
-      catch (e) { bulgu.push({ kural: 'takildi', yer: id, form: id, alan: '', mesaj: e.message.split('\n')[0], iz: '', profil: o.id }); await p.reload(); await p.waitForSelector('#icerik *'); await p.evaluate(gozKur); }
+    for (const id of ids) { let n = hatalar.length; try { const r = await nabizla(p, p.evaluate(formGez, [id, sinir])); say.form++; say.secenek += r.durumlar.length; yorumla(r, { kademe: kd }).forEach(b => bulgu.push({ ...b, profil: o.id })); }
+      catch (e) { bulgu.push({ kural: 'takildi', yer: id, form: id, alan: '', mesaj: e.message.split('\n')[0], iz: '', profil: o.id }); await enCok(ctx.close(), 4000, '').catch(() => {}); ({ p, ctx, hatalar } = await telefonAc(tarayici, R, o)); n = 0; }
       hatalar.slice(n).forEach(h => bulgu.push({ kural: 'js-hatasi', yer: id, form: id, alan: '', mesaj: h, iz: h, profil: o.id })); }
     await ctx.close(); };
   const isler = profiller.flatMap(o => Array.from({ length: profiller.length < isci ? isci : 1 }, (_, n, a) => [o, n, profiller.length < isci ? isci : 1]));
@@ -90,7 +94,7 @@ function yazdir(s, t0, dosya) {
   const g = {}; s.bulgu.forEach(b => (g[b.kural] = g[b.kural] || []).push(b)); Object.entries(g).sort((x, y) => x[1].length - y[1].length).forEach(([k, l]) => { console.log('\n## ' + k + ' (' + l.length + ')'); l.slice(0, +process.env.EN || 12).forEach(b => console.log('- ' + b.yer + ' [' + b.alan + '] ' + b.mesaj.replace(/\s+/g, ' ').slice(0, 230) + (b.secim ? '  <' + b.secim + '>' : '') + ' {' + b.profiller.length + ': ' + b.profiller[0] + '}')); });
   console.log('\n' + s.say.form + ' form, ' + (s.say.secenek ? s.say.secenek + ' durum, ' : '') + s.bulgu.length + ' bulgu, ' + Math.round((Date.now() - t0) / 1000) + ' sn');
 }
-Object.assign(module.exports, { yazdir, gezgin, topla, sinifListesi });
+Object.assign(module.exports, { yazdir, gezgin, topla, telefonAc, nabizla, enCok, sinifListesi });
 if (require.main === module) (async () => {
   const R = require('./robot'), L = require('./profiller'), a = process.argv.slice(2), ids = a.filter(x => !x.startsWith('--')), fr = (a.find(x => x.startsWith('--form=')) || '').slice(7), t0 = Date.now(), t = await R.baslat();
   const s = await gezgin(t, R, { profiller: ids.length ? L.filter(o => ids.includes(o.id)) : L, sinir: +(a.find(x => x.startsWith('--sinir=')) || '').slice(8) || 0, formlar: fr ? fr.split(',') : null }); await t.close();
