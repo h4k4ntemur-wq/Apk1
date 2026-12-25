@@ -158,10 +158,8 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function sinifSecenekleri() {
-    var p = (App.profil && App.profil()) || {};
-    var l = Y.siniflar(p).filter(function (x) { return /^\s*[1-4]\b/.test(x); });
-    [1, 2, 3, 4].forEach(function (g) { if (!l.some(function (x) { return sinifNo(x) === g; })) l.push(g + '. sınıf'); });
-    return l;
+    // Etkinlikler sınıf düzeyine göre geldiği için listede yalnız düzeyler var
+    return [1, 2, 3, 4].map(function (g) { return g + '. sınıf'; });
   }
   function etkinlikMetni(e, ders, kc) {
     var konu = kc.konu || kc.tema || 'bu haftanın konusu';
@@ -173,7 +171,8 @@
     var ayar = App.oku('oe_etkinlik', {});
     if (!DURUM) {
       var sl = sinifSecenekleri(), p = (App.profil && App.profil()) || {};
-      var sn = sl.indexOf(ayar.sinif) >= 0 ? ayar.sinif : (sl.indexOf(p.rehberSinif) >= 0 ? p.rehberSinif : sl[0]);
+      var kendi = [p.rehberSinif].concat(Y.siniflar(p)).map(sinifNo).filter(function (x) { return x >= 1 && x <= 4; })[0];
+      var sn = sl.indexOf(ayar.sinif) >= 0 ? ayar.sinif : kendi ? kendi + '. sınıf' : sl[0];
       var gun = bugun(), gd = new Date(gun + 'T00:00:00').getDay();
       if (gd === 0 || gd === 6) gun = hafta(gun, 1);
       DURUM = { sinif: sn, gunu: gun, ders: null, set: 0 };

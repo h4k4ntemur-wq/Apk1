@@ -66,7 +66,7 @@
     alanlar: [
       { k: 'ay', l: 'Ay', tip: 'secim', se: AYLAR, v: function () { var m = new Date().getMonth(); return AYLAR[(m + 4) % 12] || 'Eylül'; } },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
-      { k: 'sinif', l: 'Sınıf / şubeler', tip: 'yazi', v: function (p) { return p.siniflar || ''; } },
+      { k: 'sinif', l: 'Sınıf / şubeler', tip: 'yazi', coklu: true, v: function (p) { return p.siniflar || ''; } },
       { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
       { k: 'tema', l: 'İşlenen tema / ünite', tip: 'metin', bagli: AB, v: function (p, v) { return ayGrupMetni(v, function (w) { return satirTopla(w, 'tema'); }); } },
       { k: 'ciktilar', l: 'Ele alınan öğrenme çıktıları', tip: 'metin', bagli: AB, v: function (p, v) { return ayGrupMetni(v, ciktiSatirlari); } },
@@ -92,7 +92,7 @@
   });
 
   ekle({
-    id: 'okul-temelli', kat: 'Maarif Evrakları', ad: 'Okul Temelli Planlama', planli: true,
+    id: 'okul-temelli', kat: 'Maarif Evrakları', ad: 'Okul Temelli Planlama', planli: true, sinifDuzey: true,
     acik: 'Çerçeve yıllık planda okula bırakılan haftalarda yapılacak çalışmaların planı (okul, çevre ve öğrenci ihtiyaçlarına göre).',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
@@ -129,7 +129,7 @@
       { k: 'alan', l: 'Etkinlik alanı', tip: 'secim', serbest: true, se: ['Bilim, kültür ve sanat', 'Spor', 'Toplum hizmeti', 'Gezi', 'Belirli gün ve hafta', 'Yarışma', 'Sergi', 'Tiyatro / gösteri'], v: 'Bilim, kültür ve sanat' },
       { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', v: bugun },
       { k: 'yer', l: 'Yeri', tip: 'yazi', v: '' },
-      { k: 'katilimci', l: 'Katılacak sınıflar / öğrenci sayısı', tip: 'yazi', v: '' },
+      { k: 'katilimci', l: 'Katılacak sınıflar / öğrenci sayısı', tip: 'metin', sinifDugme: true, kisiSay: true, ipucu: 'Sınıfa dokun ya da her satıra bir sınıf yaz, ör. 5A 25 kişi', v: '' },
       { k: 'sorumlu', l: 'Sorumlu öğretmenler', tip: 'metin', v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } },
       { k: 'amac', l: 'Amaç ve hedeflenen beceriler / değerler', tip: 'metin', bagli: ['alan', 'etkinlik'], v: function (p, v) {
         var a = { 'Spor': 'sağlıklı yaşam bilinci, takım ruhu ve fair play anlayışı', 'Toplum hizmeti': 'yardımseverlik, sorumluluk ve toplumsal duyarlılık', 'Gezi': 'okul dışı öğrenme ortamlarında gözlem ve kültürel farkındalık', 'Belirli gün ve hafta': 'millî ve manevi değerlere bağlılık, vatanseverlik', 'Yarışma': 'özgüven, azim ve kararlılık', 'Sergi': 'estetik duyarlılık ve üretkenlik', 'Tiyatro / gösteri': 'iletişim, kendini ifade etme ve iş birliği' }[v.alan] || 'merak, yaratıcılık ve iş birliği';
@@ -336,7 +336,7 @@
     alanlar: [
       { k: 'ders', l: 'Kurs dersi', tip: 'yazi', dersListe: dykDersleri, v: function (p) { return dykIlk(p); } },
       { k: 'sinif', l: 'Sınıf düzeyi / kurs grubu', tip: 'yazi', v: function (p) { var m = String(Y.siniflar(p)[0] || p.rehberSinif || '').match(/\d+/); return m ? m[0] + '. sınıf' : ''; } },
-      { k: 'gunSaat', l: 'Kurs günleri ve saatleri', tip: 'yazi', v: 'Cumartesi 09:00-11:40', hatirla: 'dyk_gun' },
+      { k: 'gunSaat', l: 'Kurs günleri ve saatleri', tip: 'yazi', ipucu: 'Birden çok günü virgülle ayır',  v: 'Cumartesi 09:00-11:40', hatirla: 'dyk_gun' },
       { k: 'baslangic', l: 'Kurs başlangıç tarihi', tip: 'tarih', v: bugun },
       { k: 'bitis', l: 'Kurs bitiş tarihi', tip: 'tarih', v: '2027-06-18', hatirla: 'dyk_bitis' },
       { k: 'haftalar', l: 'Haftalara göre konular (MEB çerçeve planından otomatik)', tip: 'maddeler', baslikEtiketi: 'Hafta', bagli: ['ders', 'sinif', 'baslangic', 'bitis', 'gunSaat', '_plan'], v: function (p, v) {
@@ -458,7 +458,7 @@
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS, v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'sinif', l: 'İYEP sınıfı / grubu', tip: 'yazi', v: iyepSinifV },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
-      { k: 'gunler', l: 'İYEP ders günleri ve saatleri', tip: 'yazi', v: 'Cuma, Cumartesi 09:00-09:40', hatirla: 'iyep_gunler', sor: true, oneri: ['Cuma, Cumartesi 09:00-09:40', 'Cumartesi, Pazar 09:00-10:20', 'Pazartesi, Çarşamba 15:00-15:40'] },
+      { k: 'gunler', l: 'İYEP ders günleri ve saatleri', tip: 'yazi', ipucu: 'Birden çok günü virgülle ayır',  v: 'Cuma, Cumartesi 09:00-09:40', hatirla: 'iyep_gunler', sor: true, oneri: ['Cuma, Cumartesi 09:00-09:40', 'Cumartesi, Pazar 09:00-10:20', 'Pazartesi, Çarşamba 15:00-15:40'] },
       { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', bagli: ['ders', 'gunler', 'baslangic', '_plan'], hatirla: 'iyep_saat',
         // Varsayılan, seçilen günlerde programın ders yılı bitmeden tamamlanacağı en az saat sayısıdır (kendi uyarısını tetiklemez)
         v: function (p, v) { var n = window.IYEP_PROGRAM ? iyepToplamSaat(v) : 66; /* program dosyası yüklenmeden: Türkçe ve Matematik 66 saat */ for (var x = 1; x <= 6; x++) if (!n || iyepTarihleri(Object.assign({}, v, { gunlukSaat: x }), n).length >= n) return String(x); return '6'; } },
@@ -747,7 +747,7 @@
       { k: 'tur', l: 'Belge türü', tip: 'secim', se: ['Kutlama / anma programı', 'Etkinlik planı', 'Etkinlik raporu (tutanak)'], v: 'Kutlama / anma programı' },
       { k: 'gunu', l: 'Etkinlik tarihi', tip: 'tarih', bagli: ['gun'], v: function (p, v) { var g = bgBul(v.gun), d = g.d; return d ? Y.okulGunu(d, g.t === 'bayram' || g.t === 'anma' ? -1 : 1) : bugun(); } },
       { k: 'yer', l: 'Yeri', tip: 'yazi', bagli: ['gun'], v: function (p, v) { var t = bgBul(v.gun).t; return t === 'bayram' || t === 'anma' ? 'Okul bahçesi / çok amaçlı salon' : 'Sınıflar ve okul panosu'; } },
-      { k: 'katilim', l: 'Katılan sınıflar', tip: 'yazi', v: function (p) { return Y.siniflar(p).join(', ') || 'Tüm sınıflar'; } },
+      { k: 'katilim', l: 'Katılan sınıflar', tip: 'metin', sinifDugme: true, ipucu: 'Sınıfa dokun ya da her satıra bir sınıf yaz', v: function (p) { return Y.siniflar(p).join('\n') || 'Tüm sınıflar'; } },
       { k: 'sorumlu', l: 'Sorumlu öğretmenler (her satıra "Ad Soyad - Branş")', tip: 'metin', v: function (p) { return bos(p.ogretmen, '..............................') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } },
       { k: 'anlam', l: 'Anlam ve önemi', tip: 'metin', bagli: ['gun'], v: function (p, v) { return bgBul(v.gun).a; } },
       { k: 'amac', l: 'Amaç', tip: 'metin', bagli: ['gun'], v: function (p, v) {

@@ -15,7 +15,7 @@
   function buAy() { var m = new Date().getMonth() + 1; for (var k in AY_NO) if (AY_NO[k] === m) return k; return 'Eylül'; }
   var IKINCI_DONEM = '2027-01-25';
   function rehberMi(p) { return Y.kademeTur(p) == 'rehberlik' || /rehber|psikolojik/i.test(p.brans || ''); }
-  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)\.?\s/); return m ? m[1] : ''; }
+  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+|\d{1,2}\.\d+\.\d+(?:\.\d+)?)\.?\s/); return m ? m[1] : ''; } // lise planlarında kod harfsiz: 9.1.1.
   function mebHaftalar(v) {
     if (!window.App || !App.planSatirlari || !App.planAnahtar) return [];
     var key = App.planAnahtar(v.ders, v.sinif);
@@ -43,7 +43,7 @@
     });
     return out;
   }
-  var KOD_BAS = /^[A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+\.?\s*/;
+  var KOD_BAS = /^(?:[A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*\d+|\d{1,2}\.\d+\.\d+(?:\.\d+)?)\.?\s*/;
   var PUAN_RE = /\s*\((\d+)\s*puan\)\s*$/i;
   function sorular(v) {
     var list = (v.sorular || []).filter(function (m) { return String(m.b || '').trim() || String(m.m || '').trim(); });
@@ -58,7 +58,7 @@
     return list;
   }
   ekle({
-    id: 'yazili-sinav', kt: ['ilkokul', 'ortaokul', 'lise', 'ozel'], kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
+    id: 'yazili-sinav', sinifDuzey: true, kt: ['ilkokul', 'ortaokul', 'lise', 'ozel'], kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
     acik: 'Soruları yaz; sınav kâğıdı, cevap anahtarı ve konu soru dağılım tablosu birlikte hazırlanır. Puan yazmazsan 100 puan sorulara eşit dağıtılır.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
@@ -283,8 +283,8 @@
       { k: 'ogrenci', l: 'Öğrenci', tip: 'yazi', v: '', sor: true },
       { k: 'duzey', l: 'Genel durumu', tip: 'secim', se: DUZEY, v: 'İyi', sor: true },
       { k: 'guclu', l: 'Öne çıkan değeri', tip: 'secim', se: DEGERLER, v: 'Sorumluluk', sor: true },
-      { k: 'gelis', l: 'Geliştirilecek yönü', tip: 'secim', se: [''].concat(GELISIM), v: '', sorma: true },
-      { k: 'metin', l: 'Görüş (düzenleyebilirsin)', tip: 'metin', bagli: ['ogrenci', 'duzey', 'guclu', 'gelis'], v: function (p, v) { return karneCumle(v.ogrenci, v.duzey, v.guclu, v.gelis); }, sorma: true },
+      { k: 'gelis', l: 'Geliştirilecek yönü', tip: 'secim', se: ['Yazma'].concat(GELISIM), v: 'Yazma', sorma: true },
+      { k: 'metin', l: 'Görüş (düzenleyebilirsin)', tip: 'metin', bagli: ['ogrenci', 'duzey', 'guclu', 'gelis'], v: function (p, v) { return karneCumle(v.ogrenci, v.duzey, v.guclu, v.gelis === 'Yazma' ? '' : v.gelis); }, sorma: true },
       { k: 'toplu', l: 'Bütün sınıf için de hazırla', tip: 'secim', se: ['Hayır', 'Evet, kayıtlı listemdeki herkes için'], v: 'Hayır', sorma: true }
     ],
     olustur: function (v, p) {
@@ -292,7 +292,7 @@
       out.push(bilgi([['Öğrenci', bos(v.ogrenci)], ['Görüş', bos(v.metin)]]));
       if (/^Evet/.test(v.toplu || '')) {
         var s = Y.kayitliSinif(v.sinif), rows = [['No', 'Adı Soyadı', 'Görüş']];
-        (s ? s.ogrenciler : []).forEach(function (o) { rows.push([o.no || '', o.ad, karneCumle(o.ad, v.duzey, v.guclu, v.gelis)]); });
+        (s ? s.ogrenciler : []).forEach(function (o) { rows.push([o.no || '', o.ad, karneCumle(o.ad, v.duzey, v.guclu, v.gelis === 'Yazma' ? '' : v.gelis)]); });
         if (rows.length > 1) out.push({ t: 'bas2', m: 'SINIF LİSTESİ (her öğrenci için düzenleyin)' }, { t: 'tablo', bas: true, g: [8, 27, 65], s: rows });
       }
       out.push({ t: 'p', m: 'Değerler, Türkiye Yüzyılı Maarif Modeli değerler çerçevesinden alınmıştır.' });
@@ -389,7 +389,7 @@
     alanlar: [
       { k: 'yer', l: 'Gezi yeri', tip: 'yazi', v: '', sor: true },
       { k: 'tarih', l: 'Gezi tarihi', tip: 'tarih', v: function () { return Y.okulGunu ? Y.okulGunu(bugun(), 1) : bugun(); }, sor: true },
-      { k: 'sinif', l: 'Katılacak sınıflar', tip: 'yazi', v: sinifV, sor: true },
+      { k: 'sinif', l: 'Katılacak sınıflar', tip: 'metin', sinifDugme: true, ipucu: 'Sınıfa dokun ya da her satıra bir sınıf yaz', v: sinifV, sor: true },
       { k: 'saat', l: 'Çıkış ve dönüş saati', tip: 'yazi', v: '09.00 - 15.00', sorma: true },
       { k: 'amac', l: 'Gezinin amacı ve ilgili öğrenme çıktıları', tip: 'metin', bagli: ['yer'], v: function (p, v) { return (v.yer ? v.yer + ' gezisi ile öğrencilerin' : 'Öğrencilerin') + ' derste öğrendiklerini yerinde gözlemlemesi, merak ve araştırma becerilerinin gelişmesi amaçlanmaktadır.'; }, sorma: true },
       { k: 'sayi', l: 'Öğrenci sayısı', tip: 'sayi', v: '', sorma: true },

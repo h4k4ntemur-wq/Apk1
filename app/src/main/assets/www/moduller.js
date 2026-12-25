@@ -363,12 +363,14 @@
   var SINIFLAR_12 = ['1. sınıf', '2. sınıf', '3. sınıf', '4. sınıf', '5. sınıf', '6. sınıf', '7. sınıf', '8. sınıf', '9. sınıf', '10. sınıf', '11. sınıf', '12. sınıf'];
   // Okul öncesinde sınıf düzeyi yerine yaş grubu ("5 Yaş A" 5. sınıf sayılmaz)
   var OO_YAS = ['3 yaş grubu', '4 yaş grubu', '5 yaş grubu', 'Karma yaş grubu'];
+  // Okul öncesi öğretmeni başka kademenin dersini seçerse sınıflar o dersin sınıflarıdır, yaş grubu değil
+  function ooYas(p, v) { return Y.kademeTur(p) === 'okuloncesi' && (!v || !v.ders || /okul öncesi|okulöncesi/i.test(v.ders)); }
   Sablonlar.ekle({
     id: 'yillik-plan', kat: 'Planlar', ad: 'Yıllık Plan',
     acik: 'Ders ve sınıfı seç: MEB’in 2026-2027 Maarif Modeli çerçeve yıllık planı (öğrenme çıktıları, süreç bileşenleri, ölçme, değerler, belirli gün ve haftalar) okul bilgilerinle hazır gelir. Planı olmayan dersler için “Kendi temalarım” seçeneğini kullan.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return p.brans ? (/^seçmeli /i.test(p.brans) ? p.brans : App.dersEslestir(p.brans)) : ''; } },
-      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { if (Y.kademeTur(p) === 'okuloncesi') return OO_YAS; return (App.gecerliSiniflar || App.dersSiniflari)(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { if (Y.kademeTur(p) === 'okuloncesi') { var y = (Y.siniflar(p)[0] || '').match(/(\d)\s*ya[şs]/i); return y ? y[1] + ' yaş grubu' : OO_YAS[2]; } var g = (App.gecerliSiniflar || App.dersSiniflari)(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
+      { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { if (ooYas(p, v)) return OO_YAS; return (App.gecerliSiniflar || App.dersSiniflari)(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { if (ooYas(p, v)) { var y = (Y.siniflar(p)[0] || '').match(/(\d)\s*ya[şs]/i); return y ? y[1] + ' yaş grubu' : OO_YAS[2]; } var g = (App.gecerliSiniflar || App.dersSiniflari)(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', bagli: ['ders', 'sinif'],
         se: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? ['Kendi temalarım'] : ['MEB çerçeve planı', 'Kendi temalarım']; },
         v: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? 'Kendi temalarım' : 'MEB çerçeve planı'; } },
@@ -998,6 +1000,49 @@
 
   // ---------------- Ders programı ----------------
   var GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  // Fotoğraf ya da PDF'ten ders programı: gün başlıkları ve ders saatleri bulunur, her yazı en yakın gün ve saate yerleşir.
+  // Günler sütunda (satırlar saat) ya da satırda (sütunlar ders saati, e-Okul çıktısı gibi) olabilir.
+  var GUN_RE = [/^pazartesi|^pzt\b|^p\.?tesi/, /^salı|^sali|^sal\b/, /^çarşamba|^carsamba|^çar\b|^car\b/, /^perşembe|^persembe|^per\b/, /^cuma\b|^cum\b/];
+  function programOku(l) {
+    l = (l || []).map(function (x) { return { t: String(x.t || '').trim(), x: +x.x || 0, y: +x.y || 0, h: +x.h || 20, w: Math.max(10, String(x.t || '').length * (+x.h || 20) * 0.5) }; }).filter(function (x) { return x.t; });
+    var gunler = [];
+    l.forEach(function (x) { var t = x.t.toLocaleLowerCase('tr-TR'); GUN_RE.forEach(function (re, gi) { if (re.test(t) && !gunler.some(function (g) { return g.gi === gi; })) gunler.push({ gi: gi, x: x.x + x.w / 2, y: x.y, el: x }); }); });
+    if (gunler.length < 3) return null;
+    var xs = gunler.map(function (g) { return g.x; }), ys = gunler.map(function (g) { return g.y; });
+    var gunSutun = Math.max.apply(null, xs) - Math.min.apply(null, xs) > Math.max.apply(null, ys) - Math.min.apply(null, ys);
+    // Saat etiketleri: "08:30", "8.30-9.10", "1. ders"
+    var saatler = [];
+    l.forEach(function (x) {
+      if (gunler.some(function (g) { return g.el === x; })) return;
+      var m = x.t.match(/^(\d{1,2})[:.](\d{2})/), n = x.t.match(/^(\d{1,2})\s*\.?\s*(ders|saat)\b/i);
+      if (!m && !n) return;
+      var poz = gunSutun ? x.y : x.x + x.w / 2, var_ = saatler.filter(function (s) { return Math.abs(s.p - poz) < x.h * 0.8; })[0];
+      var saat = m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+      if (var_) { if (saat && !var_.saat) var_.saat = saat; var_.el.push(x); return; }
+      saatler.push({ p: poz, saat: saat, el: [x] });
+    });
+    // Saat etiketlerinin bir ekseni (soldaki sütun ya da üstteki satır) olmalı: gün başlıklarının eksenine dik olanlar alınır
+    saatler = saatler.filter(function (s) { return gunSutun ? s.el[0].x < Math.min.apply(null, xs) : s.el[0].y < Math.min.apply(null, ys); });
+    if (saatler.length < 2) return null;
+    saatler.sort(function (a, b) { return a.p - b.p; });
+    var hucre = {}, dolu = 0, satirH = (saatler[saatler.length - 1].p - saatler[0].p) / Math.max(1, saatler.length - 1);
+    l.forEach(function (x) {
+      if (gunler.some(function (g) { return g.el === x; }) || saatler.some(function (s) { return s.el.indexOf(x) >= 0; })) return;
+      if (/^(saat|gün|günler|ders|öğretmen|haftalık|program)/i.test(x.t)) return;
+      var gp = gunSutun ? x.x + x.w / 2 : x.y, sp = gunSutun ? x.y : x.x + x.w / 2;
+      var g = gunler.slice().sort(function (a, b) { return Math.abs((gunSutun ? a.x : a.y) - gp) - Math.abs((gunSutun ? b.x : b.y) - gp); })[0];
+      var s = saatler.slice().sort(function (a, b) { return Math.abs(a.p - sp) - Math.abs(b.p - sp); })[0];
+      if (Math.abs(s.p - sp) > Math.max(satirH * 0.6, x.h)) return;
+      if (gunSutun ? sp < gunler[0].y : sp < Math.min.apply(null, xs) - 10) return;
+      // Hücrede sınıf adı varsa (6A, 6/A, 6-A, 6 İHO) yalnız o yazılır
+      var sinif = x.t.match(/\b(\d{1,2})\s*[-\/.]?\s*([A-ZÇĞİÖŞÜ]{1,4})\b/), deger = sinif ? sinif[1] + sinif[2] : x.t;
+      var k = g.gi + '-' + saatler.indexOf(s);
+      hucre[k] = hucre[k] ? (hucre[k].indexOf(deger) >= 0 ? hucre[k] : hucre[k] + ' ' + deger) : deger;
+    });
+    Object.keys(hucre).forEach(function () { dolu++; });
+    return { gunSutun: gunSutun, saatler: saatler.map(function (s, i) { return s.saat || ''; }), hucre: hucre, dolu: dolu };
+  }
+  App.programOku = programOku;
   // "Paz" Pazar sanılır: Türkçede yerleşik kısaltmalar
   var GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
   E.program = function () {
@@ -1011,11 +1056,30 @@
         return '<td><input data-h="' + gi + '-' + s + '" value="' + App.esc(d.hucre[gi + '-' + s] || '') + '"></td>'; }).join('') + '</tr>';
     }
     html += '</table></div><div class="yanyana"><button class="ikincil" id="sEkle">+ Ders saati</button><button class="ikincil" id="sAz">− Ders saati</button></div>' +
-      '<button class="birincil genis" id="pRapor">PDF / Word çıktısı</button>';
+      (window.Android && window.Android.fotoOku ? '<button class="ikincil genis" id="pFoto" style="margin-bottom:10px">Fotoğraftan ya da PDF’den oku</button>' : '') +
+      '<button class="birincil genis" id="pRapor">PDF / Word çıktısı</button>' +
+      '<button class="ikincil tehlike genis" id="pTemizle" style="margin-top:10px">Programı temizle</button>';
     $('#icerik').innerHTML = html;
     var kaydet = function () { App.yaz('oe_program', d); };
     $$('[data-h]').forEach(function (el) { el.oninput = function () { d.hucre[el.getAttribute('data-h')] = el.value; kaydet(); }; });
     $$('[data-saat]').forEach(function (el) { el.oninput = function () { d.saatler[+el.getAttribute('data-saat')] = el.value; kaydet(); }; });
+    // Temizle: ikinci dokunuşta onaylanır, saatler kalır
+    $('#pTemizle').onclick = function () {
+      if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Emin misin? Bütün dersler silinecek (tekrar dokun)'; return; }
+      d.hucre = {}; kaydet(); App.bildir('Ders programı temizlendi'); E.program();
+    };
+    if ($('#pFoto')) $('#pFoto').onclick = function () {
+      var dolu = Object.keys(d.hucre).some(function (k) { return String(d.hucre[k] || '').trim(); });
+      if (dolu && this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Okunan program bunun yerine yazılacak. Devam için tekrar dokun'; return; }
+      window.onFotoHata = function (m) { App.bildir(m); };
+      window.onFotoOkundu = function (json) {
+        var r = null; try { r = App.programOku(JSON.parse(json)); } catch (e) { }
+        if (!r || !r.dolu) return App.bildir('Programda gün ve saat okunamadı. Tabloyu düz ve tamamı görünecek şekilde çek.');
+        d.saat = r.saatler.length; d.saatler = r.saatler.map(function (x, i) { return x || d.saatler[i] || ''; }).concat(d.saatler.slice(r.saatler.length)); d.hucre = r.hucre; kaydet(); E.program();
+        App.bildir(r.dolu + ' ders okundu. Kontrol et, yanlış olanı düzelt.');
+      };
+      window.Android.fotoOku();
+    };
     $('#sEkle').onclick = function () { if (d.saat < 12) { d.saat++; kaydet(); E.program(); } };
     $('#sAz').onclick = function () { if (d.saat > 1) { d.saat--; kaydet(); E.program(); } };
     $('#pRapor').onclick = function () {

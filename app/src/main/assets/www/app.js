@@ -486,7 +486,7 @@
       var tumListe = function (v) { return dAl.tip === 'secim' ? (typeof dAl.se === 'function' ? dAl.se(P, v) : dAl.se) : dl; };
       var benimUygun = function (v) { var t = duzListe(tumListe(v) || []), b = benimDerslerim(); return dkVar ? b.filter(function (d) { return t.indexOf(d) >= 0 || dAl.tip !== 'secim'; }) : b.filter(function (d) { return t.indexOf(d) >= 0; }); };
       var pk = profilKademe();
-      if (dkVar) q.push({ k: '_dk', atla: function (v) { return v._mod !== 'kademe' && (benimUygun(v).length || pk); }, l: function () { return dkSecenekler().filter(function (k) { return k !== 'Derslerim'; }); } });
+      if (dkVar) q.push({ k: '_dk', atla: function (v) { return v._mod !== 'kademe' && (benimUygun(v).length || pk); }, l: function () { return dkSecenekler(s).filter(function (k) { return k !== 'Derslerim'; }); } });
       q.push({ k: 'ders', serbest: true, l: function (v) {
         var b = benimUygun(v);
         if (v._mod === 'kademe') return dkVar ? dkDersleri(v._dk) : tumListe(v);
@@ -508,10 +508,13 @@
     } });
     // "sor" işaretli yazı alanları (ör. BEP'te öğrenci adı) en başta sorulur; kayıtlı öğrenciler seçenek olur
     s.alanlar.filter(function (a) { return a.sor && a.k !== 'ders' && a.k !== 'sinif' && a.tip !== 'secim'; }).reverse().forEach(function (a) {
-      q.unshift({ k: a.k, serbest: true, hepSor: true, a: a, l: function () {
-        if (a.k === 'ogrenci') return ogrGruplari(v.sinif);
+      var soru = { k: a.k, serbest: true, hepSor: true, a: a, l: function (v) {
+        if (a.k === 'ogrenci') return ogrGruplari((v || {}).sinif);
         return (a.oneri || []).concat(/boş geç|boş bırak/i.test(a.soru || '') || a.tip === 'metin' ? [SH_BOS] : []);
-      } });
+      } };
+      // öğrenci, sınıf sorulduktan sonra sorulur ki o sınıfın öğrencileri çıksın
+      var si = a.k === 'ogrenci' ? q.findIndex(function (x) { return x.k === 'sinif'; }) : -1;
+      if (si >= 0) q.splice(si + 1, 0, soru); else q.unshift(soru);
     });
     s.alanlar.forEach(function (a) {
       if (a.tip !== 'secim' || a.k === 'ders' || a.k === 'sinif' || typeof a.goster === 'function' || a.sorma) return;
@@ -1008,7 +1011,7 @@
   // Ders seçilen evraklarda sınıf listesi yalnızca o dersin okutulduğu sınıf düzeylerini içerir
   function dersliSinif(a) {
     var s = durum.sablon;
-    return a.k === 'sinif' && s && !s.sinifSerbest && App.dersSiniflari && s.alanlar.some(function (b) { return b.k === 'ders'; });
+    return a.k === 'sinif' && s && (!s.sinifSerbest || a.coklu) && App.dersSiniflari && s.alanlar.some(function (b) { return b.k === 'ders'; });
   }
   function sinifNo(x) { var m = String(x || '').match(/\d+/); return m ? +m[0] : 0; }
   function gecerliSiniflar(ders, sab) {
@@ -1019,6 +1022,11 @@
     // (ör. meslek lisesinde Bilişim) yine öğretmenin sınıfları çıkar, plan yoksa evrak bunu açıkça söyler.
     var pg = Y.siniflar(P).filter(function (x) { return !/yaş|anasınıf/i.test(x); }).map(sinifNo).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
     // Kurs grubu (DYK) öğretmenin kendi sınıflarından farklı olabilir: düzeyle hazırlanan evrakta tüm uygun düzeyler kalır
+    // Düzeyle hazırlanan evrakta öğretmenin sınıflarının kademesindeki bütün düzeyler kalır (ortaokulda 5-8)
+    if (pg.length && !kr && s && s.sinifDuzey) {
+      var kd = function (x) { return x <= 4 ? 1 : x <= 8 ? 2 : 3; }, pk = pg.map(kd), g3 = g.filter(function (x) { return pk.indexOf(kd(x)) >= 0; });
+      if (g3.length) g = g3;
+    }
     if (pg.length && !kr && !(s && s.sinifDuzey)) {
       var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
       var kendi = ders && benimDerslerim().some(function (d) { return d === ders || App.dersEslestir(d) === App.dersEslestir(ders); });
@@ -1031,17 +1039,29 @@
     // Kurs grubu gibi sınıf düzeyiyle hazırlanan evraklarda yalnız "5. sınıf"; diğerlerinde öğretmenin şubeleri,
     // şubesi olmayan düzeyler için "7. sınıf" (aynı düzey hem "5A" hem "5. sınıf" diye iki kez çıkmaz)
     var g = gecerliSiniflar(ders, sab), out = [], duzey = (sab || durum.sablon || {}).sinifDuzey, var_ = {};
-    if (!duzey) Y.siniflar(P).forEach(function (x) { if (g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) { out.push(x); var_[sinifNo(x)] = 1; } });
-    g.forEach(function (n) { if (!var_[n]) out.push(n + '. sınıf'); });
+    // Bir listede ya yalnız şube ya yalnız düzey olur: dersin düzeylerinde öğretmenin şubesi varsa yalnız şubeler, yoksa yalnız düzeyler.
+    // Yaş grupları (5 Yaş A) sınıf düzeyi sayılmaz.
+    if (!duzey) Y.siniflar(P).forEach(function (x) { if (!/yaş|anasınıf/i.test(x) && g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) { out.push(x); var_[sinifNo(x)] = 1; } });
+    if (!out.length) g.forEach(function (n) { out.push(n + '. sınıf'); });
     return out;
   }
   function sinifUyarla() {
     var s = durum.sablon, v = durum.degerler, a = s.alanlar.filter(function (b) { return b.k === 'sinif'; })[0];
     if (!a || !dersliSinif(a)) return;
     var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
-    if (a.tip === 'secim') {
+    if (a.coklu) gecerli = true;
+    if (a.coklu) {
+      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || (sinifNo(x) && g.indexOf(sinifNo(x)) >= 0); });
+      if (!kalan.length && opc.length) kalan = [opc[0]];
+      v.sinif = kalan.join(', ');
+      var gc = document.querySelector('.cip-grup.coklu[data-hedef="f_sinif"]'), ic = $('#f_sinif');
+      if (gc) { gc.innerHTML = opc.map(function (o) { return '<button type="button" class="cip' + (kalan.indexOf(o) >= 0 ? ' secili' : '') + '" data-coklu="' + esc(o) + '">' + esc(o) + '</button>'; }).join(''); }
+      if (ic) ic.value = v.sinif;
+    } else if (a.tip === 'secim') {
       var li = a.se(P, v), lf = li.filter(function (o) { return g.indexOf(sinifNo(o)) >= 0; });
       if (lf.length) li = lf;
+      // Evrakın kendi listesi öğretmenin sınıflarıyla örtüşmüyorsa (ör. birleştirilmiş sınıf 1-4) seçilen değer ezilmez
+      else if (li.indexOf(v.sinif) >= 0) gecerli = true;
       if (!gecerli || li.indexOf(v.sinif) < 0) v.sinif = typeof a.v === 'function' ? a.v(aktifP(v), v) : li[0];
       var sl = $('#f_sinif'); if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
     } else {
@@ -1063,12 +1083,15 @@
   function dkUygun(liste) { return !!(window.DERS_KATALOG && liste && liste.some && liste.some(function (x) { return x && x.g; })); }
   function dkAraligi(k) { return DK_AR[k] || null; }
   function okulT() { return String((P.okul || '') + ' ' + (P.kademe || '')).toLocaleLowerCase('tr-TR'); }
-  function dkSecenekler() {
+  function dkSecenekler(sab) {
     var okul = okulT();
     return DK.filter(function (k) {
       if (k === 'Derslerim') return benimDerslerim().length;
       if (k === 'Müzik / Spor okulu') return /müzik|spor|güzel sanat/.test(okul);
       if (k === 'İmam Hatip') return ihoMu(P);
+      // Evrak tek kademeye aitse (ör. birleştirilmiş sınıf: ilkokul) öbür kademeler çıkmaz
+      var sb = sab || durum.sablon, ar = sb && sb.sinifAraligi ? sb.sinifAraligi(P) : sb && sb.kt && sb.kt.length === 1 && { ilkokul: [1, 2, 3, 4], ortaokul: [5, 6, 7, 8], lise: [9, 10, 11, 12] }[sb.kt[0]];
+      if (ar && DK_AR[k]) return DK_AR[k].some(function (n) { return ar.indexOf(n) >= 0; });
       return true;
     });
   }
@@ -1126,9 +1149,11 @@
 
   function alanHtml(a, deger) {
     var id = 'f_' + a.k, h = '<div class="alan" data-k="' + a.k + '"><label for="' + id + '">' + esc(a.l) + '</label>';
+    if (a.coklu && dersliSinif(a)) return h + cokluHtml(id, sinifSecenekleri(durum.degerler.ders), deger) + '</div>';
     if (a.tip !== 'secim' && dersliSinif(a)) return h + serbestHtml(id, sinifSecenekleri(durum.degerler.ders), deger) + '</div>';
     switch (a.tip) {
       case 'metin':
+        if (a.sinifDugme) { var sdl = sinifListesi().filter(function (x) { return !/yaş|anasınıf/i.test(x); }); if (sdl.length) h += '<div class="cip-grup sinif-dugme" data-hedef="' + id + '">' + sdl.map(function (o) { return '<button type="button" class="cip' + (sdSatir(deger, o) >= 0 ? ' secili' : '') + '" data-sd="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>'; }
         h += '<textarea id="' + id + '" rows="3">' + esc(deger) + '</textarea>';
         var ks = /^ogrenciler$/.test(a.k) ? Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }) : [];
         if (ks.length) h += '<select class="listeden-ekle" data-hedef="' + id + '"><option value="">+ Sınıflarım’dan öğrenci ekle</option>' + ks.map(function (x) {
@@ -1155,8 +1180,9 @@
         }
         break;
       case 'sinif':
-        h += '<input id="' + id + '" list="dl_' + a.k + '" value="' + esc(deger) + '" placeholder="ör. 7/A"><datalist id="dl_' + a.k + '">' +
-          sinifListesi().map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>';
+        // Kayıtlı sınıflar açılır listede (Android'de datalist yazılana göre süzülüp öbür sınıfları gizliyordu); elle yazma seçeneği kalır
+        var sl = sinifListesi();
+        h += sl.length ? serbestHtml(id, sl, deger) : '<input id="' + id + '" value="' + esc(deger) + '" placeholder="ör. 7/A">';
         break;
       case 'maddeler':
         h += '<div class="maddeler" id="' + id + '"></div><div class="madde-btn"><button type="button" class="kucuk" data-ekle="' + a.k + '">+ Madde ekle</button>' +
@@ -1171,6 +1197,7 @@
         if (a.k === 'ders' && !a.dersListe && dkUygun(dl)) { h += dkHtml(deger) + serbestHtml(id, dkDersleri(durum.dersKademe), deger); break; }
         h += dl.length ? serbestHtml(id, dl, deger) : '<input id="' + id + '" type="text" value="' + esc(deger) + '">';
     }
+    if (a.ipucu) h += '<small class="not">' + esc(a.ipucu) + '</small>';
     return h + '</div>';
   }
 
@@ -1204,7 +1231,51 @@
       '<option value="__baska"' + (!var_ && deger ? ' selected' : '') + '>' + BASKA + '</option></select>' +
       '<input id="' + id + '" type="text" class="serbest-yaz" value="' + esc(deger) + '" placeholder="Buraya yaz"' + (var_ || !deger ? ' hidden' : '') + '>';
   }
+  // Birden çok sınıf seçilebilen alan (ör. aylık rapor): derse uygun sınıflar işaretlenir, elle yazma kutusu altta kalır
+  function cokluParca(x) { return String(x || '').split(/[,;]+/).map(function (y) { return y.trim(); }).filter(Boolean); }
+  function cokluHtml(id, op, deger) {
+    var sec = cokluParca(deger);
+    return '<div class="cip-grup coklu" data-hedef="' + id + '">' + op.map(function (o) {
+      return '<button type="button" class="cip' + (sec.indexOf(o) >= 0 ? ' secili' : '') + '" data-coklu="' + esc(o) + '">' + esc(o) + '</button>';
+    }).join('') + '</div><input id="' + id + '" value="' + esc(deger) + '" placeholder="ya da elle yaz: 5/A, 6/B"><small class="not">Birden çok sınıf seçebilirsin.</small>';
+  }
+  function cokluEsitle(k) {
+    var el = $('#f_' + k), g = document.querySelector('.cip-grup.coklu[data-hedef="f_' + k + '"]'); if (!el || !g) return;
+    var sec = cokluParca(el.value);
+    Array.prototype.forEach.call(g.querySelectorAll('[data-coklu]'), function (b) { b.classList.toggle('secili', sec.indexOf(b.getAttribute('data-coklu')) >= 0); });
+  }
+  // Sınıf düğmeleri: dokununca kutuya o sınıfın satırı eklenir (öğrenci listesi kayıtlıysa kişi sayısıyla), yeniden dokununca silinir
+  function sdIlk(l) { return Y.sinifNorm(String(l || '').trim().split(/[\s,;:–-]+/)[0]); }
+  function sdSatir(deger, sinif) { var n = Y.sinifNorm(sinif); return String(deger || '').split('\n').findIndex(function (l) { return n && sdIlk(l) === n; }); }
+  function sdKisi(sinif) { var n = Y.sinifNorm(sinif), k = Y.kayitliSiniflar().filter(function (x) { return Y.sinifNorm(x.ad) === n; })[0]; return k && k.ogrenciler.length ? k.ogrenciler.length : 0; }
+  function sdToplam(deger) { var t = 0, var_ = true; String(deger || '').split('\n').forEach(function (l) { if (!l.trim()) return; var m = l.match(/(\d+)\s*(kişi|öğrenci)/i), k = m ? +m[1] : sdKisi(l.trim().split(/[\s,;:–-]+/)[0]); if (k) t += k; else var_ = false; }); return var_ ? t : 0; }
   function serbestBagla(kok) {
+    Array.prototype.forEach.call((kok || document).querySelectorAll('.cip-grup.sinif-dugme'), function (g) {
+      var inp = document.getElementById(g.getAttribute('data-hedef')), k = g.getAttribute('data-hedef').slice(2), a = (durum.sablon.alanlar || []).filter(function (x) { return x.k === k; })[0] || {};
+      var esitle = function () { Array.prototype.forEach.call(g.querySelectorAll('[data-sd]'), function (b) { b.classList.toggle('secili', sdSatir(inp.value, b.getAttribute('data-sd')) >= 0); }); };
+      g.onclick = function (e) {
+        var b = e.target.closest('[data-sd]'); if (!b) return;
+        var c = b.getAttribute('data-sd'), ls = inp.value.split('\n').filter(function (l) { return l.trim(); }), i = sdSatir(ls.join('\n'), c);
+        if (i >= 0) ls.splice(i, 1); else { var n = a.kisiSay ? sdKisi(c) : 0; ls.push(c + (n ? ' ' + n + ' kişi' : '')); }
+        inp.value = ls.join('\n'); inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change'));
+        // Ayrı "Öğrenci sayısı" alanı varsa seçilen sınıfların kayıtlı toplamı yazılır (elle değiştirilmediyse)
+        var sy = $('#f_sayi'); if (sy && !durum.kirli.sayi) { var t = sdToplam(inp.value); sy.value = t || ''; durum.degerler.sayi = sy.value; }
+      };
+      inp.addEventListener('input', esitle);
+    });
+    Array.prototype.forEach.call((kok || document).querySelectorAll('.cip-grup.coklu'), function (g) {
+      var inp = document.getElementById(g.getAttribute('data-hedef'));
+      g.onclick = function (e) {
+        var b = e.target.closest('[data-coklu]'); if (!b) return;
+        b.classList.toggle('secili');
+        var op = Array.prototype.map.call(g.querySelectorAll('[data-coklu]'), function (x) { return x.getAttribute('data-coklu'); });
+        var sec = Array.prototype.filter.call(g.querySelectorAll('[data-coklu].secili'), function () { return true; }).map(function (x) { return x.getAttribute('data-coklu'); });
+        var elle = cokluParca(inp.value).filter(function (x) { return op.indexOf(x) < 0; });
+        inp.value = sec.concat(elle).join(', ');
+        inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change'));
+      };
+      inp.addEventListener('input', function () { cokluEsitle(g.getAttribute('data-hedef').slice(2)); });
+    });
     Array.prototype.forEach.call((kok || document).querySelectorAll('select.serbest-sec'), function (sel) {
       sel.onchange = function () {
         var inp = document.getElementById(sel.getAttribute('data-hedef'));
@@ -1379,6 +1450,9 @@
       var t = v[a.k], k = Y.kapaliGun && Y.kapaliGun(t, s.mesleki);
       if (k) { var o = Y.okulGunu(t, 1, s.mesleki); out.push({ m: a.l.replace(/\s*\(.*\)\s*$/, '') + ' ' + Y.tarih(t) + ': okul kapalı (' + k + '). En yakın okul günü ' + gunYaz(o) + '.', alan: a.k, oneri: o }); }
     });
+    // Bitiş tarihi başlangıçtan önce olamaz (DYK, seminer dilekçesi vb.)
+    var bk = v.baslangic != null ? 'baslangic' : v.baslama != null ? 'baslama' : null;
+    if (bk && v.bitis && v[bk] && v.bitis < v[bk]) out.push({ m: 'Bitiş tarihi (' + Y.tarih(v.bitis) + ') başlangıçtan (' + Y.tarih(v[bk]) + ') önce. Tarihleri düzelt.', alan: 'bitis' });
     if (typeof s.uyari === 'function') { var u = s.uyari(v, P); if (u) out.push({ m: u }); }
     return out;
   }
