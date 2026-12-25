@@ -10,6 +10,8 @@ function kusurlar() {
   const kok = [...document.querySelectorAll('#ust, #icerik')], hepsi = kok.flatMap(k => [...k.querySelectorAll('*')]).filter(gor), metin = kok.map(k => k.innerText).join('\n');
   if (document.documentElement.scrollWidth - innerWidth > 2) y.push('Ekran yana taşıyor');
   const bozuk = metin.match(/\bundefined\b|\bNaN\b|\[object |Invalid Date|\bnull\b|\$\{|<\/?[a-z]+>|&[a-z]+;/); if (bozuk) y.push('Ekranda anlamsız yazı: ' + bozuk[0]);
+  const secenek = [...document.querySelectorAll('#icerik option')].map(x => x.textContent).join('\n'), ek = (metin + '\n' + secenek).match(/[^\s]*[a-zçğıöşü]['’][A-ZÇĞİÖŞÜ][^\s]*/); if (ek) y.push('Kesme işaretinden sonraki ek büyük harfle yazılmış: ' + ek[0]);
+  const anaokul = metin.match(/Okul Öncesi \d+\. sınıf/); if (anaokul) y.push('Yaş grubu sınıf düzeyi gibi yazılmış: ' + anaokul[0]);
   if (metin.replace(/\s/g, '').length < 25) y.push('Ekran neredeyse boş');
   for (const s of document.querySelectorAll('#icerik select')) { if (!gor(s)) continue; const ad = kisa((s.closest('.alan') || s.parentElement).querySelector('label')?.textContent || s.id), o = [...s.options].map(x => x.textContent.trim());
     const cift = o.filter((x, i) => x && o.indexOf(x) !== i); if (cift.length) y.push('“' + ad + '” listesinde aynı seçenek iki kez: ' + kisa(cift[0]));
@@ -50,7 +52,7 @@ module.exports = async function goz(tarayici, o, cikti, hazirla) {
   for (let i = 0; i < kuyruk.length && S.length < 300; i++) { const h = kuyruk[i];
     try { await R.git(p, h); await R.bekle(p, 350); await cek(h);
       // Yeni bulunan ekranlar: aynı türden en çok dört örnek
-      for (const b of await p.$$eval('#icerik a[href^="#/"], nav a[href^="#/"]', l => l.map(a => a.getAttribute('href')))) { if (gorulen.has(b) || /^#\/form\/[^/]+\/(?!yeni)/.test(b) || /^#\/form\/[^/]+\/yeni/.test(b) && gorulen.has(b.split('/').slice(0, 4).join('/'))) continue; const t = kalip(b); if ((tur[t] = (tur[t] || 0) + 1) > ({ '#/form': 90, '#/grup': 20, '#/bolum': 9, '#/cizelge': 9 }[t] || 4)) continue; gorulen.add(b); kuyruk.push(b); }
+      for (const b of await p.$$eval('#icerik a[href^="#/"], nav a[href^="#/"]', l => l.map(a => a.getAttribute('href')))) { if (gorulen.has(b) || /^#\/form\/[^/]+\/(?!yeni)/.test(b) || /^#\/form\/[^/]+\/yeni/.test(b) && gorulen.has(b.split('/').slice(0, 4).join('/'))) continue; const t = kalip(b), f = b.split('/').length > 4 ? b.split('/').slice(0, 4).join('/') + '/*' : ''; if (f && (tur[f] = (tur[f] || 0) + 1) > 3) continue; if ((tur[t] = (tur[t] || 0) + 1) > ({ '#/form': 90, '#/grup': 20, '#/bolum': 9, '#/cizelge': 9 }[t] || 4)) continue; gorulen.add(b); kuyruk.push(b); }
       if (/^#\/form\/[^/]+\/yeni/.test(h) && await p.locator('#onizleBtn').count()) { await R.git(p, h); await R.bekle(p, 250); await p.click('#onizleBtn'); await R.onizlemeBekle(p); await cek(h + ' önizleme'); }
     } catch (e) { S.push({ n: '', ad: h, adres: h, baslik: '', sorun: ['Robot takıldı: ' + e.message.split('\n')[0]], boy: 0 }); } }
   // Tabakalar: yan yana beş ekran
