@@ -171,6 +171,11 @@
   E['gunluk-toplu'] = function () {
     App.ust('Günlük Planları İndir', true);
     var P = App.profil() || {}, A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    var opt0 = function (l) { return l.map(function (x) { return '<option>' + App.esc(x) + '</option>'; }).join(''); };
+    if (Y.kademeTur(P) === 'okuloncesi') {
+      $('#icerik').innerHTML = '<p class="bos">Okul öncesinde ders planı yerine günlük eğitim akışı hazırlanır. Onu Okul Öncesi Planları içindeki Günlük Plan’dan hazırlayabilirsin.</p><a class="dugme birincil genis" href="#/form/oo-gunluk-plan/yeni">Günlük planı aç</a>';
+      return;
+    }
     var siniflar = Y.siniflar(P), planli = function (d) { return siniflar.some(function (s) { return App.planAnahtar(d, s); }); };
     var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(planli);
     // Sınıf öğretmeni: ana dersler
@@ -187,7 +192,12 @@
     // Başka derste profildeki sınıfların yanında kademedeki diğer sınıf düzeyleri de seçilebilir
     if (GT.ders && dersler.indexOf(GT.ders) < 0) { var gv = sinifUygun.map(function (x) { return (String(x).match(/\d+/) || [''])[0]; }); kSin(GT.ders).forEach(function (g) { if (gv.indexOf(String(g)) < 0) sinifUygun.push(g + '. sınıf'); }); }
     if (!GT.sinif || sinifUygun.indexOf(GT.sinif) < 0) { GT.sinif = sinifUygun[0] || ''; GT.sec = null; }
-    if (!GT.ders && diger.length) GT.ders = diger[0], sinifUygun = kSin(GT.ders).map(function (g) { return g + '. sınıf'; }), GT.sinif = sinifUygun[0] || '';
+    // Kendi dersinin planı yoksa ders kendiliğinden seçilmez, öğretmen listeden seçer
+    if (!GT.ders && diger.length) {
+      $('#icerik').innerHTML = '<p class="ipucu">Profilindeki dersler için MEB planı yok. Günlük planını indirmek istediğin dersi seç.</p><div class="alan"><label>Ders</label><select id="gtBaska"><option value="">Ders seçin…</option>' + opt0(diger) + '</select></div>';
+      $('#gtBaska').onchange = function () { if (this.value) { GT.ders = this.value; GT.sinif = ''; GT.sec = null; E['gunluk-toplu'](); } };
+      return;
+    }
     if (!GT.ders || !GT.sinif) {
       $('#icerik').innerHTML = '<p class="bos">Profilindeki ders ve sınıflar için MEB planı bulunamadı. Profilde dersini ve girdiğin sınıfları kontrol et.</p><a class="dugme birincil genis" href="#/profil">Profili aç</a>';
       return;

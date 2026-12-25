@@ -221,6 +221,8 @@
     return g.filter(function (x, i) { return g.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
   };
   function planAnahtar(ders, sinif) {
+    // "5 Yaş A" gibi okul öncesi grup adları sınıf düzeyi değildir
+    if (/yaş|anasınıf/i.test(String(sinif || ''))) return null;
     var g = String(sinif || '').match(/\d+/); g = g ? g[0] : '';
     var l = window.MEB_PLAN_LISTE || {};
     var ad = dersEslestir(ders, g);
