@@ -48,7 +48,7 @@ Yalnız o ekrana test yazılmaz. Önce "bunu hangi genel kural yakalardı?" soru
 
 ## Yayından önce
 
-`.github/workflows/apk.yml` her gönderimde `node calistir.js --sart acemi genel` çalıştırır. Bir test kalırsa bir kez daha dener; yine kalırsa APK de web sürümü de yayınlanmaz. Kalan testler GitHub'daki çalışmanın özetinde yazar. Uygulama bilerek değiştiyse testi aynı gönderimde güncelle.
+`.github/workflows/apk.yml` her gönderimde iki makinede aynı anda `node calistir.js --sart acemi genel` ve `node calistir.js --sart gezgin` çalıştırır. Bir test kalırsa bir kez daha dener; yine kalırsa APK de web sürümü de yayınlanmaz. Kalan testler GitHub'daki çalışmanın özetinde yazar. Uygulama bilerek değiştiyse testi aynı gönderimde güncelle.
 
 ## Çıktılar (`cikti/`, depoya girmez)
 

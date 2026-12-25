@@ -83,7 +83,7 @@ async function profilTest(tarayici, o) {
   if (process.argv.includes('--sart')) {
     const ac = sonuc.profiller.find(s => s.id === 'acemi'), n = (sonuc.genel || []).length + (ac ? ac.belgeler.length : 0);
     const kalan = [...(sonuc.genel || []).filter(g => !g.gecti).map(g => g.ad + ': ' + g.ayrinti), ...(ac ? ac.belgeler : []).filter(b => b.sorunlar.length).map(b => 'Acemi, ' + b.ad + ': ' + b.sorunlar.map(x => x[1]).join('; '))];
-    if (!sec.includes('genel') || !ac) kalan.push('Genel ve acemi testlerinin ikisi de çalışmalı');
+    if (!n) kalan.push('Hiçbir test çalışmadı'); if (!sec.includes('gezgin') && (!sec.includes('genel') || !ac)) kalan.push('Genel ve acemi testlerinin ikisi de çalışmalı');
     const yazi = kalan.length ? '### Sürüm yayınlanmadı: ' + kalan.length + ' test kaldı\n\n' + kalan.map(k => '- ' + k.replace(/\s+/g, ' ').slice(0, 600)).join('\n') : '### ' + n + ' testin hepsi geçti';
     console.log('\n' + yazi); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, yazi + '\n\n'); process.exitCode = kalan.length ? 1 : 0;
   }

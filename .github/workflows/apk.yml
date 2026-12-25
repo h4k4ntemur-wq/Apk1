@@ -21,9 +21,18 @@ concurrency:
 
 jobs:
   test:
-    name: Test robotu
+    name: Test robotu (${{ matrix.ad }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    # İki robot aynı anda, ayrı makinelerde çalışır; ikisi de geçmeden yayın olmaz
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: genel
+            gruplar: acemi genel
+          - ad: gezgin
+            gruplar: gezgin
     steps:
       - uses: actions/checkout@v4
 
@@ -42,13 +51,13 @@ jobs:
         env:
           HIZLI: "1"
         run: |
-          node calistir.js --sart acemi genel || { echo "Kalan test var, bir kez daha deneniyor"; node calistir.js --sart acemi genel; }
+          node calistir.js --sart ${{ matrix.gruplar }} || { echo "Kalan test var, bir kez daha deneniyor"; node calistir.js --sart ${{ matrix.gruplar }}; }
 
       - name: Raporu sakla
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-raporu
+          name: test-raporu-${{ matrix.ad }}
           path: test-robotu/cikti/rapor-kismi/
           if-no-files-found: ignore
 
