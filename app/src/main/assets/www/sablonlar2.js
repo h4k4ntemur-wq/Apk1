@@ -323,12 +323,12 @@
   function dykIlk(p) { var l = dykDersleri(p); return l[0] && l[0].g ? l[0].l[0] : l[0] || ''; }
 
   ekle({
-    id: 'dyk-plan', kat: 'Planlar', sinifAraligi: function (p) { return Y.kademeLise(p) ? [9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
+    id: 'dyk-plan', kat: 'Planlar', sinifDuzey: true, sinifAraligi: function (p) { return Y.kademeLise(p) ? [9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',
     acik: 'Ders, sınıf ve kurs tarihlerine göre haftalık konular ve öğrenme çıktıları MEB çerçeve planından otomatik dolar.',
     planli: true,
     alanlar: [
       { k: 'ders', l: 'Kurs dersi', tip: 'yazi', dersListe: dykDersleri, v: function (p) { return dykIlk(p); } },
-      { k: 'sinif', l: 'Sınıf düzeyi / kurs grubu', tip: 'yazi', v: function (p) { return Y.siniflar(p)[0] || p.rehberSinif || ''; } },
+      { k: 'sinif', l: 'Sınıf düzeyi / kurs grubu', tip: 'yazi', v: function (p) { var m = String(Y.siniflar(p)[0] || p.rehberSinif || '').match(/\d+/); return m ? m[0] + '. sınıf' : ''; } },
       { k: 'gunSaat', l: 'Kurs günleri ve saatleri', tip: 'yazi', v: 'Cumartesi 09:00-11:40', hatirla: 'dyk_gun' },
       { k: 'baslangic', l: 'Kurs başlangıç tarihi', tip: 'tarih', v: bugun },
       { k: 'bitis', l: 'Kurs bitiş tarihi', tip: 'tarih', v: '2027-06-18', hatirla: 'dyk_bitis' },

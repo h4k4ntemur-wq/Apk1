@@ -72,7 +72,8 @@ module.exports = function ihtiyaclar(p) {
       ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı ve cevap anahtarı', soz: 'yazılı soruları cevap anahtarı', s: 'yazili-sinav', cev: { ders: mebAdi(dersler[0], duzey[0]), sinif: siniflar[0] }, plan: true, neden: 'Teftişte istenen sınav evrakı' });
     }
     ek('Ölçme', { k: 'olcek', ad: 'Süreç değerlendirme ölçeği', soz: 'dereceli puanlama anahtarı', s: 'surec-olcek', cev: { ders: mebAdi(dersler[0], duzey[0]), sinif: siniflar[0] }, neden: 'Performans ve proje görevleri' });
-    ek('Ölçme', { k: 'performans', ad: 'Performans/proje not çizelgesi', soz: 'performans notu', s: '#/cizelge/performans', neden: 'Not girişi' });
+    ek('Ölçme', { k: 'performans', ad: 'Performans/proje takip çizelgesi', soz: 'performans notu', s: '#/gorev', neden: 'Konu, teslim tarihi ve not girişi' });
+    ek('Ölçme', { k: 'gelisimRap', ad: 'Ünite sonu gelişim raporu', soz: 'ünite gelişim raporu', s: '#/gelisim', neden: 'Genelge md. 20: ünite sonunda e-Okul gelişim raporu' });
   }
   // 7. Özel durumlar
   if (p.bep) { const c = { sinif: p.bep, ogrenci: ogr, ders: mebAdi(dersler[0], duzey[0]) }; ek('Özel eğitim', { k: 'bep', ad: 'BEP planı', soz: 'bep planı', s: 'bep-plan', cev: c, neden: 'Kaynaştırma öğrencisi var' }); ek('Özel eğitim', { k: 'kaba', ad: 'Kaba değerlendirme formu', soz: 'kaba değerlendirme', s: 'kaba-degerlendirme', cev: c, neden: 'BEP öncesi' }); }

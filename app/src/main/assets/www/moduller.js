@@ -67,7 +67,8 @@
       { ik: 'kalem', ad: 'Yazılı Sınav ve Karne Görüşü', alt: 'Sınav kâğıdı, cevap anahtarı, konu soru dağılımı', git: g('sinav'), ktDegil: ['okuloncesi'] },
       { ik: 'sinif', ad: 'Oturma Planı', git: f('oturma-plani') },
       { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav' },
-      { ik: 'kupa', ad: 'Performans Proje', alt: 'Performans görevi ve proje puanları', git: '#/cizelge/performans' },
+      { ik: 'kupa', ad: 'Performans ve Proje Takibi', alt: 'Konu, veriliş ve teslim tarihi, puan', git: '#/gorev' },
+      { ik: 'grafik', ad: 'Gelişim Raporu Yardımcısı', alt: 'Ünite sonu e-Okul gelişim raporu', git: '#/gelisim', ktDegil: ['okuloncesi'] },
       { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
       { ik: 'tara', ad: 'Optik Okuma' }] },
     { ad: 'Takvim ve Diğer', ogeler: [
@@ -659,6 +660,200 @@
   };
   function bagSinif(tur, rota) {
     var el = $('#sinifSec'); if (el) el.onchange = function () { App.git((rota || '#/cizelge/' + tur) + '/' + this.value); };
+  }
+
+  // ---------------- Gelişim raporu yardımcısı ----------------
+  // MEB genelgesi: 1-3, 5-7 ve 9-11. sınıflarda her ünite/tema sonunda öğrenci gelişim raporu e-Okul'a girilir.
+  // Öğretmen öğrencileri dört düzeyden birine işaretler; e-Okul'a girerken bakacağı liste ve kısa görüş cümlesi hazırlanır.
+  var GELISIM_DUZEY = [
+    { k: 'Henüz', ad: 'Henüz gerçekleştiremedi', g: 'ünitesindeki öğrenme çıktılarını henüz gerçekleştiremedi. Ek çalışma ve destekle tekrar etmesi önerilir.' },
+    { k: 'Kısmen', ad: 'Kısmen gerçekleştirdi', g: 'ünitesindeki öğrenme çıktılarını kısmen gerçekleştirdi. Çalışırken sıklıkla desteğe ihtiyaç duydu.' },
+    { k: 'Büyük oranda', ad: 'Büyük oranda gerçekleştirdi', g: 'ünitesindeki öğrenme çıktılarını büyük oranda gerçekleştirdi. Bazı noktalarda küçük hatalar yaptı.' },
+    { k: 'Bağımsız', ad: 'Bağımsız ve başarılı', g: 'ünitesindeki öğrenme çıktılarını bağımsız ve başarılı biçimde gerçekleştirdi.' }
+  ];
+  var GR = { ders: '', u: null };
+  function temaAdi(t) {
+    var s = Y.satirlar(t)[0] || '';
+    if (s && s === s.toLocaleUpperCase('tr-TR')) s = s.toLocaleLowerCase('tr-TR').replace(/(^|[\s:(“"'.-])([a-zçğıöşü])/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr-TR'); }).replace(/\b(Ve|İle|İçin)\b/g, function (w) { return w.toLocaleLowerCase('tr-TR'); });
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  // Plandaki ardışık aynı temalar bir ünite sayılır
+  function uniteler(ders, g) {
+    var out = [];
+    planSatirlari({ ders: ders, sinif: String(g) }).forEach(function (r) {
+      if (r.tatil || !r.tema || /OKUL TEMELL/i.test(r.tema)) return;
+      var ad = temaAdi(r.tema), son = out[out.length - 1];
+      if (!ad) return;
+      if (son && son.ad === ad) { son.bit = r.h.bit; son.son = r.h.no; son.cikti.push(r.icerik); return; }
+      out.push({ ad: ad, bas: r.h.bas, bit: r.h.bit, ilk: r.h.no, son: r.h.no, cikti: [r.icerik] });
+    });
+    out.forEach(function (u) {
+      var gor = {}, l = [];
+      u.cikti.forEach(function (t) { ciktiKisa(toparla(t, true)).split('\n').forEach(function (x) { x = x.trim(); if (x && !gor[x]) { gor[x] = 1; l.push(x); } }); });
+      // Aynı haftada sonraki ünitenin çıktısı da yazılmış olabilir: kodu ünitenin çoğunluk koduna (BTY.6.4) uymayanlar atılır
+      var anah = function (x) { var m = x.match(/^([A-ZÇĞİÖŞÜa-zçğıöşü]{1,6}\.\d+\.\d+)\./); return m ? m[1].toLocaleUpperCase('tr-TR') : ''; }, say = {}, en = '';
+      l.forEach(function (x) { var k = anah(x); if (k) { say[k] = (say[k] || 0) + 1; if (!en || say[k] > say[en]) en = k; } });
+      u.cikti = en && say[en] >= 2 ? l.filter(function (x) { var k = anah(x); return !k || k === en; }) : l;
+    });
+    return out;
+  }
+  function sinifDuzeyi(ad) { var m = String(ad || '').match(/\d+/); return m && !/yaş|anasınıf/i.test(ad) ? +m[0] : 0; }
+  E.gelisim = function (p) {
+    App.ust('Gelişim Raporu Yardımcısı', true);
+    var l = siniflar(), sid = p[1] || ilkDolu(l), s = l.filter(function (x) { return x.id === sid; })[0];
+    var html = '<p class="acik">Ünite bitince öğrencileri dört düzeyden birine işaretle. e-Okul\'a girerken bakacağın liste ve kısa görüş cümleleri hazır olur.</p>' + sinifSecici(sid);
+    var g = s ? sinifDuzeyi(s.ad) : 0;
+    if (!s || !g) { $('#icerik').innerHTML = html + (s ? '<p class="bos">Bu sınıfın düzeyi anlaşılmadı. Sınıf adını "7/A" gibi yaz.</p>' : ''); bagSinif('', '#/gelisim'); return; }
+    var benim = App.benimDerslerim().filter(function (d) { return planAnahtar(d, g); });
+    var diger = Object.keys(window.MEB_PLAN_LISTE || {}).filter(function (d) { return benim.indexOf(d) < 0 && planAnahtar(d, g) && window.okulTuruUygun(d, App.profil()); }).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+    if (!GR.ders || (benim.indexOf(GR.ders) < 0 && diger.indexOf(GR.ders) < 0)) { GR.ders = benim[0] || diger[0] || ''; GR.u = null; }
+    var opt = function (d) { return '<option' + (d === GR.ders ? ' selected' : '') + '>' + App.esc(d) + '</option>'; };
+    html += '<div class="alan"><label>Ders</label><select id="glDers">' + (benim.length ? '<optgroup label="Derslerim">' + benim.map(opt).join('') + '</optgroup>' : '') +
+      (diger.length ? '<optgroup label="Diğer dersler">' + diger.map(opt).join('') + '</optgroup>' : '') + '</select></div>';
+    if ([4, 8, 12].indexOf(g) >= 0) html += '<p class="acik">Not: Genelgeye göre gelişim raporu 1-3, 5-7 ve 9-11. sınıflarda zorunludur. Bu sınıf için istersen yine kullanabilirsin.</p>';
+    $('#icerik').innerHTML = html + '<div id="glGovde"><p class="acik">Plan yükleniyor…</p></div>';
+    bagSinif('', '#/gelisim');
+    $('#glDers').onchange = function () { GR.ders = this.value; GR.u = null; E.gelisim(['gelisim', s.id]); };
+    if (!GR.ders) { $('#glGovde').innerHTML = '<p class="bos">Bu sınıf düzeyi için MEB planı bulunamadı.</p>'; return; }
+    planYukle(planAnahtar(GR.ders, g), function () {
+      var u = uniteler(GR.ders, g), bugun = Y.bugun();
+      if (!u.length) { $('#glGovde').innerHTML = '<p class="bos">Bu dersin planında ünite bilgisi yok.</p>'; return; }
+      // Varsayılan: en son biten ünite
+      if (GR.u == null || !u[GR.u]) { GR.u = 0; u.forEach(function (x, i) { if (x.bit <= bugun) GR.u = i; }); }
+      var un = u[GR.u], hepsi = App.oku('oe_gelisim', {}), key = s.id + '|' + GR.ders + '|' + un.ad, kayit = hepsi[key] || { d: {}, n: {} };
+      var gv = '<div class="alan"><label>Ünite / tema</label><select id="glUnite">' + u.map(function (x, i) {
+        return '<option value="' + i + '"' + (i === GR.u ? ' selected' : '') + '>' + App.esc(x.ad) + ' (' + x.ilk + (x.son !== x.ilk ? '-' + x.son : '') + '. hafta, bitiş ' + Y.tarih(x.bit) + ')</option>'; }).join('') + '</select></div>';
+      if (!s.ogrenciler.length) { $('#glGovde').innerHTML = gv + '<p class="bos">Bu sınıfta öğrenci yok. <a href="#/sinif/' + s.id + '">Öğrenci listesini ekle</a>.</p>'; bagUnite(); return; }
+      gv += '<div class="kart"><b>Hepsine aynı düzeyi ver</b><div class="cipler" style="margin-top:8px">' + GELISIM_DUZEY.map(function (d, i) { return '<button type="button" class="cip" data-hepsi="' + (i + 1) + '">' + (i + 1) + ' ' + d.k + '</button>'; }).join('') + '</div>' +
+        '<small class="acik">1 Henüz gerçekleştiremedi · 2 Kısmen · 3 Büyük oranda · 4 Bağımsız ve başarılı</small></div>';
+      gv += '<div class="liste gl-liste">' + s.ogrenciler.map(function (o, ri) {
+        var k = o.no || o.ad, d = kayit.d[k];
+        return '<div class="satir gl-ogr" style="display:block"><b>' + App.esc((o.no ? o.no + ' ' : '') + o.ad) + '</b><div class="cipler" style="margin-top:6px">' +
+          GELISIM_DUZEY.map(function (x, i) { return '<button type="button" class="cip' + (d === i + 1 ? ' secili' : '') + '" data-r="' + ri + '" data-d="' + (i + 1) + '">' + (i + 1) + ' ' + x.k + '</button>'; }).join('') +
+          '</div><input data-not="' + ri + '" placeholder="Ek not (isteğe bağlı)" value="' + App.esc(kayit.n[k] || '') + '" style="margin-top:6px"></div>';
+      }).join('') + '</div>';
+      gv += '<p class="acik" id="glSay"></p><div class="yanyana"><button class="birincil" id="glRapor">PDF / Word</button><button class="ikincil" id="glKopya">Görüşleri kopyala</button></div>';
+      $('#glGovde').innerHTML = gv;
+      bagUnite();
+      function gorus(o) {
+        var k = o.no || o.ad, d = kayit.d[k]; if (!d) return '';
+        return ('“' + un.ad + '” ' + GELISIM_DUZEY[d - 1].g + (kayit.n[k] ? ' ' + kayit.n[k].trim() : '')).trim();
+      }
+      function kaydet() { hepsi[key] = kayit; App.yaz('oe_gelisim', hepsi); say(); }
+      function say() { var n = s.ogrenciler.filter(function (o) { return kayit.d[o.no || o.ad]; }).length; $('#glSay').textContent = n + ' / ' + s.ogrenciler.length + ' öğrenci işaretlendi'; }
+      say();
+      $$('[data-d]').forEach(function (b) {
+        b.onclick = function () {
+          var ri = +b.getAttribute('data-r'), o = s.ogrenciler[ri], k = o.no || o.ad, d = +b.getAttribute('data-d');
+          kayit.d[k] = kayit.d[k] === d ? 0 : d;
+          $$('[data-r="' + ri + '"]').forEach(function (x) { x.classList.toggle('secili', +x.getAttribute('data-d') === kayit.d[k]); });
+          kaydet();
+        };
+      });
+      $$('[data-hepsi]').forEach(function (b) {
+        b.onclick = function () { var d = +b.getAttribute('data-hepsi'); s.ogrenciler.forEach(function (o) { kayit.d[o.no || o.ad] = d; }); kaydet(); E.gelisim(['gelisim', s.id]); };
+      });
+      $$('[data-not]').forEach(function (el) { el.oninput = function () { var o = s.ogrenciler[+el.getAttribute('data-not')]; kayit.n[o.no || o.ad] = el.value; kaydet(); }; });
+      $('#glKopya').onclick = function () {
+        App.kopyala(s.ogrenciler.map(function (o) { var t = gorus(o); return t ? (o.no ? o.no + ' ' : '') + o.ad + ': ' + t : ''; }).filter(Boolean).join('\n') || 'Henüz işaretlenen öğrenci yok.');
+      };
+      $('#glRapor').onclick = function () {
+        var rows = [['No', 'Adı Soyadı', 'Düzey', 'Görüş']];
+        s.ogrenciler.forEach(function (o) { var d = kayit.d[o.no || o.ad]; rows.push([o.no || '', o.ad, d ? d + ' - ' + GELISIM_DUZEY[d - 1].ad : '', gorus(o)]); });
+        var pr = App.profil(), bl = [{ t: 'baslik', m: Y.ustBaslik(pr, s.ad + ' ' + GR.ders + ' Gelişim Raporu Listesi') },
+          { t: 'p', m: 'Ünite / tema: ' + un.ad + ' (' + Y.tarih(un.bas) + ' - ' + Y.tarih(un.bit) + ')' }];
+        if (un.cikti.length) bl.push({ t: 'p', m: 'Ünitenin öğrenme çıktıları:' }, { t: 'liste', numara: false, m: un.cikti });
+        bl.push({ t: 'tablo', bas: true, g: [9, 24, 22, 45], s: rows, sz: 18 },
+          { t: 'p', m: 'Düzeyler: 1 Henüz gerçekleştiremedi, 2 Kısmen gerçekleştirdi (sıklıkla destek aldı), 3 Büyük oranda gerçekleştirdi (bazen hata yaptı), 4 Bağımsız ve başarılı biçimde gerçekleştirdi.' },
+          { t: 'imza', k: [{ ad: pr.ogretmen || '', unvan: GR.ders + ' Öğretmeni' }], kolon: 1 });
+        App.onizle(s.ad + ' ' + GR.ders + ' gelişim raporu', bl);
+      };
+    });
+    function bagUnite() { var el = $('#glUnite'); if (el) el.onchange = function () { GR.u = +this.value; E.gelisim(['gelisim', s.id]); }; }
+  };
+
+  // ---------------- Performans görevi ve proje takibi ----------------
+  // Her görev: tür, ders, konu, veriliş ve teslim tarihi; öğrenci başına konu, teslim durumu ve puan
+  function gorevler() { return App.oku('oe_gorev', {}); }
+  function gorevSatir(gv, o) { var k = o.no || o.ad; return gv.o[k] = gv.o[k] || {}; }
+  E.gorev = function (p) {
+    var l = siniflar(), sid = p[1] || ilkDolu(l), s = l.filter(function (x) { return x.id === sid; })[0];
+    var hepsi = gorevler(), liste = s ? (hepsi[s.id] = hepsi[s.id] || []) : [];
+    var gv = s && p[2] ? liste.filter(function (x) { return x.id === p[2]; })[0] : null;
+    if (gv) return gorevDetay(s, gv, hepsi);
+    App.ust('Performans ve Proje Takibi', true);
+    var html = '<p class="acik">Performans görevi ve projeleri konu, veriliş ve teslim tarihiyle kaydet. Kimin teslim ettiğini ve puanını tek ekranda gör.</p>' + sinifSecici(sid);
+    if (!s) { $('#icerik').innerHTML = html; bagSinif('', '#/gorev'); return; }
+    var bugun = Y.bugun();
+    html += liste.length ? '<div class="liste">' + liste.map(function (x) {
+      var n = s.ogrenciler.filter(function (o) { return (x.o[o.no || o.ad] || {}).t === '✓'; }).length, gec = x.teslim && x.teslim < bugun && n < s.ogrenciler.length;
+      return '<a class="satir" href="#/gorev/' + s.id + '/' + x.id + '">' + App.ikon('Sınıf İşlemleri') + '<span class="ad">' + App.esc(x.tur + (x.ders ? ' · ' + x.ders : '')) +
+        '<small>' + App.esc((x.konu ? Y.satirlar(x.konu)[0] + ' · ' : '') + 'Teslim ' + (x.teslim ? Y.tarih(x.teslim) : 'belirsiz') + ' · ' + n + '/' + s.ogrenciler.length + ' teslim') + (gec ? ' · <b style="color:#E05A35">süresi geçti</b>' : '') + '</small></span>' + App.CHEV + '</a>';
+    }).join('') + '</div>' : '<p class="bos">Bu sınıfa henüz görev verilmedi.</p>';
+    html += '<div class="yanyana"><button class="birincil" data-yeni="Performans görevi">+ Performans görevi</button><button class="birincil" data-yeni="Proje">+ Proje</button></div>';
+    if ((App.oku('oe_cizelge', {})['performans:' + s.id] || {}).veri) html += '<a class="satir" href="#/cizelge/performans/' + s.id + '"><span class="ad">Önceki puan çizelgesi<small>Daha önce girdiğin performans ve proje puanları</small></span>' + App.CHEV + '</a>';
+    $('#icerik').innerHTML = html;
+    bagSinif('', '#/gorev');
+    $$('[data-yeni]').forEach(function (b) {
+      b.onclick = function () {
+        var d = App.benimDerslerim()[0] || '', x = { id: 'g' + Date.now().toString(36), tur: b.getAttribute('data-yeni'), ders: d, konu: '', verilis: bugun, teslim: '', o: {} };
+        liste.push(x); App.yaz('oe_gorev', hepsi); App.git('#/gorev/' + s.id + '/' + x.id);
+      };
+    });
+  };
+  function gorevDetay(s, gv, hepsi) {
+    App.ust(gv.tur, true);
+    var dersler = App.benimDerslerim(); if (gv.ders && dersler.indexOf(gv.ders) < 0) dersler.push(gv.ders);
+    var bugun = Y.bugun(), gec = gv.teslim && gv.teslim < bugun;
+    var html = '<div class="alan"><label>Ders</label><select id="gvDers"><option value="">Seçin…</option>' + dersler.map(function (d) { return '<option' + (d === gv.ders ? ' selected' : '') + '>' + App.esc(d) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="alan"><label>Konu</label><textarea id="gvKonu" rows="3" placeholder="Tek konu ya da her satıra bir konu">' + App.esc(gv.konu || '') + '</textarea><span class="not">Her satıra bir konu yazarsan "Konuları dağıt" öğrencilere sırayla verir.</span></div>' +
+      '<div class="yanyana gv-tarih"><div class="alan" style="min-width:0;flex:1"><label>Veriliş tarihi</label><input type="date" id="gvVer" style="min-width:0;width:100%" value="' + App.esc(gv.verilis || '') + '"></div>' +
+      '<div class="alan" style="min-width:0;flex:1"><label>Teslim tarihi</label><input type="date" id="gvTes" style="min-width:0;width:100%" value="' + App.esc(gv.teslim || '') + '"></div></div>' +
+      '<button class="ikincil genis" id="gvDagit">Konuları dağıt</button>' +
+      '<div class="yatay"><table class="izgara"><tr><th>Öğrenci</th><th>Konu</th><th>Teslim</th><th>Puan</th></tr>' + s.ogrenciler.map(function (o, ri) {
+        var r = gorevSatir(gv, o);
+        return '<tr><td class="ad">' + App.esc((o.no ? o.no + ' ' : '') + o.ad) + '</td><td><input data-konu="' + ri + '" value="' + App.esc(r.k || '') + '" placeholder="Ortak konu" style="width:120px"></td>' +
+          '<td><button class="isaret" data-tes="' + ri + '" style="border:0;background:none;width:56px;padding:8px 0;font-size:18px">' + (r.t || '–') + '</button></td>' +
+          '<td><input type="number" inputmode="decimal" data-puan="' + ri + '" value="' + App.esc(r.p == null ? '' : r.p) + '" style="width:64px"></td></tr>';
+      }).join('') + '</table></div><p class="acik" id="gvSay"></p>' +
+      '<div class="yanyana"><button class="birincil" id="gvRapor">PDF / Word</button><button class="ikincil tehlike" id="gvSil">Görevi sil</button></div>';
+    if (!s.ogrenciler.length) html += '<p class="bos">Bu sınıfta öğrenci yok. <a href="#/sinif/' + s.id + '">Öğrenci listesini ekle</a>.</p>';
+    $('#icerik').innerHTML = html;
+    function kaydet() { App.yaz('oe_gorev', hepsi); say(); }
+    function say() {
+      var t = 0, y = []; s.ogrenciler.forEach(function (o) { if (gorevSatir(gv, o).t === '✓') t++; else y.push(o.ad); });
+      $('#gvSay').innerHTML = t + ' / ' + s.ogrenciler.length + ' öğrenci teslim etti' + (gv.teslim && gv.teslim < Y.bugun() && y.length ? '. <b style="color:#E05A35">Teslim tarihi geçti</b>, teslim etmeyen: ' + App.esc(y.join(', ')) : '');
+    }
+    say();
+    $('#gvDers').onchange = function () { gv.ders = this.value; kaydet(); };
+    $('#gvKonu').oninput = function () { gv.konu = this.value; kaydet(); };
+    $('#gvVer').onchange = function () { gv.verilis = this.value; kaydet(); };
+    $('#gvTes').onchange = function () { gv.teslim = this.value; kaydet(); };
+    $('#gvDagit').onclick = function () {
+      var k = Y.satirlar(gv.konu || ''); if (!k.length) return App.bildir('Önce konu yaz');
+      s.ogrenciler.forEach(function (o, i) { gorevSatir(gv, o).k = k.length > 1 ? k[i % k.length] : ''; }); kaydet();
+      App.bildir(k.length > 1 ? k.length + ' konu öğrencilere sırayla dağıtıldı' : 'Tüm öğrencilere aynı konu verildi');
+      gorevDetay(s, gv, hepsi);
+    };
+    $$('[data-konu]').forEach(function (el) { el.oninput = function () { gorevSatir(gv, s.ogrenciler[+el.getAttribute('data-konu')]).k = el.value; kaydet(); }; });
+    $$('[data-puan]').forEach(function (el) { el.oninput = function () { gorevSatir(gv, s.ogrenciler[+el.getAttribute('data-puan')]).p = el.value; kaydet(); }; });
+    $$('[data-tes]').forEach(function (el) {
+      el.onclick = function () { var r = gorevSatir(gv, s.ogrenciler[+el.getAttribute('data-tes')]); r.t = !r.t ? '✓' : r.t === '✓' ? '✗' : ''; el.textContent = r.t || '–'; kaydet(); };
+    });
+    $('#gvSil').onclick = function () {
+      if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Emin misin?'; return; }
+      hepsi[s.id] = (hepsi[s.id] || []).filter(function (x) { return x.id !== gv.id; }); App.yaz('oe_gorev', hepsi); App.git('#/gorev/' + s.id);
+    };
+    $('#gvRapor').onclick = function () {
+      var ortak = Y.satirlar(gv.konu || '').length === 1 ? Y.satirlar(gv.konu)[0] : '';
+      var rows = [['No', 'Adı Soyadı', 'Konu', 'Teslim', 'Puan']];
+      s.ogrenciler.forEach(function (o) { var r = gorevSatir(gv, o); rows.push([o.no || '', o.ad, r.k || ortak, r.t === '✓' ? 'Teslim etti' : r.t === '✗' ? 'Etmedi' : '', r.p || '']); });
+      var pr = App.profil();
+      App.onizle(s.ad + ' ' + gv.tur + ' takip', [{ t: 'baslik', m: Y.ustBaslik(pr, s.ad + ' ' + (gv.ders ? gv.ders + ' ' : '') + gv.tur + ' Takip Çizelgesi') },
+        { t: 'p', m: (ortak ? 'Konu: ' + ortak + '. ' : '') + 'Veriliş tarihi: ' + Y.tarih(gv.verilis) + '. Teslim tarihi: ' + Y.tarih(gv.teslim) + '.' },
+        { t: 'tablo', bas: true, g: [9, 26, 35, 16, 14], s: rows, sz: 18 },
+        { t: 'imza', k: [{ ad: pr.ogretmen || '', unvan: (gv.ders || pr.brans || '') + ' Öğretmeni' }], kolon: 1 }]);
+    };
   }
 
   // ---------------- Rastgele seçici ----------------
