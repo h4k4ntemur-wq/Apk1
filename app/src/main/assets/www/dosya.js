@@ -186,7 +186,9 @@
     if (!dersler.length) GT.baska = true;
     var kadSin = function (d) { var a = KAD[GT.kad], o = []; for (var g = a[0]; g <= a[1]; g++) if (App.planAnahtar(d, g + '. sınıf')) o.push(g); return o; };
     var diger = Object.keys(window.MEB_PLAN_LISTE || {}).filter(function (d) {
-      return kadSin(d).length && (!window.okulTuruUygun || window.okulTuruUygun(d, { okul: P.okul, kademe: GT.kad === 'Lise' ? 'Lise' : P.kademe }));
+      // Seçilen kademede sınıf aralığı kadSin ile süzülür; okul türüne özel dersler (müzik, spor, AİHL) yalnız o okul türünde
+      var k = window.dersKatalogBul ? window.dersKatalogBul(d) : null, ozel = k && /Müzik Okulu|Spor Ortaokulu|AİHL/.test(k.g);
+      return kadSin(d).length && (!ozel || !window.okulTuruUygun || window.okulTuruUygun(d, { okul: P.okul, kademe: GT.kad }));
     }).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
     var sinifUygun;
     if (GT.baska) {
