@@ -171,39 +171,57 @@
   E['gunluk-toplu'] = function () {
     App.ust('Günlük Planları İndir', true);
     var P = App.profil() || {}, A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (Y.kademeTur(P) === 'okuloncesi') {
+      $('#icerik').innerHTML = '<p class="bos">Okul öncesinde ders planı yerine günlük eğitim akışı hazırlanır. Onu Okul Öncesi Planları içindeki Günlük Plan’dan hazırlayabilirsin.</p><a class="dugme birincil genis" href="#/form/oo-gunluk-plan/yeni">Günlük planı aç</a>';
+      return;
+    }
     var siniflar = Y.siniflar(P), planli = function (d) { return siniflar.some(function (s) { return App.planAnahtar(d, s); }); };
     var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(planli);
     // Sınıf öğretmeni: ana dersler
     if (!dersler.length && Y.kademeKucuk(P)) dersler = ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce'].filter(planli);
-    // Diğer dersler: kendi kademesinin, MEB planı olan dersleri
-    var kAr = { ilkokul: [1, 4], ortaokul: [5, 8], lise: [9, 12] }[Y.kademeTur(P)] || [1, 12];
-    var kSin = function (d) { return (App.dersSiniflari(d) || []).map(Number).filter(function (g) { return g >= kAr[0] && g <= kAr[1] && App.planAnahtar(d, g + '. sınıf'); }); };
-    var diger = [];
-    App.dersGruplari(dersler).forEach(function (gr) { if (gr.g === 'Derslerim' || /^Diğer kademeler/.test(gr.g)) return; gr.l.forEach(function (d) { if (dersler.indexOf(d) < 0 && diger.indexOf(d) < 0 && kSin(d).length) diger.push(d); }); });
-    diger.sort(function (a, b) { return a.localeCompare(b, 'tr'); });
-    if (!GT.ders || (dersler.indexOf(GT.ders) < 0 && diger.indexOf(GT.ders) < 0)) GT.ders = dersler[0] || '';
-    // Sınıf: profildeki sınıflardan planı olanlar; yoksa (başka ders) kademedeki sınıf düzeyleri
-    var sinifUygun = siniflar.filter(function (s) { return App.planAnahtar(GT.ders, s); });
-    // Başka derste profildeki sınıfların yanında kademedeki diğer sınıf düzeyleri de seçilebilir
-    if (GT.ders && dersler.indexOf(GT.ders) < 0) { var gv = sinifUygun.map(function (x) { return (String(x).match(/\d+/) || [''])[0]; }); kSin(GT.ders).forEach(function (g) { if (gv.indexOf(String(g)) < 0) sinifUygun.push(g + '. sınıf'); }); }
+    // "Başka ders seç": önce kademe, sonra o kademenin MEB planı olan dersleri, sonra sınıf düzeyleri
+    var KAD = { 'İlkokul': [1, 4], 'Ortaokul': [5, 8], 'Lise': [9, 12] };
+    var kadOn = { ilkokul: 'İlkokul', ortaokul: 'Ortaokul', lise: 'Lise' }[Y.kademeTur(P)] || 'Ortaokul';
+    if (!KAD[GT.kad]) GT.kad = kadOn;
+    if (!dersler.length) GT.baska = true;
+    var kadSin = function (d) { var a = KAD[GT.kad], o = []; for (var g = a[0]; g <= a[1]; g++) if (App.planAnahtar(d, g + '. sınıf')) o.push(g); return o; };
+    var diger = Object.keys(window.MEB_PLAN_LISTE || {}).filter(function (d) {
+      return kadSin(d).length && (!window.okulTuruUygun || window.okulTuruUygun(d, { okul: P.okul, kademe: GT.kad === 'Lise' ? 'Lise' : P.kademe }));
+    }).sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+    var sinifUygun;
+    if (GT.baska) {
+      if (diger.indexOf(GT.ders) < 0) GT.ders = '';
+      sinifUygun = GT.ders ? kadSin(GT.ders).map(function (g) { return g + '. sınıf'; }) : [];
+    } else {
+      if (dersler.indexOf(GT.ders) < 0) GT.ders = dersler[0] || '';
+      sinifUygun = siniflar.filter(function (x) { return App.planAnahtar(GT.ders, x); });
+    }
     if (!GT.sinif || sinifUygun.indexOf(GT.sinif) < 0) { GT.sinif = sinifUygun[0] || ''; GT.sec = null; }
-    if (!GT.ders && diger.length) GT.ders = diger[0], sinifUygun = kSin(GT.ders).map(function (g) { return g + '. sınıf'; }), GT.sinif = sinifUygun[0] || '';
+    var opt = function (l, v) { return l.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + App.esc(x) + '</option>'; }).join(''); };
+    var secimHtml = (dersler.length ? '<div class="alan"><label>Ders</label><select id="gtDers">' + opt(dersler, GT.baska ? '' : GT.ders) + '<option value="_baska"' + (GT.baska ? ' selected' : '') + '>Başka ders seç…</option></select></div>' :
+        '<p class="ipucu">Profilindeki dersler için MEB planı yok. Önce kademeyi, sonra dersi seç.</p>') +
+      (GT.baska ? '<div class="alan"><label>Kademe</label><select id="gtKad">' + opt(Object.keys(KAD), GT.kad) + '</select></div>' +
+        '<div class="alan"><label>Hangi ders?</label><select id="gtBaska">' + (GT.ders ? '' : '<option value="">Ders seçin…</option>') + opt(diger, GT.ders) + '</select></div>' : '') +
+      (GT.ders ? '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' : '');
+    var secimBagla = function () {
+      var yenile = function () { GT.sec = null; E['gunluk-toplu'](); };
+      if ($('#gtDers')) $('#gtDers').onchange = function () { GT.baska = this.value === '_baska'; GT.ders = GT.baska ? '' : this.value; GT.sinif = ''; yenile(); };
+      if ($('#gtKad')) $('#gtKad').onchange = function () { GT.kad = this.value; GT.ders = ''; GT.sinif = ''; yenile(); };
+      if ($('#gtBaska')) $('#gtBaska').onchange = function () { GT.ders = this.value; GT.sinif = ''; yenile(); };
+      if ($('#gtSinif')) $('#gtSinif').onchange = function () { GT.sinif = this.value; yenile(); };
+    };
     if (!GT.ders || !GT.sinif) {
-      $('#icerik').innerHTML = '<p class="bos">Profilindeki ders ve sınıflar için MEB planı bulunamadı. Profilde dersini ve girdiğin sınıfları kontrol et.</p><a class="dugme birincil genis" href="#/profil">Profili aç</a>';
+      $('#icerik').innerHTML = secimHtml + (!GT.baska ? '<p class="bos">Profilindeki ders ve sınıflar için MEB planı bulunamadı.</p>' : '');
+      secimBagla();
       return;
     }
     var key = App.planAnahtar(GT.ders, GT.sinif);
     if (!window.MEB_PLAN[key]) { $('#icerik').innerHTML = '<p class="bos">Plan hazırlanıyor…</p>'; return App.planYukle(key, function () { E['gunluk-toplu'](); }); }
-    var baska = dersler.indexOf(GT.ders) < 0;
     var hafta = App.planSatirlari({ ders: GT.ders, sinif: GT.sinif, kaynak: 'MEB çerçeve planı' }).filter(function (r) { return !r.tatil && r.meb; });
     var bug = Y.bugun(), simdi = hafta.filter(function (r) { return r.h.bas <= bug; }).length;
     if (!GT.sec) GT.sec = {};
-    var opt = function (l, v) { return l.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + App.esc(x) + '</option>'; }).join(''); };
     $('#icerik').innerHTML =
-      // Önce girdiği dersler; en altta "Başka ders seç…" seçilince ikinci listede kademesinin diğer dersleri
-      '<div class="alan"><label>Ders</label><select id="gtDers">' + opt(dersler, baska ? '' : GT.ders) + (diger.length ? '<option value="_baska"' + (baska ? ' selected' : '') + '>Başka ders seç…</option>' : '') + '</select></div>' +
-      (baska ? '<div class="alan"><label>Hangi ders?</label><select id="gtBaska">' + opt(diger, GT.ders) + '</select></div>' : '') +
-      '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' +
+      secimHtml +
       '<div class="yanyana"><button class="ikincil" id="gtSimdi">Şimdiye kadarki tüm haftalar' + (simdi ? ' (' + simdi + ')' : '') + '</button><button class="ikincil" id="gtTemizle">Seçimi temizle</button></div>' +
       '<div class="kart hafta-liste">' + hafta.map(function (r, i) {
         return '<label class="hafta-sec"><input type="checkbox" data-i="' + i + '"' + (GT.sec[r.h.no] ? ' checked' : '') + '><span><b>' + r.h.no + '. hafta</b> (' + Y.tarih(r.h.bas) + ' - ' + Y.tarih(r.h.bit) + ')' +
@@ -213,11 +231,9 @@
       '<button class="birincil genis" id="gtTek">Tek Word dosyası</button>' +
       '<button class="ikincil genis" id="gtAyri">Her hafta ayrı Word dosyası</button>';
     var secilen = function () { return hafta.filter(function (r) { return GT.sec[r.h.no]; }); };
+    secimBagla();
     var say = function () { var n = secilen().length; $('#gtSay').textContent = n ? n + ' hafta seçili.' : 'İndirmek istediğin haftaları işaretle.'; };
     say();
-    $('#gtDers').onchange = function () { GT.ders = this.value === '_baska' ? diger[0] : this.value; GT.sinif = ''; GT.sec = null; E['gunluk-toplu'](); };
-    if ($('#gtBaska')) $('#gtBaska').onchange = function () { GT.ders = this.value; GT.sinif = ''; GT.sec = null; E['gunluk-toplu'](); };
-    $('#gtSinif').onchange = function () { GT.sinif = this.value; GT.sec = null; E['gunluk-toplu'](); };
     Array.prototype.forEach.call(document.querySelectorAll('.hafta-sec input'), function (c) {
       c.onchange = function () { GT.sec[hafta[+c.getAttribute('data-i')].h.no] = c.checked; say(); };
     });
