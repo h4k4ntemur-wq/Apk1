@@ -509,7 +509,7 @@
     // "sor" işaretli yazı alanları (ör. BEP'te öğrenci adı) en başta sorulur; kayıtlı öğrenciler seçenek olur
     s.alanlar.filter(function (a) { return a.sor && a.k !== 'ders' && a.k !== 'sinif' && a.tip !== 'secim'; }).reverse().forEach(function (a) {
       q.unshift({ k: a.k, serbest: true, hepSor: true, a: a, l: function () {
-        if (a.k === 'ogrenci') return Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
+        if (a.k === 'ogrenci') return ogrGruplari(v.sinif);
         return (a.oneri || []).concat(/boş geç|boş bırak/i.test(a.soru || '') || a.tip === 'metin' ? [SH_BOS] : []);
       } });
     });
@@ -1164,7 +1164,7 @@
         break;
       default:
         if (a.k === 'ogrenci') {
-          var og = Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
+          var og = ogrGruplari(durum.degerler.sinif);
           if (og.length) { h += serbestHtml(id, og, deger); break; }
         }
         var dl = a.k === 'ders' ? (a.dersListe ? a.dersListe(P) : App.dersGruplari ? App.dersGruplari(benimDerslerim()) : benimDerslerim()) : [];
@@ -1182,6 +1182,20 @@
       if (o && o.g) return '<optgroup label="' + esc(o.g) + '">' + secenekHtml(o.l, deger) + '</optgroup>';
       return '<option' + (o === deger ? ' selected' : '') + '>' + esc(o) + '</option>';
     }).join('');
+  }
+  // Öğrenci listesi: seçili sınıf kayıtlıysa yalnız o sınıfın öğrencileri, değilse bütün sınıflar gruplu
+  function ogrGruplari(sinif) {
+    var l = Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }), n = Y.sinifNorm(sinif);
+    var bu = n ? l.filter(function (x) { return Y.sinifNorm(x.ad) === n; }) : [];
+    return (bu.length ? bu : l).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
+  }
+  // Sınıf değişince öğrenci listesi o sınıfa göre yenilenir; başka sınıfın öğrencisi seçili kalmaz
+  function ogrenciListesiYenile() {
+    var ss = document.querySelector('select.serbest-sec[data-hedef="f_ogrenci"]'), el = $('#f_ogrenci'); if (!ss || !el) return;
+    var og = ogrGruplari(durum.degerler.sinif), adlar = duzListe(og), d = durum.degerler.ogrenci || '';
+    if (d && adlar.indexOf(d) < 0 && Y.kayitliSiniflar().some(function (x) { return x.ogrenciler.some(function (o) { return o.ad === d; }); })) { d = ''; durum.degerler.ogrenci = ''; el.value = ''; }
+    ss.innerHTML = (d ? '' : '<option value="" selected>Seç</option>') + secenekHtml(og, d) + '<option value="__baska"' + (d && adlar.indexOf(d) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
+    el.hidden = !d || adlar.indexOf(d) >= 0;
   }
   function serbestHtml(id, liste, deger) {
     var var_ = duzListe(liste).indexOf(deger) >= 0;
@@ -1299,6 +1313,7 @@
   }
   function bagimlilariGuncelle(k, derin) {
     kosulluGuncelle();
+    if (k === 'sinif') ogrenciListesiYenile();
     var degisen = [];
     if (k === 'ders') sinifUyarla();
     if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();

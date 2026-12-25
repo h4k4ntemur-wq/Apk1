@@ -1082,7 +1082,13 @@
     liste: S,
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
-    ekle: function (x) { S.push(x); },
+    ekle: function (x) {
+      // Öğrenci seçilen evraklarda önce sınıf sorulur, öğrenci listesi o sınıftan gelir
+      var al = x.alanlar || [], oi = -1, si = -1;
+      al.forEach(function (a, i) { if (a.k === 'ogrenci' && oi < 0) oi = i; if (a.k === 'sinif' && si < 0) si = i; });
+      if (oi >= 0 && si > oi) { var sa = al.splice(si, 1)[0]; al.splice(oi, 0, sa); }
+      S.push(x);
+    },
     yardimci: { sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

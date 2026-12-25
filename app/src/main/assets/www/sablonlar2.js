@@ -603,7 +603,7 @@
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
-      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir; MEB planından gelir, gereksizleri sil)', tip: 'metin', bagli: PB, v: function (p, v) { return ciktiSatirlari(mebHaftalar(v)).filter(function (l) { return /^(?:[A-ZÇĞİÖŞÜa-zçğıöşü]{1,6}\.? ?)*\d+\.\d/.test(l); }).join('\n'); } },
+      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir; MEB planından gelir, gereksizleri sil)', tip: 'metin', bagli: PB, v: function (p, v) { return ciktiSatirlari(mebHaftalar(v)).filter(function (l) { return /^(?:[A-ZÇĞİÖŞÜa-zçğıöşü]{1,6}[. ]+)*[A-ZÇĞİÖŞÜa-zçğıöşü]{0,6}\d+\.\d/.test(l); /* ayırıcı zorunlu: uzun satırda katlanarak yavaşlamaz */ }).join('\n'); } },
       { k: 'tarih', l: 'Değerlendirme tarihi', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
