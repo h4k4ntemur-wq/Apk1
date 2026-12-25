@@ -998,12 +998,14 @@
 
   // ---------------- Ders programı ----------------
   var GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+  // "Paz" Pazar sanılır: Türkçede yerleşik kısaltmalar
+  var GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
   E.program = function () {
     App.ust('Ders Programım', true);
     var d = App.oku('oe_program', { saat: 8, hucre: {}, saatler: ['08:30', '09:20', '10:10', '11:00', '11:50', '13:00', '13:50', '14:40', '15:30', '16:20'] });
     var bugunIdx = (new Date().getDay() + 6) % 7;
     var html = '<p class="acik">Her hücreye o saatte girdiğin sınıfı yaz (ör. 7/A).</p><div class="yatay"><table class="izgara program"><tr><th>Saat</th>' +
-      GUNLER.map(function (g, i) { return '<th' + (i === bugunIdx ? ' style="background:#CFE0F5"' : '') + '>' + g.slice(0, 3) + '</th>'; }).join('') + '</tr>';
+      GUNLER.map(function (g, i) { return '<th' + (i === bugunIdx ? ' style="background:#CFE0F5"' : '') + '>' + (GUN_KISA[i] || g.slice(0, 3)) + '</th>'; }).join('') + '</tr>';
     for (var s = 0; s < d.saat; s++) {
       html += '<tr><td class="ad"><input data-saat="' + s + '" value="' + App.esc(d.saatler[s] || '') + '" style="font-weight:600;font-size:12px"></td>' + GUNLER.map(function (g, gi) {
         return '<td><input data-h="' + gi + '-' + s + '" value="' + App.esc(d.hucre[gi + '-' + s] || '') + '"></td>'; }).join('') + '</tr>';
