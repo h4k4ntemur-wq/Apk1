@@ -39,7 +39,7 @@
       { ik: 'gunluk', ad: 'Birleştirilmiş Sınıf Günlük Planı', git: f('birlesik-gunluk'), kt: ['ilkokul'] },
       { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: '#/etkinlik', kt: ['ilkokul', 'ozel'] },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
-      { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan') },
+      { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan'), ktDegil: ['okuloncesi', 'ilkokul'] },
       { ik: 'yapboz', ad: 'İYEP', alt: 'Tema ve günlük ders planı, öğrenci takip', git: g('iyep'), kt: ['ilkokul'] },
       { ik: 'kalp', ad: 'BEP Planları', git: g('bep') },
       { ik: 'roket', ad: 'ZEP Planları', git: f('zep-plan') },
@@ -49,7 +49,7 @@
       { ik: 'bayrak', ad: 'Belirli Gün ve Haftalar', alt: 'Program, etkinlik planı ve raporu', git: '#/gunler' },
       { ik: 'zumre', ad: 'Zümre Tutanakları', git: f('zumre') },
       { ik: 'bayrak', ad: 'Kulüp Evrakları', git: g('kulup') },
-      { ik: 'hedef', ad: 'ŞÖK Tutanakları', git: f('sok') },
+      { ik: 'hedef', ad: 'ŞÖK Tutanakları', git: f('sok'), ktDegil: ['okuloncesi', 'ilkokul'] },
       { ik: 'veli', ad: 'Veli Toplantı Tutanakları', git: g('veli') },
       { ik: 'kalp', ad: 'Değerler Eğitimi', alt: 'Yıllık plan, aylık rapor, veli mektubu, anket', git: g('degerler') },
       { ik: 'fidan', ad: 'Aday Öğretmenlik Dosyası', git: g('aday') },
@@ -67,7 +67,7 @@
       { ik: 'kalem', ad: 'Yazılı Sınav ve Karne Görüşü', alt: 'Sınav kâğıdı, cevap anahtarı, konu soru dağılımı', git: g('sinav'), ktDegil: ['okuloncesi'] },
       { ik: 'sinif', ad: 'Oturma Planı', git: f('oturma-plani') },
       { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi'] },
-      { ik: 'kupa', ad: 'Performans ve Proje Takibi', alt: 'Konu, veriliş ve teslim tarihi, puan', git: '#/gorev' },
+      { ik: 'kupa', ad: 'Performans ve Proje Takibi', alt: 'Konu, veriliş ve teslim tarihi, puan', git: '#/gorev', ktDegil: ['okuloncesi'] },
       { ik: 'grafik', ad: 'Gelişim Raporu Yardımcısı', alt: 'Ünite sonu e-Okul gelişim raporu', git: '#/gelisim', ktDegil: ['okuloncesi'] },
       { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
       { ik: 'tara', ad: 'Optik Okuma' }] },
@@ -533,6 +533,38 @@
       return m ? { no: m[1], ad: m[2].trim() } : { no: '', ad: l };
     });
   }
+  // ---- Fotoğraftan sınıf listesi ----
+  // Telefonun okuduğu yazı satırları (metin + konum) aynı yükseklikteki satırlar birleştirilerek tablo satırlarına dizilir
+  function fotoSatirlari(l) {
+    var rows = [];
+    (l || []).slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (x) {
+      var r = rows.filter(function (r) { return Math.abs(r.y - x.y) < Math.max(r.h, x.h) * 0.6; })[0];
+      if (r) { r.l.push(x); r.y = (r.y * (r.l.length - 1) + x.y) / r.l.length; } else rows.push({ y: x.y, h: x.h || 20, l: [x] });
+    });
+    return rows.map(function (r) { return r.l.sort(function (a, b) { return a.x - b.x; }).map(function (x) { return x.t; }).join(' '); });
+  }
+  // e-Okul listesi (S.No, Okul No, Adı Soyadı, Cinsiyet) ya da elle yazılmış "No Ad Soyad" satırlarından öğrenci çıkarılır
+  var FOTO_ATLA = ['erkek', 'kız', 'kiz', 'kadın', 'e', 'k', 'öğrenci', 'ogrenci'];
+  function fotoOgrenciler(satirlar) {
+    var out = [];
+    satirlar.forEach(function (t) {
+      t = String(t || '').replace(/[|_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!t || /ad[ıi]\s*soyad|okul\s*no|s\.?\s*no\b|sıra\s*no|cinsiyet|sınıf\s*listesi|şube|öğretmen|müdür|sayfa|e-?okul/.test(t.toLocaleLowerCase('tr-TR'))) return;
+      var nums = [], ad = [], adBasladi = false;
+      t.split(' ').forEach(function (w) {
+        var sade = w.replace(/^[.,;:()\-]+|[.,;:()\-]+$/g, '');
+        if (/^\d+$/.test(sade)) { if (!adBasladi) nums.push(sade); return; }
+        if (/^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû'’-]+$/.test(sade) && FOTO_ATLA.indexOf(sade.toLocaleLowerCase('tr-TR')) < 0) { ad.push(sade); adBasladi = true; }
+      });
+      if (ad.length < 2) return;
+      var isim = ad.join(' ');
+      if (isim === isim.toLocaleUpperCase('tr-TR')) isim = isim.toLocaleLowerCase('tr-TR').replace(/(^|\s)([a-zçğıöşüâîû])/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr-TR'); });
+      out.push({ no: nums.length ? nums[nums.length - 1] : '', ad: isim });
+    });
+    return out;
+  }
+  App.fotoListe = function (l) { return fotoOgrenciler(fotoSatirlari(l)); };
+
   // Profilde yazılı şubeler Sınıflarım'a kendiliğinden eklenir (öğretmen ikinci kez yazmasın)
   function profilSiniflariniEkle() {
     var l = siniflar(), var_ = l.map(function (s) { return Y.sinifNorm(s.ad); }), ek = 0;
@@ -563,9 +595,21 @@
     $('#icerik').innerHTML = '<div class="alan"><label>Sınıf adı</label><input id="sAd" value="' + App.esc(s.ad) + '"></div>' +
       '<div class="alan"><label>Öğrenciler (her satıra "No Ad Soyad", ör. "125 Ali Yılmaz"). e-Okul listesinden kopyalayıp yapıştırabilirsin.</label><textarea id="sOgr" rows="12">' +
       App.esc(s.ogrenciler.map(function (o) { return (o.no ? o.no + ' ' : '') + o.ad; }).join('\n')) + '</textarea></div>' +
+      (window.Android && window.Android.fotoOku ? '<button class="ikincil genis" id="sFoto" style="margin-bottom:8px">Fotoğraftan al (e-Okul listesi ya da kâğıt liste)</button>' : '') +
       '<div class="yanyana"><button class="birincil" id="sKaydet">Kaydet</button><button class="ikincil tehlike" id="sSil">Sınıfı sil</button></div>' +
       '<button class="ikincil genis" id="sListe">Sınıf listesini PDF/Word yap</button>';
     var ta = $('#sOgr'); ta.style.minHeight = '240px';
+    if ($('#sFoto')) $('#sFoto').onclick = function () {
+      window.onFotoHata = function (m) { App.bildir(m); };
+      window.onFotoOkundu = function (json) {
+        var l = []; try { l = App.fotoListe(JSON.parse(json)); } catch (e) { }
+        if (!l.length) return App.bildir('Fotoğrafta öğrenci satırı bulunamadı. Listeyi düz ve yakından çek.');
+        var eski = ta.value.trim(), yeni = l.map(function (o) { return (o.no ? o.no + ' ' : '') + o.ad; }).join('\n');
+        ta.value = eski ? eski + '\n' + yeni : yeni; ta.focus();
+        App.bildir(l.length + ' öğrenci okundu. Kontrol edip Kaydet’e bas.');
+      };
+      window.Android.fotoOku();
+    };
     $('#sKaydet').onclick = function () {
       s.ad = $('#sAd').value.trim() || s.ad; s.ogrenciler = ogrParse($('#sOgr').value);
       sinifKaydet(l); App.bildir(s.ogrenciler.length + ' öğrenci kaydedildi'); App.git('#/siniflar');

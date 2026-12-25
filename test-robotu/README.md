@@ -72,6 +72,7 @@ Yalnız birkaç profil çalıştırılırsa sonuçlar `rapor-kismi/` ve `sonuc-k
 - `dogruluk.js`: inen Word önizlemeyle aynı mı, ek ders, sınav ve not ortalaması doğru mu, kopyalanan metin ve takvim kaydı tam mı
 - `telefon.js`: APK'nin telefon bağlantısını taklit eder; kaydet, paylaş, yazdır, hatırlatma, geri tuşu ve yedek çağrılarını okur. İşlev listesini `MainActivity.kt` dosyasından alır, orada olmayan ya da yanlış türde bilgi gönderen çağrı hata sayılır
 - `word.js`: Word dosyasının içini okur, önizlemeyle satır satır karşılaştırır (profil denemeleri de kullanır)
+- `goz.js`: göz turu. Öğretmenin dokunarak ulaşabildiği her ekranı açar, görüntüsünü (açılan listelerin içiyle birlikte) `cikti/goz/<profil>/` altına koyar, beşerli tabakalar yapar ve gözle görülen kusurları yazar: kesik yazı, iki kez çıkan seçenek, ekran dışında kalan sütun, bölünen başlık, boş gelen alan, küçük düğme. Yeni sürümde `node goz.js turkce-ortaokul sinif-2 matematik-lise` çalıştırılıp tabakalara bakılır. Yayını durdurmaz
 - `acemi.js`: yanlış yazan, yarım dolduran, iki kez basan, vazgeçen kullanıcı
 - `plan-tara.js`: bütün yıllık planlarda bozuk metin, boş hafta ve aynı kalmış plan arar
 - `rapor.js`: raporlar, tekrar süzme, son denemeyle karşılaştırma
