@@ -37,7 +37,19 @@ async function formaBak({ id, A, B }) {
     // 4. Sınıf düzeyi değişince öğrenme çıktıları da değişmeli
     if (S.planli) { await ac(); const kod = n => [...document.querySelectorAll('#form textarea, #form .madde input')].map(e => e.value).join('\n').split(/\s/).filter(x => new RegExp('^([A-ZÇĞİÖŞÜ]+\\.)*' + n + '\\.\\d+(\\.\\d+)*\\.?$').test(x) && /[A-Z]|\.\d+\.\d+/.test(x)).length, na = parseInt(A.ad), nb = parseInt(B.ad);
       if (na !== nb) { await sinifYap( A.ad); await bekle(700); const once = kod(na); await sinifYap( B.ad); await bekle(900); if (once && kod(na) > 2 && !kod(nb)) y.push('Sınıf ' + B.ad + ' yapılınca ' + na + '. sınıfın öğrenme çıktıları kalıyor'); } } }
-  // 5. Bitiş başlangıçtan önce olamaz
+  // 5. Başka kademeden ders seçilince sınıf seçenekleri ve içerik o kademeye geçmeli
+  await ac(); const KAD = { 'İlkokul': [1, 4], 'Ortaokul': [5, 8], 'Lise': [9, 12] }, dugme = () => [...document.querySelectorAll('#form .alan[data-k="ders"] button')].filter(b => KAD[duz(b.innerText).replace(/^✓ ?/, '')]);
+  if (dugme().length && acik('sinif')) { if (S.planli && !secici('sinif')) y.push('Sınıf / şube seçenek olarak çıkmıyor, elle yazılıyor');
+    const kendi = parseInt(A.ad), kod = () => [...document.querySelectorAll('#form textarea, #form .madde input')].filter(e => e.offsetHeight > 0).map(e => e.value).join('\n');
+    for (const k of Object.keys(KAD)) { const [en, son] = KAD[k], ic = n => n >= en && n <= son; if (ic(kendi)) continue; const b = dugme().find(x => duz(x.innerText).includes(k)); if (!b) continue; b.click(); await bekle(150);
+      const s = secici('ders'), l = s ? secenek(s) : [], ders = l.find(x => x === 'Matematik') || l.find(x => /Türk/.test(x)) || l[0]; if (!ders) { y.push(k + ' seçilince ders listesi boş'); continue; } await sec('ders', ders); await bekle(900);
+      const ss = secici('sinif'), dz = x => (String(x).match(/\d+/g) || []).map(Number), v = dz(deger('sinif')), sl = ss ? secenek(ss).filter(x => dz(x).length) : [];
+      if (v.some(n => !ic(n))) y.push('Ders ' + k + ' ' + ders + ' yapılınca sınıf “' + deger('sinif') + '” olarak kalıyor'); else if (sl.length && !sl.some(x => dz(x).every(ic))) y.push('Ders ' + k + ' ' + ders + ' yapılınca sınıf seçeneklerinde ' + k.toLocaleLowerCase('tr') + ' sınıfı yok');
+      const kodlar = [...kod().matchAll(/(?:^|\s)[A-ZÇĞİÖŞÜ]{1,5}\.(?:[A-ZÇĞİÖŞÜ]\.)?(\d+)\.\d/g)].map(m => +m[1]); if (S.planli && kodlar.length > 2 && kodlar.every(n => !ic(n))) y.push('Ders ' + k + ' ' + ders + ' yapılınca içerik ' + kodlar[0] + '. sınıfta kalıyor');
+      const cb = S.alanlar.find(x => /cikti/i.test(x.k) && x.bagli && acik(x.k) && document.getElementById('f_' + x.k)); if (cb && !v.some(n => !ic(n)) && !deger(cb.k).trim()) y.push('Ders ' + k + ' ' + ders + ' yapılınca öğrenme çıktıları boş geliyor');
+      if (S.planli && ss && sl.filter(x => dz(x).every(ic)).length > 1) { const u = sl.filter(x => dz(x).every(ic)), once = kod(); await sec('sinif', u[u.length - 1] === deger('sinif') ? u[0] : u[u.length - 1]); await bekle(900); if (/[A-ZÇĞİÖŞÜ\d]\.\d+\.\d/.test(once) && kod() === once) y.push('Ders ' + k + ' iken sınıf değişince içerik değişmiyor'); } } }
+  await ac();
+  // 6. Bitiş başlangıçtan önce olamaz
   const T = k => { const e = document.getElementById('f_' + k); return e && acik(k) ? e.type : ''; };
   for (const a of S.alanlar) { if (!/^(bitis|son)/i.test(a.k) && !/bitiş/i.test(a.l || '')) continue; const t = T(a.k); if (t !== 'date' && t !== 'time') continue;
     const b = S.alanlar.find(x => x !== a && T(x.k) === t && (/^bas/i.test(x.k) || /başla/i.test(x.l || ''))); if (!b) continue;
@@ -51,7 +63,7 @@ async function formaBak({ id, A, B }) {
 
 module.exports = async function mantik(tarayici, o) {
   const S = [], KOL = 3, sureli = (is, ms) => Promise.race([is, new Promise((_, r) => setTimeout(() => r(new Error('DONDU')), ms))]);
-  const hepsi = o.siniflar.split(/,\s*/), a = hepsi[0], b = hepsi.find(x => parseInt(x) !== parseInt(a)) || a.replace(/.$/, 'C');
+  const hepsi = (o.siniflar || '5/A, 6/A').split(/,\s*/), a = hepsi[0], b = hepsi.find(x => parseInt(x) !== parseInt(a)) || a.replace(/.$/, h => h === 'C' ? 'D' : 'C');
   const hazirla = async () => { const { p, ctx, hatalar } = await R.ac(tarayici, o.tarih);
     await R.profilDoldur(p, { ...o, siniflar: [a, b].join(', ') });
     for (const [s, kok] of [[a, 'Birinci'], [b, 'İkinci']]) { await R.git(p, '#/siniflar'); const v = p.locator('#icerik a.satir', { hasText: s }); if (await v.count()) await v.first().click(); else { await p.fill('#yeniSinif', s); await p.click('#sinifEkle'); } await p.waitForSelector('#sOgr'); await p.fill('#sOgr', '101 ' + kok + ' Bir\n102 ' + kok + ' İki'); await p.click('#sKaydet'); await R.bekle(p, 80); }
