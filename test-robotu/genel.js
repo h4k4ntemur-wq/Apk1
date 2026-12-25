@@ -116,10 +116,20 @@ module.exports = async function genel(tarayici, R, cikti) {
     await dene('Günlük planlarda başka ders seçilebiliyor: ' + o5.baslik, async p => {
       const y = [], ad = s => p.$$eval(s + ' option', l => l.map(x => x.textContent)); await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700);
       const kendi = await ad('#gtDers'); if (kendi[kendi.length - 1] !== 'Başka ders seç…') return 'listenin sonunda “Başka ders seç…” yok'; if (kendi.length > 10) y.push('kendi dersleri yerine ' + kendi.length + ' ders listeleniyor');
-      await p.selectOption('#gtDers', '_baska'); await R.bekle(p, 500); const diger = await ad('#gtBaska'), tekrar = diger.filter(x => kendi.includes(x)); if (tekrar.length) y.push('öbür derslerde kendi dersi de var: ' + tekrar.join(', '));
-      await p.selectOption('#gtBaska', diger.find(x => x === 'Fen Bilimleri' || x === 'Coğrafya')); await R.bekle(p, 500); const ders = await p.locator('#gtBaska').inputValue(), s = await ad('#gtSinif'), son = s[s.length - 1]; await p.selectOption('#gtSinif', son); await R.bekle(p, 400);
+      await p.selectOption('#gtDers', '_baska'); await R.bekle(p, 500); const sec = q => p.locator(q).evaluate(e => e.selectedOptions[0].textContent), kad = o5.id === 'sinif-2' ? 'İlkokul' : /lise/.test(o5.id) ? 'Lise' : 'Ortaokul';
+      if (await sec('#gtKad') !== kad) y.push('kademe ' + kad + ' yerine ' + await sec('#gtKad') + ' seçili geliyor'); if (await p.locator('#gtBaska').inputValue()) y.push('ders kendiliğinden seçiliyor');
+      const diger = await ad('#gtBaska'); await p.selectOption('#gtBaska', diger.find(x => x === 'Fen Bilimleri' || x === 'Coğrafya')); await R.bekle(p, 500); const ders = await p.locator('#gtBaska').inputValue(), s = await ad('#gtSinif'), son = s[s.length - 1]; if (!s.every(x => /^\d+\. sınıf$/.test(x))) y.push('sınıf listesinde şube adı var'); await p.selectOption('#gtSinif', son); await R.bekle(p, 400);
       await p.click('#gtSimdi'); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 }); const m = (await p.locator('.toplu .sayfa').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')); if (m.length !== 14 || !m.every(x => x.includes(ders + ' / ' + son))) y.push(ders + ' ' + son + ' planları doğru inmedi');
       return y.join('; '); }, '2026-12-24T10:00:00', o5);
+  }
+  // Kademe seçince temel dersler her öğretmende aynı olmalı (okul türü yalnız özel okul derslerini eler)
+  for (const id of ['ihl-meslek', 'imam-hatip-ortaokulu', 'meslek-lisesi', 'pdr']) {
+    const o6 = profiller.find(x => x.id === id);
+    await dene('Her kademenin temel dersleri seçilebiliyor: ' + o6.baslik, async p => {
+      const y = [], temel = { İlkokul: ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce'], Ortaokul: ['Türkçe', 'Matematik', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce', 'Müzik'], Lise: ['Türk Dili ve Edebiyatı', 'Matematik', 'Fizik', 'Tarih', 'Coğrafya'] };
+      await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700); if (!await p.locator('#gtKad').count()) { await p.selectOption('#gtDers', '_baska'); await R.bekle(p, 400); }
+      for (const k in temel) { await p.selectOption('#gtKad', k); await R.bekle(p, 300); const l = await p.$$eval('#gtBaska option', l => l.map(x => x.textContent)), e = temel[k].filter(x => !l.includes(x)); if (e.length) y.push(k + ' listesinde yok: ' + e.join(', ')); }
+      return y.join('; '); }, '2026-12-24T10:00:00', o6);
   }
   await dene('Anaokulu öğretmenine ortaokul planı verilmiyor', async p => { await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700); if (!await p.locator('#gtTek').count()) return ''; await p.click('#gtSimdi'); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 });
     const m = (await p.locator('.toplu .sayfa').first().innerText()).replace(/\s+/g, ' '), k = m.match(/T\.[A-ZÇĞİÖŞÜ]\.5\.\d+/); return k && '“5 Yaş” sınıfı 5. sınıf sayılıyor; ' + (m.match(/Ders \/ sınıf (.*?) Tarih/) || [])[1] + ' için ortaokul çıktısı yazılıyor (' + k[0] + ')'; }, '2026-12-24T10:00:00', profiller.find(x => x.id === 'okul-oncesi'));

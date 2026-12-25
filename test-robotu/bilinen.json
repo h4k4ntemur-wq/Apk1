@@ -55,8 +55,12 @@
  "ozel-egitim": [],
  "_genel": [
   [
-   "Anaokulu öğretmenine ortaokul planı verilmiyor",
-   "Anaokulu öğretmenine ortaokul planı verilmiyor"
+   "Her kademenin temel dersleri seçilebiliyor: İmam hatip lisesi meslek dersleri öğretmeni",
+   "Her kademenin temel dersleri seçilebiliyor: İmam hatip lisesi meslek dersleri öğretmeni"
+  ],
+  [
+   "Her kademenin temel dersleri seçilebiliyor: Arapça öğretmeni, imam hatip ortaokulu",
+   "Her kademenin temel dersleri seçilebiliyor: Arapça öğretmeni, imam hatip ortaokulu"
   ]
  ],
  "aday-ogretmen": [],
