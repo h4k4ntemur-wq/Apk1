@@ -367,7 +367,8 @@
     '#/cizelge/kontrol': 'ogrenci kontrol odev kontrol defter kontrol materyal kontrol kontrol cizelgesi',
     '#/cizelge/puan': 'deneme quiz sozlu not sozlu takip puan cizelgesi',
     '#/cizelge/dil': 'yazili konusma dinleme ortalama dil becerileri ingilizce not',
-    '#/cizelge/performans': 'performans proje odevi performans notu proje puani',
+    '#/gorev': 'performans proje odevi performans gorevi proje takip teslim tarihi proje konusu performans notu proje puani odev takip',
+    '#/gelisim': 'gelisim raporu ogrenci gelisim raporu unite sonu e okul gelisim eokul gelisim rapor gorus cumlesi',
     '#/rastgele': 'rastgele ogrenci sec kura cek sans',
     '#/sinav': 'sinav analizi yazili analizi soru analizi madde analizi sonuc analizi',
     '#/gunler': 'belirli gun ve haftalar onemli gunler kutlama anma',
@@ -415,6 +416,30 @@
     return en;
   }
   var SH_DOLGU = ['bir', 'bana', 'lazim', 'lazım', 'istiyorum', 've', 'icin', 'hazirla', 'olustur', 'yap', 'yapmak', 'yapmam', 'gerek', 'gerekiyor', 'nasil', 'nerede', 'nereden', 'ac', 'bul', 'benim', 'bu', 'su', 'de', 'da', 'mi', 'mu', 'lutfen', 'ile', 'ait', 'olan', 'ne', 'yazayim', 'acmak', 'goster'];
+  // Tanıdığımız ama uygulamada olmayan evraklar: "yok" deyip en yakınını öneririz (yanlış evrakı açmayız)
+  var SH_YOK = [
+    [/ozgecmis|\bcv\b/, 'Öğretmen özgeçmiş formu', ['ogretmen-dosyasi', 'd-hizmet']],
+    [/veli (iletisim|telefon)|(iletisim|telefon) listesi/, 'Veli iletişim listesi', ['veli-katilim', 'ogrenci-bilgi']],
+    [/kopya|olay (tutanag|rapor)/, 'Kopya / olay tutanağı', ['d-serbest', 'ogrenci-gorusme']],
+    [/tuzu/, 'Kulüp tüzüğü', ['kulup-liste', 'kulup-plan']],
+    [/kulup nobet/, 'Kulüp nöbet çizelgesi', ['kulup-liste', 'nobet-cizelgesi']],
+    [/(ogrenci|davranis) gozlem|gozlem kayd/, 'Öğrenci gözlem formu', ['ogrenci-bilgi', 'ogrenci-gorusme']],
+    [/\boz ?degerlendirme|akran degerlendirme/, 'Öz ve akran değerlendirme formu', ['surec-olcek']],
+    [/fiziksel uygunluk|vucut kitle/, 'Fiziksel uygunluk karnesi', ['egzersiz-plan', 'surec-olcek']],
+    [/uyum (hafta|program|etkinlik)|oryantasyon/, 'Uyum haftası programı', ['belirli-gun', 'toren-programi']],
+    [/optik/, 'Optik okuma', ['yazili-sinav', 'p:#/sinav']]
+  ];
+  function shYokBul(yazi) { var t = shNorm(yazi); for (var i = 0; i < SH_YOK.length; i++) if (SH_YOK[i][0].test(t)) return SH_YOK[i]; return null; }
+  // Bulunamayan istekler: neyin eksik olduğunu görmek için son 50 istek saklanır
+  function shBulunamadi(yazi, tur) { try { var l = oku('oe_bulunamayan', []); l.push({ y: String(yazi).slice(0, 120), t: tur, z: Date.now() }); yaz('oe_bulunamayan', l.slice(-50)); } catch (e) { } }
+  // Cümle anlaşılmadıysa: her kelimeye ayrı ayrı uyan başlıklar toplanır, en çok uyanlar önerilir
+  function shYakinlar(yazi) {
+    var say = {}, sira = [];
+    shNorm(yazi).split(' ').filter(function (w) { return w.length > 2 && SH_DOLGU.indexOf(w) < 0; }).forEach(function (w) {
+      shSablonAra(w, true).slice(0, 6).forEach(function (h, i) { if (!say[h.id]) { say[h.id] = 0; sira.push(h.id); } say[h.id] += 6 - i; });
+    });
+    return sira.sort(function (a, b) { return say[b] - say[a]; }).slice(0, 4);
+  }
   function shSablonAra(yazi, hepsi) {
     // Gündelik cümlelerdeki açık niyetler (ör. "babam vefat etti" ölüm iznidir, Babalar Günü değil)
     if (!hepsi) {
@@ -433,18 +458,20 @@
     var dz = function (x) { return shNorm(x).split(' ').map(function (w) { return DUZ[w] || w; }); };
     var puan = shHedefler().map(function (h) {
       var adK = dz(h.ad + ' ' + (h.ana || '')), tumK = adK.concat(dz(h.k)), yalinAd = dz(h.ad).filter(function (w) { return w.length > 2; });
-      var p = 0, bulunan = 0;
-      k.forEach(function (t) { var a = shKelimePuan(t, adK), b = shKelimePuan(t, tumK); if (a || b) bulunan++; p += a * 2 + b; });
+      var p = 0, bulunan = 0, guclu = 0;
+      k.forEach(function (t) { var a = shKelimePuan(t, adK), b = shKelimePuan(t, tumK); if (a || b) bulunan++; if (a >= 2 || b >= 2) guclu++; p += a * 2 + b; });
       if (!bulunan) return null;
       if (bulunan < k.length) p -= (k.length - bulunan) * 2;
       // Başlıkta sorguyla eşleşmeyen fazla kelimeler kısa ve tam başlığı öne çıkarır
       p -= 0.5 * yalinAd.filter(function (w) { return !k.some(function (t) { return shKelimePuan(t, [w]) >= 2; }); }).length;
       if (h.ana && shNorm(h.ana).indexOf(tam) === 0) p += 3;
       if (shNorm(h.ad).indexOf(tam) === 0) p += 6; else if (shNorm(h.ad + ' ' + h.k).indexOf(tam) >= 0) p += 4;
-      return { h: h, p: p };
+      return { h: h, p: p, guclu: guclu };
     }).filter(function (x) { return x && x.p > 0; }).sort(function (a, b) { return b.p - a.p; });
     if (!puan.length) return [];
     if (hepsi) return puan.filter(function (x) { return x.p >= puan[0].p - 8; }).slice(0, 15).map(function (x) { return x.h; });
+    // Yalnız yazım hatası benzerliğiyle (ör. "bilirsin" ~ "bilim") ya da kelimelerin yarısından azı tutan eşleşme açılmaz: "Şunu mu demek istedin?" diye sorulur
+    if (puan[0].guclu * 2 < k.length) return [];
     if (puan.length === 1 || puan[0].p >= puan[1].p + 4) return [puan[0].h];
     return puan.filter(function (x) { return x.p >= puan[0].p - 4; }).slice(0, 8).map(function (x) { return x.h; });
   }
@@ -474,7 +501,7 @@
       if (s.sinifSerbest) { var vs = varsayilan(sAl, v), sl = sinifListesi(); return vs && sl.indexOf(vs) < 0 ? [vs].concat(sl) : sl; }
       if (dAl && dersliSinif(sAl)) {
         if (sAl.tip === 'secim') { var g = gecerliSiniflar(v.ders), li = sAl.se(P, v), lf = li.filter(function (o) { return g.indexOf(sinifNo(o)) >= 0; }); return lf.length ? lf : li; }
-        return sinifSecenekleri(v.ders);
+        return sinifSecenekleri(v.ders, s);
       }
       if (sAl.tip === 'secim') return typeof sAl.se === 'function' ? sAl.se(P, v) : sAl.se;
       return sinifListesi();
@@ -631,11 +658,22 @@
     yazi = String(yazi || '').trim(); if (!yazi) return;
     shKaydet();
     if (!SH.sablon) {
+      var yok = shYokBul(yazi);
+      if (yok) {
+        shSen(yazi); shBulunamadi(yazi, 'yok');
+        SH.sec = yok[2].map(function (id) { return /^[sp]:/.test(id) ? id : 's:' + id; }).filter(function (id) { return shHedefBul(id); });
+        shBot('“' + yok[1] + '” bizde henüz yok. En yakın olanlar şunlar:', 'Bu evrak bizde yok');
+        return;
+      }
       var bul = shSablonAra(yazi);
       if (bul.length === 1) return shHedefSec(bul[0]);
       shSen(yazi);
       if (bul.length) { SH.sec = bul.map(function (h) { return h.id; }); shBot('Yazdığına uyan birkaç başlık var.', 'Şunlardan hangisi?'); }
-      else shBot('Aşağıdakilerden birini seçebilir ya da başka kelimelerle yazabilirsin. Tüm başlıklar için “Tümünü göster”e dokun.', 'Bunu bulamadım');
+      else {
+        var yk = shYakinlar(yazi); shBulunamadi(yazi, 'anlasilmadi');
+        SH.sec = yk.length ? yk : null;
+        shBot(yk.length ? 'Tam anlayamadım. Aşağıdakilerden biri mi? Değilse başka kelimelerle yaz.' : 'Tam anlayamadım. Aşağıdakilerden birini seçebilir ya da başka kelimelerle yazabilirsin. Tüm başlıklar için “Tümünü göster”e dokun.', 'Şunu mu demek istedin?');
+      }
       return;
     }
     var q = shSiradaki(); if (!q) return;
@@ -957,14 +995,15 @@
     return a.k === 'sinif' && s && !s.sinifSerbest && App.dersSiniflari && s.alanlar.some(function (b) { return b.k === 'ders'; });
   }
   function sinifNo(x) { var m = String(x || '').match(/\d+/); return m ? +m[0] : 0; }
-  function gecerliSiniflar(ders) {
-    var g = App.dersSiniflari(ders), s = durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null, kr = dkAraligi(durum.dersKademe);
+  function gecerliSiniflar(ders, sab) {
+    var g = App.dersSiniflari(ders), s = sab || durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null, kr = dkAraligi(durum.dersKademe);
     if (ar) g = g.filter(function (x) { return ar.indexOf(x) >= 0; });
     if (kr) { var g2 = g.filter(function (x) { return kr.indexOf(x) >= 0; }); if (g2.length) g = g2; }
     // Profilde sınıflar yazılıysa yalnız onlar çıkar. Öğretmenin kendi dersi bu sınıflarda MEB planında yoksa
     // (ör. meslek lisesinde Bilişim) yine öğretmenin sınıfları çıkar, plan yoksa evrak bunu açıkça söyler.
     var pg = Y.siniflar(P).map(sinifNo).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
-    if (pg.length && !kr) {
+    // Kurs grubu (DYK) öğretmenin kendi sınıflarından farklı olabilir: düzeyle hazırlanan evrakta tüm uygun düzeyler kalır
+    if (pg.length && !kr && !(s && s.sinifDuzey)) {
       var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
       var kendi = ders && benimDerslerim().some(function (d) { return d === ders || App.dersEslestir(d) === App.dersEslestir(ders); });
       if (ort.length) g = ort; else if (kendi) g = pg;
@@ -972,10 +1011,12 @@
     return g;
   }
   (window.App = window.App || {}).gecerliSiniflar = function (d) { return gecerliSiniflar(d); };
-  function sinifSecenekleri(ders) {
-    var g = gecerliSiniflar(ders), out = [];
-    Y.siniflar(P).forEach(function (x) { if (g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) out.push(x); });
-    g.forEach(function (n) { out.push(n + '. sınıf'); });
+  function sinifSecenekleri(ders, sab) {
+    // Kurs grubu gibi sınıf düzeyiyle hazırlanan evraklarda yalnız "5. sınıf"; diğerlerinde öğretmenin şubeleri,
+    // şubesi olmayan düzeyler için "7. sınıf" (aynı düzey hem "5A" hem "5. sınıf" diye iki kez çıkmaz)
+    var g = gecerliSiniflar(ders, sab), out = [], duzey = (sab || durum.sablon || {}).sinifDuzey, var_ = {};
+    if (!duzey) Y.siniflar(P).forEach(function (x) { if (g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) { out.push(x); var_[sinifNo(x)] = 1; } });
+    g.forEach(function (n) { if (!var_[n]) out.push(n + '. sınıf'); });
     return out;
   }
   function sinifUyarla() {
@@ -988,8 +1029,9 @@
       if (!gecerli || li.indexOf(v.sinif) < 0) v.sinif = typeof a.v === 'function' ? a.v(aktifP(v), v) : li[0];
       var sl = $('#f_sinif'); if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
     } else {
-      var op = sinifSecenekleri(v.ders);
+      var op = sinifSecenekleri(v.ders, s);
       if (!gecerli) v.sinif = op[0] || '';
+      else if (s.sinifDuzey && v.sinif && op.indexOf(v.sinif) < 0 && sinifNo(v.sinif)) v.sinif = sinifNo(v.sinif) + '. sınıf';
       var ss = document.querySelector('select.serbest-sec[data-hedef="f_sinif"]'), inp = $('#f_sinif');
       if (ss) ss.innerHTML = (v.sinif ? '' : '<option value="" selected>Seç</option>') + op.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
         '<option value="__baska"' + (v.sinif && op.indexOf(v.sinif) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
