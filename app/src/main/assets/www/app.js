@@ -92,7 +92,7 @@
     // Alt sayfalarda solda geri ve anasayfa tuşları; menü yalnızca anasayfada
     $('#ust').innerHTML = '<button class="ust-btn" id="ustSol" aria-label="' + (geri ? 'Geri' : 'Menü') + '">' + window.ikonSvg(geri ? 'geri' : 'menu', 'ui') + '</button>' +
       (geri ? '<button class="ust-btn ust-ev" id="ustEv" aria-label="Anasayfa">' + window.ikonSvg('ev', 'ui') + '</button>' : '') +
-      '<h1>' + esc(baslik) + '</h1>' + (sag != null ? sag : '');
+      '<h1' + (String(baslik || '').length > 24 ? ' class="uzun"' : '') + '>' + esc(baslik) + '</h1>' + (sag != null ? sag : '');
     $('#ustSol').onclick = function () { if (!geri) return cekmece(true); if (history.length > 1) history.back(); else git('#/'); };
     if ($('#ustEv')) $('#ustEv').onclick = function () { git('#/'); };
   }
@@ -240,7 +240,7 @@
 
     // Bölümler: her biri tek satır
     html += '<div><div class="bolum">Bölümler</div><div class="liste bolum-liste">' + App.menu.map(function (bol, bi) {
-      var ogeler = bol.ogeler.filter(function (o) { return o.git; });
+      var ktA = Y.kademeTur(P), ogeler = bol.ogeler.filter(function (o) { return o.git && (!o.kt || o.kt.indexOf(ktA) >= 0) && (!o.ktDegil || o.ktDegil.indexOf(ktA) < 0); });
       return '<a class="satir r' + (bi % 5) + '" href="#/bolum/' + bi + '"><span class="ik-kap">' + window.ikonSvg(BOLUM_IK[bi] || 'klasor') + '</span><span class="ad">' + esc(bol.ad) +
         '<small>' + esc(ogeler.slice(0, 3).map(function (o) { return o.ad; }).join(', ')) + (ogeler.length > 3 ? ' ve ' + (ogeler.length - 3) + ' tane daha' : '') + '</small></span>' + CHEV + '</a>';
     }).join('') + '</div></div>';
@@ -391,7 +391,7 @@
     var bg = Sablonlar.bul('belirli-gun');
     var gunler = bg ? (window.BELIRLI_GUNLER || []).map(function (g) { return { id: 'g:' + g.ad, ad: g.ad, s: bg, on: { gun: g.ad }, k: 'belirli gun hafta ' + (g.kural || ''), gun: 1 }; }) : [];
     var kt = Y.kademeTur(P);
-    return Sablonlar.liste.filter(function (s) { return (!s.kt || s.kt.indexOf(kt) >= 0) && (!s.iho || ihoMu(P)); }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
+    return Sablonlar.liste.filter(function (s) { return Y.sablonUygun(s, P); }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
   }
   function shHedefBul(id) { return shHedefler().filter(function (h) { return h.id === id || h.id === 's:' + id; })[0]; }
   // Yazım hatası toleransı: en fazla 1 harf farkı
@@ -937,8 +937,15 @@
       $('#form').parentNode.insertBefore(tb, $('#form'));
       $('#taslakSifirla').onclick = function () { taslakSil(s.id); durum.sablon = null; formEkrani(id, belgeId, onJson); };
     }
-    $('#kaydetBtn').onclick = function () { kaydet(); bildir('Belgelerim’e kaydedildi'); };
-    $('#onizleBtn').onclick = function () { kaydet(); git('#/onizle'); };
+    // Kaydedilen yeni formun adresi belgeye bağlanır: önizlemeden "Düzenle" ya da geri tuşuyla dönünce yazılanlar kalır,
+    // ikinci önizleme yeni bir belge kaydı açmaz
+    var adresBagla = function () { var h = '#/form/' + s.id + '/' + durum.belgeId; if (durum.belgeId && location.hash !== h) history.replaceState(null, '', h); };
+    $('#kaydetBtn').onclick = function () { kaydet(); adresBagla(); bildir('Belgelerim’e kaydedildi'); };
+    $('#onizleBtn').onclick = function () {
+      var ac = function () { kaydet(); adresBagla(); git('#/onizle'); };
+      if (durum.planBekle > 0) { durum.planSonra = ac; bildir('MEB planı yükleniyor…'); return; }
+      ac();
+    };
     otoBoyut();
   }
 
@@ -985,6 +992,15 @@
     var es0 = App.dersEslestir || function (d) { return d; }, out = [];
     var es = function (d) { return /^seçmeli /i.test(String(d || '').trim()) ? String(d).trim() : es0(d); };
     (P.brans ? [P.brans] : []).concat(P.dersler || []).forEach(function (d) { d = es(d); if (d && out.indexOf(d) < 0) out.push(d); });
+    // Sınıf öğretmeninin "Sınıf" diye bir dersi yok: sınıfta okuttuğu ana dersler gelir
+    if (Y.kademeKucuk(P) && out.some(function (d) { return /^sınıf/i.test(d); })) {
+      out = out.filter(function (d) { return !/^sınıf/i.test(d); });
+      var gs = Y.siniflar(P).map(sinifNo).filter(Boolean);
+      ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler'].forEach(function (d) {
+        var ds = App.dersSiniflari ? App.dersSiniflari(d) : [];
+        if (out.indexOf(d) < 0 && (!gs.length || !ds.length || gs.some(function (g) { return ds.indexOf(g) >= 0; }))) out.push(d);
+      });
+    }
     return out;
   }
   (window.App = window.App || {}).benimDerslerim = benimDerslerim;
@@ -1001,7 +1017,7 @@
     if (kr) { var g2 = g.filter(function (x) { return kr.indexOf(x) >= 0; }); if (g2.length) g = g2; }
     // Profilde sınıflar yazılıysa yalnız onlar çıkar. Öğretmenin kendi dersi bu sınıflarda MEB planında yoksa
     // (ör. meslek lisesinde Bilişim) yine öğretmenin sınıfları çıkar, plan yoksa evrak bunu açıkça söyler.
-    var pg = Y.siniflar(P).map(sinifNo).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+    var pg = Y.siniflar(P).filter(function (x) { return !/yaş|anasınıf/i.test(x); }).map(sinifNo).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
     // Kurs grubu (DYK) öğretmenin kendi sınıflarından farklı olabilir: düzeyle hazırlanan evrakta tüm uygun düzeyler kalır
     if (pg.length && !kr && !(s && s.sinifDuzey)) {
       var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
@@ -1187,6 +1203,8 @@
 
   function maddeCiz(a) {
     var kutu = $('#f_' + a.k), list = durum.degerler[a.k] || [];
+    // Plan dosyası form kapandıktan sonra yüklenebilir: form ekranda değilse çizilecek kutu yoktur
+    if (!kutu) return;
     kutu.innerHTML = list.map(function (m, i) {
       return '<div class="madde"><div class="madde-ust"><span class="no">' + (i + 1) + '</span>' +
         '<input data-i="' + i + '" data-p="b" value="' + esc(m.b) + '" placeholder="' + esc(a.baslikEtiketi || 'Başlık') + '">' +
@@ -1235,7 +1253,7 @@
     if (a.k === 'ogrenci') el.addEventListener('input', function () {
       Y.kayitliSiniflar().some(function (x) {
         var o = x.ogrenciler.filter(function (y) { return y.ad === el.value; })[0]; if (!o) return false;
-        [['no', o.no], ['sinif', x.ad]].forEach(function (d) { var f = $('#f_' + d[0]); if (f && d[1] && !durum.kirli[d[0]]) { f.value = d[1]; durum.degerler[d[0]] = d[1]; f.dispatchEvent(new Event('input')); } });
+        [['no', o.no], ['sinif', x.ad]].forEach(function (d) { var f = $('#f_' + d[0]); if (f && d[1] && !durum.kirli[d[0]]) { f.value = d[1]; durum.degerler[d[0]] = d[1]; serbestEsitle(d[0]); f.dispatchEvent(new Event('input')); } });
         return true;
       });
     });
@@ -1243,11 +1261,23 @@
     if (le) le.onchange = function () { if (!le.value) return; el.value = (el.value.trim() ? el.value.trim() + '\n' : '') + le.value; le.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); };
   }
 
+  // Listeli ve "kendim yazacağım" seçenekli alanın değeri kodla değişince açılır liste de aynı değeri gösterir
+  function serbestEsitle(k) {
+    var el = $('#f_' + k), ss = document.querySelector('select.serbest-sec[data-hedef="f_' + k + '"]'); if (!el || !ss) return;
+    var var_ = Array.prototype.some.call(ss.options, function (o) { return o.value === el.value && o.value !== '__baska'; });
+    ss.value = var_ ? el.value : '__baska'; el.hidden = var_;
+  }
   // Plana dayalı şablonlarda (günlük plan) MEB planını yükleyip bağlı alanları doldur
   function planiYukle() {
     var s = durum.sablon, v = durum.degerler;
     if (!s || !s.planli || !App.planAnahtar) return;
-    planlariYukle(s, v, function () { if (durum.sablon === s) bagimlilariGuncelle('_plan'); });
+    durum.planBekle = (durum.planBekle || 0) + 1;
+    planlariYukle(s, v, function () {
+      durum.planBekle--;
+      if (durum.sablon === s) bagimlilariGuncelle('_plan');
+      // Plan yüklenirken Önizle'ye basıldıysa önizleme şimdi açılır
+      if (!durum.planBekle && durum.planSonra) { var f = durum.planSonra; durum.planSonra = null; if (durum.sablon === s && location.hash.indexOf('#/form/' + s.id + '/') === 0) f(); }
+    });
   }
   // Şablon birden çok ders/sınıf planına bakıyorsa (birleştirilmiş sınıf) hepsini yükler
   function planlariYukle(s, v, cb) {
@@ -1267,16 +1297,20 @@
       if (ilk) el.classList.add('acilan');
     });
   }
-  function bagimlilariGuncelle(k) {
+  function bagimlilariGuncelle(k, derin) {
     kosulluGuncelle();
+    var degisen = [];
     if (k === 'ders') sinifUyarla();
     if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
     durum.sablon.alanlar.forEach(function (b) {
       if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
+      var once = JSON.stringify(durum.degerler[b.k]);
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
+      if (JSON.stringify(durum.degerler[b.k]) !== once) degisen.push(b.k);
       if (b.tip === 'maddeler') maddeCiz(b);
-      else if (b.tip === 'secim' && typeof b.se === 'function' && b.serbest) {
-        var ss = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]'), sl2 = b.se(P, durum.degerler), dv = durum.degerler[b.k], inp = $('#f_' + b.k);
+      else if (b.tip === 'secim' && b.serbest && (typeof b.se === 'function' || Array.isArray(b.se))) {
+        // Listeli ve "kendim yazacağım" seçenekli alan: liste ve seçili satır yeni değere göre yenilenir
+        var ss = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]'), sl2 = typeof b.se === 'function' ? b.se(P, durum.degerler) : b.se, dv = durum.degerler[b.k], inp = $('#f_' + b.k);
         if (ss) ss.innerHTML = sl2.map(function (o) { return '<option' + (o === dv ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
           '<option value="__baska"' + (sl2.indexOf(dv) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
         if (inp) { inp.value = dv; inp.hidden = sl2.indexOf(dv) >= 0; }
@@ -1286,8 +1320,14 @@
         if (li.indexOf(durum.degerler[b.k]) < 0) durum.degerler[b.k] = li[0] || '';
         if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === durum.degerler[b.k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
       }
-      else { var el = $('#f_' + b.k); if (el) { el.value = durum.degerler[b.k]; if (el.tagName === 'TEXTAREA') boyut(el); } }
+      else {
+        var el = $('#f_' + b.k); if (el) { el.value = durum.degerler[b.k]; if (el.tagName === 'TEXTAREA') boyut(el); }
+        var ss3 = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]');
+        serbestEsitle(b.k);
+      }
     });
+    // Değişen alana bağlı alanlar da yenilenir (ör. ay → ayın değeri → değerlendirme cümlesi)
+    if ((derin || 0) < 3) degisen.forEach(function (x) { bagimlilariGuncelle(x, (derin || 0) + 1); });
     kosulluGuncelle();
   }
 
@@ -1376,6 +1416,8 @@
       }
     }).join('');
   }
+  function bosSatir(r) { return r.length > 1 && r.every(function (x, i) { x = String(x == null ? '' : x).trim(); return !x || (i === 0 && /^\d{1,3}\.?$/.test(x)); }); }
+  (window.App = window.App || {}).bosSatir = bosSatir;
   function tabloHtml(rows, o) {
     var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
     var h = '<table class="b-tablo' + (o.cizgisiz ? ' cizgisiz' : '') + (o.ortala ? ' ortala' : '') + (o.sz && o.sz < 18 ? ' kucuk-yazi' : '') + '"><colgroup>';
@@ -1383,7 +1425,8 @@
     h += '</colgroup>';
     rows.forEach(function (r, ri) {
       var bas = o.bas && ri === 0;
-      h += '<tr>';
+      // Elle doldurulacak boş satır yazı sığacak yükseklikte olur (Word'de de aynı)
+      h += '<tr' + (!bas && bosSatir(r) ? ' class="bos-satir"' : '') + '>';
       for (var c = 0; c < cols; c++) {
         var tag = bas ? 'th' : 'td', cls = (o.solBaslik && c === 0) ? ' class="kalin"' : '';
         h += '<' + tag + cls + '>' + esc(r[c] == null ? '' : r[c]).replace(/\n/g, '<br>') + '</' + tag + '>';
