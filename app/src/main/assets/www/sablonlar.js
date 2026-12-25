@@ -88,6 +88,16 @@
     }
     return 'ortaokul';
   }
+  // Evrak bu öğretmene uygun mu: kademe (kt/ktDegil), imam hatip (iho), meslek lisesi (meslek), branş (brans: düzenli ifade)
+  function sablonUygun(s, p) {
+    p = p || {}; var kt = kademeTur(p), okul = ((p.kademe || '') + ' ' + (p.okul || '')).toLocaleLowerCase('tr-TR');
+    if (s.kt && s.kt.indexOf(kt) < 0) return false;
+    if (s.ktDegil && s.ktDegil.indexOf(kt) >= 0) return false;
+    if (s.iho && !/imam hatip/.test(okul)) return false;
+    if (s.meslek && !/meslek|teknik|çok programlı|mtal/.test(okul)) return false;
+    if (s.brans && !s.brans.test([p.brans || ''].concat(p.dersler || []).join(' ').toLocaleLowerCase('tr-TR')) && !(s.bransIho && /imam hatip/.test(okul))) return false;
+    return true;
+  }
   function kademeLise(p) { return kademeTur(p) === 'lise'; }
   function kademeKucuk(p) { var t = kademeTur(p); return t === 'okuloncesi' || t === 'ilkokul'; }
   // İlkokulda "Sınıf Öğretmeni", ortaokul ve lisede "Sınıf Rehber Öğretmeni"
@@ -449,7 +459,7 @@
   });
 
   S.push({
-    id: 'sok', kat: 'Toplantılar', ad: 'Şube Öğretmenler Kurulu (ŞÖK) Tutanağı',
+    id: 'sok', kat: 'Toplantılar', ad: 'Şube Öğretmenler Kurulu (ŞÖK) Tutanağı', ktDegil: ['okuloncesi', 'ilkokul'],
     acik: 'Okul müdürü veya görevlendirdiği müdür yardımcısı başkanlığında şubede ders okutan öğretmenler ve rehber öğretmenle yapılır. Ortaokulda Ekim, Şubat ve Haziran; lisede Kasım ve Nisan aylarında toplanır (Eğitim Kurulları ve Zümreleri Yönergesi). İlkokulda bu kurul oluşturulmaz.',
     alanlar: [
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { return p.rehberSinif || siniflar(p)[0] || ''; } },
@@ -771,7 +781,7 @@
     olustur: function (v, p) {
       var uyeler = kisiler(v.uyeler, 'Üye');
       var bl = [
-        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' ' + String(v.tur || 'toplantı').replace(/\s*\(.*\)/, '').replace(/ toplantısı$/, '') + ' toplantı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' ' + String(v.tur || 'toplantı').replace(/\s*\(.*\)/, '').replace(/ toplantı(sı)?$/i, '') + ' toplantı tutanağı') },
         { t: 'p', m: 'Toplantı tarihi: ' + tarih(v.tarih), h: 'l' },
         { t: 'bas2', m: 'GÜNDEM' }, gundemListesi(v.gundem),
         { t: 'bas2', m: 'GÖRÜŞMELER' }
@@ -1073,6 +1083,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { S.push(x); },
-    yardimci: { kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

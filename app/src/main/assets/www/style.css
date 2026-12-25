@@ -502,3 +502,22 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 .hafta-sec input:checked { background: var(--ana); border-color: var(--ana); }
 .hafta-sec input:checked::after { content: ""; position: absolute; left: 6px; top: 1px; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 #gtTek, #gtAyri { margin-top: 10px; }
+.d-yarim .dosya-ik { border-color: #D9962B; color: #D9962B; }
+/* Dar telefonda tablolar ekrana sığsın: ders programı tam genişlik, çizelgelerde ad sütunu ve hücreler daralır */
+.izgara.program { width: 100%; table-layout: fixed; }
+.izgara.program th { padding: 8px 2px; }
+.izgara.program th:first-child { width: 52px; }
+.izgara.program input { width: 100%; padding: 10px 1px; font-size: 13.5px; }
+@media (max-width: 400px) {
+  .izgara td.ad { max-width: 104px; padding: 8px 6px; font-size: 13px; }
+  .izgara input { width: 50px; font-size: 14px; }
+  .izgara th { padding: 8px 4px; font-size: 13px; }
+  .izgara td.oz { padding: 8px 4px; }
+}
+.izgara.program td.ad { padding: 0; max-width: none; }
+.izgara.sinav input { width: 42px; }
+.b-tablo tr.bos-satir td { height: 8mm; }
+/* Uzun evrak adları kesilmesin: başlık en çok iki satır, uzunsa yazı küçülür */
+header#ust h1.uzun { white-space: normal; font-size: 16px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* Küçük düğmeler parmakla rahat basılsın */
+.kucuk { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }

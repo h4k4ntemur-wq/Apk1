@@ -7,7 +7,7 @@
   var sinifV = function (p) { return p.rehberSinif || Y.siniflar(p)[0] || ''; };
   var dersEs = function (p) { return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); };
   var imza = function (p, unvan) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan || (bos(p.brans, '') + ' Öğretmeni') }], kolon: 1 }; };
-  var onayli = function (p, unvan, t) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan }, { ad: bos(p.mudur, '') + '\n' + tarih(t), unvan: 'UYGUNDUR\nOkul Müdürü' }], kolon: 2 }; };
+  var onayli = function (p, unvan, t) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan }, { ad: 'UYGUNDUR\n' + tarih(t) + '\n\n' + bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }; };
   var bilgi = function (s) { return { t: 'tablo', solBaslik: true, g: [35, 65], s: s }; };
   var ogrListesi = function (v) { return Y.ogrenciSatirlari(v.sinif, true); };
   var AYLAR = ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
@@ -207,7 +207,7 @@
       var bec = ooBeceri(v.ciktilar);
       return [
         { t: 'baslik', m: Y.ustBaslik(p, 'günlük plan') },
-        bilgi([['Okul adı', bos(p.okul)], ['Yaş grubu (ay)', bos(v.yas)], ['Öğretmenin adı', bos(p.ogretmen)], ['Tarih', tarih(v.gunu)]]),
+        bilgi([['Okul adı', bos(p.okul)], ['Sınıf / şube', bos(v.sinif)], ['Yaş grubu (ay)', bos(v.yas)], ['Öğretmenin adı', bos(p.ogretmen)], ['Tarih', tarih(v.gunu)]]),
         bilgi([
           ['Alan becerileri, öğrenme çıktıları ve süreç bileşenleri', (bec.length ? bec.join('\n') + '\n\n' : '') + bos(v.ciktilar)],
           ['Eğilimler', bos(v.egilim)],
@@ -248,7 +248,7 @@
       return [
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.donem, '') + ' beceri edinim raporu taslağı') },
         bilgi([['Çocuğun adı soyadı', bos(v.ogrenci)], ['Sınıf / yaş grubu', bos(v.sinif, '') + ' - ' + bos(v.yas)], ['Öğretmen', bos(p.ogretmen)]]),
-        { t: 'tablo', bas: true, g: [70, 15, 15], s: rows },
+        { t: 'tablo', bas: true, g: [62, 20, 18], s: rows },
         bilgi([['Güçlü yönleri', bos(v.guclu)], ['Desteklenmesi gereken yönleri', bos(v.destek)], ['Genel değerlendirme', bos(v.genel)]]),
         { t: 'p', m: 'Not: Resmî rapor dönem sonunda e-Okul üzerinden doldurulur. Bu taslak gözlem kayıtları ve portfolyo çalışmalarına dayanarak hazırlanmıştır.' },
         imza(p, 'Okul Öncesi Öğretmeni')
@@ -314,9 +314,10 @@
     ],
     olustur: function (v, p) {
       var d = v.duzen || DUZEN[0], sut = +(d.match(/(\d)/) || [0, 3])[1], ikili = !/Tekli/.test(d), kisi = ikili ? 2 : 1;
-      var o = satirlar(v.ogrenciler); if (!o.length) o = new Array(sut * kisi * 5).join('.').split('.').map(function () { return ''; });
+      var o = satirlar(v.ogrenciler), bosPlan = !o.length; if (bosPlan) o = new Array(sut * kisi * 5).join('.').split('.').map(function () { return ''; });
       var sira = [], i = 0;
-      while (i < o.length) { var r = []; for (var c = 0; c < sut; c++) { r.push(o.slice(i, i + kisi).join('\n')); i += kisi; } sira.push(r); }
+      // Öğrenci girilmemişse elle yazmak için yerler: ikili sırada iki, tekli sırada bir boşluk
+      while (i < o.length) { var r = []; for (var c = 0; c < sut; c++) { r.push(bosPlan ? (kisi === 2 ? '1) ...................\n2) ...................' : '...................') : o.slice(i, i + kisi).join('\n')); i += kisi; } sira.push(r); }
       var g = []; for (var c2 = 0; c2 < sut; c2++) g.push(Math.floor(100 / sut));
       return [
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı oturma planı') },
@@ -414,7 +415,7 @@
 
   // ---------------- Rehberlik: koordinatör ziyareti, okul programı, RİBA, okul risk haritası ----------------
   ekle({
-    id: 'koordinator-ziyaret', kat: 'Diğer Evraklar', ad: 'Koordinatör Öğretmen İşletme Ziyaret Raporu', kt: ['lise'],
+    id: 'koordinator-ziyaret', kat: 'Diğer Evraklar', ad: 'Koordinatör Öğretmen İşletme Ziyaret Raporu', kt: ['lise'], meslek: true,
     acik: 'İşletmelerde mesleki eğitim gören öğrencileri ziyaret eden koordinatör öğretmenin raporu: devam, iş güvenliği, eğitim planına uygunluk ve öneriler.',
     alanlar: [
       { k: 'isletme', l: 'İşletmenin adı', tip: 'yazi', v: '', sor: true, soru: 'Hangi işletmeyi ziyaret ettin?' },
@@ -444,13 +445,13 @@
   var REH_AY = {
     'Eylül': 'Okula uyum ve oryantasyon çalışmaları\nSınıf rehberlik planlarının hazırlanması\nÖğrenci bilgi formlarının toplanması',
     'Ekim': 'Okul Rehberlik ve Psikolojik Danışma Hizmetleri Yürütme Komisyonu toplantısı\nVeli toplantıları ve aile bilgilendirmesi\nÖğrenci tanıma çalışmaları',
-    'Kasım': 'Sınıf risk haritalarının toplanması ve okul risk haritasının hazırlanması\nRİBA uygulaması (bakanlık takvimine göre)\nİhmal ve istismardan korunma bilgilendirmesi',
+    'Kasım': 'Sınıf risk haritalarının toplanması ve okul risk haritasının hazırlanması\nİhmal ve istismardan korunma bilgilendirmesi',
     'Aralık': 'Verimli ders çalışma ve zaman yönetimi\nBireysel görüşmeler\nAkran zorbalığını önleme çalışmaları',
     'Ocak': '1. dönem rehberlik faaliyet raporlarının toplanması\nYarıyıl tatili öncesi aile bilgilendirmesi',
     'Şubat': '2. dönem planlaması ve yürütme komisyonu toplantısı\nDevamsızlık takibi ve aile görüşmeleri',
     'Mart': 'Eğitsel ve mesleki rehberlik çalışmaları\nMeslek tanıtımları\nBağımlılıkla mücadele bilgilendirmesi',
     'Nisan': 'Tercih ve yönlendirme bilgilendirmesi\nVeli toplantısı',
-    'Mayıs': 'Yıl sonu değerlendirme çalışmaları\nÖğrenci ve veli memnuniyet çalışmaları',
+    'Mayıs': 'Yıl sonu değerlendirme çalışmaları\nRehberlik ihtiyacı belirleme anketi (RİBA) uygulaması\nÖğrenci ve veli memnuniyet çalışmaları',
     'Haziran': 'Yıl sonu rehberlik faaliyet raporunun hazırlanması\nYaz tatili önerileri'
   };
   ekle({
@@ -616,7 +617,7 @@
 
   var GUNLER5 = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
   ekle({
-    id: 'staj-devam', kat: 'Diğer Evraklar', ad: 'İşletmede Mesleki Eğitim (Staj) Devam Çizelgesi', kt: ['lise'],
+    id: 'staj-devam', kat: 'Diğer Evraklar', ad: 'İşletmede Mesleki Eğitim (Staj) Devam Çizelgesi', kt: ['lise'], meslek: true,
     acik: 'İşletmelerde mesleki eğitim gören öğrencilerin haftalık devam durumunu koordinatör öğretmen ve işletme yetkilisinin imzasıyla kaydetmek için.',
     alanlar: [
       { k: 'isletme', l: 'İşletmenin adı', tip: 'yazi', v: '', sor: true, soru: 'Hangi işletme?' },
@@ -645,7 +646,7 @@
   });
 
   ekle({
-    id: 'deney-foyu', kat: 'Diğer Evraklar', ad: 'Deney Föyü', kt: ['ortaokul', 'lise', 'ozel'], planli: true,
+    id: 'deney-foyu', kat: 'Diğer Evraklar', ad: 'Deney Föyü', kt: ['ortaokul', 'lise', 'ozel'], brans: /fen|fizik|kimya|biyoloji|bilim|teknoloji ve tasarım|laboratuvar|sınıf/, planli: true,
     acik: 'Öğrencilere dağıtılan deney föyü: amaç, malzemeler, güvenlik uyarıları, işlem basamakları, gözlem tablosu ve sonuç soruları. İlgili öğrenme çıktısı MEB planından seçilir.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
@@ -734,7 +735,7 @@
     return out;
   }
   ekle({
-    id: 'ezber-takip', kat: 'Diğer Evraklar', ad: 'Kur’an-ı Kerim Ezber Takip Çizelgesi', kt: ['ortaokul', 'lise'], planli: true,
+    id: 'ezber-takip', kat: 'Diğer Evraklar', ad: 'Kur’an-ı Kerim Ezber Takip Çizelgesi', kt: ['ortaokul', 'lise'], brans: /kur|din kültürü|meslek dersleri|arapça|siyer|peygamber/, bransIho: true, planli: true,
     planlar: function (v) { return [['Kur’an-ı Kerim', v.sinif]]; },
     acik: 'Kur’an-ı Kerim dersinde ezberlenecek sure ve duaların öğrenci bazında takibi. Liste MEB planındaki “ezbere okuyabilme” çıktılarından gelir.',
     alanlar: [

@@ -112,7 +112,8 @@
       w.map(function (v) { return '<w:gridCol w:w="' + v + '"/>'; }).join('') + '</w:tblGrid>';
     rows.forEach(function (r, ri) {
       var head = (o.bas && ri === 0) || (o.solBaslik && false);
-      xml += '<w:tr>' + (head ? '<w:trPr><w:tblHeader/></w:trPr>' : '');
+      var bosS = !head && window.App && App.bosSatir && App.bosSatir(r);
+      xml += '<w:tr>' + (head ? '<w:trPr><w:tblHeader/></w:trPr>' : bosS ? '<w:trPr><w:trHeight w:val="454" w:hRule="atLeast"/></w:trPr>' : '');
       for (var ci = 0; ci < cols; ci++) {
         var cell = r[ci] == null ? '' : r[ci];
         var bold = head || (o.solBaslik && ci === 0);
