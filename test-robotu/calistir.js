@@ -78,4 +78,12 @@ async function profilTest(tarayici, o) {
   const fark = Rapor.karsilastir(sonuc, kaydet), g = (sonuc.genel || []).map(g => '- ' + (g.gecti ? 'Geçti: ' : '**Kaldı:** ') + g.ad + (g.gecti ? '' : '. ' + g.ayrinti));
   fs.writeFileSync(path.join(RAPOR, '00-tamami.md'), [fark, ...raporlar, g.length ? '## Her öğretmende denenen kullanım testleri\n\n' + g.join('\n') : ''].join('\n'));
   if (tam) fs.writeFileSync(path.join(CIKTI, 'tablo.csv'), Rapor.tablo(sonuc)); console.log('Rapor: ' + path.join(RAPOR, '00-tamami.md'));
+  // --sart: yayın kapısı. Genel testlerden ya da acemi denemesinden biri kalırsa program hata koduyla biter ve sürüm yayınlanmaz
+  if (process.argv.includes('--sart')) {
+    const ac = sonuc.profiller.find(s => s.id === 'acemi'), n = (sonuc.genel || []).length + (ac ? ac.belgeler.length : 0);
+    const kalan = [...(sonuc.genel || []).filter(g => !g.gecti).map(g => g.ad + ': ' + g.ayrinti), ...(ac ? ac.belgeler : []).filter(b => b.sorunlar.length).map(b => 'Acemi, ' + b.ad + ': ' + b.sorunlar.map(x => x[1]).join('; '))];
+    if (!sonuc.genel || !ac) kalan.push('Genel ve acemi testlerinin ikisi de çalışmalı');
+    const yazi = kalan.length ? '### Sürüm yayınlanmadı: ' + kalan.length + ' test kaldı\n\n' + kalan.map(k => '- ' + k.replace(/\s+/g, ' ').slice(0, 600)).join('\n') : '### ' + n + ' testin hepsi geçti';
+    console.log('\n' + yazi); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, yazi + '\n\n'); process.exitCode = kalan.length ? 1 : 0;
+  }
 })();

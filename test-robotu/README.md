@@ -21,6 +21,10 @@ node plan-tara.js                   # bütün ders ve sınıfların plan metnini
 
 Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu olmalı.
 
+## Yayından önce
+
+`.github/workflows/apk.yml` her gönderimde `node calistir.js --sart acemi genel` çalıştırır. Bir test kalırsa bir kez daha dener; yine kalırsa APK de web sürümü de yayınlanmaz. Kalan testler GitHub'daki çalışmanın özetinde yazar. Uygulama bilerek değiştiyse testi aynı gönderimde güncelle.
+
 ## Çıktılar (`cikti/`, depoya girmez)
 
 - `rapor/00-tamami.md`: son denemeye göre düzelenler ve yeni çıkanlar, ardından bütün profiller
