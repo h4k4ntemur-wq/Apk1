@@ -15,7 +15,7 @@ function listeYorumla(se, kademe, ekle, alan) {
   if (alan && /ders/i.test(alan) && !/zümre/i.test(alan) && dolu.some(x => /^(sınıf|özel eğitim|rehberlik)$/i.test(x))) ekle('liste-yabanci', 'Ders listesinde ders olmayan bir seçenek var: ' + dolu.join(' | ').slice(0, 120));
   if (se.length && !dolu.length) ekle('liste-bos', 'Liste boş açılıyor');
   const ay = dolu.map(x => AYLAR.indexOf(x)); if (ay.length > 2 && ay.every(n => n >= 0) && ay.some((n, i) => i && n < ay[i - 1])) ekle('liste-sira', 'Aylar okul yılı sırasında değil: ' + dolu.join(', '));
-  const n = dolu.map(duzey); if (n.length > 1 && n.every(Boolean) && !karisik.length && n.some((x, i) => i && x < n[i - 1])) ekle('liste-sira', 'Sınıflar küçükten büyüğe sıralı değil: ' + dolu.join(', '));
+  const n = dolu.map(duzey); if (n.length > 1 && n.every(Boolean) && new Set(dolu.map(subeMi)).size === 1 && n.some((x, i) => i && x < n[i - 1])) ekle('liste-sira', 'Sınıflar küçükten büyüğe sıralı değil: ' + dolu.join(', '));
   if (kademe && n.some(x => x >= kademe[0] && x <= kademe[1])) { const dis = [...new Set(n.filter(x => x && (x < kademe[0] || x > kademe[1])))]; if (dis.length) ekle('liste-kademe', 'Öğretmenin kademesinde olmayan sınıflar çıkıyor: ' + dis.join(', ')); }
 }
 const BOZUK = /\bundefined\b|\bNaN\b|\bnull\b|\[object |Invalid Date|\$\{|\{[a-zçğıöşü]+\}|function ?\(|&(?:amp|lt|gt|quot|#\d+);|<\/?(?:b|i|br|p|div|span)\b/;

@@ -64,9 +64,10 @@ async function formGez([id, sinir]) {
 }
 module.exports = { gozKur, formGez };
 
+const ADLAR = ['101 Deniz Yılmaz\n102 Ece Kara\n103 Kaan Öz\n104 Mert Ak\n105 Su Aydın\n106 Ali Can\n107 Naz Er', '201 Elif Tan\n202 Yusuf Kurt\n203 Zehra Bal\n204 Emir Koç\n205 Defne Uz\n206 Can Işık\n207 Nil Ay'];
 // Öğretmen gibi ilk sınıfının öğrenci listesini girer; listeye bağlı seçenekler ancak o zaman işe yarar
-async function sinifListesi(p, R, o) { for (const ad of new Set([(o.siniflar || '').split(',')[0].trim(), (o.rehber || '').trim()])) if (ad) {
-  await R.git(p, '#/siniflar'); await p.fill('#yeniSinif', ad); await p.click('#sinifEkle'); await p.waitForSelector('#sOgr'); await p.fill('#sOgr', '101 Deniz Yılmaz\n102 Ece Kara\n103 Kaan Öz\n104 Mert Ak\n105 Su Aydın\n106 Ali Can\n107 Naz Er'); await p.click('#sKaydet'); await R.bekle(p, 80); } }
+async function sinifListesi(p, R, o) { let n = 0; for (const ad of new Set([(o.siniflar || '').split(',')[0].trim(), (o.rehber || '').trim()])) if (ad) {
+  await R.git(p, '#/siniflar'); await p.fill('#yeniSinif', ad); await p.click('#sinifEkle'); await p.waitForSelector('#sOgr'); await p.fill('#sOgr', ADLAR[n++ % 2]); await p.click('#sKaydet'); await R.bekle(p, 80); } }
 const KADEME = { 'İlkokul': [1, 4], 'Ortaokul': [5, 8], 'Lise': [9, 12], 'Meslek Lisesi': [9, 12] };
 // Öğretmenin telefonu: profili ve sınıf listesi girilmiş, okumaya hazır uygulama. Donarsa yenisi açılır
 async function telefonAc(tarayici, R, o, ek) { const s = await R.ac(tarayici, o.tarih); await R.profilDoldur(s.p, o); await sinifListesi(s.p, R, o); await s.p.evaluate(gozKur); if (ek) await s.p.evaluate(ek); return s; }
