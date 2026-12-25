@@ -1,6 +1,6 @@
 // Kullanım: node calistir.js [--kaydet] [--ekle] [profil-id | acemi | genel ...]   (boşsa hepsi; --ekle: seçilenleri son tam denemenin üstüne yazar)   Ayrıntı: README.md
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const R = require('./robot'), profiller = require('./profiller'), ihtiyaclar = require('./ihtiyac'), denetle = require('./denetim'), genel = require('./genel'), Rapor = require('./rapor'), acemi = require('./acemi'), planTara = require('./plan-tara');
+const R = require('./robot'), profiller = require('./profiller'), ihtiyaclar = require('./ihtiyac'), denetle = require('./denetim'), genel = require('./genel'), Rapor = require('./rapor'), acemi = require('./acemi'), planTara = require('./plan-tara'), W = require('./word'), dogruluk = require('./dogruluk'), telefon = require('./telefon');
 const CIKTI = path.resolve(process.env.CIKTI || path.join(__dirname, 'cikti'));
 const dosyaAdi = s => s.replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 70);
 
@@ -32,6 +32,7 @@ async function profilTest(tarayici, o) {
           const b = await R.belgeOku(p), ad = dosyaAdi(i.k);
           fs.writeFileSync(path.join(klasor, ad + '.txt'), b.metin);
           x.word = await R.wordIndir(p, klasor, ad); x.durum = 'hazır'; x.sorunlar.push(...denetle(o, i, b));
+          const wf = W.karsilastir(await W.onizlemeOku(p), W.wordOku(x.word.yol)); if (wf) x.sorunlar.push(['hata', wf]);
           x.word.yol = path.basename(x.word.yol);
         }
       }
@@ -58,7 +59,7 @@ async function profilTest(tarayici, o) {
 (async () => {
   const kaydet = process.argv.includes('--kaydet'), ekle = process.argv.includes('--ekle'), sec = process.argv.slice(2).filter(a => !a.startsWith('--')), var_ = id => !sec.length || sec.includes(id), liste = profiller.filter(o => var_(o.id)), tam = !sec.length || ekle;
   fs.mkdirSync(CIKTI, { recursive: true });
-  const TAM = path.join(CIKTI, 'sonuc.json'), tarayici = await R.chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
+  const TAM = path.join(CIKTI, 'sonuc.json'), tarayici = await R.baslat();
   const eski = ekle && fs.existsSync(TAM) ? JSON.parse(fs.readFileSync(TAM, 'utf8')) : { profiller: [] }, sonuc = { zaman: new Date().toISOString(), genel: eski.genel, profiller: eski.profiller.filter(s => !sec.includes(s.id)) };
   // Profiller üçer üçer çalışır; rapor sırayla yazılır ki "daha önce yazıldı" süzmesi hep aynı sonucu versin
   const bitti = (s, t0) => { sonuc.profiller.push(s); const say = d => s.belgeler.filter(b => b.durum === d).length;
@@ -68,7 +69,7 @@ async function profilTest(tarayici, o) {
   if (var_('acemi')) { const t0 = Date.now(); bitti(await acemi(tarayici, R), t0); }
   const sirasi = s => { const n = profiller.findIndex(o => o.id === s.id); return n < 0 ? 999 : n; }; sonuc.profiller.sort((a, b) => sirasi(a) - sirasi(b));
   if (var_('genel')) {
-    sonuc.genel = await genel(tarayici, R, CIKTI); const P = planTara(), k = P.filter(x => x.sorunlar.some(y => !/birebir aynı/.test(y)));
+    sonuc.genel = [...await genel(tarayici, R, CIKTI), ...await dogruluk(tarayici, R, CIKTI), ...await telefon(tarayici, R)]; const P = planTara(), k = P.filter(x => x.sorunlar.some(y => !/birebir aynı/.test(y)));
     sonuc.genel.push({ ad: 'Bütün yıllık planların metni temiz (' + P.length + ' ders ve sınıf)', gecti: !k.length, ayrinti: k.length + ' planda bozukluk var: ' + k.map(x => x.ders + ' ' + x.sinif).join(', ') });
     sonuc.genel.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); }
   await tarayici.close(); fs.writeFileSync(tam ? TAM : path.join(CIKTI, 'sonuc-kismi.json'), JSON.stringify(sonuc, null, 1));

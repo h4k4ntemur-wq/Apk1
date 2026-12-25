@@ -5,11 +5,13 @@ const WWW = path.resolve(process.env.WWW || path.join(__dirname, '../app/src/mai
 const ADRES = 'file://' + WWW + '/index.html';
 const bekle = (p, ms) => p.waitForTimeout(ms);
 
-async function ac(tarayici, tarih) {
+// hazirlik: [işlev, bilgi], uygulama açılmadan önce sayfada çalışır (telefon taklidi)
+async function ac(tarayici, tarih, hazirlik) {
   const ctx = await tarayici.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', reducedMotion: 'reduce', acceptDownloads: true });
   const p = await ctx.newPage(), hatalar = []; p.setDefaultTimeout(10000);
   await p.clock.install({ time: new Date(tarih + '+03:00') });
   await p.addInitScript(() => { window.__shHizli = true; window.print = () => { window.__yazdir = (window.__yazdir || 0) + 1; }; });
+  if (hazirlik) await p.addInitScript(...hazirlik);
   p.on('pageerror', e => hatalar.push('JS hatası: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') hatalar.push('Konsol: ' + m.text()); });
   await p.goto(ADRES); await p.waitForSelector('#icerik *');
@@ -141,4 +143,21 @@ async function wordIndir(p, klasor, ad) {
   const yol = path.join(klasor, ad + '.docx'); await d.saveAs(yol);
   return { yol, onerilen: d.suggestedFilename(), boyut: fs.statSync(yol).size };
 }
-module.exports = { chromium, ac, git, metin, bekle, profilDoldur, asistanla, formVeOnizle, onizlemeBekle, belgeOku, wordIndir };
+// Birbirinden bağımsız denemeleri üçer üçer çalıştırır; sonuç sırası hep aynıdır. Her biri { ad, gecti, ayrinti } döndürür
+async function denemeler(tarayici, T, o) {
+  const S = T.map(() => []), kuyruk = T.map((t, n) => [t, n]);
+  const isci = async () => { let x; while ((x = kuyruk.shift())) {
+    const [t, n] = x, { p, ctx, hatalar } = await ac(tarayici, t.tarih || o.tarih, t.hazirlik);
+    try { await profilDoldur(p, t.prof || o); const a = await t.f(p, ctx); S[n].push({ ad: t.ad, gecti: !a, ayrinti: a || '' }); }
+    catch (e) { S[n].push({ ad: t.ad, gecti: false, ayrinti: 'Robot takıldı: ' + e.message.split('\n')[0] }); }
+    if (hatalar.length) S[n].push({ ad: t.ad + ' (hata kaydı)', gecti: false, ayrinti: hatalar.slice(0, 3).join(' | ') });
+    await ctx.close(); } };
+  await Promise.all([isci(), isci(), isci()]); return S.flat();
+}
+const baslat = () => chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
+// node dogruluk.js ya da node telefon.js: yalnız o dosyanın testleri
+async function tekBasina(f) {
+  const t0 = Date.now(), t = await baslat(), S = await f(t, module.exports, path.resolve(process.env.CIKTI || path.join(__dirname, 'cikti'))); await t.close();
+  S.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); console.log(S.filter(g => g.gecti).length + '/' + S.length + ' geçti, ' + Math.round((Date.now() - t0) / 1000) + ' sn'); process.exitCode = S.every(g => g.gecti) ? 0 : 1;
+}
+module.exports = { chromium, baslat, denemeler, tekBasina, ac, git, metin, bekle, profilDoldur, asistanla, formVeOnizle, onizlemeBekle, belgeOku, wordIndir };

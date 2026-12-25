@@ -12,8 +12,12 @@ HIZLI=1 node calistir.js            # Word dosyalarının sayfasını saymadan
 node calistir.js --kaydet           # sonucu yeni "son durum" olarak kaydeder
 node calistir.js --ekle acemi genel   # yalnız bunları çalıştırıp son tam denemenin üstüne yazar (deneme parça parça yapılabilir)
 node acemi.js                       # yalnız acemi kullanıcı testi, 20 saniye
+node dogruluk.js                    # Word, hesap ve kopyalama testleri, yaklaşık 15 saniye
+node telefon.js                     # telefon taklidi testleri, yaklaşık 10 saniye
 node plan-tara.js                   # bütün ders ve sınıfların plan metnini tarar, birkaç saniye
 ```
+
+`dogruluk.js` ve `telefon.js`, `node calistir.js genel` içinde de çalışır.
 
 Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu olmalı.
 
@@ -36,6 +40,9 @@ Yalnız birkaç profil çalıştırılırsa sonuçlar `rapor-kismi/` ve `sonuc-k
 - `robot.js`: ekranda yapılanlar (profil doldurma, asistanla konuşma, Word indirme)
 - `denetim.js`: belge kontrolleri (tatil günü, toplantı tarihi, boş yer, kademeye uymayan ifade)
 - `genel.js`: branştan bağımsız kullanım testleri (yedek, geri tuşu, dar ekran)
+- `dogruluk.js`: inen Word önizlemeyle aynı mı, ek ders, sınav ve not ortalaması doğru mu, kopyalanan metin ve takvim kaydı tam mı
+- `telefon.js`: APK'nin telefon bağlantısını taklit eder; kaydet, paylaş, yazdır, hatırlatma, geri tuşu ve yedek çağrılarını okur. İşlev listesini `MainActivity.kt` dosyasından alır, orada olmayan ya da yanlış türde bilgi gönderen çağrı hata sayılır
+- `word.js`: Word dosyasının içini okur, önizlemeyle satır satır karşılaştırır (profil denemeleri de kullanır)
 - `acemi.js`: yanlış yazan, yarım dolduran, iki kez basan, vazgeçen kullanıcı
 - `plan-tara.js`: bütün yıllık planlarda bozuk metin, boş hafta ve aynı kalmış plan arar
 - `rapor.js`: raporlar, tekrar süzme, son denemeyle karşılaştırma
