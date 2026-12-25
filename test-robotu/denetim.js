@@ -52,7 +52,7 @@ module.exports = function denetle(o, i, b) {
     const bos = hf.filter(r => r.slice(3, 6).every(x => !x)).length;
     if (!hf.length) yaz('hata', 'Yıllık planda hafta yok'); else if (bos) yaz('hata', 'Yıllık planda ' + bos + ' hafta boş');
     const yarim = (t.match(/^.*[A-ZÇĞİÖŞÜ]\.\d.*…$/gm) || []).length; if (yarim) yaz('hata', 'Öğrenme çıktısı cümlenin ortasında kesiliyor (' + yarim + ' satır)');
-    const cg = t.match(/(?:^|\| )([^|\n]{8,})\n\1(?=\n|$)/m); if (cg) yaz('hata', 'Aynı gün planda iki kez yazılıyor: ' + cg[1]);
+    const cg = t.match(/(?:^|\| )([^|\n]{8,})\n\1(?=\n|$)/m); if (cg) yaz('hata', 'Planda aynı satır aynı kutuda iki kez yazılıyor: ' + cg[1]);
     if (bos > hf.length / 2) yaz('hata', 'MEB planı gelmedi, boş tema tablosu geldi');
   }
   return S;
