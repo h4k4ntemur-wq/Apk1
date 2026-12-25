@@ -1,3 +1,5 @@
+# Dosyanın adını değiştirme: sürüm numarası (1.0.N) bu dosyanın çalışma sayısından gelir.
+# Ad değişirse sayı 1'e döner ve yeni APK telefondaki eskisinin üstüne kurulamaz.
 name: APK derle
 
 on:
@@ -6,10 +8,52 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  # Yalnız bu daldan yayın yapılır; öbür dallarda test ve derleme çalışır, hiçbir şey yayınlanmaz
+  YAYIN_DALI: claude/project-thread-xk18uk
+
+# Aynı dalda iki gönderim üst üste gelirse sırayla işlenir, eski sürüm yenisinin üstüne yazılmaz
+concurrency:
+  group: yayin-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  test:
+    name: Test robotu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Tarayıcıyı kur
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix test-robotu playwright@1.63.0
+          cd test-robotu && npx playwright install --with-deps --only-shell chromium
+
+      # Kalan test bir kez daha denenir ki anlık bir takılma sürümü durdurmasın
+      - name: Testler
+        working-directory: test-robotu
+        env:
+          HIZLI: "1"
+        run: |
+          node calistir.js --sart acemi genel || { echo "Kalan test var, bir kez daha deneniyor"; node calistir.js --sart acemi genel; }
+
+      - name: Raporu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-raporu
+          path: test-robotu/cikti/rapor-kismi/
+          if-no-files-found: ignore
+
   derle:
+    name: APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +80,27 @@ jobs:
           name: OgretmenEvrak-apk
           path: cikti/*.apk
 
+  # Testler ve derleme geçmeden bu iş hiç başlamaz
+  yayinla:
+    name: Yayınla
+    needs: [test, derle]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: OgretmenEvrak-apk
+          path: cikti
+
+      - name: Yayın dalı değilse burada biter
+        if: github.ref_name != env.YAYIN_DALI
+        run: echo "Testler geçti. ${GITHUB_REF_NAME} yayın dalı olmadığı için yayınlanmadı." | tee -a "$GITHUB_STEP_SUMMARY" && ls cikti
+
       - name: İndirme sayfasına (Releases) yükle
+        if: github.ref_name == env.YAYIN_DALI
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
@@ -46,3 +110,13 @@ jobs:
             Dal: ${{ github.ref_name }}
           files: cikti/*.apk
           make_latest: true
+
+      # Uygulamanın web dosyaları gh-pages dalına kopyalanır; GitHub Pages bu daldan yayınlar
+      - name: Web sürümünü yayınla
+        if: github.ref_name == env.YAYIN_DALI
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: app/src/main/assets/www
+          publish_branch: gh-pages
+          force_orphan: true
