@@ -406,6 +406,12 @@
   };
 
   var S = [];
+  // Öğrenci seçilen evraklarda önce sınıf sorulur, öğrenci listesi o sınıftan gelir
+  function sinifOnce(x) {
+    var al = x.alanlar || [], oi = -1, si = -1;
+    al.forEach(function (a, i) { if (a.k === 'ogrenci' && oi < 0) oi = i; if (a.k === 'sinif' && si < 0) si = i; });
+    if (oi >= 0 && si > oi) { var sa = al.splice(si, 1)[0]; al.splice(oi, 0, sa); }
+  }
 
   // ===== TOPLANTI =====
   // Toplantıya katılan/başkanlık eden idareci: müdür yardımcısı (profilde varsa) veya okul müdürü
@@ -1069,26 +1075,23 @@
   D('d-gezi', 'Öğrenci Gezisi İzin Dilekçesi', 'Öğrencilerle yapılacak gezi için okul müdürlüğüne izin talebi.', [
     { k: 'yer', l: 'Gezi yeri', tip: 'yazi', v: '' },
     { k: 'gunu', l: 'Gezi tarihi', tip: 'tarih', v: '' },
-    { k: 'sinif', l: 'Katılacak sınıflar', tip: 'yazi', v: function (p) { return p.rehberSinif || ''; } },
+    { k: 'sinif', l: 'Katılacak sınıflar', tip: 'metin', sinifDugme: true, ipucu: 'Sınıfa dokun ya da her satıra bir sınıf yaz', v: function (p) { return p.rehberSinif || ''; } },
     { k: 'sayi', l: 'Öğrenci sayısı', tip: 'sayi', v: '' },
     { k: 'amac', l: 'Gezinin amacı', tip: 'metin', bagli: ['yer'], v: function (p, v) { return v.yer ? 'öğrencilerin ' + v.yer + ' hakkında yerinde gözlem yaparak öğrenmeleri ve sosyal-kültürel gelişimlerinin desteklenmesi' : ''; } }
-  ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(v.sinif) + (/,/.test(v.sinif || '') ? ' sınıflarından ' : ' sınıfından ') + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine Okul Dışı Eğitim ve Öğretim Faaliyetleri kapsamında gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
+  ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(sinifYazi(v.sinif)) + (/,/.test(sinifYazi(v.sinif)) ? ' sınıflarından ' : ' sınıfından ') + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine Okul Dışı Eğitim ve Öğretim Faaliyetleri kapsamında gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
 
   D('d-serbest', 'Serbest Dilekçe', 'Konusunu kendin yazdığın genel dilekçe.', [
     { k: 'govde', l: 'Dilekçe metni', tip: 'metin', v: '' }
   ], function (v, p) { return kimlik(p) + bos(v.govde); });
 
+  // Satır satır yazılan sınıflar dilekçe cümlesinde virgülle ayrılır ("5A 25 kişi" → 5A)
+  function sinifYazi(x) { return String(x || '').split(/[\n,;]+/).map(function (l) { return l.replace(/\s*[-–:]?\s*\d+\s*(kişi|öğrenci)\b.*$/i, '').trim(); }).filter(Boolean).join(', '); }
+  S.forEach(sinifOnce);
   window.Sablonlar = {
     liste: S,
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
-    ekle: function (x) {
-      // Öğrenci seçilen evraklarda önce sınıf sorulur, öğrenci listesi o sınıftan gelir
-      var al = x.alanlar || [], oi = -1, si = -1;
-      al.forEach(function (a, i) { if (a.k === 'ogrenci' && oi < 0) oi = i; if (a.k === 'sinif' && si < 0) si = i; });
-      if (oi >= 0 && si > oi) { var sa = al.splice(si, 1)[0]; al.splice(oi, 0, sa); }
-      S.push(x);
-    },
+    ekle: function (x) { sinifOnce(x); S.push(x); },
     yardimci: { sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

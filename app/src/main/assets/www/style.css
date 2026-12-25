@@ -526,3 +526,7 @@ header#ust h1.uzun { white-space: normal; font-size: 16px; line-height: 1.2; dis
 button, input, select, textarea { font-family: inherit; }
 /* "Sayfa" bağlantısı olan asistan düğmesi belge kâğıdının (.sayfa) yazı tipini almasın */
 .cip.sayfa { font-family: "Nunito", system-ui, sans-serif; font-size: 13.5px; line-height: normal; color: var(--yazi); background: var(--zemin); padding: 9px 13px; }
+
+/* Birden çok sınıf seçimi ve sınıf düğmeleri */
+.cip-grup { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.cip-grup .cip { min-height: 38px; }

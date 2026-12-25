@@ -5,6 +5,9 @@ import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -139,7 +142,18 @@ class MainActivity : Activity() {
     // Fotoğraftaki yazıları satır satır, konumlarıyla birlikte web tarafına verir; satırlar orada tabloya dizilir
     private fun fotoOkuUri(uri: Uri) {
         try {
-            val image = InputImage.fromFilePath(this, uri)
+            // PDF ise ilk sayfa yüksek çözünürlükte resme çevrilip okunur (ör. e-Okul ders programı çıktısı)
+            val image = if ((contentResolver.getType(uri) ?: "").contains("pdf")) {
+                val pfd = contentResolver.openFileDescriptor(uri, "r") ?: throw IllegalStateException("PDF açılamadı")
+                val renderer = PdfRenderer(pfd)
+                val page = renderer.openPage(0)
+                val olcek = (2400f / maxOf(page.width, page.height)).coerceIn(1f, 4f)
+                val bmp = Bitmap.createBitmap((page.width * olcek).toInt(), (page.height * olcek).toInt(), Bitmap.Config.ARGB_8888)
+                bmp.eraseColor(Color.WHITE)
+                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                page.close(); renderer.close(); pfd.close()
+                InputImage.fromBitmap(bmp, 0)
+            } else InputImage.fromFilePath(this, uri)
             TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
                 .addOnSuccessListener { text ->
                     val arr = JSONArray()
@@ -175,7 +189,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isAndroid(): Boolean = true
 
-        // Kamera ya da galeriden fotoğraf seçtirir, sonra yazıları okur (onFotoOkundu / onFotoHata)
+        // Kamera, galeri ya da PDF seçtirir, sonra yazıları okur (onFotoOkundu / onFotoHata)
         @JavascriptInterface
         fun fotoOku() {
             runOnUiThread {
@@ -188,8 +202,11 @@ class MainActivity : Activity() {
                         putExtra(MediaStore.EXTRA_OUTPUT, uri)
                         addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    val galeri = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*"; addCategory(Intent.CATEGORY_OPENABLE) }
-                    val secici = Intent.createChooser(galeri, "Sınıf listesinin fotoğrafı").apply {
+                    val galeri = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "*/*"; addCategory(Intent.CATEGORY_OPENABLE)
+                        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
+                    }
+                    val secici = Intent.createChooser(galeri, "Fotoğraf ya da PDF seç").apply {
                         if (kamera.resolveActivity(packageManager) != null) putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(kamera))
                     }
                     startActivityForResult(secici, FOTO_REQUEST)
