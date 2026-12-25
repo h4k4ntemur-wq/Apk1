@@ -133,5 +133,23 @@ module.exports = async function genel(tarayici, R, cikti) {
   }
   await dene('Anaokulu öğretmenine ortaokul planı verilmiyor', async p => { await R.git(p, '#/gunluk-toplu'); await R.bekle(p, 700); if (!await p.locator('#gtTek').count()) return ''; await p.click('#gtSimdi'); await p.click('#gtTek'); await p.waitForSelector('.toplu .sayfa', { timeout: 20000 });
     const m = (await p.locator('.toplu .sayfa').first().innerText()).replace(/\s+/g, ' '), k = m.match(/T\.[A-ZÇĞİÖŞÜ]\.5\.\d+/); return k && '“5 Yaş” sınıfı 5. sınıf sayılıyor; ' + (m.match(/Ders \/ sınıf (.*?) Tarih/) || [])[1] + ' için ortaokul çıktısı yazılıyor (' + k[0] + ')'; }, '2026-12-24T10:00:00', profiller.find(x => x.id === 'okul-oncesi'));
+  // DYK sınıf düzeyine göre açılır: listede şube değil, kademenin bütün düzeyleri olmalı ve seçilen düzeyin konuları gelmeli
+  for (const [id, siniflar, duzey, ders, kod] of [['turkce-ortaokul', '5A, 6A', [5, 6, 7, 8], 'Türkçe', /T\.(?:[A-ZÇĞİÖŞÜ]\.)?8\.\d/], ['matematik-lise', '9/A, 10/A', [9, 10, 11, 12], 'Matematik', /(?:^|[^\d.])12\.\d\.\d/m]]) {
+    const o7 = { ...profiller.find(x => x.id === id), siniflar };
+    await dene('DYK planında sınıf düzeyi seçiliyor, şube değil: ' + o7.baslik, async p => {
+      await R.git(p, '#/form/dyk-plan/yeni'); await R.bekle(p, 500); const y = [], s = p.locator('#form select').filter({ has: p.locator('option', { hasText: /^\d+\. sınıf$/ }) }).first(); if (!await s.count()) return 'sınıf düzeyi listesi yok';
+      const l = (await s.locator('option').allTextContents()).filter(x => /\d/.test(x)), sube = l.filter(x => !/^\d+\. sınıf$/.test(x)), yok = duzey.map(n => n + '. sınıf').filter(x => !l.includes(x));
+      if (sube.length) y.push('listede şube de var: ' + sube.join(', ')); if (yok.length) y.push('seçilemeyen düzey: ' + yok.join(', ')); if (yok.includes(duzey[3] + '. sınıf')) return y.join('; ');
+      // Başka bir kurs dersi seçilince de liste aynı kalmalı
+      const d = p.locator('#form select').filter({ has: p.locator('option', { hasText: new RegExp('^' + ders + '$') }) }).first(), baska = duzey[0] === 5 ? 'Fen Bilimleri' : 'Türk Dili ve Edebiyatı'; await d.selectOption(baska); await R.bekle(p, 500);
+      const l2 = (await s.locator('option').allTextContents()).filter(x => /\d/.test(x)); if (l2.join() !== duzey.map(n => n + '. sınıf').join()) y.push(baska + ' seçilince liste: ' + l2.join(', ')); await d.selectOption(ders); await R.bekle(p, 500);
+      await s.selectOption(duzey[3] + '. sınıf'); await R.bekle(p, 1200); await p.click('#onizleBtn'); await R.onizlemeBekle(p); if (!kod.test((await R.belgeOku(p)).metin)) y.push(duzey[3] + '. sınıf seçilince ' + ders + ' konuları gelmiyor');
+      return y.join('; '); }, '2026-12-26T10:00:00', o7);
+  }
+  // Tek şubesi olan öğretmende aynı sınıf hem "5A" hem "5. sınıf" diye iki kez çıkmamalı
+  await dene('Formların sınıf listesinde aynı sınıf iki kez çıkmıyor', async p => { const y = [];
+    for (const f of ['gunluk-plan', 'aylik-rapor', 'bep-plan', 'deney-foyu', 'kaba-degerlendirme', 'okul-temelli', 'surec-olcek', 'zep-plan']) { await R.git(p, '#/form/' + f + '/yeni'); await R.bekle(p, 250);
+      const c = await p.$$eval('#form select', l => l.map(x => [...x.options].map(o => o.textContent)).filter(o => o.some(a => /^\d+ ?\/? ?[A-ZÇĞİÖŞÜ]$/.test(a) && o.includes(parseInt(a) + '. sınıf'))).map(o => o.filter(a => /\d/.test(a)).join(', '))); if (c.length) y.push(f + ' (' + c[0] + ')'); }
+    return y.length && y.length + ' formda: ' + y.join('; '); }, '2026-12-26T10:00:00', { ...profiller.find(x => x.id === 'turkce-ortaokul'), siniflar: '5A, 6A' });
   return S;
 };
