@@ -243,7 +243,7 @@
       html += '<a class="kart uyari" href="#/profil">' + window.ikonSvg('okul') + '<span><b>Okul bilgilerini bir kez gir</b>Okul, il, ilçe ve müdür adı tüm evraklara kendiliğinden yazılsın.</span></a>';
     }
 
-    html += '<div class="hizli">' + [['#/defter', 'defter', 'Defter Doldur', 'r1'], ['#/form/yillik-plan/yeni', 'yillik', 'Yıllık Plan', 'r0'], ['#/form/' + (Sablonlar.yardimci.kademeTur(P) === 'okuloncesi' ? 'oo-gunluk-plan' : 'gunluk-plan') + '/yeni', 'gunluk', 'Günlük Plan', 'r2'], ['#/program', 'program', 'Ders Programım', 'r4']].map(function (x) {
+    html += '<div class="hizli">' + [['#/defter', 'defter', 'Defter Doldur', 'r1'], (function () { var k = Sablonlar.yardimci.kademeTur(P); return k === 'okuloncesi' ? ['#/form/oo-aylik-plan/yeni', 'yillik', 'Aylık Plan', 'r0'] : k === 'ozel' ? ['#/form/bep-plan/yeni', 'yillik', 'BEP', 'r0'] : ['#/form/yillik-plan/yeni', 'yillik', 'Yıllık Plan', 'r0']; })(), ['#/form/' + (Sablonlar.yardimci.kademeTur(P) === 'okuloncesi' ? 'oo-gunluk-plan' : 'gunluk-plan') + '/yeni', 'gunluk', 'Günlük Plan', 'r2'], ['#/program', 'program', 'Ders Programım', 'r4']].map(function (x) {
       return '<a class="' + x[3] + '" href="' + x[0] + '"><span class="ik-kap">' + window.ikonSvg(x[1]) + '</span><b>' + x[2] + '</b></a>';
     }).join('') + '</div>';
     html += asistanHtml();
@@ -285,12 +285,13 @@
     var kt = Y.kademeTur(P), lise = kt === 'lise', ilk = kt === 'ilkokul' || kt === 'okuloncesi';
     var L = [
       { id: 'zumre', ad: 'Sene başı zümre toplantısı', on: { donem: 'Sene başı' }, b: T(9, 1), s: T(9, 15), n: 'Ders yılı başlamadan önce yapılır.' },
-      { id: 'yillik-plan', ad: 'Yıllık planlar', b: T(9, 1), s: T(9, 30), n: 'Zümrede görüşülüp okul idaresine teslim edilir.' },
+      kt === 'okuloncesi' ? { id: 'oo-aylik-plan', ad: 'Eylül aylık eğitim planı', b: T(9, 1), s: T(9, 30), n: 'Okul öncesinde yıllık plan yerine aylık plan ve günlük eğitim akışı hazırlanır.' }
+        : { id: 'yillik-plan', ad: 'Yıllık planlar', b: T(9, 1), s: T(9, 30), n: 'Zümrede görüşülüp okul idaresine teslim edilir.' },
       { id: 'ogrenci-bilgi', ad: 'Öğrenci bilgi formları', b: T(9, 8), s: T(10, 15), n: 'Sınıf rehberliği kapsamında yıl başında doldurulur.' },
       { id: 'rehberlik-plan', ad: 'Sınıf rehberlik yıllık planı', b: T(9, 8), s: T(10, 15), n: 'Okul rehberlik programına göre hazırlanır.' },
       { id: 'kulup-toplanti', ad: 'Kulüp ilk toplantısı (temsilci ve yönetim kurulu seçimi)', b: T(9, 15), s: T(10, 15), n: 'Kulüp çalışmaları başlarken yapılır.' },
       { id: 'kulup-liste', ad: 'Kulüp öğrenci listesi', b: T(9, 15), s: T(10, 15), n: 'Üyeler ve yönetim kurulu belirlenince hazırlanır.' },
-      { id: 'kulup-plan', ad: 'Kulüp yıllık çalışma planı (EK-2)', b: T(9, 15), s: T(10, 31), n: 'Sosyal etkinlikler kurulu onayına sunulur.' },
+      { id: 'kulup-plan', ad: 'Kulüp yıllık çalışma planı (EK-7/b)', b: T(9, 1), s: T(9, 25), n: '1-25 Eylül arasında hazırlanıp sosyal etkinlikler kurulu onayına sunulur.' },
       { id: 'bep-plan', ad: 'BEP (kaynaştırma öğrencisi varsa)', b: T(9, 15), s: T(10, 31), n: 'BEP geliştirme birimince hazırlanır.' },
       { id: 'risk-haritasi', ad: 'Sınıf risk haritası', b: T(10, 1), s: T(11, 15), n: 'Okul rehberlik servisine teslim edilir.' },
       { id: 'veli-toplanti', ad: '1. dönem veli toplantısı tutanağı', on: { donem: '1. dönem' }, b: T(10, 1), s: T(11, 15), n: 'Dönem başında veli toplantısı yapılır.' },
@@ -304,11 +305,13 @@
     if (!ilk) (lise ? [[11, 'Kasım', '1. dönem (Kasım)'], [4, 'Nisan', '2. dönem (Nisan)']] : [[10, 'Ekim', '1. dönem (Ekim)'], [2, 'Şubat', '2. dönem (Şubat)'], [6, 'Haziran', 'Ders yılı sonu (Haziran)']]).forEach(function (x) {
       L.push({ id: 'sok', ad: x[1] + ' şube öğretmenler kurulu', on: { donem: x[2] }, b: T(x[0], 1), s: new Date(T(x[0], 1).getFullYear(), x[0], 0), n: 'Eğitim Kurulları ve Zümreleri Yönergesi’ne göre bu ay toplanır.' });
     });
+    var kulupAylikVar = BELGELER.some(function (x) { return x.sablon === 'kulup-aylik'; });
     // Aylık raporlar: ayın son haftası ile sonraki ayın ilk 5 günü
     [9, 10, 11, 12, 1, 2, 3, 4, 5, 6].forEach(function (a) {
       var son = new Date(T(a, 1).getFullYear(), a, 0), ad = ['', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', '', '', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][a];
       var b = new Date(son.getTime() - 6 * 864e5), s2 = new Date(son.getTime() + 5 * 864e5);
-      L.push({ id: 'kulup-aylik', ad: ad + ' ayı kulüp çalışma raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay sonunda kulüp çalışmaları raporlanır.' });
+      // Aylık kulüp raporu zorunlu değil: yalnız daha önce hazırlamış (okulu istiyor) öğretmene hatırlatılır
+      if (kulupAylikVar) L.push({ id: 'kulup-aylik', ad: ad + ' ayı kulüp çalışma raporu', on: { ay: ad }, b: b, s: s2, n: 'Okulun istiyorsa ay sonunda hazırla.' });
       L.push({ id: 'aylik-rapor', ad: ad + ' ayı Maarif raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay içinde işlenen tema ve çıktılar MEB planından dolar.' });
     });
     (window.BELIRLI_GUNLER || []).forEach(function (g) {
@@ -325,7 +328,8 @@
       if (iy2) L.push({ id: 'iyep-veli-izin', ad: 'İYEP veli izin belgesi (2. sınıf, programa alınan öğrenci varsa)', b: T(1, 11), s: T(2, 6), n: 'ÖBA 4-8 Ocak’ta uygulanır; program başlamadan önce veliden alınır (Ek-1).' });
       if (iy2) L.push({ id: 'iyep-ders-plan', ad: 'İYEP planı (2. sınıf, programa alınan öğrenci varsa)', b: T(1, 11), s: T(2, 8), n: 'Program 8 Şubat’ta başlar.' });
     }
-    var cikar = kt === 'okuloncesi' ? /^(dyk-plan|kulup|aylik-rapor|iyep)/ : kt === 'ilkokul' ? /^dyk-plan$/ : kt === 'lise' ? /^iyep/ : null;
+    // Okul öncesinde kulüp evrakı vardır (Sosyal Etkinlikler Yönetmeliği md. 17/2) ama yalnız profilde kulüp yazılıysa hatırlatılır
+    var cikar = kt === 'okuloncesi' ? (P.kulup ? /^(dyk-plan|kulup-aylik|aylik-rapor|iyep)/ : /^(dyk-plan|kulup|aylik-rapor|iyep)/) : kt === 'ilkokul' ? /^dyk-plan$/ : kt === 'lise' ? /^iyep/ : kt === 'ozel' ? /^yillik-plan$/ : null;
     return L.filter(function (g) { return Sablonlar.bul(g.id) && !(cikar && cikar.test(g.id)); });
   }
   function gorevYapildi(g) {

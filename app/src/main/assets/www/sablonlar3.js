@@ -65,7 +65,7 @@
     return list;
   }
   ekle({
-    id: 'yazili-sinav', sinifDuzey: true, kt: ['ortaokul', 'lise', 'ozel'], kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
+    id: 'yazili-sinav', sinifDuzey: true, kt: ['ortaokul', 'lise', 'ozel'], ozelIlkokulDegil: true, kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
     acik: 'Soruları yaz; sınav kâğıdı, cevap anahtarı ve konu soru dağılım tablosu birlikte hazırlanır. Puan yazmazsan 100 puan sorulara eşit dağıtılır.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
@@ -118,7 +118,7 @@
       });
       kt.push(['', 'TOPLAM', '', String(top || q.length)]);
       out.push({ t: 'tablo', bas: true, g: [8, 62, 15, 15], s: kt });
-      out.push({ t: 'p', m: 'Öğrenme çıktıları MEB çerçeve planından alınmıştır. Ortak yazılı sınavlarda Bakanlığın yayımladığı konu soru dağılım tablosu esas alınır.' });
+      out.push({ t: 'p', m: 'Öğrenme çıktıları MEB çerçeve planından alınmıştır. Ortak yazılı sınavlarda Bakanlığın yayımladığı konu soru dağılım tablosu esas alınır; Bakanlığın yayımlamadığı derslerde il zümresinin tablosu kullanılır. Bu tabloyu resmî tabloyla karşılaştır.' });
       out.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: bos(v.ders, '') + ' Öğretmeni' }, { ad: bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 });
       return out;
     }
@@ -370,13 +370,13 @@
 
   // ---------------- Toplum hizmeti ----------------
   ekle({
-    id: 'toplum-hizmeti', kt: ['ortaokul', 'lise', 'ozel', 'rehberlik'], kat: 'Diğer Evraklar', ad: 'Toplum Hizmeti Çalışmaları Çizelgesi',
-    acik: 'Sosyal etkinlikler kapsamındaki toplum hizmeti çalışmalarında öğrencilerin katıldığı çalışmaları ve süreleri kaydetmek için.',
+    id: 'toplum-hizmeti', kt: ['ilkokul', 'ortaokul', 'lise', 'ozel', 'rehberlik'], kat: 'Diğer Evraklar', ad: 'Toplum Hizmeti Çalışmaları Çizelgesi',
+    acik: 'Toplum hizmeti çalışmalarına katılan öğrencileri not etmek için yardımcı çizelge. Resmî kayıt e-Okul Sosyal Etkinlik Modülü’ne işlenir. Öğrencinin katılımı gönüllüdür ve veli iznine bağlıdır.',
     alanlar: [
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
       { k: 'calisma', l: 'Toplum hizmeti çalışması', tip: 'secim', serbest: true, se: ['Okul bahçesine fidan dikimi ve bakımı', 'Huzurevi ziyareti', 'Kütüphane düzenleme', 'Atık pil ve kâğıt toplama', 'Sokak hayvanları için mama ve su kabı', 'Okul öncesi sınıflarına kitap okuma', 'Çevre temizliği'], v: '', sor: true },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
-      { k: 'sure', l: 'Süre (saat)', tip: 'sayi', v: '', sorma: true },
+      { k: 'sure', l: 'Süre (saat, isteğe bağlı)', tip: 'sayi', v: '', sorma: true },
       { k: 'ogrenciler', l: 'Katılan öğrenciler (her satıra bir)', tip: 'metin', bagli: ['sinif'], v: function (p, v) { return ogrListesi(v); }, sorma: true }
     ],
     olustur: function (v, p) {
@@ -386,6 +386,7 @@
       return [
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı toplum hizmeti çalışmaları çizelgesi') },
         { t: 'tablo', bas: true, g: [7, 30, 28, 13, 10, 12], s: rows },
+        { t: 'p', m: 'Not: Bu çizelge yardımcı kayıttır; çalışmalar e-Okul Sosyal Etkinlik Modülü’ne işlenir.' },
         onayli(p, 'Danışman Öğretmen', v.tarih)
       ];
     }
