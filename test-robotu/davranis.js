@@ -2,8 +2,8 @@
 // Kullanım: node davranis.js [profil-id ...] [--form=a,b]
 const { gozKur, topla, telefonAc, nabizla, enCok } = require('./gezgin');
 const BOZUK = /\bundefined\b|\bNaN\b|\bnull\b|\[object |Invalid Date|&(?:amp|lt|gt|quot|#\d+);/;
-// Her yazı alanına ayrı bir işaret yazar; sayı, tarih ve otomatik dolan alanlara dokunmaz
-const YAZ = `(on) => { const y = []; document.querySelectorAll('#form .alan').forEach((e, n) => { if (e.hidden) return; const a = Sablonlar.bul(location.hash.split('/')[2]).alanlar.find(x => x.k === e.dataset.k) || {}; const i = e.querySelector('input[type=text]:not([hidden]),input:not([type]):not([hidden]),textarea'); if (!i || e.querySelector('.maddeler') || e.querySelector('select')) return;
+// Her yazı alanına ayrı bir işaret yazar; sayı, tarih, düğmeyle seçilen ve otomatik dolan alanlara dokunmaz
+const YAZ = `(on) => { const y = []; document.querySelectorAll('#form .alan').forEach((e, n) => { if (e.hidden) return; const a = Sablonlar.bul(location.hash.split('/')[2]).alanlar.find(x => x.k === e.dataset.k) || {}; const i = e.querySelector('input[type=text]:not([hidden]),input:not([type]):not([hidden]),textarea'); if (!i || e.querySelector('.maddeler,.cip-grup.coklu') || e.querySelector('select')) return;
   const w = on + n + " D'Artan & <i>Şık</i>"; i.value = w; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); y.push({ k: e.dataset.k, l: (e.querySelector('label') || {}).textContent.trim(), w, o: on + n, hatirla: !!a.hatirla }); }); return y; }`;
 async function formDavran(p, R, id, B) {
   const ekle = (kural, alan, mesaj) => B.push({ kural, yer: id, form: id, alan, mesaj, iz: '' });

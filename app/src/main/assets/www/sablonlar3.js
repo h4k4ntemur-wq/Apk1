@@ -259,6 +259,8 @@
   // ---------------- Karne görüşü ----------------
   var DUZEY = ['Çok iyi', 'İyi', 'Gelişmekte', 'Desteklenmeli'];
   var DEGERLER = ['Adalet', 'Aile bütünlüğü', 'Bağımsızlık', 'Çalışkanlık', 'Duyarlılık', 'Dürüstlük', 'Estetik', 'Mahremiyet', 'Merhamet', 'Sabır', 'Sağlıklı yaşam', 'Saygı', 'Sevgi', 'Sorumluluk', 'Tasarruf', 'Vatanseverlik', 'Yardımseverlik'];
+  // "Yazma" (yazma becerisi) gelişim alanlarından biri olduğu için boş seçeneğin adı ayrı
+  var YAZMA = 'Görüşe eklenmesin';
   var GELISIM = ['Okuma ve anlama', 'Yazma', 'Matematiksel düşünme', 'Kendini ifade etme', 'Ödevlerini düzenli yapma', 'Derse katılım', 'Arkadaşlarıyla iş birliği', 'Dikkatini sürdürme', 'Kurallara uyma'];
   function adIlk(ad) { var a = String(ad || '').trim().split(/\s+/); return a.length > 1 ? a.slice(0, -1).join(' ') : a[0] || ''; }
   function karneCumle(ad, duzey, guclu, gelis) {
@@ -283,8 +285,8 @@
       { k: 'ogrenci', l: 'Öğrenci', tip: 'yazi', v: '', sor: true },
       { k: 'duzey', l: 'Genel durumu', tip: 'secim', se: DUZEY, v: 'İyi', sor: true },
       { k: 'guclu', l: 'Öne çıkan değeri', tip: 'secim', se: DEGERLER, v: 'Sorumluluk', sor: true },
-      { k: 'gelis', l: 'Geliştirilecek yönü', tip: 'secim', se: ['Yazma'].concat(GELISIM), v: 'Yazma', sorma: true },
-      { k: 'metin', l: 'Görüş (düzenleyebilirsin)', tip: 'metin', bagli: ['ogrenci', 'duzey', 'guclu', 'gelis'], v: function (p, v) { return karneCumle(v.ogrenci, v.duzey, v.guclu, v.gelis === 'Yazma' ? '' : v.gelis); }, sorma: true },
+      { k: 'gelis', l: 'Geliştirilecek yönü', tip: 'secim', se: [YAZMA].concat(GELISIM), v: YAZMA, sorma: true },
+      { k: 'metin', l: 'Görüş (düzenleyebilirsin)', tip: 'metin', bagli: ['ogrenci', 'duzey', 'guclu', 'gelis'], v: function (p, v) { return karneCumle(v.ogrenci, v.duzey, v.guclu, (v.gelis === YAZMA ? '' : v.gelis)); }, sorma: true },
       { k: 'toplu', l: 'Bütün sınıf için de hazırla', tip: 'secim', se: ['Hayır', 'Evet, kayıtlı listemdeki herkes için'], v: 'Hayır', sorma: true }
     ],
     olustur: function (v, p) {
@@ -292,7 +294,7 @@
       out.push(bilgi([['Öğrenci', bos(v.ogrenci)], ['Görüş', bos(v.metin)]]));
       if (/^Evet/.test(v.toplu || '')) {
         var s = Y.kayitliSinif(v.sinif), rows = [['No', 'Adı Soyadı', 'Görüş']];
-        (s ? s.ogrenciler : []).forEach(function (o) { rows.push([o.no || '', o.ad, karneCumle(o.ad, v.duzey, v.guclu, v.gelis === 'Yazma' ? '' : v.gelis)]); });
+        (s ? s.ogrenciler : []).forEach(function (o) { rows.push([o.no || '', o.ad, karneCumle(o.ad, v.duzey, v.guclu, (v.gelis === YAZMA ? '' : v.gelis))]); });
         if (rows.length > 1) out.push({ t: 'bas2', m: 'SINIF LİSTESİ (her öğrenci için düzenleyin)' }, { t: 'tablo', bas: true, g: [8, 27, 65], s: rows });
       }
       out.push({ t: 'p', m: 'Değerler, Türkiye Yüzyılı Maarif Modeli değerler çerçevesinden alınmıştır.' });
