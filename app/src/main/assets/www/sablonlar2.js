@@ -77,7 +77,7 @@
       { k: 'degerler', l: 'Değerler ve okuryazarlık becerileri', tip: 'metin', bagli: AB, v: function (p, v) { var w = ayTumHaftalar(v); return kodluTopla(w, 'deger').concat(kodluTopla(w, 'okur')).join('\n'); } },
       { k: 'farklilastirma', l: 'Farklılaştırma çalışmaları (zenginleştirme / destekleme)', tip: 'metin', v: 'Öğrenme çıktılarına ulaşan öğrencilere zenginleştirme, ulaşmakta zorlanan öğrencilere destekleme etkinlikleri uygulandı.' },
       { k: 'olcme', l: 'Ölçme ve değerlendirme çalışmaları', tip: 'metin', v: 'Süreç değerlendirme kapsamında gözlem, kontrol listesi ve dereceli puanlama anahtarları kullanıldı.' },
-      { k: 'sorunlar', l: 'Karşılaşılan sorunlar ve çözüm önerileri', tip: 'metin', v: 'Önemli bir sorunla karşılaşılmamıştır. Öğrenme çıktılarına ulaşmakta zorlanan öğrenciler için ek etkinlik ve tekrar çalışmaları yapılmıştır.' }
+      { k: 'sorunlar', l: 'Karşılaşılan sorunlar ve çözüm önerileri', tip: 'metin', v: '', ipucu: 'Bu ay karşılaştığın sorunları ve çözüm önerilerini yaz.' }
     ],
     olustur: function (v, p) {
       return [
@@ -86,7 +86,7 @@
         { t: 'tablo', solBaslik: true, g: [35, 65], s: [
           ['Tema / ünite', bos(v.tema)], ['Öğrenme çıktıları', bos(v.ciktilar)], ['Beceriler', bos(v.beceriler)],
           ['Eğilimler ve SDÖ becerileri', bos(v.egilimler)], ['Değerler ve okuryazarlık', bos(v.degerler)],
-          ['Farklılaştırma', bos(v.farklilastirma)], ['Ölçme ve değerlendirme', bos(v.olcme)], ['Sorunlar ve öneriler', bos(v.sorunlar, 'Önemli bir sorunla karşılaşılmamıştır.')]
+          ['Farklılaştırma', bos(v.farklilastirma)], ['Ölçme ve değerlendirme', bos(v.olcme)], ['Sorunlar ve öneriler', bos(v.sorunlar)]
         ] },
         ogretmenImza(p), Y.onay(p, v.tarih)
       ];

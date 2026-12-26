@@ -577,3 +577,7 @@ button, input, select, textarea { font-family: inherit; }
 .grup-klasor { background: var(--kart, #fff); border-radius: 18px; margin-bottom: 10px; border-bottom: 0; overflow: hidden; }
 .grup-klasor > .liste { margin: 0; box-shadow: none; border-radius: 0; }
 .alt-bolum { padding: 10px 14px 2px; font-size: 13px; }
+
+/* Kayıt yeri doldu uyarısı: içeriğin üstünde sabit durur, dokununca kapanır */
+.depo-uyari { position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+@media print { .depo-uyari { display: none !important; } }
