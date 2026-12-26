@@ -11,7 +11,7 @@
 
   // ---------------- Gruplar ----------------
   var GRUPLAR = {
-    iyep: { ad: 'İYEP', ids: ['iyep-ders-plan', 'iyep-plan'] },
+    iyep: { ad: 'İYEP', ids: ['iyep-ders-plan', 'iyep-veli-izin', 'iyep-plan'] },
     bep: { ad: 'BEP Planları', ids: ['bep-plan', 'kaba-degerlendirme', 'destek-odasi'] },
     kulup: { ad: 'Kulüp Evrakları', ids: ['kulup-liste', 'kulup-plan', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'] },
     veli: { ad: 'Veli Toplantı Tutanakları', ids: ['veli-toplanti', 'veli-katilim'] },

@@ -60,7 +60,7 @@ function uret({ K, kulup }, sayi, gecmis) {
     if (iho) p.iho = true; if (pdr) p.pdr = true; if (ozel) { p.ozel = true; p.bep = siniflar[0]; } if (kademe === 'Meslek Lisesi' && sira % 2 === 1) p.koordinator = true;
     if (cek.okul2() && !oo && !pdr) p.okul2 = okul(TUR[kademe] || 'Ortaokulu');
     if (ust) { const son = Math.max(...kendi); if (bransDuzey.includes(son) && !/Beden|Müzik|Görsel|Teknoloji|Arapça|Almanca|Fransızca/.test(brans) && cek.dyk()) p.dyk = son + '. sınıf'; if (cek.tubitak()) p.tubitak = true; if (cek.degerKurul()) p.degerKurul = true; if (/Beden|Müzik/.test(brans) || cek.egzersiz()) p.egzersiz = true; }
-    if (!oo && !pdr && !ozel && (bransDuzey.length || sinifci) && cek.bep()) p.bep = siniflar[0]; if (!pdr && cek.gezi()) p.gezi = true; if (cek.mufettis()) p.mufettis = true; if (sinifci && kendi[0] === 3) p.iyep = true; if (sinifci && kendi[0] === 1) p.okumaBayrami = true;
+    if (!oo && !pdr && !ozel && (bransDuzey.length || sinifci) && cek.bep()) p.bep = siniflar[0]; if (!pdr && cek.gezi()) p.gezi = true; if (cek.mufettis()) p.mufettis = true; if (sinifci && (kendi[0] === 2 || kendi[0] === 3)) p.iyep = true; if (sinifci && kendi[0] === 1) p.okumaBayrami = true;
     p.baslik = brans + ', ' + kademe + (siniflar.length ? ', ' + p.siniflar : '') + (dersler.length && !sinifci ? ' + ' + dersler.join(', ') : '') + ', ' + tarih.toISOString().slice(0, 10) + (ogr ? ', ' + ogr + ' öğrenci' : ''); L.push(p); }
   return L;
 }
