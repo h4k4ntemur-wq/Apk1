@@ -11,6 +11,5 @@ module.exports = [
   { tur: 'bekleyen', kural: 'yol-eski-kaliyor', neden: 'Kayıtlı belgede bütün alanlar elle yazılmış sayılıyor (app.js, durum.kirli). Geliştirme başlığına iletildi' },
   { tur: 'bekleyen', kural: 'yol-sessiz-eski', neden: 'Elle ekleme yapılmış alanda ders değişince uyarı ve “Yenile” düğmesi istenecek. Geliştirme başlığına iletildi' },
   { tur: 'bekleyen', kural: 'gun-tarih', neden: 'DYK ve İYEP tarihleri gün ve başlangıca tam uymuyor. Geliştirme başlığına iletildi' },
-  { tur: 'bekleyen', kural: 'liste-tekrar', yer: 'karne-gorusu', re: /Yazma = Yazma/, neden: 'Belgeye yazmama seçeneğinin adı “Boş bırak” olacak. Geliştirme başlığına iletildi' },
-  { tur: 'bekleyen', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /: Yazma/, neden: 'Üstteki satırla aynı neden' },
+  { tur: 'kabul', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /eklenmesin/, neden: '“Görüşe eklenmesin” seçeneği bilerek görüşe bir şey yazmaz' },
 ];

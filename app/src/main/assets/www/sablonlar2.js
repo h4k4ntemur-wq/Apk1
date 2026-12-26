@@ -512,7 +512,7 @@
     acik: 'İlkokullarda Yetiştirme Programı (3. ve 4. sınıflar, Türkçe ve Matematik) için öğrenci bazlı plan.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
-      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', duzeyler: [3, 4], v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS.concat(['Türkçe ve Matematik']), v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
       { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (tarama sonucu)', tip: 'metin', bagli: ['ders'], v: function (p, v) {
@@ -618,17 +618,33 @@
     }
   });
 
+  // ZEP: hedefler dersin önümüzdeki dört haftasındaki MEB öğrenme çıktılarından, etkinlikler yetenek alanına göre
+  var ZEP_GUCLU = {
+    'Genel zihinsel yetenek': 'Konuları hızlı kavrar, soyut düşünme ve problem çözme becerisi yüksektir. Merak eder, araştırmayı ve yeni sorular sormayı sever.',
+    'Resim': 'Görsel algısı ve renk-biçim duyarlılığı yüksektir. Özgün ve yaratıcı çizimler yapar, farklı malzemeleri denemeyi sever.',
+    'Müzik': 'Ritim ve ezgi algısı güçlüdür, duyduğunu kolayca tekrar eder. Çalgı çalmaya ve şarkı söylemeye isteklidir.'
+  };
+  var ZEP_ETK = {
+    'Genel zihinsel yetenek': 'Konuyu günlük yaşamla ilişkilendiren araştırma sorusu hazırlama ve sonuçlarını sınıfa sunma\nÜst düzey düşünme gerektiren problem ve proje çalışması',
+    'Resim': 'Konuyu anlatan özgün görsel tasarım (afiş, çizim ya da kolaj)\nFarklı teknik ve malzemelerle deneme çalışması',
+    'Müzik': 'Konuyla ilgili ritim ya da ezgi çalışması hazırlama\nTopluluk önünde kısa icra'
+  };
+  function zepHedefler(p, v) {
+    var t = v.tarih || bugun(), ws = mebHaftalar(v).filter(function (w) { return w.h && w.h.bit >= t; }).slice(0, 4);
+    var c = ciktiSatirlari(ws).slice(0, 4), e = ZEP_ETK[v.alan] || ZEP_ETK['Genel zihinsel yetenek'];
+    return c.length ? c.map(function (x) { return { b: x, m: e }; }) : [{ b: '', m: e }];
+  }
   ekle({
-    id: 'zep-plan', kat: 'Planlar', ad: 'ZEP (Zenginleştirilmiş Eğitim Planı)',
-    acik: 'Özel yetenekli öğrenciler için zenginleştirme planı.',
+    id: 'zep-plan', kat: 'Planlar', ad: 'ZEP (Zenginleştirilmiş Eğitim Planı)', planli: true,
+    acik: 'Özel yetenekli öğrenciler için zenginleştirme planı. Hedefler dersin önümüzdeki haftalardaki MEB öğrenme çıktılarından hazır gelir; öğrenciye göre düzenle.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'alan', l: 'Yetenek alanı', tip: 'secim', se: ['Genel zihinsel yetenek', 'Resim', 'Müzik'], v: 'Genel zihinsel yetenek' },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
-      { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', v: '' },
-      { k: 'hedefler', l: 'Zenginleştirme hedefleri ve etkinlikleri', tip: 'maddeler', baslikEtiketi: 'Hedef', v: [{ b: '', m: '' }] },
-      { k: 'urun', l: 'Beklenen ürün / proje', tip: 'metin', v: '' },
+      { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', bagli: ['alan'], v: function (p, v) { return ZEP_GUCLU[v.alan] || ZEP_GUCLU['Genel zihinsel yetenek']; } },
+      { k: 'hedefler', l: 'Zenginleştirme hedefleri ve etkinlikleri', tip: 'maddeler', baslikEtiketi: 'Hedef', bagli: ['ders', 'sinif', 'alan', 'tarih', '_plan'], v: zepHedefler },
+      { k: 'urun', l: 'Beklenen ürün / proje', tip: 'metin', bagli: ['alan', 'ders'], v: function (p, v) { return v.alan === 'Resim' ? 'Konuyla ilgili özgün resim çalışması ve kısa sergi sunumu' : v.alan === 'Müzik' ? 'Konuyla ilgili beste, düzenleme ya da topluluk önünde icra' : bos(v.ders, 'Ders') + ' konularıyla ilgili araştırma projesi, poster ve sınıf sunumu'; } },
       { k: 'degerlendirme', l: 'Değerlendirme', tip: 'metin', v: 'Ürün dosyası ve dereceli puanlama anahtarı ile değerlendirilecektir.' },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
     ],
