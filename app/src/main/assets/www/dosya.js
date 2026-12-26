@@ -180,6 +180,7 @@
           uye.map(function (y) { return yap(y.o, y.i); }).join('') + '</details>';
       }).join('') + '</div>';
     });
+    html += '<a class="bilgi-cip" href="#/form/ogretmen-dosyasi/yeni">' + window.ikonSvg('klasor', 'ui') + '<span><b>Yalnız kapak ve içindekiler</b>Dosyanın kapağını ve içindekiler sayfasını ayrı hazırla</span></a>';
     html += App.profilNotu() + '<p class="ipucu">Her başlıkta önce “Hazırla” de, bitince “Dosyaya ekle” ile buraya işlenir. Daha önce hazırladıkların başlığın altında kutucukla görünür: işaretlediğin dosyaya girer, işareti kaldırırsan belge silinmez, yalnız dosyadan çıkar. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki işarete dokunarak “Elimde var” veya “Gerekmiyor” yapabilirsin.</p>';
     $('#icerik').innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll('.dosya-aile'), function (d) { d.addEventListener('toggle', function () { var a = App.oku('oe_dosya_acik', {}); a[d.getAttribute('data-aile')] = d.open; App.yaz('oe_dosya_acik', a); }); });

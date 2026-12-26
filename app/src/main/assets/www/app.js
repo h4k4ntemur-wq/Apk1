@@ -9,19 +9,21 @@
   // Eski sürümlerde ayrık (NFD) kaydedilmiş Türkçe harfler okunurken birleşik biçime çevrilir
   function oku(k, d) { try { var v = localStorage.getItem(k); if (v && v.normalize) v = v.normalize('NFC'); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function yaz(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
-  var P = oku('oe_profil', { egitimYili: '2026-2027', unvan: 'Öğretmeni' });
+  // Bozuk bir kayıt (ör. yanlış yedek) uygulamayı boş ekranda bırakmasın: türü uymayan kayıt varsayılana düşer
+  function okuT(k, d) { var v = oku(k, d); return (Array.isArray(d) ? Array.isArray(v) : (v && typeof v === 'object' && !Array.isArray(v))) ? v : d; }
+  var P = okuT('oe_profil', { egitimYili: '2026-2027', unvan: 'Öğretmeni' });
   // Sınıflarım'a önceki sürümlerde eklenip profilde olmayan sınıflar bir kez profile alınır (evraklardaki sınıf listesi profilden okunur)
   (function () {
     if (oku('oe_sinif_aktarildi', false)) return;
     var nrm = function (x) { return String(x || '').toLocaleUpperCase('tr-TR').replace(/[^0-9A-ZÇĞİÖŞÜ]/g, ''); };
     var pl = String(P.siniflar || '').split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean), pn = pl.map(nrm), ek = false;
-    (oku('oe_siniflar', []) || []).forEach(function (s) { if (s && s.ad && pn.indexOf(nrm(s.ad)) < 0) { pl.push(s.ad); pn.push(nrm(s.ad)); ek = true; } });
+    okuT('oe_siniflar', []).forEach(function (s) { if (s && s.ad && pn.indexOf(nrm(s.ad)) < 0) { pl.push(s.ad); pn.push(nrm(s.ad)); ek = true; } });
     if (ek) { P.siniflar = pl.join(', '); yaz('oe_profil', P); }
     yaz('oe_sinif_aktarildi', true);
   })();
-  var BELGELER = oku('oe_belgeler', []);
-  var OZEL = oku('oe_takvim', []);
-  var AYAR = oku('oe_ayar', { hatirlatma: true, izinIstendi: false });
+  var BELGELER = okuT('oe_belgeler', []);
+  var OZEL = okuT('oe_takvim', []);
+  var AYAR = okuT('oe_ayar', { hatirlatma: true, izinIstendi: false });
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -89,7 +91,6 @@
     if (ekran === 'belgeler') return belgelerEkrani();
     if (ekran === 'takvim') return takvimEkrani();
     if (ekran === 'profil') return profilEkrani();
-    if (ekran === 'kategori') return kategoriEkrani(parca[1]);
     if (ekran === 'bolum') return bolumEkrani(+parca[1] || 0);
     if (App.ekranlar[ekran]) return App.ekranlar[ekran](parca);
     return anaEkran();
@@ -223,7 +224,7 @@
       html += '<a class="kart uyari" href="#/profil">' + window.ikonSvg('okul') + '<span><b>Okul bilgilerini bir kez gir</b>Okul, il, ilçe ve müdür adı tüm evraklara kendiliğinden yazılsın.</span></a>';
     }
 
-    html += '<div class="hizli">' + [['#/defter', 'defter', 'Defter Doldur', 'r1'], ['#/form/yillik-plan/yeni', 'yillik', 'Yıllık Plan', 'r0'], ['#/form/gunluk-plan/yeni', 'gunluk', 'Günlük Plan', 'r2'], ['#/program', 'program', 'Ders Programım', 'r4']].map(function (x) {
+    html += '<div class="hizli">' + [['#/defter', 'defter', 'Defter Doldur', 'r1'], ['#/form/yillik-plan/yeni', 'yillik', 'Yıllık Plan', 'r0'], ['#/form/' + (Sablonlar.yardimci.kademeTur(P) === 'okuloncesi' ? 'oo-gunluk-plan' : 'gunluk-plan') + '/yeni', 'gunluk', 'Günlük Plan', 'r2'], ['#/program', 'program', 'Ders Programım', 'r4']].map(function (x) {
       return '<a class="' + x[3] + '" href="' + x[0] + '"><span class="ik-kap">' + window.ikonSvg(x[1]) + '</span><b>' + x[2] + '</b></a>';
     }).join('') + '</div>';
     html += asistanHtml();
@@ -439,6 +440,24 @@
     [/optik/, 'Optik okuma', ['yazili-sinav', 'p:#/sinav']]
   ];
   function shYokBul(yazi) { var t = shNorm(yazi); for (var i = 0; i < SH_YOK.length; i++) if (SH_YOK[i][0].test(t)) return SH_YOK[i]; return null; }
+  // Başka kademenin evrakı istendiyse (ör. ilkokulda "deney föyü"): ilgisiz bir sayfa açmak yerine "senin kademende yok" denir
+  function shEvrakUyum(t, s) {
+    var ad = shNorm(s.ad.replace(/\(([^)]*)\)/g, ' ')), par = (s.ad.match(/\(([^)]*)\)/) || [])[1];
+    var anahtar = [ad]; if (par) anahtar.push(shNorm(par));
+    var w = t.split(' ').filter(function (x) { return x.length > 1 && SH_DOLGU.indexOf(x) < 0; }), en = 0;
+    anahtar.forEach(function (a) {
+      var k = a.split(' ').filter(function (x) { return x.length > 1 && SH_DOLGU.indexOf(x) < 0; }); if (!k.length) return;
+      var n = k.filter(function (x) { return shKelimePuan(x, w) >= 2; }).length;
+      var puan = n === k.length ? n * 2 : (k.length >= 4 && n >= k.length - 1 ? n * 2 - 1 : 0);
+      if (puan > en) en = puan;
+    });
+    return en;
+  }
+  function shKademeDisi(yazi) {
+    var t = shNorm(yazi), en = null, ep = 0;
+    Sablonlar.liste.forEach(function (s) { if (s.id === 'oo-gunluk-plan' || s.id === '_ozel') return; var pu = shEvrakUyum(t, s); if (pu > ep || (pu === ep && en && Y.sablonUygun(s, P) && !Y.sablonUygun(en, P))) { ep = pu; en = s; } });
+    return en && ep >= 3 && !Y.sablonUygun(en, P) ? en : null;
+  }
   // Bulunamayan istekler: neyin eksik olduğunu görmek için son 50 istek saklanır
   function shBulunamadi(yazi, tur) { try { var l = oku('oe_bulunamayan', []); l.push({ y: String(yazi).slice(0, 120), t: tur, z: Date.now() }); yaz('oe_bulunamayan', l.slice(-50)); } catch (e) { } }
   // Cümle anlaşılmadıysa: her kelimeye ayrı ayrı uyan başlıklar toplanır, en çok uyanlar önerilir
@@ -679,6 +698,14 @@
         shBot('“' + yok[1] + '” bizde henüz yok. En yakın olanlar şunlar:', 'Bu evrak bizde yok');
         return;
       }
+      var kd = shKademeDisi(yazi);
+      if (kd) {
+        shSen(yazi); shBulunamadi(yazi, 'kademe');
+        var yk0 = shYakinlar(yazi); SH.sec = yk0.length ? yk0 : null;
+        var kdK = !kd.kt || kd.kt.indexOf(Y.kademeTur(P)) >= 0;
+        shBot('“' + kd.ad + '” ' + (kdK ? 'senin branşında' : 'senin kademende (' + (P.kademe || 'profildeki kademe') + ')') + ' kullanılmıyor, o yüzden açmadım.' + (yk0.length ? ' Senin kademendeki en yakın evraklar şunlar:' : ' Başka kelimelerle yazabilirsin.'), 'Bu evrak senin kademende yok');
+        return;
+      }
       var bul = shSablonAra(yazi);
       if (bul.length === 1) return shHedefSec(bul[0]);
       shSen(yazi);
@@ -857,16 +884,9 @@
     }).join('') + '</div>';
   }
 
-  function kategoriEkrani(k) {
-    ust(k, true);
-    $('#icerik').innerHTML = '<div class="liste kademeli">' + Sablonlar.liste.filter(function (s) { return s.kat === k; }).map(function (s) {
-      return '<a class="satir" href="#/form/' + s.id + '/yeni">' + ikon(k) + '<span class="ad">' + esc(s.ad) + '</span>' + CHEV + '</a>';
-    }).join('') + '</div>';
-  }
-
   // ---------- Form ----------
   // Belgelerde girilen bazı bilgiler (kulüp adı, kulüp öğrencileri vb.) bir sonraki belge için hatırlanır
-  var HATIRA = oku('oe_hatira', {});
+  var HATIRA = okuT('oe_hatira', {});
   function hamVarsayilan(alan, v) {
     var d = alan.v;
     if (typeof d === 'function') d = d(aktifP(v), v);
@@ -2201,7 +2221,10 @@
       r.onload = function () {
         try {
           var d = JSON.parse(r.result);
-          if (!d.profil) throw new Error();
+          var nesne = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+          // Yazmadan önce denetle: geçersizse hiçbir kayda dokunulmaz
+          if (!nesne(d) || !nesne(d.profil) || (d.belgeler != null && !Array.isArray(d.belgeler)) || (d.takvim != null && !Array.isArray(d.takvim)) ||
+            (d.ayar != null && !nesne(d.ayar)) || (d.hatira != null && !nesne(d.hatira)) || (d.tum != null && !nesne(d.tum))) throw new Error();
           P = d.profil; BELGELER = d.belgeler || []; HATIRA = d.hatira || HATIRA; yaz('oe_hatira', HATIRA); OZEL = d.takvim || []; AYAR = d.ayar || AYAR;
           yaz('oe_profil', P); yaz('oe_belgeler', BELGELER); yaz('oe_takvim', OZEL); yaz('oe_ayar', AYAR);
           // Yeni yedeklerde bütün kayıtlar var; eski yedekler yukarıdaki dört kayıtla açılmaya devam eder

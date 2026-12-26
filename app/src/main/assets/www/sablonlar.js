@@ -102,6 +102,8 @@
     if (s.kt && s.kt.indexOf(kt) < 0) return false;
     if (s.ktDegil && s.ktDegil.indexOf(kt) >= 0) return false;
     if (s.iho && !/imam hatip/.test(okul)) return false;
+    // Okulun rehberlik programı ve risk haritası rehber öğretmenin (psikolojik danışmanın) işidir
+    if (s.rehber && kt !== 'rehberlik' && !/rehberlik|psikolojik/.test([p.brans || ''].concat(p.dersler || []).join(' ').toLocaleLowerCase('tr-TR'))) return false;
     if (s.meslek && !/meslek|teknik|çok programlı|mtal/.test(okul)) return false;
     if (s.brans && !s.brans.test([p.brans || ''].concat(p.dersler || []).join(' ').toLocaleLowerCase('tr-TR')) && !(s.bransIho && /imam hatip/.test(okul))) return false;
     return true;

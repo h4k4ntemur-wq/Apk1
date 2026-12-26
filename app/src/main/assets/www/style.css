@@ -338,6 +338,8 @@ body { transition: background-color .35s, color .35s; }
 @media print {
   html, body, body.onizleme-modu, [data-tema=koyu] body.onizleme-modu { background: #fff !important; }
   header, #cekmece, #perde, .ipucu, .onizle-ust, .altbar, #toast { display: none !important; }
+  /* Belge dışındaki her şey (boş alan ve tarih uyarıları, yön düğmeleri) kâğıda basılmaz */
+  #icerik > :not(.sayfa-kap):not(.toplu) { display: none !important; }
   main { padding: 0; max-width: none; }
   .sayfa-kap { box-shadow: none; margin: 0; border-radius: 0; animation: none; }
   #icerik { animation: none !important; }

@@ -39,7 +39,7 @@
       { ik: 'gunluk', ad: 'Birleştirilmiş Sınıf Günlük Planı', git: f('birlesik-gunluk'), kt: ['ilkokul'] },
       { ik: 'ampul', ad: 'Günün Etkinlikleri', alt: 'İlkokul 1-4: günlük plana göre etkinlik önerileri', git: '#/etkinlik', kt: ['ilkokul', 'ozel'] },
       { ik: 'defter', ad: 'Defter Doldur', alt: 'e-Okul ders defteri için haftalık metin', git: '#/defter' },
-      { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan'), ktDegil: ['okuloncesi', 'ilkokul'] },
+      { ik: 'kitap', ad: 'DYK Planı', git: f('dyk-plan'), ktDegil: ['okuloncesi', 'ilkokul', 'rehberlik'] },
       { ik: 'yapboz', ad: 'İYEP', alt: 'Tema ve günlük ders planı, öğrenci takip', git: g('iyep'), kt: ['ilkokul'] },
       { ik: 'kalp', ad: 'BEP Planları', git: g('bep') },
       { ik: 'roket', ad: 'ZEP Planları', git: f('zep-plan') },
@@ -73,9 +73,8 @@
       { ik: 'tara', ad: 'Optik Okuma' }] },
     { ad: 'Takvim ve Diğer', ogeler: [
       { ik: 'program', ad: 'Ders Programım', git: '#/program' },
-      { ik: 'ajanda', ad: 'Ajandam', alt: 'Kendi notların ve hatırlatmaların', git: '#/takvim' },
       { ik: 'buyutec', ad: 'Müfettiş Geliyor', alt: 'Evrak kontrol listesi', git: f('mufettis') },
-      { ik: 'takvim', ad: 'Akademik Takvim', alt: 'MEB 2026-2027 çalışma takvimi', git: '#/takvim' },
+      { ik: 'takvim', ad: 'Akademik Takvim ve Ajandam', alt: 'MEB 2026-2027 çalışma takvimi, kendi notların ve hatırlatmaların', git: '#/takvim' },
       { ik: 'ampul', ad: 'Proje Asistanı', git: f('proje-asistani') },
       { ik: 'hesap', ad: 'Ek Ders Hesapla', git: '#/ekders' }] }
   ];
@@ -83,8 +82,9 @@
   E.grup = function (p) {
     var gr = GRUPLAR[p[1]]; if (!gr) return App.git('#/');
     App.ust(gr.ad, true);
-    var list = gr.kat ? Sablonlar.liste.filter(function (s) { return s.kat === gr.kat; }) : gr.ids.map(Sablonlar.bul).filter(Boolean);
     var kt = Sablonlar.yardimci.kademeTur(App.profil ? App.profil() : {});
+    // Okul öncesinde günlük plan, okul öncesi günlük planıdır
+    var list = gr.kat ? Sablonlar.liste.filter(function (s) { return s.kat === gr.kat; }) : gr.ids.map(function (id) { return Sablonlar.bul(kt === 'okuloncesi' && id === 'gunluk-plan' ? 'oo-gunluk-plan' : id); }).filter(Boolean);
     var pr = App.profil ? App.profil() : {};
     list = list.filter(function (s) { return Y.sablonUygun(s, pr); });
     var satir = function (s) { return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>'; };
