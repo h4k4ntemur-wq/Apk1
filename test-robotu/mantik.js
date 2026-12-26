@@ -41,7 +41,7 @@ async function formaBak({ id, A, B }) {
       if (na !== nb) { await sinifYap( A.ad); await bekle(700); const once = kod(na); await sinifYap( B.ad); await bekle(900); if (once && kod(na) > 2 && !kod(nb)) y.push('Sınıf ' + B.ad + ' yapılınca ' + na + '. sınıfın öğrenme çıktıları kalıyor'); } } }
   // 5. Başka kademeden ders seçilince sınıf seçenekleri ve içerik o kademeye geçmeli
   await ac(); const KAD = { 'İlkokul': [1, 4], 'Ortaokul': [5, 8], 'Lise': [9, 12] }, dugme = () => [...document.querySelectorAll('#form .alan[data-k="ders"] button')].filter(b => KAD[duz(b.innerText).replace(/^✓ ?/, '')]);
-  if (dugme().length && acik('sinif')) { if (S.planli && !secici('sinif')) y.push('Sınıf / şube seçenek olarak çıkmıyor, elle yazılıyor');
+  if (dugme().length && acik('sinif')) { if (S.planli && !secici('sinif') && !kutu('sinif').querySelector('button, input[type=checkbox]')) y.push('Sınıf / şube seçenek olarak çıkmıyor, elle yazılıyor');
     const kendi = parseInt(A.ad), kod = () => [...document.querySelectorAll('#form textarea, #form .madde input')].filter(e => e.offsetHeight > 0).map(e => e.value).join('\n');
     for (const k of Object.keys(KAD)) { const [en, son] = KAD[k], ic = n => n >= en && n <= son; if (ic(kendi)) continue; const b = dugme().find(x => duz(x.innerText).includes(k)); if (!b) continue; b.click(); await bekle(150);
       const s = secici('ders'), l = s ? secenek(s) : [], ders = l.find(x => x === 'Matematik') || l.find(x => /Türk/.test(x)) || l[0]; if (!ders) { y.push(k + ' seçilince ders listesi boş'); continue; } await sec('ders', ders); await bekle(900);
