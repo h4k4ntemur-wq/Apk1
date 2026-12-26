@@ -21,9 +21,34 @@ node plan-tara.js                   # bütün ders ve sınıfların plan metnini
 
 Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu olmalı.
 
+## İnsan gibi deneyen robot (gezgin)
+
+Öbür testler belirli bir şeyi arar. Bu bölüm bir hatayı önceden bilmeden arar: her ekranı kullanır, gördüğüne "bunda bir gariplik var mı?" diye bakar.
+
+| Dosya | Ne yapar | Tek başına |
+| --- | --- | --- |
+| `gezgin.js` | 81 formun her listesindeki her seçeneği ve her ders + sınıf çiftini seçer, her seferinde belgeyi önizler | `node gezgin.js [profil-id] [--form=dyk-plan] [--sinir=25]` |
+| `davranis.js` | Aynı formu vazgeçen, acele eden, yarıda bırakan, garip karakter yazan, hiçbir şey yazmayan öğretmen gibi kullanır | `node davranis.js [profil-id]` |
+| `araclar.js` | Araç sayfalarında her listeyi ve silme dışındaki her düğmeyi dener | `node araclar.js [profil-id]` |
+| `yorum.js` | Görülenleri yorumlayan kurallar | |
+| `insan.js` | Üçünün yayın öncesi kısa turu | `node calistir.js gezgin` |
+| `bilinen.js` | Yayını durdurmaması gereken bulgular, nedenleriyle | |
+
+Bütün öğretmenlerle tam tur `node gezgin.js` ile yapılır, dört çekirdekte yaklaşık 40 dakika sürer. Sonuç `cikti/gezgin.json` dosyasına da yazılır.
+
+### Kurallar hangi yöntemden geliyor
+
+- **Tutarlılık soruları** (deneyimli test uzmanlarının kullandığı yöntem): liste kendi içinde tutarlı mı, belge seçilenle aynı şeyi mi söylüyor, öbür seçeneklerden biri neden farklı?
+- **Aynı işi iki yoldan yapıp karşılaştırma** (metamorfik test, [Genie](https://arxiv.org/abs/2008.03585)): başka seçeneğe bakıp geri dönünce, önizleyip dönünce, acele edip beklemeyince sonuç aynı kalmalı. Doğru cevabı önceden bilmek gerekmez.
+- **Yapay zekânın ekranı yorumlaması:** araştırmalarda böyle robotlar hataların yaklaşık yarısını buluyor, bulduklarının da önemli bir bölümü yanlış alarm çıkıyor ([VisionDroid](https://arxiv.org/html/2407.03037v2), [karşılaştırma](https://arxiv.org/pdf/2407.19053)). Bu yüzden yayını durduran kısım kurallarla çalışır; görüntüleri Claude yeni sürümlerde ayrıca inceler (`goz.js`).
+
+### Yeni bir hata bildirilince
+
+Yalnız o ekrana test yazılmaz. Önce "bunu hangi genel kural yakalardı?" sorulur, kural `yorum.js` dosyasına eklenir ve hatalı eski sürümde gerçekten bulduğu görülür.
+
 ## Yayından önce
 
-`.github/workflows/apk.yml` her gönderimde `node calistir.js --sart acemi genel` çalıştırır. Bir test kalırsa bir kez daha dener; yine kalırsa APK de web sürümü de yayınlanmaz. Kalan testler GitHub'daki çalışmanın özetinde yazar. Uygulama bilerek değiştiyse testi aynı gönderimde güncelle.
+`.github/workflows/apk.yml` her gönderimde iki makinede aynı anda `node calistir.js --sart acemi genel` ve `node calistir.js --sart gezgin` çalıştırır. Bir test kalırsa bir kez daha dener; yine kalırsa APK de web sürümü de yayınlanmaz. Kalan testler GitHub'daki çalışmanın özetinde yazar. Uygulama bilerek değiştiyse testi aynı gönderimde güncelle.
 
 ## Çıktılar (`cikti/`, depoya girmez)
 

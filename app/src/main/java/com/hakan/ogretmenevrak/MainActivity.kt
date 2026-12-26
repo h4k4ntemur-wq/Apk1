@@ -5,6 +5,9 @@ import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -23,15 +26,22 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var fotoUri: Uri? = null
 
     companion object {
         private const val FILE_REQUEST = 41
+        private const val FOTO_REQUEST = 42
         private const val START_URL = "https://appassets.androidplatform.net/assets/www/index.html"
     }
 
@@ -101,6 +111,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FOTO_REQUEST) {
+            val uri = if (resultCode == RESULT_OK) (data?.data ?: fotoUri) else null
+            if (uri == null) jsCagir("onFotoHata", "Fotoğraf seçilmedi") else fotoOkuUri(uri)
+            return
+        }
         if (requestCode == FILE_REQUEST) {
             fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             fileCallback = null
@@ -116,6 +131,41 @@ class MainActivity : Activity() {
             if (result == null || !result.contains("1")) {
                 finish()
             }
+        }
+    }
+
+    private fun jsCagir(fn: String, arg: String) {
+        val q = JSONObject.quote(arg)
+        runOnUiThread { webView.evaluateJavascript("window.$fn && window.$fn($q)", null) }
+    }
+
+    // Fotoğraftaki yazıları satır satır, konumlarıyla birlikte web tarafına verir; satırlar orada tabloya dizilir
+    private fun fotoOkuUri(uri: Uri) {
+        try {
+            // PDF ise ilk sayfa yüksek çözünürlükte resme çevrilip okunur (ör. e-Okul ders programı çıktısı)
+            val image = if ((contentResolver.getType(uri) ?: "").contains("pdf")) {
+                val pfd = contentResolver.openFileDescriptor(uri, "r") ?: throw IllegalStateException("PDF açılamadı")
+                val renderer = PdfRenderer(pfd)
+                val page = renderer.openPage(0)
+                val olcek = (2400f / maxOf(page.width, page.height)).coerceIn(1f, 4f)
+                val bmp = Bitmap.createBitmap((page.width * olcek).toInt(), (page.height * olcek).toInt(), Bitmap.Config.ARGB_8888)
+                bmp.eraseColor(Color.WHITE)
+                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                page.close(); renderer.close(); pfd.close()
+                InputImage.fromBitmap(bmp, 0)
+            } else InputImage.fromFilePath(this, uri)
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
+                .addOnSuccessListener { text ->
+                    val arr = JSONArray()
+                    for (block in text.textBlocks) for (line in block.lines) {
+                        val b = line.boundingBox ?: continue
+                        arr.put(JSONObject().put("t", line.text).put("x", b.left).put("y", b.centerY()).put("h", b.height()))
+                    }
+                    jsCagir("onFotoOkundu", arr.toString())
+                }
+                .addOnFailureListener { e -> jsCagir("onFotoHata", "Yazılar okunamadı: ${e.message}") }
+        } catch (e: Exception) {
+            jsCagir("onFotoHata", "Fotoğraf açılamadı: ${e.message}")
         }
     }
 
@@ -138,6 +188,33 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isAndroid(): Boolean = true
+
+        // Kamera, galeri ya da PDF seçtirir, sonra yazıları okur (onFotoOkundu / onFotoHata)
+        @JavascriptInterface
+        fun fotoOku() {
+            runOnUiThread {
+                try {
+                    val dir = File(cacheDir, "foto"); dir.mkdirs()
+                    val file = File(dir, "liste.jpg")
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                    fotoUri = uri
+                    val kamera = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                        putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                        addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    val galeri = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "*/*"; addCategory(Intent.CATEGORY_OPENABLE)
+                        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf"))
+                    }
+                    val secici = Intent.createChooser(galeri, "Fotoğraf ya da PDF seç").apply {
+                        if (kamera.resolveActivity(packageManager) != null) putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(kamera))
+                    }
+                    startActivityForResult(secici, FOTO_REQUEST)
+                } catch (e: Exception) {
+                    jsCagir("onFotoHata", "Kamera ya da galeri açılamadı")
+                }
+            }
+        }
 
         @JavascriptInterface
         fun shareFile(name: String, base64: String, mime: String) {
