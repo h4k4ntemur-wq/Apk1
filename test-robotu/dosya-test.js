@@ -3,7 +3,7 @@
 // Kullanım: node dosya-test.js [profil-id ...]
 const R = require('./robot'), profiller = require('./profiller');
 module.exports = async (tarayici, o) => {
-  const { p, ctx, hatalar } = await R.ac(tarayici, o.tarih), y = [], ac = async () => { await R.git(p, '#/dosya'); await R.bekle(p, 120); };
+  const { p, ctx, hatalar } = await R.ac(tarayici, o.tarih), y = [], ac = async () => { await R.git(p, '#/dosya'); await R.bekle(p, 120); await p.$$eval('details[data-aile]', l => l.forEach(d => { d.open = true; })); };
   const kutular = () => p.$$eval('[data-dosya-ek]', l => l.map(e => ({ id: e.dataset.dosyaEk, k: e.closest('[data-dosya-baslik]').dataset.dosyaBaslik, ad: e.parentElement.innerText, secili: e.checked })));
   const sayac = async () => +(/^(\d+)\/\d+/m.exec(await p.locator('#icerik').innerText()) || [])[1], belge = () => p.evaluate(() => JSON.parse(localStorage.oe_belgeler || '[]').length);
   const hazirla = async k => { await ac(); await p.locator('[data-dosya-hazirla]').evaluateAll((l, k) => l.find(e => e.dataset.dosyaHazirla === k).click(), k); await R.bekle(p, 300); if (!/asistan/.test(p.url())) return 'ekran';
@@ -23,7 +23,7 @@ module.exports = async (tarayici, o) => {
     // 3. Aynı başlığa ikinci evrak: ilki silinmez, ikisi de altında durur (iki belirli gün, iki etkinlik)
     for (const k of ['belirliGun', 'sosyal'].filter(k => A.includes(k))) { const b0 = await belge(); if (await hazirla(k) !== 'eklendi') continue; await ac(); const K = (await kutular()).filter(x => x.k === k); if (await belge() <= b0) y.push(k + ': ikinci evrak hazırlanınca ilkinin yerine geçiyor'); else if (K.filter(x => x.secili).length !== 2) y.push(k + ': ikinci evrak ilkinin yanına eklenmiyor'); }
     // 4. İşareti kaldırılan evrak silinmez, toplu dosyaya girmez; dönünce hatırlanır
-    await ac(); const K = await kutular(); if (K.length > 1) { const b0 = await belge(), ilk = K.find(x => x.secili); await p.locator('[data-dosya-ek="' + ilk.id + '"]').click(); await R.bekle(p, 150); await R.git(p, '#/'); await ac(); const L = await kutular();
+    await ac(); const K = await kutular(); if (K.length > 1) { const b0 = await belge(), ilk = K.find(x => x.secili); await p.locator('[data-dosya-ek="' + ilk.id + '"]').first().click(); await R.bekle(p, 150); await R.git(p, '#/'); await ac(); const L = await kutular();
       if (L.find(x => x.id === ilk.id)?.secili !== false) y.push('Kaldırılan işaret hatırlanmıyor ya da evrak listeden kayboluyor'); if (await belge() !== b0) y.push('İşareti kaldırınca belge siliniyor');
       const yarim = await p.locator('.d-yarim').count(), kalan = L.filter(x => x.secili).length - yarim; /* temel bilgisi boş kalan (öğrencisi yazılmamış BEP) toplu dosyaya girmez */ await p.click('#dosyaToplu'); await p.waitForSelector('.toplu', { timeout: 20000 }); const g = await p.locator('.toplu .sayfa-kap').count() - 1; if (g !== kalan) y.push('Toplu dosyada ' + g + ' evrak var, işaretli olan ' + kalan); }
     const dar = await ac().then(() => p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); if (dar > 1) y.push('Sayfa yana taşıyor: ' + dar + ' piksel');
