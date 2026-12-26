@@ -529,6 +529,7 @@
     return v;
   }
   function shSoruMetni(q) {
+    if (q.k === 'ogrenci' && SH.cev.sinif && !ogrGruplari(SH.cev.sinif).length) return SH.cev.sinif + ' için kayıtlı öğrenci listesi yok. Öğrencinin adını aşağıya yaz ya da Sınıflarım’dan listeyi ekle.';
     var oz = SH_SORU_OZEL[SH.sablon.id + '.' + q.k] || (q.a && q.a.soru); if (oz) return oz;
     if (SH_SORU[q.k] && q.k !== 'tur') return SH_SORU[q.k];
     if (q.a) return 'Hangi ' + q.a.l.replace(/\s*\(.*\)\s*$/, '').toLocaleLowerCase('tr-TR') + '?';
@@ -650,7 +651,8 @@
       deger = tc;
     }
     // Kayıtlı öğrenci seçilince sınıfı ve numarası da bilinir, sınıf ayrıca sorulmaz
-    if (q.k === 'ogrenci') Y.kayitliSiniflar().some(function (x) { var o = x.ogrenciler.filter(function (y) { return y.ad === deger; })[0]; if (!o) return false; SH.cev.sinif = x.ad; if (o.no) SH.cev.no = o.no; SH.onceden = Object.assign({}, SH.onceden || {}, { sinif: x.ad }); return true; });
+    // Öğrenci seçimi öğretmenin seçtiği sınıfı değiştirmez: önce o sınıfta aranır, sınıf seçilmemişse öğrencinin sınıfı gelir
+    if (q.k === 'ogrenci') Y.kayitliSiniflar().filter(function (x) { return !SH.cev.sinif || Y.sinifNorm(x.ad) === Y.sinifNorm(SH.cev.sinif); }).some(function (x) { var o = x.ogrenciler.filter(function (y) { return y.ad === deger; })[0]; if (!o) return false; SH.cev.sinif = SH.cev.sinif || x.ad; if (o.no) SH.cev.no = o.no; SH.onceden = Object.assign({}, SH.onceden || {}, { sinif: x.ad }); return true; });
     SH.cev[q.k] = deger;
     // Kademe değişince ders ve sınıf yeniden sorulur
     if (q.k === '_dk') { delete SH.cev.ders; delete SH.cev.sinif; }
@@ -1296,13 +1298,18 @@
   function ogrGruplari(sinif) {
     var l = Y.kayitliSiniflar().filter(function (x) { return x.ogrenciler.length; }), n = Y.sinifNorm(sinif);
     var bu = n ? l.filter(function (x) { return Y.sinifNorm(x.ad) === n; }) : [];
-    return (bu.length ? bu : l).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
+    // Seçilen sınıfın listesi yoksa başka sınıfın öğrencileri gösterilmez
+    return (n ? bu : l).map(function (x) { return { g: x.ad, l: x.ogrenciler.map(function (o) { return o.ad; }) }; });
   }
   // Sınıf değişince öğrenci listesi o sınıfa göre yenilenir; başka sınıfın öğrencisi seçili kalmaz
   function ogrenciListesiYenile() {
-    var ss = document.querySelector('select.serbest-sec[data-hedef="f_ogrenci"]'), el = $('#f_ogrenci'); if (!ss || !el) return;
+    var ss = document.querySelector('select.serbest-sec[data-hedef="f_ogrenci"]'), el = $('#f_ogrenci'); if (!el) return;
     var og = ogrGruplari(durum.degerler.sinif), adlar = duzListe(og), d = durum.degerler.ogrenci || '';
+    // Seçilen sınıfın listesi yoksa liste kalkar, ad elle yazılır; listesi olan sınıfa geçilince liste geri gelir
+    if (!og.length) { if (ss) ss.parentNode.removeChild(ss); el.hidden = false; return; }
+    if (!ss) { el.insertAdjacentHTML('beforebegin', '<select class="serbest-sec" data-hedef="f_ogrenci"></select>'); ss = el.previousElementSibling; el.classList.add('serbest-yaz'); serbestBagla(el.parentNode); }
     if (d && adlar.indexOf(d) < 0 && Y.kayitliSiniflar().some(function (x) { return x.ogrenciler.some(function (o) { return o.ad === d; }); })) { d = ''; durum.degerler.ogrenci = ''; el.value = ''; }
+    // Seçilen sınıfın listesi yoksa liste gizlenir, ad elle yazılır (form yeniden açıldığında da öyle görünür)
     ss.innerHTML = (d ? '' : '<option value="" selected>Seç</option>') + secenekHtml(og, d) + '<option value="__baska"' + (d && adlar.indexOf(d) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
     el.hidden = !d || adlar.indexOf(d) >= 0;
   }
@@ -1486,7 +1493,8 @@
     if (olay === 'input' && el.getAttribute('list')) el.addEventListener('change', function () { bagimlilariGuncelle(a.k); });
     // Öğrenci seçilince okul numarası ve sınıfı da gelir
     if (a.k === 'ogrenci') el.addEventListener('input', function () {
-      Y.kayitliSiniflar().some(function (x) {
+      var sn = Y.sinifNorm(durum.degerler.sinif);
+      Y.kayitliSiniflar().filter(function (x) { return !sn || Y.sinifNorm(x.ad) === sn; }).some(function (x) {
         var o = x.ogrenciler.filter(function (y) { return y.ad === el.value; })[0]; if (!o) return false;
         [['no', o.no], ['sinif', x.ad]].forEach(function (d) { var f = $('#f_' + d[0]); if (f && d[1] && !durum.kirli[d[0]]) { f.value = d[1]; durum.degerler[d[0]] = d[1]; serbestEsitle(d[0]); f.dispatchEvent(new Event('input')); } });
         return true;
