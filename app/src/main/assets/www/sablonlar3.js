@@ -15,7 +15,8 @@
   function buAy() { var m = new Date().getMonth() + 1; for (var k in AY_NO) if (AY_NO[k] === m) return k; return 'Eylül'; }
   var IKINCI_DONEM = Y.IKINCI_DONEM;
   function rehberMi(p) { return Y.kademeTur(p) == 'rehberlik' || /rehber|psikolojik/i.test(p.brans || ''); }
-  function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+|\d{1,2}\.\d+\.\d+(?:\.\d+)?)\.?\s/); return m ? m[1] : ''; } // lise planlarında kod harfsiz: 9.1.1.
+  // Kod okuma kuralı tek yerde (sablonlar2.js ciktiKodu); o yüklenmemişse eski dar kural
+  function ciktiKodu(l) { if (window.ciktiKoduBul) return window.ciktiKoduBul(l); var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+|\d{1,2}\.\d+\.\d+(?:\.\d+)?)\.?\s/); return m ? m[1] : ''; } // lise planlarında kod harfsiz: 9.1.1.
   function mebHaftalar(v) {
     if (!window.App || !App.planSatirlari || !App.planAnahtar) return [];
     var key = App.planAnahtar(v.ders, v.sinif);
@@ -64,7 +65,7 @@
     return list;
   }
   ekle({
-    id: 'yazili-sinav', sinifDuzey: true, kt: ['ilkokul', 'ortaokul', 'lise', 'ozel'], kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
+    id: 'yazili-sinav', sinifDuzey: true, kt: ['ortaokul', 'lise', 'ozel'], kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
     acik: 'Soruları yaz; sınav kâğıdı, cevap anahtarı ve konu soru dağılım tablosu birlikte hazırlanır. Puan yazmazsan 100 puan sorulara eşit dağıtılır.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
@@ -345,7 +346,7 @@
       { k: 'tarih', l: 'Nöbet tarihi', tip: 'tarih', v: bugun, sor: true, soru: 'Nöbet hangi gündü?' },
       { k: 'yer', l: 'Nöbet yeri', tip: 'yazi', v: 'Bahçe ve koridorlar', sor: true },
       { k: 'saat', l: 'Nöbet saatleri', tip: 'yazi', v: 'İlk dersten 30 dakika önce başlar, son dersten 30 dakika sonra biter.', sorma: true },
-      { k: 'olay', l: 'Nöbet süresince gözlemler', tip: 'metin', v: 'Nöbet süresince öğrencilerin teneffüslerde güvenliği sağlanmış, temizlik ve düzen kontrol edilmiştir. Olağan dışı bir durum yaşanmamıştır.', sor: true, soru: 'Nöbette bir olay oldu mu? Olmadıysa boş geç.' },
+      { k: 'olay', l: 'Nöbet süresince gözlemler', tip: 'metin', v: '', oneri: ['Olağan dışı bir durum yaşanmamıştır.'], ipucu: 'Olay olmadıysa “Olağan dışı bir durum yaşanmamıştır.” yazabilirsin.', sor: true, soru: 'Nöbette bir olay oldu mu? Olmadıysa boş geç.' },
       { k: 'bosDers', l: 'Gelmeyen öğretmen ve boş geçen dersler (ör. 7/A 3. ders - Matematik)', tip: 'metin', v: '', sorma: true },
       { k: 'diger', l: 'Diğer nöbetçi öğretmenler', tip: 'metin', v: '', sorma: true }
     ],
@@ -358,7 +359,7 @@
         { t: 'bas2', m: 'GÖZLEMLER' }, { t: 'p', m: bos(v.olay) }
       ];
       out.push({ t: 'bas2', m: 'GELMEYEN ÖĞRETMENLERİN DERSLERİ' });
-      if (bd.length) out.push({ t: 'tablo', bas: true, g: [40, 60], s: rows }); else out.push({ t: 'p', m: 'Bütün dersler yapılmıştır.' });
+      if (bd.length) out.push({ t: 'tablo', bas: true, g: [40, 60], s: rows }); else out.push({ t: 'p', m: bos('') });
       var k = [{ ad: bos(p.ogretmen, ''), unvan: 'Nöbetçi Öğretmen' }];
       satirlar(v.diger).forEach(function (s) { k.push({ ad: s, unvan: 'Nöbetçi Öğretmen' }); });
       out.push({ t: 'imza', k: k, kolon: Math.min(3, k.length) });
@@ -373,15 +374,15 @@
     acik: 'Sosyal etkinlikler kapsamındaki toplum hizmeti çalışmalarında öğrencilerin katıldığı çalışmaları ve süreleri kaydetmek için.',
     alanlar: [
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
-      { k: 'calisma', l: 'Toplum hizmeti çalışması', tip: 'secim', serbest: true, se: ['Okul bahçesine fidan dikimi ve bakımı', 'Huzurevi ziyareti', 'Kütüphane düzenleme', 'Atık pil ve kâğıt toplama', 'Sokak hayvanları için mama ve su kabı', 'Okul öncesi sınıflarına kitap okuma', 'Çevre temizliği'], v: 'Okul bahçesine fidan dikimi ve bakımı', sor: true },
+      { k: 'calisma', l: 'Toplum hizmeti çalışması', tip: 'secim', serbest: true, se: ['Okul bahçesine fidan dikimi ve bakımı', 'Huzurevi ziyareti', 'Kütüphane düzenleme', 'Atık pil ve kâğıt toplama', 'Sokak hayvanları için mama ve su kabı', 'Okul öncesi sınıflarına kitap okuma', 'Çevre temizliği'], v: '', sor: true },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
-      { k: 'sure', l: 'Süre (saat)', tip: 'sayi', v: '2', sorma: true },
+      { k: 'sure', l: 'Süre (saat)', tip: 'sayi', v: '', sorma: true },
       { k: 'ogrenciler', l: 'Katılan öğrenciler (her satıra bir)', tip: 'metin', bagli: ['sinif'], v: function (p, v) { return ogrListesi(v); }, sorma: true }
     ],
     olustur: function (v, p) {
       var rows = [['S.No', 'Öğrencinin Adı Soyadı', 'Çalışma', 'Tarih', 'Süre', 'İmza']];
       var o = satirlar(v.ogrenciler); if (!o.length) o = ['', '', '', '', '', '', '', ''];
-      o.forEach(function (s, i) { rows.push([String(i + 1), s, s ? bos(v.calisma, '') : '', s ? tarih(v.tarih) : '', s ? bos(v.sure, '') + ' saat' : '', '']); });
+      o.forEach(function (s, i) { rows.push([String(i + 1), s, s ? bos(v.calisma, '') : '', s ? tarih(v.tarih) : '', s && v.sure ? v.sure + ' saat' : '', '']); });
       return [
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı toplum hizmeti çalışmaları çizelgesi') },
         { t: 'tablo', bas: true, g: [7, 30, 28, 13, 10, 12], s: rows },
@@ -403,7 +404,7 @@
       { k: 'sayi', l: 'Öğrenci sayısı', tip: 'sayi', v: '', sorma: true },
       { k: 'ulasim', l: 'Ulaşım', tip: 'yazi', v: 'Okul servis aracı (gerekli belgeleri tam)', sorma: true },
       { k: 'sorumlu', l: 'Sorumlu öğretmenler (her satıra bir)', tip: 'metin', v: function (p) { return bos(p.ogretmen, ''); }, sorma: true },
-      { k: 'guvenlik', l: 'Güvenlik önlemleri', tip: 'metin', v: 'Veli izin belgeleri alınmıştır.\nÖğrenci listesi ve veli telefonları sorumlu öğretmenlerde bulunur.\nİlk yardım çantası yanında bulundurulur.\nÖğrenciler gruplara ayrılır, her grubun sorumlu öğretmeni vardır.\nGeziden önce öğrencilere uyacakları kurallar anlatılır.', sorma: true },
+      { k: 'guvenlik', l: 'Güvenlik önlemleri', tip: 'metin', v: 'Gezi öncesinde veli izin belgeleri alınır.\nÖğrenci listesi ve veli telefonları sorumlu öğretmenlerde bulunur.\nİlk yardım çantası yanında bulundurulur.\nÖğrenciler gruplara ayrılır, her grubun sorumlu öğretmeni vardır.\nGeziden önce öğrencilere uyacakları kurallar anlatılır.', sorma: true },
       { k: 'degerlendirme', l: 'Gezi sonrası değerlendirme', tip: 'metin', v: 'Geziden sonra öğrencilerle gözlemleri üzerine sohbet edilir; öğrenciler kısa bir rapor ya da resim hazırlar.', sorma: true }
     ],
     olustur: function (v, p) {
@@ -432,10 +433,10 @@
       { k: 'usta', l: 'Usta öğretici / eğitici personel', tip: 'yazi', v: '', sorma: true },
       { k: 'ogrenciler', l: 'İşletmedeki öğrenciler (her satıra bir)', tip: 'metin', v: '', sorma: true },
       { k: 'kontrol', l: 'Kontrol edilenler (başlık: konu, açıklama: durum)', tip: 'maddeler', baslikEtiketi: 'Konu', v: [
-        { b: 'Öğrencilerin devam durumu', m: 'Uygun' }, { b: 'İş sağlığı ve güvenliği önlemleri', m: 'Uygun' },
-        { b: 'Eğitimin çerçeve öğretim programına uygunluğu', m: 'Uygun' }, { b: 'Öğrenci iş dosyası / beceri eğitimi defteri', m: 'Uygun' },
-        { b: 'Usta öğretici ile görüşme', m: 'Yapıldı' }], sorma: true },
-      { k: 'oneri', l: 'Tespit ve öneriler', tip: 'metin', v: 'Öğrencilerin işletmedeki çalışmaları eğitim planına uygun yürümektedir.', sorma: true }
+        { b: 'Öğrencilerin devam durumu', m: '' }, { b: 'İş sağlığı ve güvenliği önlemleri', m: '' },
+        { b: 'Eğitimin çerçeve öğretim programına uygunluğu', m: '' }, { b: 'Öğrenci iş dosyası / beceri eğitimi defteri', m: '' },
+        { b: 'Usta öğretici ile görüşme', m: '' }], sorma: true, ipucu: 'Durumu ziyarette gördüğüne göre yaz (ör. Uygun, Uygun değil, Yapıldı).' },
+      { k: 'oneri', l: 'Tespit ve öneriler', tip: 'metin', v: '', sorma: true, ipucu: 'Ziyarette gördüklerini yaz.' }
     ],
     olustur: function (v, p) {
       var rows = [['Konu', 'Durum']];
@@ -715,7 +716,7 @@
     acik: 'Destek eğitim odasından yararlanan öğrencilerin haftalık ders, gün, saat ve öğretmen dağılımı (Özel Eğitim Hizmetleri Yönetmeliği).',
     alanlar: [
       { k: 'donem', l: 'Dönem', tip: 'secim', se: ['1. dönem', '2. dönem'], v: function () { return bugun() < IKINCI_DONEM ? '1. dönem' : '2. dönem'; }, sor: true },
-      { k: 'satirlar', l: 'Dersler (başlık: öğrenci ve sınıfı, açıklama: her satıra "Gün saat - Ders - Öğretmen")', tip: 'maddeler', baslikEtiketi: 'Öğrenci', v: function (p) { return [{ b: '', m: 'Pazartesi 6. ders - ' + bos(p.brans, 'Ders') + ' - ' + bos(p.ogretmen, '') }]; }, sorma: true }
+      { k: 'satirlar', l: 'Dersler (başlık: öğrenci ve sınıfı, açıklama: her satıra "Gün saat - Ders - Öğretmen")', tip: 'maddeler', baslikEtiketi: 'Öğrenci', v: function (p) { return [{ b: '', m: 'Pazartesi 6. ders - ' + bos(dersEs(p), 'Ders') + ' - ' + bos(p.ogretmen, '') }]; }, sorma: true }
     ],
     olustur: function (v, p) {
       var rows = [['Öğrenci / Sınıf', 'Gün ve Saat', 'Ders', 'Öğretmen']];

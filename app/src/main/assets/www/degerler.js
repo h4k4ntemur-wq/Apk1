@@ -140,9 +140,12 @@
       sinifAlan,
       { k: 'aylar', l: 'Aylara göre işlenen değerler ve etkinlikler (başlık: ay ve değer)', tip: 'maddeler', baslikEtiketi: 'Ay - Değer', bagli: ['tur', 'sinif'], v: function (p, v) {
         var kayit = aylikKayitlar(v);
+        // Henüz gelmemiş ayın etkinlikleri yapılmış gibi yazılmaz (ör. aralıkta hazırlanan raporda ocak boş kalır)
+        var tAy = new Date(Y.bugun() + 'T00:00:00').getMonth(), simdi = AYLAR.indexOf(AYLAR[(tAy + 4) % 12] || '');
+        if (simdi < 0) simdi = AYLAR.length - 1;
         return (DONEM[v.tur] || AYLAR).map(function (ay) {
           var k = kayit[ay], deger = k ? k.deger : ayDegeri(ay);
-          var et = k && k.etkinlikler && k.etkinlikler.length ? k.etkinlikler.map(function (m) { return m.b; }) : d(deger).e.slice(0, 2);
+          var et = k && k.etkinlikler && k.etkinlikler.length ? k.etkinlikler.map(function (m) { return m.b; }) : AYLAR.indexOf(ay) > simdi ? [] : d(deger).e.slice(0, 2);
           return { b: ay + ' - ' + deger, m: et.join('\n') };
         });
       } },

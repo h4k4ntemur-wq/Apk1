@@ -163,7 +163,7 @@
       var yap = function (o, i) {
         return '<div class="satir dosya-satir d-' + o.d.d + '"><button class="dosya-ik" data-isaret="' + i + '" aria-label="Durumu değiştir">' + IK[o.d.d] + '</button>' +
           '<span class="ad">' + esc(o.x.a) + '<small>' + esc(o.d.not) + '</small></span>' +
-          (o.d.d === 'hazir' && !o.x.bul() ? '' : o.d.d === 'yarim' ? '<a class="kucuk dugme" href="#/form/' + o.d.b.sablon + '/' + o.d.b.id + '">Tamamla</a>' :
+          (o.d.d === 'hazir' && !o.x.bul() ? '' : o.d.d === 'yarim' ? '<a class="kucuk dugme" href="#/form/' + esc(o.d.b.sablon) + '/' + esc(o.d.b.id) + '">Tamamla</a>' :
             !o.d.ekli.length && o.d.aday.length && o.d.d !== 'gerekmez' ? '<button class="kucuk" data-dosya-ekle="' + i + '">Dosyaya ekle</button>' :
             '<button class="kucuk" data-hazirla="' + i + '" data-dosya-hazirla="' + esc(o.x.k) + '">' + (o.d.d === 'hazir' ? (o.x.git ? 'Düzenle' : 'Yeniden hazırla') : 'Hazırla') + '</button>') + '</div>' +
           (o.d.ekli.length + o.d.aday.length && o.d.d !== 'gerekmez' ? '<div class="dosya-ekler" data-dosya-baslik="' + esc(o.x.k) + '">' + o.d.ekli.concat(o.d.aday).map(function (b) {

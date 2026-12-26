@@ -3,6 +3,8 @@
 // - büyük harfli kelimede küçük "i" (TRAFiKTE → TRAFİKTE)
 // - okunmayan / yön işaretleri (U+FFFD, özel kullanım alanı, U+202A-202E) ve çift yazılmış Arapça harekeler
 // - tek başına satırda kalan "a)" harfinin sonraki satırla birleştirilmesi
+// - okul temelli planlama / sosyal etkinlik haftalarına PDF'teki birleşik hücreden taşınan önceki haftanın tema ve çıktıları
+//   (MEB çerçeve planında bu haftaların tema dışındaki sütunları boştur)
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '../app/src/main/assets/www/planlar');
 const BUYUK = 'A-ZÇĞİÖŞÜÂÎÛ';
@@ -18,13 +20,25 @@ function temizle(s) {
   t = t.replace(/[ \t]{2,}/g, ' ').replace(/ +\n/g, '\n');
   return t;
 }
+const ETK_TEMA = /^(OKUL TEMELL[İI] PLANLAMA|SCHOOL[- ]BASED PLANNING)\*?$/i;
+function etkinlikHaftasi(h) {
+  const ilk = String(h.tema || '').split('\n')[0].trim();
+  if (!/SOSYAL ETK[İI]NL[İI]K/i.test(String(h.saat || '')) && !ETK_TEMA.test(ilk)) return h;
+  const o = {};
+  for (const k of Object.keys(h)) if (['ay', 'hafta', 'saat', 'gun', 'tatil'].includes(k)) o[k] = h[k];
+  // "SOSYAL ETKİNLİK" saat sütununda durursa dar sütunda kelime bölünür: temaya alınır
+  const sos = /SOSYAL ETK/i.test(String(h.saat || ''));
+  if (sos) o.saat = '';
+  o.tema = [sos ? 'SOSYAL ETKİNLİK' : '', ETK_TEMA.test(ilk) ? ilk : ''].filter(Boolean).join('\n'); o.otp = true;
+  return o;
+}
 let n = 0;
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'index.js')) {
   const p = path.join(dir, f), src = fs.readFileSync(p, 'utf8');
   const m = /^window\.MEB_PLAN=window\.MEB_PLAN\|\|\{\};window\.MEB_PLAN\[("[^"]+")\]=(.*);?\s*$/s.exec(src);
   if (!m) { console.log('biçim farklı: ' + f); continue; }
   const veri = JSON.parse(m[2].replace(/;\s*$/, ''));
-  const yeni = veri.map(h => { const o = {}; for (const k of Object.keys(h)) o[k] = temizle(h[k]); return o; });
+  const yeni = veri.map(h => { const o = {}; for (const k of Object.keys(h)) o[k] = temizle(h[k]); return etkinlikHaftasi(o); });
   const out = 'window.MEB_PLAN=window.MEB_PLAN||{};window.MEB_PLAN[' + m[1] + ']=' + JSON.stringify(yeni) + ';';
   if (out !== src.trim() && out !== src) { fs.writeFileSync(p, out); n++; }
 }
