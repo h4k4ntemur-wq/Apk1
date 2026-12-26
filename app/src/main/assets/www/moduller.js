@@ -499,7 +499,7 @@
       .filter(function (l, i, a) { return l && !/^[\/|\-–]+$/.test(l) && a.indexOf(l) === i; }).join('\n') || '(Bu hafta için planda içerik yok)' : '';
     $('#icerik').innerHTML = '<div class="alan"><label>Ders ve sınıf</label><select id="planSec">' + liste.filter(function (x) { return !x.baska; }).map(function (x, i) {
         return '<option value="' + i + '"' + (i === sec ? ' selected' : '') + '>' + App.esc((x.g ? x.g + '. sınıf · ' : '') + x.ders) + '</option>';
-      }).join('') + '<option value="b"' + (it.baska ? ' selected' : '') + '>Başka ders seç…</option></select></div>' +
+      }).join('') + '<option value="b"' + (it.baska ? ' selected' : '') + '>Başka ders seç…</option></select></div>' + (it.baska ? '' : App.profilNotu()) +
       (it.baska ? '<div class="alan"><label>Ders</label><select id="bDers">' + bGr.map(function (gr) { return { g: gr.g, l: gr.l.filter(function (d) { return bTum.indexOf(d) >= 0; }) }; }).filter(function (gr) { return gr.l.length; }).map(function (gr) { return '<optgroup label="' + App.esc(gr.g) + '">' + gr.l.map(function (d) { return '<option' + (d === it.ders ? ' selected' : '') + '>' + App.esc(d) + '</option>'; }).join('') + '</optgroup>'; }).join('') +
         '</select></div><div class="alan"><label>Sınıf düzeyi</label><select id="bSinif">' + it.gl.map(function (g) { return '<option value="' + g + '"' + (g === it.g ? ' selected' : '') + '>' + g + '. sınıf</option>'; }).join('') + '</select></div>' : '') +
       (bos ? '<p class="ipucu">Bu ders ve sınıfın yıllık planı uygulamada yok. Yıllık planda “Kendi temalarım” bölümünü doldurursan metin buraya gelir.</p>' : '') +
@@ -632,7 +632,7 @@
     var l = siniflar();
     if (!l.length) return '<p class="bos">Önce <a href="#/siniflar">Sınıflar</a> bölümünden bir sınıf ve öğrenci listesi ekle.</p>';
     return '<div class="alan"><label>Sınıf</label><select id="sinifSec">' + l.map(function (s) {
-      return '<option value="' + s.id + '"' + (s.id === secili ? ' selected' : '') + '>' + App.esc(s.ad) + ' (' + s.ogrenciler.length + ')</option>'; }).join('') + '</select></div>' +
+      return '<option value="' + s.id + '"' + (s.id === secili ? ' selected' : '') + '>' + App.esc(s.ad) + ' (' + s.ogrenciler.length + ')</option>'; }).join('') + '</select></div>' + App.profilNotu('sinif') +
       // Öğrencisi olmayan sınıfta doğrudan listeye gidilir
       (function () { var x = l.filter(function (y) { return y.id === secili; })[0]; return x && !x.ogrenciler.length ? '<p class="bos">Bu sınıfta öğrenci yok. <a href="#/sinif/' + x.id + '">Öğrenci listesini ekle</a></p>' : ''; })();
   }

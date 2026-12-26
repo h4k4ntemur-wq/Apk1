@@ -893,7 +893,7 @@
     var tp = s.id === 'yillik-plan' && (!belgeId || belgeId === 'yeni') && App.yillikEksikleri ? App.yillikEksikleri() : null;
     var html = (s.acik ? '<p class="acik">' + esc(s.acik) + '</p>' : '') + profilCipi() +
       (s.id === 'gunluk-plan' && (!belgeId || belgeId === 'yeni') ? '<a class="bilgi-cip" href="#/gunluk-toplu">' + window.ikonSvg('kitap', 'ui') + '<span><b>Birden çok haftayı indir</b>Haftaları işaretle, tek Word ya da her hafta ayrı Word</span>' + CHEV + '</a>' : '') +
-      (tp && tp.toplam > 1 ? '<a class="bilgi-cip" href="#/tum-planlar">' + window.ikonSvg('kitap', 'ui') + '<span><b>Bütün yıllık planlarım</b>' + tp.toplam + ' ders ve sınıf, tek dokunuşla tek Word ve PDF</span>' + CHEV + '</a>' : '') +
+      (tp && tp.toplam > 0 ? '<a class="bilgi-cip" href="#/tum-planlar">' + window.ikonSvg('kitap', 'ui') + '<span><b>Bütün yıllık planlarım</b>Ders ve sınıf seç, tek Word ya da PDF al</span>' + CHEV + '</a>' : '') +
       '<div id="formUyari"></div><form id="form" onsubmit="return false" class="kademeli">';
     s.alanlar.forEach(function (a) { html += alanHtml(a, v2[a.k]); });
     html += '</form><div class="altbar"><button class="ikincil" id="kaydetBtn">' + window.ikonSvg('kaydet', 'ui') + 'Kaydet</button>' +
@@ -1013,24 +1013,32 @@
     var s = durum.sablon;
     return a.k === 'sinif' && s && (!s.sinifSerbest || a.coklu) && App.dersSiniflari && s.alanlar.some(function (b) { return b.k === 'ders'; });
   }
+  function dersDuzeyNotu(ders) {
+    if (!ders || !App.dersSiniflari) return '';
+    var pg = Y.siniflar(P).filter(function (x) { return !/yaş|anasınıf/i.test(x); }).map(sinifNo).filter(Boolean); if (!pg.length) return '';
+    var kendi = benimDerslerim().some(function (d) { return d === ders || App.dersEslestir(d) === App.dersEslestir(ders); }); if (!kendi) return '';
+    var kd = function (x) { return x <= 4 ? 1 : x <= 8 ? 2 : 3; }, pk = pg.map(kd);
+    var g = App.dersSiniflari(ders).filter(function (x) { return pk.indexOf(kd(x)) >= 0; });
+    if (!g.length || g.some(function (x) { return pg.indexOf(x) >= 0; })) return '';
+    return ders + ' ' + g.join(' ve ').replace(/ ve (?=.* ve )/g, ', ') + '. sınıfta okutulur. Bu sınıflara giriyorsan profiline ekle.';
+  }
+  (window.App = window.App || {}).dersDuzeyNotu = function (d) { return dersDuzeyNotu(d); };
+  function sinifOgretmeniMi() { return /sınıf öğret/i.test(P.brans || '') || (Y.kademeTur(P) === 'ilkokul' && /^sınıf/i.test(P.brans || '')); }
   function sinifNo(x) { var m = String(x || '').match(/\d+/); return m ? +m[0] : 0; }
   function gecerliSiniflar(ders, sab) {
     var g = App.dersSiniflari(ders), s = sab || durum.sablon, ar = s && s.sinifAraligi ? s.sinifAraligi(P) : null, kr = dkAraligi(durum.dersKademe);
     if (ar) g = g.filter(function (x) { return ar.indexOf(x) >= 0; });
     if (kr) { var g2 = g.filter(function (x) { return kr.indexOf(x) >= 0; }); if (g2.length) g = g2; }
-    // Profilde sınıflar yazılıysa yalnız onlar çıkar. Öğretmenin kendi dersi bu sınıflarda MEB planında yoksa
-    // (ör. meslek lisesinde Bilişim) yine öğretmenin sınıfları çıkar, plan yoksa evrak bunu açıkça söyler.
     var pg = Y.siniflar(P).filter(function (x) { return !/yaş|anasınıf/i.test(x); }).map(sinifNo).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
-    // Kurs grubu (DYK) öğretmenin kendi sınıflarından farklı olabilir: düzeyle hazırlanan evrakta tüm uygun düzeyler kalır
-    // Düzeyle hazırlanan evrakta öğretmenin sınıflarının kademesindeki bütün düzeyler kalır (ortaokulda 5-8)
-    if (pg.length && !kr && s && s.sinifDuzey) {
+    // Profil sınıfları yalnız kademeyi belirler: dersin o kademedeki bütün düzeyleri çıkar (Görsel Sanatlar 5-8, Teknoloji ve Tasarım 7-8).
+    // Şubeyle hazırlanan evrakta şube/düzey seçimi sinifSecenekleri'nde yapılır. Ders bu kademede hiç okutulmuyorsa
+    // (ör. meslek lisesinde Bilişim) öğretmenin kendi dersi için kendi sınıfları çıkar. Sınıf öğretmenine kendi düzeyi yeter.
+    if (pg.length && !kr) {
       var kd = function (x) { return x <= 4 ? 1 : x <= 8 ? 2 : 3; }, pk = pg.map(kd), g3 = g.filter(function (x) { return pk.indexOf(kd(x)) >= 0; });
-      if (g3.length) g = g3;
-    }
-    if (pg.length && !kr && !(s && s.sinifDuzey)) {
-      var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
       var kendi = ders && benimDerslerim().some(function (d) { return d === ders || App.dersEslestir(d) === App.dersEslestir(ders); });
-      if (ort.length) g = ort; else if (kendi) g = pg;
+      var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
+      if (sinifOgretmeniMi() && ort.length) g = ort;
+      else if (g3.length) g = g3; else if (kendi) g = pg;
     }
     return g;
   }
@@ -1038,7 +1046,7 @@
   function sinifSecenekleri(ders, sab) {
     // Kurs grubu gibi sınıf düzeyiyle hazırlanan evraklarda yalnız "5. sınıf"; diğerlerinde öğretmenin şubeleri,
     // şubesi olmayan düzeyler için "7. sınıf" (aynı düzey hem "5A" hem "5. sınıf" diye iki kez çıkmaz)
-    var g = gecerliSiniflar(ders, sab), out = [], duzey = (sab || durum.sablon || {}).sinifDuzey, var_ = {};
+    var g = gecerliSiniflar(ders, sab), out = [], duzey = (sab || durum.sablon || {}).sinifDuzey || dkAraligi(durum.dersKademe), var_ = {};
     // Bir listede ya yalnız şube ya yalnız düzey olur: dersin düzeylerinde öğretmenin şubesi varsa yalnız şubeler, yoksa yalnız düzeyler.
     // Yaş grupları (5 Yaş A) sınıf düzeyi sayılmaz.
     if (!duzey) Y.siniflar(P).forEach(function (x) { if (!/yaş|anasınıf/i.test(x) && g.indexOf(sinifNo(x)) >= 0 && out.indexOf(x) < 0) { out.push(x); var_[sinifNo(x)] = 1; } });
@@ -1051,7 +1059,7 @@
     var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
     if (a.coklu) gecerli = true;
     if (a.coklu) {
-      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || (sinifNo(x) && g.indexOf(sinifNo(x)) >= 0); });
+      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf)/.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
       if (!kalan.length && opc.length) kalan = [opc[0]];
       v.sinif = kalan.join(', ');
       var gc = document.querySelector('.cip-grup.coklu[data-hedef="f_sinif"]'), ic = $('#f_sinif');
@@ -1182,6 +1190,8 @@
       case 'sinif':
         // Kayıtlı sınıflar açılır listede (Android'de datalist yazılana göre süzülüp öbür sınıfları gizliyordu); elle yazma seçeneği kalır
         var sl = sinifListesi();
+        // Alan belli düzeylere aitse (İYEP: 3-4. sınıf) yalnız o düzeyler; öğretmenin o düzeyde şubesi yoksa düzeyler
+        if (a.duzeyler) { sl = sl.filter(function (x) { return a.duzeyler.indexOf(sinifNo(x)) >= 0; }); if (!sl.length) sl = a.duzeyler.map(function (n) { return n + '. sınıf'; }); }
         h += sl.length ? serbestHtml(id, sl, deger) : '<input id="' + id + '" value="' + esc(deger) + '" placeholder="ör. 7/A">';
         break;
       case 'maddeler':
@@ -1453,13 +1463,15 @@
     // Bitiş tarihi başlangıçtan önce olamaz (DYK, seminer dilekçesi vb.)
     var bk = v.baslangic != null ? 'baslangic' : v.baslama != null ? 'baslama' : null;
     if (bk && v.bitis && v[bk] && v.bitis < v[bk]) out.push({ m: 'Bitiş tarihi (' + Y.tarih(v.bitis) + ') başlangıçtan (' + Y.tarih(v[bk]) + ') önce. Tarihleri düzelt.', alan: 'bitis' });
+    // Kendi dersi profildeki sınıflarda okutulmuyorsa (ör. Teknoloji ve Tasarım 7-8, sınıflar 5A, 6A) söylenir
+    var dn = dersDuzeyNotu(v.ders); if (dn && s.alanlar.some(function (a) { return a.k === 'sinif'; })) out.push({ m: dn, link: ['#/profil', 'Profilime ekle'] });
     if (typeof s.uyari === 'function') { var u = s.uyari(v, P); if (u) out.push({ m: u }); }
     return out;
   }
   function uyariCiz(s) {
     var el = $('#formUyari'); if (!el) return;
     var u = formUyarilari(s, durum.degerler);
-    el.innerHTML = u.map(function (x, i) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span>' + (x.oneri ? '<a href="javascript:void 0" data-oneri="' + i + '">Bunu kullan</a>' : '') + '</div>'; }).join('');
+    el.innerHTML = u.map(function (x, i) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span>' + (x.link ? '<a href="' + x.link[0] + '">' + esc(x.link[1]) + '</a>' : '') + (x.oneri ? '<a href="javascript:void 0" data-oneri="' + i + '">Bunu kullan</a>' : '') + '</div>'; }).join('');
     Array.prototype.forEach.call(el.querySelectorAll('[data-oneri]'), function (b) {
       b.onclick = function () { var x = u[+b.getAttribute('data-oneri')]; durum.degerler[x.alan] = x.oneri; durum.kirli[x.alan] = true; var f = $('#f_' + x.alan); if (f) { f.value = x.oneri; f.dispatchEvent(new Event('change', { bubbles: true })); } uyariCiz(s); };
     });
@@ -1874,6 +1886,8 @@
       $('#pform').parentNode.insertBefore(pc, $('#pform'));
       $('#pTaslakSil').onclick = function () { var t = oku('oe_taslak', {}); delete t._profil; yaz('oe_taslak', t); profilEkrani(); };
     } else { bransCiz(); dersCiz(); okulCiz(); }
+    // "Profilim'den ekle" bağlantısından gelince doğrudan dersler ve sınıflar bölümüne iner
+    if (/^#\/profil\/dersler/.test(location.hash)) setTimeout(function () { var d = $('#dersKutu'); if (d) d.closest('.grup').scrollIntoView({ block: 'start' }); }, 50);
     var pDurum = function () {
       okulOku(); var g = {};
       Array.prototype.forEach.call(document.querySelectorAll('#pform input[id], #pform textarea[id]'), function (el) { g[el.id] = el.value; });
@@ -1969,6 +1983,11 @@
   // ---------- Modüllere açılan arayüz ----------
   var App = window.App = window.App || {};
   App.ekranlar = App.ekranlar || {};
+  // Yalnız profildeki ders ve sınıfları (ya da Sınıflarım'daki sınıfları) gösteren ekranların altındaki not
+  App.profilNotu = function (tur) {
+    if (tur === 'sinif') return '<p class="profil-notu">Burada yalnız Sınıflarım’a eklediğin sınıflar görünür. Eksik varsa <a href="#/siniflar">Sınıflarım’dan ekleyebilirsin</a>.</p>';
+    return '<p class="profil-notu">Burada yalnız profilindeki dersler ve sınıflar görünür. Eksik varsa <a href="#/profil/dersler">Profilim’den ekleyebilirsin</a>.</p>';
+  };
   App.esc = esc; App.ust = ust; App.bildir = bildir; App.git = git; App.oku = oku; App.yaz = yaz;
   App.ikon = ikon; App.CHEV = CHEV; App.profil = function () { return P; }; App.indir = indir;
   App.belgeler = function () { return BELGELER; };

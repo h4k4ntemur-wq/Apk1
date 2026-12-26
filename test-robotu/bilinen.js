@@ -14,6 +14,5 @@ module.exports = [
   { tur: 'bekleyen', kural: 'kisi-tekrar', yer: 'sok', neden: 'Şube listesine kendini de yazan rehber öğretmen ŞÖK’te iki kez çıkıyor. Geliştirme başlığına iletildi' },
   { tur: 'bekleyen', kural: 'kisi-profil-eski', yer: 'sok', neden: 'Hatırlanan katılımcı listesi profildeki değişikliği eziyor (sok_katilimcilar). Geliştirme başlığına iletildi' },
   { tur: 'bekleyen', kural: 'gun-tarih', neden: 'DYK ve İYEP tarihleri gün ve başlangıca tam uymuyor. Geliştirme başlığına iletildi' },
-  { tur: 'bekleyen', kural: 'liste-tekrar', yer: 'karne-gorusu', re: /Yazma = Yazma/, neden: 'Belgeye yazmama seçeneğinin adı “Boş bırak” olacak. Geliştirme başlığına iletildi' },
-  { tur: 'bekleyen', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /: Yazma/, neden: 'Üstteki satırla aynı neden' },
+  { tur: 'kabul', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /eklenmesin/, neden: '“Görüşe eklenmesin” seçeneği bilerek görüşe bir şey yazmaz' },
 ];
