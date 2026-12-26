@@ -529,6 +529,15 @@
   // ---------------- Sınıflar ----------------
   function siniflar() { return App.oku('oe_siniflar', []); }
   function sinifKaydet(l) { App.yaz('oe_siniflar', l); }
+  // Sınıflarım ile profildeki sınıflar tek liste: eklenen, adı değişen ya da silinen sınıf profilde de değişir
+  function profilSinif(eski, yeni) {
+    var p = App.profil(); if (!p) return;
+    var l = Y.siniflar(p), i = -1;
+    l.forEach(function (x, j) { if (i < 0 && eski && Y.sinifNorm(x) === Y.sinifNorm(eski)) i = j; });
+    if (yeni && l.some(function (x, j) { return j !== i && Y.sinifNorm(x) === Y.sinifNorm(yeni); })) yeni = null;
+    if (i >= 0) { if (yeni) l[i] = yeni; else l.splice(i, 1); } else if (yeni) l.push(yeni); else return;
+    p.siniflar = l.join(', '); App.yaz('oe_profil', p);
+  }
   function ogrParse(metin) {
     return Y.satirlar(metin).map(function (l) {
       var m = /^(\d+)[\s.\-)]+(.+)$/.exec(l);
@@ -587,7 +596,7 @@
       var ad = $('#yeniSinif').value.trim(); if (!ad) { App.bildir('Önce sınıfın adını yaz (ör. 7/A)'); $('#yeniSinif').focus(); return; }
       var l2 = siniflar(), id = 's' + Date.now().toString(36), aynisi = l2.filter(function (x) { return Y.sinifNorm(x.ad) === Y.sinifNorm(ad); })[0];
       if (aynisi) return App.git('#/sinif/' + aynisi.id);
-      l2.push({ id: id, ad: ad, ogrenciler: [] }); sinifKaydet(l2); App.git('#/sinif/' + id);
+      l2.push({ id: id, ad: ad, ogrenciler: [] }); sinifKaydet(l2); profilSinif(null, ad); App.git('#/sinif/' + id);
     };
   };
   E.sinif = function (p) {
@@ -613,12 +622,12 @@
       window.Android.fotoOku();
     };
     $('#sKaydet').onclick = function () {
-      s.ad = $('#sAd').value.trim() || s.ad; s.ogrenciler = ogrParse($('#sOgr').value);
-      sinifKaydet(l); App.bildir(s.ogrenciler.length + ' öğrenci kaydedildi'); App.git('#/siniflar');
+      var eskiAd = s.ad; s.ad = $('#sAd').value.trim() || s.ad; s.ogrenciler = ogrParse($('#sOgr').value);
+      sinifKaydet(l); if (s.ad !== eskiAd) profilSinif(eskiAd, s.ad); App.bildir(s.ogrenciler.length + ' öğrenci kaydedildi'); App.git('#/siniflar');
     };
     $('#sSil').onclick = function () {
-      if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Emin misin?'; return; }
-      sinifKaydet(l.filter(function (x) { return x.id !== s.id; })); App.git('#/siniflar');
+      if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Emin misin? Evraklardan da kalkar'; return; }
+      sinifKaydet(l.filter(function (x) { return x.id !== s.id; })); profilSinif(s.ad, null); App.git('#/siniflar');
     };
     $('#sListe').onclick = function () {
       var rows = [['S.No', 'Okul No', 'Adı Soyadı', '', '', '']];

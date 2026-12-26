@@ -10,6 +10,15 @@
   function oku(k, d) { try { var v = localStorage.getItem(k); if (v && v.normalize) v = v.normalize('NFC'); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function yaz(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   var P = oku('oe_profil', { egitimYili: '2026-2027', unvan: 'Öğretmeni' });
+  // Sınıflarım'a önceki sürümlerde eklenip profilde olmayan sınıflar bir kez profile alınır (evraklardaki sınıf listesi profilden okunur)
+  (function () {
+    if (oku('oe_sinif_aktarildi', false)) return;
+    var nrm = function (x) { return String(x || '').toLocaleUpperCase('tr-TR').replace(/[^0-9A-ZÇĞİÖŞÜ]/g, ''); };
+    var pl = String(P.siniflar || '').split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean), pn = pl.map(nrm), ek = false;
+    (oku('oe_siniflar', []) || []).forEach(function (s) { if (s && s.ad && pn.indexOf(nrm(s.ad)) < 0) { pl.push(s.ad); pn.push(nrm(s.ad)); ek = true; } });
+    if (ek) { P.siniflar = pl.join(', '); yaz('oe_profil', P); }
+    yaz('oe_sinif_aktarildi', true);
+  })();
   var BELGELER = oku('oe_belgeler', []);
   var OZEL = oku('oe_takvim', []);
   var AYAR = oku('oe_ayar', { hatirlatma: true, izinIstendi: false });
@@ -1594,7 +1603,19 @@
   function boyut(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
   function otoBoyut(r) { Array.prototype.forEach.call((r || document).querySelectorAll('textarea'), boyut); }
 
-  (window.App = window.App || {}).belgeAdi = function (b) { var sb = Sablonlar.bul(b.sablon); return b.ad || (sb ? belgeAdi(sb, b.degerler || {}) : b.sablon); };
+  // Listede görünen ad dersle başlar ("Bilişim Tekn. ve Yaz. · Zümre Toplantı Tutanağı · Sene başı"); uzun ders adı kısalır.
+  // Kayıttaki ad değil, kaydın değerlerinden her açılışta yeniden kurulur: eski kayıtlar da yeni adla görünür. Belge içinde ve Word dosya adında ders tam yazar
+  var KISA = [[/Teknolojileri/g, 'Tekn.'], [/Yazılım/g, 'Yaz.'], [/Kültürü/g, 'Kült.'], [/Ahlak Bilgisi/g, 'Ahlak B.'], [/ve Atatürkçülük/g, ''], [/Tarihi/g, 'Tar.'],
+    [/Edebiyatı/g, 'Edeb.'], [/Eğitimi/g, 'Eğt.'], [/Bilimleri/g, 'Bil.'], [/Vatandaşlık/g, 'Vat.'], [/Demokrasi/g, 'Dem.'], [/Psikolojik Danışma/g, 'PD'], [/Uygulamaları/g, 'Uyg.']];
+  function dersKisa(d) { d = String(d || '').trim(); if (d.length <= 22) return d; KISA.forEach(function (k) { d = d.replace(k[0], k[1]); }); return d.replace(/\s+/g, ' ').trim(); }
+  function gorunenAd(b) {
+    var s = Sablonlar.bul(b.sablon), v = b.degerler || {}; if (!s) return b.ad || b.sablon;
+    var dersli = v.ders && typeof v.ders === 'string' && s.alanlar.some(function (a) { return a.k === 'ders'; });
+    var ek = [v.sinif, v.donem, v.kulup, v.ogrenci].filter(function (x) { return x && typeof x === 'string'; }).slice(0, 2);
+    var ad = dersli ? dersKisa(v.ders) + ' · ' + s.ad + (ek.length ? ' · ' + ek.join(' · ') : '') : belgeAdi(s, v);
+    return /\(kopya\)\s*$/.test(b.ad || '') ? ad + ' (kopya)' : ad;
+  }
+  (window.App = window.App || {}).belgeAdi = gorunenAd;
   function belgeAdi(s, v) {
     var ek = v.ders && v.sinif && s.id === 'yillik-plan' ? v.ders + ' ' + v.sinif : [v.sinif, v.donem, v.kulup, v.ogrenci].filter(function (x) { return x && typeof x === 'string'; }).slice(0, 2).join(' · ');
     return s.ad + (ek ? ' - ' + ek : '');
@@ -1865,7 +1886,7 @@
     }
     $('#icerik').innerHTML = '<div class="liste kademeli">' + BELGELER.map(function (b) {
       var s = Sablonlar.bul(b.sablon);
-      return '<div class="satir belge"><a class="ad" href="#/form/' + b.sablon + '/' + b.id + '">' + (s ? ikon(s.kat) : '') + '<span>' + esc(b.ad) +
+      return '<div class="satir belge"><a class="ad" href="#/form/' + b.sablon + '/' + b.id + '">' + (s ? ikon(s.kat) : '') + '<span>' + esc(gorunenAd(b)) +
         '<small>' + new Date(b.guncel).toLocaleDateString('tr-TR') + '</small></span></a>' +
         '<button class="ikon-btn" data-kopya="' + b.id + '" aria-label="Kopyala">' + window.ikonSvg('kopya', 'ui') + '</button><button class="ikon-btn tehlike" data-sil="' + b.id + '" aria-label="Sil">' + window.ikonSvg('sil', 'ui') + '</button></div>';
     }).join('') + '</div>';
