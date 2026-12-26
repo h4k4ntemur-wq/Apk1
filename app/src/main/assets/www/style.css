@@ -150,6 +150,10 @@ body.cek-acik .cek-liste a { animation: kalk .45s var(--egri) both; }
 .bilgi-cip > b, .bilgi-cip > a { color: var(--ana); font-size: 13.5px; font-weight: 800; text-decoration: none; }
 .bilgi-cip em { font-style: normal; }
 .okul-sec { width: 100%; padding: 6px 34px 6px 10px; font-weight: 800; font-size: 14.5px; margin-bottom: 4px; border-radius: 12px; background-color: var(--acik); border: 0; color: var(--yazi); }
+/* Elle yazılan alanın altındaki hatırlatma */
+.bilgi-cip.elle-kaldi { margin: 8px 0 0; padding: 8px 12px; background: var(--acik); box-shadow: none; }
+.bilgi-cip.elle-kaldi svg.ui { width: 32px; height: 32px; padding: 7px; background: none; }
+.bilgi-cip.elle-kaldi > a { padding: 12px 4px; }
 .bilgi-cip.uyari { background: #FFF4E8; box-shadow: none; }
 .bilgi-cip.uyari svg.ui { background: #fff; color: #E05A35; }
 .bilgi-cip.uyari span { color: #7A3D1E; }

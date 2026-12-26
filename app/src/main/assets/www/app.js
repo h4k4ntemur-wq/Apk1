@@ -864,6 +864,37 @@
     return d == null ? '' : d;
   }
 
+  // Alanın hazır metni, bağlı olduğu seçimlerin (dönem, sınıf, kurul başkanı...) başka bir birleşimine mi ait?
+  function baskaSecim(s, a, v, uygun) {
+    var haller = [v];
+    (a.bagli || []).forEach(function (k) {
+      var c = s.alanlar.filter(function (x) { return x.k === k && (x.tip === 'secim' || x.tip === 'sinif'); })[0]; if (!c) return;
+      var l = [];
+      okulListesi().forEach(function (o, n) {
+        var d = Object.assign({}, v, { _okul: n }), p = aktifP(d);
+        l = l.concat(c.tip === 'sinif' ? [p.rehberSinif].concat(String(o.siniflar || p.siniflar || '').split(/[,;\n]/)).map(function (x) { return String(x || '').trim(); }) : (typeof c.se === 'function' ? c.se(p, d) : c.se) || []);
+      });
+      l = l.filter(function (x, n) { return x && x !== v[k] && l.indexOf(x) === n; });
+      if (haller.length * (l.length + 1) > 600) return;
+      haller = haller.concat.apply(haller, l.map(function (o) { return haller.map(function (h) { var d = Object.assign({}, h); d[k] = o; return d; }); }));
+    });
+    return haller.slice(1).some(uygun);
+  }
+  // Kayıtlı belgede hangi alanlar elle yazılmış? Yeni kayıtlarda belgeyle birlikte saklanır.
+  // Eski kayıtlarda: hazır metinle (seçili ya da başka bir dönem, sınıf, tür seçeneğininkiyle) aynı olan alan elle yazılmamıştır.
+  // Hazır metin başka bir seçeneğe aitse "eski" listesine girer, belge açılınca seçili döneme ve sınıfa göre yenilenir.
+  function kirliBul(s, b) {
+    if (b.kirli) return { kirli: JSON.parse(JSON.stringify(b.kirli)), eski: [] };
+    var v = b.degerler, kirli = {}, eski = [];
+    var esit = function (a, d) { try { return JSON.stringify(varsayilan(a, d)) === JSON.stringify(v[a.k]); } catch (e) { return false; } };
+    s.alanlar.forEach(function (a) {
+      if (esit(a, v)) return;
+      var baska = typeof a.v === 'function' && a.tip !== 'secim' && a.tip !== 'sinif' && baskaSecim(s, a, v, function (d) { return esit(a, d); });
+      if (baska) eski.push(a); else kirli[a.k] = true;
+    });
+    return { kirli: kirli, eski: eski };
+  }
+
   function formEkrani(id, belgeId, onJson) {
     var s = Sablonlar.bul(id), taslakVar = false;
     if (!s) return git('#/');
@@ -875,7 +906,9 @@
       var v = {};
       if (kayit) {
         v = JSON.parse(JSON.stringify(kayit.degerler));
-        s.alanlar.forEach(function (a) { durum.kirli[a.k] = true; });
+        var kb = kirliBul(s, kayit); durum.kirli = kb.kirli;
+        kb.eski.forEach(function (a) { v[a.k] = varsayilan(a, v); });
+        if (kb.eski.length) bildir('İçerik seçimlerine göre yenilendi');
       } else {
         var on = {};
         try { on = onJson ? JSON.parse(onJson) : {}; } catch (e) { on = {}; }
@@ -1392,6 +1425,41 @@
       if (ilk) el.classList.add('acilan');
     });
   }
+  // Alanın yeni değerini ekrana yazar
+  function alaniYaz(b) {
+    if (b.tip === 'maddeler') maddeCiz(b);
+    else if (b.tip === 'secim' && b.serbest && (typeof b.se === 'function' || Array.isArray(b.se))) {
+      // Listeli ve "kendim yazacağım" seçenekli alan: liste ve seçili satır yeni değere göre yenilenir
+      var ss = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]'), sl2 = typeof b.se === 'function' ? b.se(P, durum.degerler) : b.se, dv = durum.degerler[b.k], inp = $('#f_' + b.k);
+      if (ss) ss.innerHTML = sl2.map(function (o) { return '<option' + (o === dv ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+        '<option value="__baska"' + (sl2.indexOf(dv) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
+      if (inp) { inp.value = dv; inp.hidden = sl2.indexOf(dv) >= 0; }
+    }
+    else if (b.tip === 'secim' && typeof b.se === 'function' && !b.serbest) {
+      var sl = $('#f_' + b.k), li = b.se(P, durum.degerler);
+      if (li.indexOf(durum.degerler[b.k]) < 0) durum.degerler[b.k] = li[0] || '';
+      if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === durum.degerler[b.k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+    }
+    else {
+      var el = $('#f_' + b.k); if (el) { el.value = durum.degerler[b.k]; if (el.tagName === 'TEXTAREA') boyut(el); }
+      serbestEsitle(b.k);
+    }
+  }
+  // Elle yazılan metin silinmez; bağlı olduğu seçim değişince altında hatırlatma ve "Yenile" düğmesi çıkar
+  function elleKaldi(b, k) {
+    var kutu = document.querySelector('#form .alan[data-k="' + b.k + '"]'), eski = kutu && kutu.querySelector('.elle-kaldi');
+    if (!kutu || b.tip === 'secim' || b.tip === 'sinif' || typeof b.v !== 'function') return;
+    if (eski) eski.remove();
+    var yeni = varsayilan(b, durum.degerler), kaynak = durum.sablon.alanlar.filter(function (a) { return a.k === k; })[0];
+    var bosalt = !yeni || !yeni.length;
+    if (!kaynak || (bosalt ? !(durum.degerler[b.k] || '').length : JSON.stringify(yeni) === JSON.stringify(durum.degerler[b.k]))) return;
+    var d = document.createElement('div'); d.className = 'bilgi-cip elle-kaldi';
+    d.innerHTML = window.ikonSvg('duzenle', 'ui') + '<span>“' + esc(kaynak.l.replace(/\s*\(.*$/, '')) + '” değişti, elle yazdığın bilgi korundu.</span><a href="javascript:void 0">' + (bosalt ? 'Temizle' : 'Yenile') + '</a>';
+    d.querySelector('a').onclick = function () {
+      durum.kirli[b.k] = false; durum.degerler[b.k] = varsayilan(b, durum.degerler); alaniYaz(b); d.remove(); bagimlilariGuncelle(b.k); bildir(bosalt ? 'Temizlendi' : 'Hazır metin yüklendi');
+    };
+    kutu.appendChild(d);
+  }
   function bagimlilariGuncelle(k, derin) {
     kosulluGuncelle();
     if (k === 'sinif') ogrenciListesiYenile();
@@ -1399,28 +1467,12 @@
     if (k === 'ders') sinifUyarla();
     if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
     durum.sablon.alanlar.forEach(function (b) {
-      if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
+      if (!b.bagli || b.bagli.indexOf(k) < 0) return;
+      if (durum.kirli[b.k]) { elleKaldi(b, k); return; }
       var once = JSON.stringify(durum.degerler[b.k]);
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
       if (JSON.stringify(durum.degerler[b.k]) !== once) degisen.push(b.k);
-      if (b.tip === 'maddeler') maddeCiz(b);
-      else if (b.tip === 'secim' && b.serbest && (typeof b.se === 'function' || Array.isArray(b.se))) {
-        // Listeli ve "kendim yazacağım" seçenekli alan: liste ve seçili satır yeni değere göre yenilenir
-        var ss = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]'), sl2 = typeof b.se === 'function' ? b.se(P, durum.degerler) : b.se, dv = durum.degerler[b.k], inp = $('#f_' + b.k);
-        if (ss) ss.innerHTML = sl2.map(function (o) { return '<option' + (o === dv ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
-          '<option value="__baska"' + (sl2.indexOf(dv) < 0 ? ' selected' : '') + '>' + BASKA + '</option>';
-        if (inp) { inp.value = dv; inp.hidden = sl2.indexOf(dv) >= 0; }
-      }
-      else if (b.tip === 'secim' && typeof b.se === 'function' && !b.serbest) {
-        var sl = $('#f_' + b.k), li = b.se(P, durum.degerler);
-        if (li.indexOf(durum.degerler[b.k]) < 0) durum.degerler[b.k] = li[0] || '';
-        if (sl) sl.innerHTML = li.map(function (o) { return '<option' + (o === durum.degerler[b.k] ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
-      }
-      else {
-        var el = $('#f_' + b.k); if (el) { el.value = durum.degerler[b.k]; if (el.tagName === 'TEXTAREA') boyut(el); }
-        var ss3 = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]');
-        serbestEsitle(b.k);
-      }
+      alaniYaz(b);
     });
     // Değişen alana bağlı alanlar da yenilenir (ör. ay → ayın değeri → değerlendirme cümlesi)
     if ((derin || 0) < 3) degisen.forEach(function (x) { bagimlilariGuncelle(x, (derin || 0) + 1); });
@@ -1440,10 +1492,10 @@
     (s.alanlar || []).forEach(function (a) { if (a.hatirla && v[a.k] != null && v[a.k] !== '') HATIRA[a.hatirla] = v[a.k]; });
     yaz('oe_hatira', HATIRA);
     if (durum.belgeId) {
-      BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.ad = belgeAdi(s, v); b.guncel = simdi; } });
+      BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.kirli = durum.kirli; b.ad = belgeAdi(s, v); b.guncel = simdi; } });
     } else {
       durum.belgeId = 'b' + Date.now().toString(36);
-      BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v });
+      BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v, kirli: durum.kirli });
     }
     yaz('oe_belgeler', BELGELER);
     // Kaydedilen formun taslağı silinir; önizleme sayfası yenilenirse bu belge açılır
@@ -1556,7 +1608,7 @@
       // Sayfa yenilendiyse son önizlenen belgeyi aç
       var sb = oku('oe_son_belge', null), b = sb && BELGELER.filter(function (x) { return x.id === sb; })[0], ss = b && Sablonlar.bul(b.sablon);
       if (!ss) return git('#/');
-      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = {};
+      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = kirliBul(ss, b).kirli;
     }
     if (durum.sablon.hazirla && !durum.hazir) {
       ust('Önizleme', true);
