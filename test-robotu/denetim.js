@@ -30,7 +30,8 @@ module.exports = function denetle(o, i, b) {
   if (et && on && /RAPORU/.test(t.slice(0, 300)) && gunu(on) < gunu(et)) yaz('tarih', 'Etkinlik yapılmadan “gerçekleştirildi” raporu çıkıyor');
   // Toplantı tarihi dönemine uyuyor mu? ("Sene başı" zümresi Aralık tarihli çıkmamalı)
   const tt = /Toplantı tarihi \| \d{2}\.(\d{2})\.(\d{4})/.exec(t), dn = c.donem && DONEM_AY.find(x => x[0].test(c.donem.source || c.donem));
-  if (tt && dn && !dn[1].includes(+tt[1])) yaz('tarih', '“' + (c.donem.source || c.donem) + '” toplantısı ' + tt[0].split('| ')[1] + ' tarihli çıktı');
+  const gec2 = tt && tt[0].includes(o.tarih.slice(0, 10).split('-').reverse().join('.')) && dn && dn[1].every(a => (a + 3) % 12 < (+tt[1] + 3) % 12); // toplantısını geç yazan öğretmene bugünün tarihi gelir
+  if (tt && dn && !gec2 && !dn[1].includes(+tt[1])) yaz('tarih', '“' + (c.donem.source || c.donem) + '” toplantısı ' + tt[0].split('| ')[1] + ' tarihli çıktı');
   if (/\d+\. Maddesinin/.test(t)) yaz('hata', 'Yazım: “' + t.match(/\d+\. Maddesinin/)[0] + '” (madde küçük harfle yazılmalı)');
   const boy = /\.{5,} (Amacıyla|Tarihinde|Yerine)/.exec(t); if (boy) yaz('hata', 'Cümle ortasında büyük harf: “' + boy[1] + '”');
   if (/(^|\n|\| )Ad Soyad(\n| \|)/.test(t)) yaz('hata', 'İmza yerinde “Ad Soyad” yazısı kalmış');

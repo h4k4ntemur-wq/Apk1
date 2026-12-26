@@ -1,6 +1,6 @@
 // Her testte değişen 20 öğretmen. Bilgileri rastgele seçilir ama dağılımı dengelidir:
 // kademeler sabit kotayla, branşlar önceki denemelerde en az çıkanlardan, öbür özellikler (ay, sınıf sayısı, yazım, görev…) karılmış desteden gelir.
-// Kullanım: node rastgele.js [--sayi 20] [--goster] [--hatali] [evrak] [form] [liste]    --goster: yalnız öğretmenleri yazar, --hatali: önceki denemede sorun çıkaranları, --ayni: son üretilen öğretmenlerin hepsini yeniden dener
+// Kullanım: node rastgele.js [--sayi 20] [--goster] [--hatali] [evrak] [form] [liste] [dosya]    --goster: yalnız öğretmenleri yazar, --hatali: önceki denemede sorun çıkaranları, --ayni: son üretilen öğretmenlerin hepsini yeniden dener
 // Yayın kapısında çalışmaz: rastgele bir öğretmen yüzünden sürüm durmasın.
 const fs = require('fs'), path = require('path');
 const R = require('./robot'), sabit = require('./profiller');
@@ -69,22 +69,28 @@ module.exports = { secenekler, uret };
 if (require.main === module) (async () => {
   const A = process.argv, t0 = Date.now(), sayi = +(A[A.indexOf('--sayi') + 1] * (A.includes('--sayi') ? 1 : NaN)) || 20, t = await R.baslat(), gecmis = oku(GECMIS, {}), eski = oku(HATALI, []);
   const L = A.includes('--hatali') ? eski : A.includes('--ayni') ? oku(path.join(CIKTI, 'rastgele-liste.json'), []) : uret(await secenekler(t), sayi, gecmis); L.forEach(o => console.log(o.id.padEnd(12), o.baslik)); fs.mkdirSync(CIKTI, { recursive: true }); fs.writeFileSync(path.join(CIKTI, 'rastgele-liste.json'), JSON.stringify(L)); if (A.includes('--goster') || !L.length) return t.close();
-  const { profilTest } = require('./calistir'), mantik = require('./mantik'), sinif = require('./sinif-liste'), H = new Map(), kim = {}, say = { evrak: 0, form: 0, liste: 0 };
+  const { profilTest } = require('./calistir'), mantik = require('./mantik'), sinif = require('./sinif-liste'), dosya = require('./dosya-test'), H = new Map(), kim = {}, say = { evrak: 0, form: 0, liste: 0, dosya: 0 }, plansiz = new Set();
+  // MEB planı uygulamada olmayan ders: form bunu söylüyorsa sorun değildir, ayrıca yazılır
+  const { p: up, ctx: uctx } = await R.ac(t, '2026-10-14T10:00:00'), uyariVar = {}; await R.profilDoldur(up, sabit.find(o => o.id === 'matematik-lise'));
+  for (const x of new Set(L.flatMap(o => [o.brans, ...o.dersler].flatMap(d => [...new Set((o.siniflar.match(/\d+(?! Yaş)/g) || []))].map(n => d + '|' + n))))) uyariVar[x] = await up.evaluate(async x => { const [d, n] = x.split('|'); location.hash = '#/'; await new Promise(r => setTimeout(r, 30)); location.hash = '#/form/yillik-plan/yeni/' + encodeURIComponent(JSON.stringify({ ders: d, sinif: n + '. sınıf' })); await new Promise(r => setTimeout(r, 250)); return /MEB planı bulunamadı/i.test((document.querySelector('#icerik') || {}).innerText || ''); }, x);
+  await uctx.close(); const planUyari = x => uyariVar[x];
   // Dersler başlamadan sınav kâğıdında işlenmiş çıktı olmaması doğaldır, sorun sayılmaz
   // Aynı sorun bir kez yazılır; kaç öğretmende çıktığı yanında durur
   const yaz = (o, yer, m, ayri = '') => { const k = yer + ayri + ' → ' + m.replace(/\d+/g, '#').replace(/“[^”]*”/g, '“…”').slice(0, 90); if (!H.has(k)) H.set(k, { ornek: yer + ' → ' + m, kim: new Set() }); H.get(k).kim.add(o.id); (kim[o.id] = kim[o.id] || o); };
-  const TURLER = ['evrak', 'form', 'liste'], secili = TURLER.filter(x => A.includes(x)), isler = (secili.length ? secili : TURLER).flatMap(x => L.map(o => [x, o])), SURE = 240000;
+  const TURLER = ['evrak', 'form', 'liste', 'dosya'], secili = TURLER.filter(x => A.includes(x)), isler = (secili.length ? secili : TURLER).flatMap(x => L.map(o => [x, o])), SURE = 240000;
   const sureli = is => { let z; return Promise.race([is, new Promise((_, r) => { z = setTimeout(() => r(new Error(SURE / 1000 + ' saniyede bitmedi')), SURE); })]).finally(() => clearTimeout(z)); };
   const isci = async () => { let x; while ((x = isler.shift())) { const [tur, o] = x, b0 = Date.now(); try {
     if (tur === 'evrak') { const s = await sureli(profilTest(t, o)); say.evrak += s.belgeler.length; s.profil.not.forEach(n => yaz(o, 'Profil', n)); s.belgeler.forEach(b => { const bos = b.s === 'yillik-plan' && b.sorunlar.some(q => /MEB planı gelmedi/.test(q[1]));
-      if (bos) return yaz(o, 'Yıllık plan', 'plan boş geliyor: ' + b.ad.replace(/ \d+\. sınıf.*/, ''), b.ad.replace(/ \d+\. sınıf.*/, '')); if (/uygulamada yok|bulunamadı/.test(b.durum) && !b.sorunlar.length) yaz(o, b.ad, b.durum); b.sorunlar.forEach(q => yaz(o, b.s === 'yillik-plan' ? b.ad : b.ad.replace(/ \(.*/, ''), q[1])); }); }
+      if (bos) { const m = /^(.*) (\d+)\. sınıf/.exec(b.ad); if (m && planUyari(m[1] + '|' + m[2])) { plansiz.add(m[1] + ' ' + m[2]); return; } } if (bos) return yaz(o, 'Yıllık plan', 'plan boş geliyor: ' + b.ad.replace(/ \d+\. sınıf.*/, ''), b.ad.replace(/ \d+\. sınıf.*/, '')); if (/uygulamada yok|bulunamadı/.test(b.durum) && !b.sorunlar.length) yaz(o, b.ad, b.durum); b.sorunlar.forEach(q => yaz(o, b.s === 'yillik-plan' ? b.ad : b.ad.replace(/ \(.*/, ''), q[1])); }); }
     else if (tur === 'form') (await sureli(mantik(t, o))).forEach(f => { say.form++; f.sorun.filter(m => !(o.tarih < '2026-09-21' && /çıktıları boş/.test(m))).forEach(m => yaz(o, f.ad, m)); });
+    else if (tur === 'dosya') { const r = await sureli(dosya(t, o)); say.dosya += r.denenen; r.y.forEach(m => yaz(o, 'Öğretmen Dosyası', m)); }
     else { const r = await sureli(sinif(t, o)); say.liste += r.liste; r.S.forEach(q => yaz(o, q.yer, 'şube ile düzey karışık: ' + q.o)); r.D.forEach(q => yaz(o, q.yer, (q.eksik.length ? 'derste eksik sınıf' : 'derse uymayan sınıf') + ' (' + q.d + ': ' + q.o + ')')); }
   } catch (e) { yaz(o, 'Robot', tur + ' denemesi yarıda kaldı: ' + e.message.split('\n')[0]); }
     console.log('  ' + o.id + ' ' + tur + ' ' + Math.round((Date.now() - b0) / 1000) + ' sn'); } };
   await Promise.all(Array.from({ length: +process.env.KOL || 8 }, isci)); await Promise.race([t.close(), new Promise(r => setTimeout(r, 3000))]);
   const S = [...H.values()].sort((a, b) => b.kim.size - a.kim.size); console.log('\n' + S.map(h => '✗ ' + h.ornek + ' [' + (h.kim.size > 3 ? h.kim.size + ' öğretmen' : [...h.kim].join(', ')) + ']').join('\n'));
-  console.log('\n' + L.length + ' öğretmen, ' + say.evrak + ' evrak, ' + say.form + ' form, ' + say.liste + ' sınıf listesi denendi; ' + S.length + ' ayrı sorun, ' + Math.round((Date.now() - t0) / 1000) + ' sn');
+  if (plansiz.size) console.log('\nMEB planı uygulamada yok, form bunu söylüyor: ' + [...plansiz].join(', '));
+  console.log('\n' + L.length + ' öğretmen, ' + say.evrak + ' evrak, ' + say.form + ' form, ' + say.liste + ' sınıf listesi, dosyaya ' + say.dosya + ' ekleme denendi; ' + S.length + ' ayrı sorun, ' + Math.round((Date.now() - t0) / 1000) + ' sn');
   fs.writeFileSync(path.join(CIKTI, 'rastgele.json'), JSON.stringify({ zaman: new Date().toISOString(), ogretmenler: L, sorunlar: S.map(h => ({ sorun: h.ornek, kim: [...h.kim] })) }, null, 1));
   if (!A.includes('--hatali') && !A.includes('--ayni')) fs.writeFileSync(GECMIS, JSON.stringify(gecmis, null, 1)); fs.writeFileSync(HATALI, JSON.stringify(Object.values(kim), null, 1)); process.exit(S.length ? 1 : 0);
 })();

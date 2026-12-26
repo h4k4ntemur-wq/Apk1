@@ -7,7 +7,7 @@ const DERS_DUZEY = { 'T.C. İnkılap Tarihi ve Atatürkçülük': [8, 12], 'Sosy
   'Teknoloji ve Tasarım': [7, 8], 'Bilişim Teknolojileri': [5, 6, 9, 10, 11, 12], 'Temel Dinî Bilgiler': [9], 'Hadis': [10], 'Fıkıh': [10], 'Siyer': [10], 'Tefsir': [11], 'Akaid': [11], 'Hitabet ve Mesleki Uygulama': [11] };
 
 // Ortaokulda dersin MEB'deki adı branş adından farklı
-const mebAdi = (d, n) => d === 'Bilişim Teknolojileri' && +n < 9 ? 'Bilişim Teknolojileri ve Yazılım' : d;
+const mebAdi = (d, n) => d === 'Bilişim Teknolojileri' && +n < 9 ? 'Bilişim Teknolojileri ve Yazılım' : d === 'Beden Eğitimi ve Spor' && n && +n < 5 ? 'Beden Eğitimi ve Oyun' : d;
 
 // Şube (6/A) ya da düzey (6. sınıf) sorulabilen evraklar: ikisi de doğru cevap
 const subeVeyaDuzey = n => new RegExp('(^|[^\\d.])' + n + '(\\. sınıf|\\s*[\\/-]?\\s*[A-ZÇĞİÖŞÜ](?![A-Za-zçğıöşü]))');

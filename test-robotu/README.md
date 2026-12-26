@@ -23,7 +23,7 @@ Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu ol
 
 ## Her testte değişen 20 öğretmen
 
-`node rastgele.js` (yaklaşık 9 dakika; `evrak`, `form` ya da `liste` yazılırsa yalnız o bölüm) sabit 35 profilin yanında 20 yeni öğretmen üretir ve üç testi de onlarla yapar: evrakları tek tek hazırlama, formların mantığı, sınıf listeleri. Öğretmenler her çalıştırmada baştan seçilir.
+`node rastgele.js` (yaklaşık 11 dakika; `evrak`, `form`, `liste` ya da `dosya` yazılırsa yalnız o bölüm) sabit 35 profilin yanında 20 yeni öğretmen üretir ve dört testi de onlarla yapar: evrakları tek tek hazırlama, formların mantığı, sınıf listeleri, Öğretmen Dosyası. Öğretmenler her çalıştırmada baştan seçilir.
 
 - Dağılım dengelidir: 5 ortaokul, 4 ilkokul, 3 lise, 2 okul öncesi, 2 meslek lisesi, 2 imam hatip, 1 özel eğitim, 1 rehber öğretmen. Branş, önceki denemelerde en az çıkanlardan seçilir (`rastgele-gecmis.json`). Ay, sınıf sayısı, öğrenci sayısı, ek ders, rehber sınıfı ve görevler karılmış desteden gelir, yani biri bitmeden aynısı tekrar gelmez.
 - Yaklaşık dört branş öğretmeninden birine, sınıflarının hiçbirinde okutulmayan bir ders de yazılır.
