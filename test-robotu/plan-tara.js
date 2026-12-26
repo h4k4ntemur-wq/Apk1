@@ -11,6 +11,7 @@ module.exports = function tara(www = path.resolve(process.env.WWW || path.join(_
     const say = (re) => (t.match(re) || []).length;
     let n = say(/VE SÜREÇ BİLEŞENLERİ/g); if (n && !/^Arapça$/.test(ders)) yaz(n + ' yerde cümleye tablo başlığı karışmış');
     n = say(/[A-ZÇĞİÖŞÜ]{2}i[A-ZÇĞİÖŞÜ]{2}/g); if (n) yaz(n + ' yerde harf bozuk: ' + t.match(/\S*[A-ZÇĞİÖŞÜ]{2}i[A-ZÇĞİÖŞÜ]{2}\S*/)[0]);
+    n = say(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g); if (n) yaz(n + ' görünmeyen denetim karakteri, Word dosyası açılmaz');
     n = say(/[\uFFFD\uE000-\uF8FF]/g); if (n) yaz(n + ' okunmayan karakter');
     n = say(/[a-zçğıöşü]{2}[.;][a-zçğ]\)[A-ZÇĞİÖŞÜa-zçğıöşü]/g); if (n) yaz(n + ' yerde satırlar birbirine yapışmış');
     n = say(/^[a-zçğ]\)[ \t]*$/gm); if (n) yaz(n + ' yerde “a)” harfi cümlesinden kopmuş, tek başına satırda');

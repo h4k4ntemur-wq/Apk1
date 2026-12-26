@@ -88,6 +88,7 @@ Yalnız birkaç profil çalıştırılırsa sonuçlar `rapor-kismi/` ve `sonuc-k
 - `goz.js`: göz turu. Öğretmenin dokunarak ulaşabildiği her ekranı açar, görüntüsünü (açılan listelerin içiyle birlikte) `cikti/goz/<profil>/` altına koyar, beşerli tabakalar yapar ve gözle görülen kusurları yazar: kesik yazı, iki kez çıkan seçenek, ekran dışında kalan sütun, bölünen başlık, boş gelen alan, küçük düğme. Yeni sürümde `node goz.js turkce-ortaokul sinif-2 matematik-lise` çalıştırılıp tabakalara bakılır. Yayını durdurmaz
 - `mantik.js`: mantık testi (`node mantik.js`, yaklaşık 15 saniye). Alanlar doğru sırada mı (önce sınıf, sonra öğrenci), bir seçim değişince ona bağlı liste ve öğrenme çıktıları değişiyor mu, bitiş başlangıçtan önce olunca uyarı var mı, seçim sırasında sayfa donuyor mu
 - `sinif-liste.js`: bütün form ve ekranlardaki sınıf listelerinde şube (5A) ile sınıf düzeyi (7. sınıf) karışıyor mu (`node sinif-liste.js`, yaklaşık 40 saniye)
+- `plan-word.js`: bütün yıllık planların Word dosyasını üretir ve LibreOffice ile gerçekten açar (`node plan-word.js`, yaklaşık 20 saniye).
 - `dosya-test.js`: Öğretmen Dosyası'nda evrak tek tek hazırlanıp ekleniyor mu, eklenen işaretli geliyor mu, eski evrak kendiliğinden geliyor mu
 - `acemi.js`: yanlış yazan, yarım dolduran, iki kez basan, vazgeçen kullanıcı
 - `plan-tara.js`: bütün yıllık planlarda bozuk metin, boş hafta ve aynı kalmış plan arar

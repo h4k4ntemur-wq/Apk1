@@ -70,8 +70,9 @@ if (require.main === module) (async () => {
   if (var_('acemi')) { const t0 = Date.now(); bitti(await acemi(tarayici, R), t0); }
   const sirasi = s => { const n = profiller.findIndex(o => o.id === s.id); return n < 0 ? 999 : n; }; sonuc.profiller.sort((a, b) => sirasi(a) - sirasi(b));
   if (var_('genel')) {
-    sonuc.genel = [...await genel(tarayici, R, CIKTI), ...await dogruluk(tarayici, R, CIKTI), ...await telefon(tarayici, R)]; const P = planTara(), k = P.filter(x => x.sorunlar.some(y => !/birebir aynı/.test(y)));
+    const D = require('./dosya-test')(tarayici, profiller.find(o => o.id === 'bilisim-ortaokul')); sonuc.genel = [...await genel(tarayici, R, CIKTI), ...await dogruluk(tarayici, R, CIKTI), ...await telefon(tarayici, R)]; const P = planTara(), k = P.filter(x => x.sorunlar.some(y => !/birebir aynı/.test(y)));
     sonuc.genel.push({ ad: 'Bütün yıllık planların metni temiz (' + P.length + ' ders ve sınıf)', gecti: !k.length, ayrinti: k.length + ' planda bozukluk var: ' + k.map(x => x.ders + ' ' + x.sinif).join(', ') });
+    const ds = await D; sonuc.genel.push({ ad: 'Öğretmen Dosyası: evraklar tek tek hazırlanıp ekleniyor (' + ds.denenen + ' evrak)', gecti: !ds.y.length && ds.denenen > 0, ayrinti: ds.y.join('; ') });
     sonuc.genel.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); }
   if (var_('gezgin') && sec.length) { const g = await require('./insan')(tarayici, R); g.forEach(x => console.log(x.gecti ? 'GEÇTİ ' : 'KALDI ', x.ad, x.gecti ? '' : '→ ' + x.ayrinti)); sonuc.genel = [...(sonuc.genel || []), ...g]; }
   await tarayici.close(); fs.writeFileSync(tam ? TAM : path.join(CIKTI, 'sonuc-kismi.json'), JSON.stringify(sonuc, null, 1));
