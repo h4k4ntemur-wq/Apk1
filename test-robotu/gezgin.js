@@ -14,8 +14,10 @@ function gozKur() {
     return { k: e.dataset.k, l: duz((e.querySelector('label') || {}).textContent), secim: !!sec, gizli: (() => { const h = sec && sec.classList.contains('serbest-sec') && document.getElementById(sec.dataset.hedef); return h && h.hidden && sec.value !== '__baska' && h.value !== sec.value ? h.value || '(boş)' : ''; })(), maddeli: !!e.querySelector('.maddeler'),
       v: sec ? duz((sec.selectedOptions[0] || {}).textContent) : yaz ? yaz.value : '', madde: [...e.querySelectorAll('.madde input,.madde textarea')].map(x => x.value).join('\n') };
   });
+  // Kurs günü listesinin başındaki boş "Gün" satırı bir seçenek değil, denenmez
+  const bosGun = s => +(s.classList.contains('gs-gun') && s.selectedIndex > 0 && !s.options[0].value);
   const secimler = () => [...document.querySelectorAll('#form .alan')].filter(e => !e.hidden).flatMap(e => [...e.querySelectorAll('select:not(.listeden-ekle)')].map((s, n) => ({
-    k: e.dataset.k, n, l: duz((e.querySelector('label') || {}).textContent), se: [...s.options].map(o => ({ v: o.value, t: duz(o.textContent) })), i: s.selectedIndex })));
+    k: e.dataset.k, n, l: duz((e.querySelector('label') || {}).textContent), se: [...s.options].slice(bosGun(s)).map(o => ({ v: o.value, t: duz(o.textContent) })), i: s.selectedIndex - bosGun(s) })));
   const bulSec = (k, n) => { const e = document.querySelector('#form .alan[data-k="' + k + '"]'); return e && !e.hidden ? e.querySelectorAll('select:not(.listeden-ekle)')[n || 0] : null; };
   const sec = (k, n, v) => { const s = bulSec(k, n); if (!s || ![...s.options].some(o => o.value === v)) return false; s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); return true; };
   // Belgeyi öğretmenin gördüğü gibi okur: önizlemeye basar, okur, "Düzenle" ile geri döner

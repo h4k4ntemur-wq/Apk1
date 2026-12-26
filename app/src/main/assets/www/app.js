@@ -734,7 +734,7 @@
   // Asistandaki yarım iş uygulama kapanınca da kaybolmaz (2 gün saklanır)
   function shSakla() {
     if (!SH) return;
-    try { yaz('oe_asistan', { sablon: SH.sablon && SH.sablon.id, q: SH.i, cev: SH.cev, log: SH.log, sec: SH.sec, on: SH.onceden, dosya: !!SH.dosya, belgeId: SH.belgeId || null, zaman: Date.now() }); } catch (e) { }
+    try { yaz('oe_asistan', { sablon: SH.sablon && SH.sablon.id, q: SH.i, cev: SH.cev, log: SH.log, sec: SH.sec, on: SH.onceden, dosya: SH.dosya || false, belgeId: SH.belgeId || null, zaman: Date.now() }); } catch (e) { }
   }
   function shGeriGetir() {
     var g = oku('oe_asistan', null);
@@ -745,7 +745,7 @@
   function sohbetEkrani() {
     if (!SH) shGeriGetir();
     // Öğretmen Dosyası'ndan gelindiyse asistan doğrudan o evrakla başlar
-    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = !!hd.dosya; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
+    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = hd.dosya || false; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
     if (window.__shSoru) { var ilkSoru = window.__shSoru; window.__shSoru = null; shBaslat(); SH.gosterilen = 1; shYaziGeldi(ilkSoru); }
     ust('Asistana sor', true, '<button class="ust-arac" id="shYeni" aria-label="Baştan başla">' + window.ikonSvg('arti', 'ui') + '<span>Yeni</span></button>');
     var q = SH.sablon ? shSiradaki() : null, sec = '', bitti = SH.sablon && !q;
@@ -783,7 +783,7 @@
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
       // Öğretmen Dosyası'ndan gelindiyse indirme yok: evrak kaydedilir, kontrol listesinde işaretlenir
-      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + 'Kontrol listesine ekle</button>';
+      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + 'Dosyaya ekle</button>';
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
         '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
@@ -802,7 +802,7 @@
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
-    if ($('#shDosya')) $('#shDosya').onclick = function () { hazirla(); kaydet(); shBaslat(); git('#/dosya'); bildir('Kontrol listesine eklendi'); };
+    if ($('#shDosya')) $('#shDosya').onclick = function () { var dk = SH.dosya; hazirla(); kaydet(); if (typeof dk === 'string' && App.dosyaEkle && durum.belgeId) App.dosyaEkle(dk, durum.belgeId); shBaslat(); git('#/dosya'); bildir('Dosyaya eklendi'); };
     if ($('#shYeniSohbet')) $('#shYeniSohbet').onclick = function () { shBaslat(); sohbetEkrani(); window.scrollTo(0, 0); };
     if ($('#shGiris')) $('#shGiris').addEventListener('input', function () { if (!this._t) { shTepki(); this._t = setTimeout(function () { var g = $('#shGiris'); if (g) g._t = null; }, 1500); } });
     if ($('#shYaz')) $('#shYaz').onsubmit = function (e) { e.preventDefault(); var t = $('#shGiris').value; shYaziGeldi(t); yenile(); if ($('#shGiris')) $('#shGiris').focus(); return false; };
@@ -856,12 +856,54 @@
   // ---------- Form ----------
   // Belgelerde girilen bazı bilgiler (kulüp adı, kulüp öğrencileri vb.) bir sonraki belge için hatırlanır
   var HATIRA = oku('oe_hatira', {});
-  function varsayilan(alan, v) {
-    if (alan.hatirla && HATIRA[alan.hatirla] != null && HATIRA[alan.hatirla] !== '') return HATIRA[alan.hatirla];
+  function hamVarsayilan(alan, v) {
     var d = alan.v;
     if (typeof d === 'function') d = d(aktifP(v), v);
     if (alan.tip === 'maddeler') return (d || []).map(function (m) { return { b: m.b, m: m.m }; });
     return d == null ? '' : d;
+  }
+  // Hatırlanan değer, hatırlandığı andaki hazır değer (ör. profildeki şube öğretmenleri) değişmediyse kullanılır;
+  // profil değiştiyse yeni hazır değer gelir
+  function hatiraKaynak(d) { return typeof d === 'string' ? d : JSON.stringify(d); }
+  function varsayilan(alan, v) {
+    var h = alan.hatirla && HATIRA[alan.hatirla];
+    if (h != null && h !== '') {
+      var k = HATIRA[alan.hatirla + '__kaynak'];
+      if (k == null) return h;
+      var d = hamVarsayilan(alan, v); if (hatiraKaynak(d) === k) return h; return d;
+    }
+    return hamVarsayilan(alan, v);
+  }
+
+  // Alanın hazır metni, bağlı olduğu seçimlerin (dönem, sınıf, kurul başkanı...) başka bir birleşimine mi ait?
+  function baskaSecim(s, a, v, uygun) {
+    var haller = [v];
+    (a.bagli || []).forEach(function (k) {
+      var c = s.alanlar.filter(function (x) { return x.k === k && (x.tip === 'secim' || x.tip === 'sinif'); })[0]; if (!c) return;
+      var l = [];
+      okulListesi().forEach(function (o, n) {
+        var d = Object.assign({}, v, { _okul: n }), p = aktifP(d);
+        l = l.concat(c.tip === 'sinif' ? [p.rehberSinif].concat(String(o.siniflar || p.siniflar || '').split(/[,;\n]/)).map(function (x) { return String(x || '').trim(); }) : (typeof c.se === 'function' ? c.se(p, d) : c.se) || []);
+      });
+      l = l.filter(function (x, n) { return x && x !== v[k] && l.indexOf(x) === n; });
+      if (haller.length * (l.length + 1) > 600) return;
+      haller = haller.concat.apply(haller, l.map(function (o) { return haller.map(function (h) { var d = Object.assign({}, h); d[k] = o; return d; }); }));
+    });
+    return haller.slice(1).some(uygun);
+  }
+  // Kayıtlı belgede hangi alanlar elle yazılmış? Yeni kayıtlarda belgeyle birlikte saklanır.
+  // Eski kayıtlarda: hazır metinle (seçili ya da başka bir dönem, sınıf, tür seçeneğininkiyle) aynı olan alan elle yazılmamıştır.
+  // Hazır metin başka bir seçeneğe aitse "eski" listesine girer, belge açılınca seçili döneme ve sınıfa göre yenilenir.
+  function kirliBul(s, b) {
+    if (b.kirli) return { kirli: JSON.parse(JSON.stringify(b.kirli)), eski: [] };
+    var v = b.degerler, kirli = {}, eski = [];
+    var esit = function (a, d) { try { return JSON.stringify(varsayilan(a, d)) === JSON.stringify(v[a.k]); } catch (e) { return false; } };
+    s.alanlar.forEach(function (a) {
+      if (esit(a, v)) return;
+      var baska = typeof a.v === 'function' && a.tip !== 'secim' && a.tip !== 'sinif' && baskaSecim(s, a, v, function (d) { return esit(a, d); });
+      if (baska) eski.push(a); else kirli[a.k] = true;
+    });
+    return { kirli: kirli, eski: eski };
   }
 
   function formEkrani(id, belgeId, onJson) {
@@ -875,7 +917,9 @@
       var v = {};
       if (kayit) {
         v = JSON.parse(JSON.stringify(kayit.degerler));
-        s.alanlar.forEach(function (a) { durum.kirli[a.k] = true; });
+        var kb = kirliBul(s, kayit); durum.kirli = kb.kirli;
+        kb.eski.forEach(function (a) { v[a.k] = varsayilan(a, v); });
+        if (kb.eski.length) bildir('İçerik seçimlerine göre yenilendi');
       } else {
         var on = {};
         try { on = onJson ? JSON.parse(onJson) : {}; } catch (e) { on = {}; }
@@ -1039,6 +1083,10 @@
       var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
       if (sinifOgretmeniMi() && ort.length) g = ort;
       else if (g3.length) g = g3; else if (kendi) g = pg;
+    } else if (!kr) {
+      // Profilde sınıf yazılı değilse okulun kademesi (ortaokul rehber öğretmeninde 5-8)
+      var kt = { ilkokul: [1, 2, 3, 4], ortaokul: [5, 6, 7, 8], lise: [9, 10, 11, 12] }[Y.kademeTur(P)];
+      if (kt) { var g4 = g.filter(function (x) { return kt.indexOf(x) >= 0; }); if (g4.length) g = g4; }
     }
     return g;
   }
@@ -1046,6 +1094,12 @@
   function sinifSecenekleri(ders, sab) {
     // Kurs grubu gibi sınıf düzeyiyle hazırlanan evraklarda yalnız "5. sınıf"; diğerlerinde öğretmenin şubeleri,
     // şubesi olmayan düzeyler için "7. sınıf" (aynı düzey hem "5A" hem "5. sınıf" diye iki kez çıkmaz)
+    // Okul öncesi: sınıf düzeyi yok, yalnız yaş grupları (profildeki "5 Yaş A" ve 3-4-5 yaş)
+    if (/okul öncesi|anasınıf/i.test(String(ders || '')) || (!ders && Y.kademeTur(P) === 'okuloncesi')) {
+      var yl = Y.siniflar(P).filter(function (x) { return /yaş|anasınıf/i.test(x); });
+      ['3 Yaş', '4 Yaş', '5 Yaş'].forEach(function (y) { if (!yl.some(function (x) { return x.toLocaleLowerCase('tr-TR').indexOf(y.toLocaleLowerCase('tr-TR')) === 0; })) yl.push(y); });
+      return yl;
+    }
     var g = gecerliSiniflar(ders, sab), out = [], duzey = (sab || durum.sablon || {}).sinifDuzey || dkAraligi(durum.dersKademe), var_ = {};
     // Bir listede ya yalnız şube ya yalnız düzey olur: dersin düzeylerinde öğretmenin şubesi varsa yalnız şubeler, yoksa yalnız düzeyler.
     // Yaş grupları (5 Yaş A) sınıf düzeyi sayılmaz.
@@ -1059,7 +1113,7 @@
     var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
     if (a.coklu) gecerli = true;
     if (a.coklu) {
-      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf)/.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
+      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf|yaş)/i.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
       if (!kalan.length && opc.length) kalan = [opc[0]];
       v.sinif = kalan.join(', ');
       var gc = document.querySelector('.cip-grup.coklu[data-hedef="f_sinif"]'), ic = $('#f_sinif');
@@ -1194,6 +1248,8 @@
         if (a.duzeyler) { sl = sl.filter(function (x) { return a.duzeyler.indexOf(sinifNo(x)) >= 0; }); if (!sl.length) sl = a.duzeyler.map(function (n) { return n + '. sınıf'; }); }
         h += sl.length ? serbestHtml(id, sl, deger) : '<input id="' + id + '" value="' + esc(deger) + '" placeholder="ör. 7/A">';
         break;
+      case 'gunsaat':
+        h += gunSaatHtml(id, deger); break;
       case 'maddeler':
         h += '<div class="maddeler" id="' + id + '"></div><div class="madde-btn"><button type="button" class="kucuk" data-ekle="' + a.k + '">+ Madde ekle</button>' +
           (a.bagli || typeof a.v === 'function' ? '<button type="button" class="kucuk" data-yenile="' + a.k + '">Hazır metni yeniden yükle</button>' : '') + '</div>';
@@ -1259,7 +1315,72 @@
   function sdSatir(deger, sinif) { var n = Y.sinifNorm(sinif); return String(deger || '').split('\n').findIndex(function (l) { return n && sdIlk(l) === n; }); }
   function sdKisi(sinif) { var n = Y.sinifNorm(sinif), k = Y.kayitliSiniflar().filter(function (x) { return Y.sinifNorm(x.ad) === n; })[0]; return k && k.ogrenciler.length ? k.ogrenciler.length : 0; }
   function sdToplam(deger) { var t = 0, var_ = true; String(deger || '').split('\n').forEach(function (l) { if (!l.trim()) return; var m = l.match(/(\d+)\s*(kişi|öğrenci)/i), k = m ? +m[1] : sdKisi(l.trim().split(/[\s,;:–-]+/)[0]); if (k) t += k; else var_ = false; }); return var_ ? t : 0; }
+  // Gün ve saat kutusu: gün listeden, saat ve dakika ayrı kutularda, aradaki iki nokta sabit. Değer düz yazı olarak saklanır:
+  // "Cumartesi 09:00-11:40, Pazar 10:00-12:40". Eski yazılar ("Cuma, Cumartesi 09:00-09:40", "Pazar-11:40") kutulara dağılır.
+  var GS_GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  function gsCoz(t) {
+    var out = [], bekleyen = [];
+    String(t || '').split(/[,;\n]+|\s+ve\s+/).forEach(function (p) {
+      var g = GS_GUN.filter(function (x) { return new RegExp('(^|[^a-zçğıöşü])' + x.toLocaleLowerCase('tr-TR') + '(?![a-zçğıöşü])').test(p.toLocaleLowerCase('tr-TR')); })[0];
+      var m = p.match(/(\d{1,2})[:.](\d{2})(?:\s*[-–]\s*(\d{1,2})[:.](\d{2}))?/);
+      if (!g) return;
+      var x = { g: g, a: m ? [m[1].padStart(2, '0'), m[2]] : null, b: m && m[3] ? [m[3].padStart(2, '0'), m[4]] : null };
+      if (!x.a) { bekleyen.push(x); return; }
+      bekleyen.forEach(function (y) { y.a = x.a; y.b = x.b; out.push(y); }); bekleyen = []; out.push(x);
+    });
+    bekleyen.forEach(function (y) { out.push(y); });
+    out = out.filter(function (x, i) { return out.map(function (y) { return y.g; }).indexOf(x.g) === i; });
+    return out.length ? out : [{ g: '', a: null, b: null }];
+  }
+  function gsYaz(l) {
+    return l.filter(function (x) { return x.g; }).map(function (x) {
+      var a = x.a && (x.a[0] || x.a[1]) ? (x.a[0] || '00') + ':' + (x.a[1] || '00') : '', b = x.b && (x.b[0] || x.b[1]) ? (x.b[0] || '00') + ':' + (x.b[1] || '00') : '';
+      return x.g + (a ? ' ' + a + (b ? '-' + b : '') : '');
+    }).join(', ');
+  }
+  // Bir gün iki satırda seçilemez: başka satırdaki günler listede yer almaz; boş "Gün" yalnız yeni eklenen satırda
+  function gsSatir(x, i, tek, dolu) {
+    var sa = function (c, v, ph) { return '<input class="gs-s" inputmode="numeric" maxlength="2" data-c="' + c + '" value="' + esc(v || '') + '" placeholder="' + ph + '" aria-label="' + (ph === 'ss' ? 'saat' : 'dakika') + '">'; };
+    return '<div class="gs-satir" data-i="' + i + '"><select class="gs-gun" aria-label="Gün">' + (x.g ? '' : '<option value="">Gün</option>') + GS_GUN.filter(function (g) { return g === x.g || !(dolu || []).some(function (d) { return d === g; }); }).map(function (g) { return '<option' + (g === x.g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select>' +
+      '<span class="gs-saat">' + sa('a0', x.a && x.a[0], 'ss') + '<b>:</b>' + sa('a1', x.a && x.a[1], 'dd') + '</span><span class="gs-ara">–</span>' +
+      '<span class="gs-saat">' + sa('b0', x.b && x.b[0], 'ss') + '<b>:</b>' + sa('b1', x.b && x.b[1], 'dd') + '</span>' +
+      (tek ? '' : '<button type="button" class="gs-sil" aria-label="Bu günü sil">&times;</button>') + '</div>';
+  }
+  function gunSaatHtml(id, deger) {
+    var l = gsCoz(deger);
+    return '<div class="gunsaat" data-hedef="' + id + '">' + l.map(function (x, i) { return gsSatir(x, i, l.length < 2, l.filter(function (y, j) { return j !== i && y.g; }).map(function (y) { return y.g; })); }).join('') +
+      '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button></div><input type="hidden" id="' + id + '" value="' + esc(deger) + '">';
+  }
+  function gunSaatBagla(kok) {
+    Array.prototype.forEach.call((kok || document).querySelectorAll('.gunsaat'), function (w) {
+      var inp = document.getElementById(w.getAttribute('data-hedef'));
+      var oku = function () {
+        return Array.prototype.map.call(w.querySelectorAll('.gs-satir'), function (r) {
+          var v = function (c) { var e = r.querySelector('[data-c="' + c + '"]'); return e ? e.value.replace(/\D/g, '') : ''; };
+          return { g: r.querySelector('.gs-gun').value, a: v('a0') || v('a1') ? [v('a0'), v('a1')] : null, b: v('b0') || v('b1') ? [v('b0'), v('b1')] : null };
+        });
+      };
+      var bildir = function () { inp.value = gsYaz(oku()); inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change')); };
+      var ciz = function (l) { w.innerHTML = l.map(function (x, i) { return gsSatir(x, i, l.length < 2, l.filter(function (y, j) { return j !== i && y.g; }).map(function (y) { return y.g; })); }).join('') + '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button>'; };
+      w.onchange = function (e) { if (e.target.classList.contains('gs-gun')) { ciz(oku()); bildir(); } };
+      w.oninput = function (e) {
+        var el = e.target; if (!el.classList.contains('gs-s')) return;
+        el.value = el.value.replace(/\D/g, '').slice(0, 2);
+        var c = el.getAttribute('data-c'), n = +el.value;
+        if (el.value.length === 2 && (c.charAt(1) === '0' ? n > 23 : n > 59)) el.value = c.charAt(1) === '0' ? '23' : '59';
+        // İki rakam yazılınca sıradaki kutuya geçer
+        if (el.value.length === 2) { var hep = Array.prototype.slice.call(el.closest('.gs-satir').querySelectorAll('.gs-s')), j = hep.indexOf(el); if (hep[j + 1]) hep[j + 1].focus(); }
+        bildir();
+      };
+      w.onclick = function (e) {
+        var l;
+        if (e.target.closest('.gs-ekle')) { l = oku(); var son = l[l.length - 1] || {}; l.push({ g: '', a: son.a, b: son.b }); ciz(l); bildir(); var ss = w.querySelectorAll('.gs-gun'); ss[ss.length - 1].focus(); }
+        else if (e.target.closest('.gs-sil')) { l = oku(); l.splice(+e.target.closest('.gs-satir').getAttribute('data-i'), 1); ciz(l); bildir(); }
+      };
+    });
+  }
   function serbestBagla(kok) {
+    gunSaatBagla(kok);
     Array.prototype.forEach.call((kok || document).querySelectorAll('.cip-grup.sinif-dugme'), function (g) {
       var inp = document.getElementById(g.getAttribute('data-hedef')), k = g.getAttribute('data-hedef').slice(2), a = (durum.sablon.alanlar || []).filter(function (x) { return x.k === k; })[0] || {};
       var esitle = function () { Array.prototype.forEach.call(g.querySelectorAll('[data-sd]'), function (b) { b.classList.toggle('secili', sdSatir(inp.value, b.getAttribute('data-sd')) >= 0); }); };
@@ -1302,12 +1423,15 @@
     if (!kutu) return;
     kutu.innerHTML = list.map(function (m, i) {
       return '<div class="madde"><div class="madde-ust"><span class="no">' + (i + 1) + '</span>' +
-        '<input data-i="' + i + '" data-p="b" value="' + esc(m.b) + '" placeholder="' + esc(a.baslikEtiketi || 'Başlık') + '">' +
+        // Başlık uzunsa kesilmesin: alt satıra kayan tek satırlık kutu (Enter yeni satır açmaz)
+        '<textarea class="madde-b" rows="1" data-i="' + i + '" data-p="b" placeholder="' + esc(a.baslikEtiketi || 'Başlık') + '">' + esc(m.b) + '</textarea>' +
         '<button type="button" class="sil" data-sil="' + i + '" aria-label="Sil">&times;</button></div>' +
         '<textarea data-i="' + i + '" data-p="m" rows="2" placeholder="Açıklama">' + esc(m.m) + '</textarea></div>';
     }).join('');
     Array.prototype.forEach.call(kutu.querySelectorAll('[data-p]'), function (el) {
+      if (el.classList.contains('madde-b')) el.onkeydown = function (e) { if (e.key === 'Enter') e.preventDefault(); };
       el.oninput = function () {
+        if (el.classList.contains('madde-b') && /\n/.test(el.value)) el.value = el.value.replace(/\n+/g, ' ');
         durum.degerler[a.k][+el.getAttribute('data-i')][el.getAttribute('data-p')] = el.value;
         durum.kirli[a.k] = true;
         if (el.tagName === 'TEXTAREA') boyut(el);
@@ -1392,17 +1516,10 @@
       if (ilk) el.classList.add('acilan');
     });
   }
-  function bagimlilariGuncelle(k, derin) {
-    kosulluGuncelle();
-    if (k === 'sinif') ogrenciListesiYenile();
-    var degisen = [];
-    if (k === 'ders') sinifUyarla();
-    if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
-    durum.sablon.alanlar.forEach(function (b) {
-      if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
+  function alanYenile(b) {
       var once = JSON.stringify(durum.degerler[b.k]);
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
-      if (JSON.stringify(durum.degerler[b.k]) !== once) degisen.push(b.k);
+      var oldu = JSON.stringify(durum.degerler[b.k]) !== once;
       if (b.tip === 'maddeler') maddeCiz(b);
       else if (b.tip === 'secim' && b.serbest && (typeof b.se === 'function' || Array.isArray(b.se))) {
         // Listeli ve "kendim yazacağım" seçenekli alan: liste ve seçili satır yeni değere göre yenilenir
@@ -1421,6 +1538,27 @@
         var ss3 = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]');
         serbestEsitle(b.k);
       }
+      return oldu;
+  }
+  function yenileNotu(b, k) {
+    var kutu = document.querySelector('#form .alan[data-k="' + b.k + '"]'); if (!kutu || kutu.querySelector('.yenile-not')) return;
+    var ka = (durum.sablon.alanlar.filter(function (x) { return x.k === k; })[0] || {}).l || k;
+    var d = document.createElement('div'); d.className = 'bilgi-cip uyari yenile-not';
+    d.innerHTML = '<span>“' + esc(String(ka).replace(/\s*\(.*\)\s*$/, '')) + '” değişti. Bu bölümü yeniden doldurayım mı? Elle yazdıkların silinir.</span><button type="button" class="kucuk">Yenile</button>';
+    kutu.insertBefore(d, kutu.children[1] || null);
+    d.querySelector('button').onclick = function () { durum.kirli[b.k] = false; d.remove(); alanYenile(b); bagimlilariGuncelle(b.k, 1); if (durum.sablon) taslakKaydet(); };
+  }
+  function bagimlilariGuncelle(k, derin) {
+    kosulluGuncelle();
+    if (k === 'sinif') ogrenciListesiYenile();
+    var degisen = [];
+    if (k === 'ders') sinifUyarla();
+    if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
+    durum.sablon.alanlar.forEach(function (b) {
+      if (!b.bagli || b.bagli.indexOf(k) < 0) return;
+      // Elle değiştirilmiş alan sessizce ezilmez ama eskisi de sessizce kalmaz: yenileme önerilir
+      if (durum.kirli[b.k]) { if (k.charAt(0) !== '_' && typeof b.v === 'function') yenileNotu(b, k); return; }
+      if (alanYenile(b)) degisen.push(b.k);
     });
     // Değişen alana bağlı alanlar da yenilenir (ör. ay → ayın değeri → değerlendirme cümlesi)
     if ((derin || 0) < 3) degisen.forEach(function (x) { bagimlilariGuncelle(x, (derin || 0) + 1); });
@@ -1430,6 +1568,7 @@
   function boyut(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
   function otoBoyut(r) { Array.prototype.forEach.call((r || document).querySelectorAll('textarea'), boyut); }
 
+  (window.App = window.App || {}).belgeAdi = function (b) { var sb = Sablonlar.bul(b.sablon); return b.ad || (sb ? belgeAdi(sb, b.degerler || {}) : b.sablon); };
   function belgeAdi(s, v) {
     var ek = v.ders && v.sinif && s.id === 'yillik-plan' ? v.ders + ' ' + v.sinif : [v.sinif, v.donem, v.kulup, v.ogrenci].filter(function (x) { return x && typeof x === 'string'; }).slice(0, 2).join(' · ');
     return s.ad + (ek ? ' - ' + ek : '');
@@ -1437,13 +1576,13 @@
 
   function kaydet() {
     var s = durum.sablon, v = durum.degerler, simdi = new Date().toISOString();
-    (s.alanlar || []).forEach(function (a) { if (a.hatirla && v[a.k] != null && v[a.k] !== '') HATIRA[a.hatirla] = v[a.k]; });
+    (s.alanlar || []).forEach(function (a) { if (a.hatirla && v[a.k] != null && v[a.k] !== '') { HATIRA[a.hatirla] = v[a.k]; try { HATIRA[a.hatirla + '__kaynak'] = hatiraKaynak(hamVarsayilan(a, v)); } catch (e) { delete HATIRA[a.hatirla + '__kaynak']; } } });
     yaz('oe_hatira', HATIRA);
     if (durum.belgeId) {
-      BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.ad = belgeAdi(s, v); b.guncel = simdi; } });
+      BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.kirli = Object.assign({}, durum.kirli); b.ad = belgeAdi(s, v); b.guncel = simdi; } });
     } else {
       durum.belgeId = 'b' + Date.now().toString(36);
-      BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v });
+      BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v, kirli: Object.assign({}, durum.kirli) });
     }
     yaz('oe_belgeler', BELGELER);
     // Kaydedilen formun taslağı silinir; önizleme sayfası yenilenirse bu belge açılır
@@ -1556,7 +1695,7 @@
       // Sayfa yenilendiyse son önizlenen belgeyi aç
       var sb = oku('oe_son_belge', null), b = sb && BELGELER.filter(function (x) { return x.id === sb; })[0], ss = b && Sablonlar.bul(b.sablon);
       if (!ss) return git('#/');
-      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = {};
+      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = kirliBul(ss, b).kirli;
     }
     if (durum.sablon.hazirla && !durum.hazir) {
       ust('Önizleme', true);
@@ -1766,7 +1905,7 @@
       { k: 'siniflar', l: 'Girdiğin sınıflar', ph: '5/A, 6/B' },
       { k: 'rehberSinif', l: 'Rehber öğretmeni olduğun sınıf', ph: 'ör. 7/A' },
       { k: 'subeOgretmenleri', l: 'Rehber sınıfına giren öğretmenler (ŞÖK için, her satıra "Ad Soyad - Ders")', metin: true },
-      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Branş Öğretmeni", ilk satır zümre başkanı)', metin: true }] },
+      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Branş Öğretmeni", ilk satır zümre başkanı)', metin: true, not: 'Kendini yazmasan da eklenir. İlk satır zümre başkanıdır.' }] },
     { ad: 'Dilekçe bilgileri', ik: 'kalem', alanlar: [
       { k: 'telefon', l: 'Telefon', tel: 1 },
       { k: 'adres', l: 'Adres', metin: true }] }
@@ -1781,7 +1920,7 @@
     a = a || {};
     return '<div class="alan' + (a.yarim ? ' yarim' : '') + '" data-k="' + (a.dk || id) + '"><label for="' + id + '">' + esc(a.l) + (a.z ? ' <span class="zorunlu">*</span>' : '') + '</label>' +
       (a.metin ? '<textarea id="' + id + '" rows="3">' + esc(v) + '</textarea>'
-        : '<input id="' + id + '"' + (a.tel ? ' type="tel" inputmode="tel"' : '') + ' value="' + esc(v || '') + '" placeholder="' + esc(a.ph || '') + '">') + '</div>';
+        : '<input id="' + id + '"' + (a.tel ? ' type="tel" inputmode="tel"' : '') + ' value="' + esc(v || '') + '" placeholder="' + esc(a.ph || '') + '">') + (a.not ? '<small class="not">' + esc(a.not) + '</small>' : '') + '</div>';
   }
   function secimHtml(id, liste, v, bosYazi) {
     return '<select id="' + id + '"><option value="">' + esc(bosYazi || 'Seç') + '</option>' +

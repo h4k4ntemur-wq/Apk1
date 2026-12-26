@@ -32,6 +32,11 @@
     if (d < '2027-04-15') return SINAVLAR[2];
     return SINAVLAR[3];
   }
+  // Seçilen sınavın dönemi bugünü kapsıyorsa bugün, değilse o sınavın olağan haftası
+  function sinavTarihi(p, v) {
+    var i = SINAVLAR.indexOf(v && v.sinav);
+    return i < 0 || SINAVLAR[i] === sinavV() ? bugun() : ['2026-11-02', '2027-01-04', '2027-03-29', '2027-05-31'][i];
+  }
   // Sınav tarihine kadar o dönemde işlenen öğrenme çıktıları
   function sinavCiktilari(v) {
     var t = v.tarih || bugun(), ikinci = /^2\./.test(v.sinav || '');
@@ -64,7 +69,7 @@
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV, sor: true },
       { k: 'sinav', l: 'Sınav', tip: 'secim', se: SINAVLAR, v: sinavV, sor: true },
-      { k: 'tarih', l: 'Sınav tarihi', tip: 'tarih', v: bugun, sor: true, soru: 'Sınav hangi gün?' },
+      { k: 'tarih', l: 'Sınav tarihi', tip: 'tarih', bagli: ['sinav'], v: sinavTarihi, sor: true, soru: 'Sınav hangi gün?' },
       { k: 'sure', l: 'Sınav süresi', tip: 'yazi', v: '40 dakika', sorma: true },
       { k: 'sorular', l: 'Sorular (başlık: soru, açıklama: cevabı; puan için sonuna “10 puan” yaz, dağılım tablosu için başına çıktı kodunu yazabilirsin)', tip: 'maddeler', baslikEtiketi: 'Soru',
         v: [{ b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }, { b: '', m: '' }], sorma: true },
@@ -81,7 +86,7 @@
       return '';
     },
     olustur: function (v, p) {
-      var q = sorular(v), baslik = bos(v.sinif, '') + ' SINIFI ' + bos(v.ders, 'DERS') + ' DERSİ ' + bos(v.sinav, '') + ' SINAVI';
+      var q = sorular(v), baslik = bos(v.sinif, '') + (/sınıf[ıi]?$/i.test(String(v.sinif || '').trim()) ? ' ' : ' SINIFI ') + bos(v.ders, 'DERS') + ' DERSİ ' + bos(v.sinav, '') + ' SINAVI';
       var out = [
         { t: 'baslik', m: Y.ustBaslik(p, baslik) },
         { t: 'tablo', g: [18, 42, 18, 22], s: [['Adı Soyadı', '', 'Numarası', ''], ['Sınıfı', bos(v.sinif, ''), 'Puanı', '']] },
@@ -177,7 +182,7 @@
           ['Öğrenme kanıtları (değerlendirme)', bos(v.degerlendirme)],
           ['Öğretmen yansıtmaları', bos(v.yansitma)]
         ]),
-        onayli(p, 'Okul Öncesi Öğretmeni', bugun())
+        onayli(p, 'Okul Öncesi Öğretmeni', Y.ayBasiTarihi(v.ay || buAy()))
       ];
     }
   });
@@ -274,7 +279,7 @@
     var s = [bas];
     if (guclu) s.push(String(guclu).toLocaleLowerCase('tr-TR').replace(/^./, function (c) { return c.toLocaleUpperCase('tr-TR'); }) + ' değeriyle arkadaşlarına örnek oluyor.');
     if (gelis) s.push(String(gelis).replace(/^./, function (c) { return c.toLocaleUpperCase('tr-TR'); }) + ' konusunda ' + (duzey === 'Desteklenmeli' || duzey === 'Gelişmekte' ? 'evde ve okulda birlikte destekleyerek gelişimini sürdürebiliriz.' : 'çalışmalarını sürdürmesi onu daha da ileriye taşıyacaktır.'));
-    s.push('Yeni dönemde başarılarının devamını dilerim.');
+    s.push(duzey === 'Desteklenmeli' ? 'Düzenli çalışmayla yeni dönemde başaracağına inanıyorum.' : duzey === 'Gelişmekte' ? 'Yeni dönemde bu çabasını sürdürmesini dilerim.' : 'Yeni dönemde başarılarının devamını dilerim.');
     return s.join(' ');
   }
   ekle({
@@ -689,6 +694,8 @@
       { k: 'lab', l: 'Laboratuvar', tip: 'secim', serbest: true, se: ['Fen Bilimleri Laboratuvarı', 'Kimya Laboratuvarı', 'Fizik Laboratuvarı', 'Biyoloji Laboratuvarı', 'Bilişim Teknolojileri Sınıfı'], v: function (p) { return /bilişim/i.test(p.brans || '') ? 'Bilişim Teknolojileri Sınıfı' : /kimya/i.test(p.brans || '') ? 'Kimya Laboratuvarı' : /fizik/i.test(p.brans || '') ? 'Fizik Laboratuvarı' : /biyoloji/i.test(p.brans || '') ? 'Biyoloji Laboratuvarı' : 'Fen Bilimleri Laboratuvarı'; }, sor: true },
       { k: 'kurallar', l: 'Kurallar (her satıra bir)', tip: 'metin', bagli: ['lab'], v: function (p, v) {
         if (/bilişim/i.test(v.lab || '')) return ['Bilgisayarlar öğretmenin izniyle açılır ve kapatılır.', 'Sınıfta yiyecek ve içecek tüketilmez.', 'Kişisel bilgiler ve şifreler kimseyle paylaşılmaz.', 'İzin verilmeyen program kurulmaz, ayarlar değiştirilmez.', 'Arızalar hemen öğretmene bildirilir.', 'Kablolar ve prizlerle oynanmaz.', 'İnternette yalnızca derse ilişkin güvenli sitelere girilir.', 'Ders bitince bilgisayar kapatılır, masa ve sandalye düzenlenir.'].join('\n');
+        if (/fizik/i.test(v.lab || '')) return ['Deneylere öğretmen gelmeden ve izin verilmeden başlanmaz.', 'Laboratuvarda yiyecek ve içecek tüketilmez.', 'Elektrik devreleri öğretmen kontrol etmeden güç kaynağına bağlanmaz.', 'Islak elle elektrikli araçlara dokunulmaz.', 'Ölçü aletleri uygun ölçme aralığında kullanılır.', 'Isıtıcılar ve sıcak cisimler korumasız elle tutulmaz; lazer ışığına doğrudan bakılmaz.', 'Ağır, hareketli ve gergin (yay, ip) düzeneklerden güvenli uzaklıkta durulur.', 'Arızalı ya da kırılan araçlar hemen öğretmene bildirilir.', 'Deney bitince güç kaynağı kapatılır, malzemeler yerine konur.', 'Yangın tüpü, ilk yardım dolabı ve acil çıkışın yeri bilinir.'].join('\n');
+        if (/biyoloji/i.test(v.lab || '')) return ['Deneylere öğretmen gelmeden ve izin verilmeden başlanmaz.', 'Laboratuvarda yiyecek ve içecek tüketilmez.', 'Önlük ve eldiven giyilir, uzun saçlar toplanır.', 'Mikroskop iki elle taşınır, mercekler yalnızca mercek kâğıdıyla silinir.', 'Lam ve lameller dikkatle tutulur; kırılan cam elle toplanmaz.', 'Bisturi ve diğer kesici araçlar yalnızca öğretmen gözetiminde kullanılır.', 'Canlı örneklere özenle davranılır; kan ve vücut sıvılarıyla deney yapılmaz.', 'Biyolojik atıklar ayrılan kaba atılır.', 'Deney bitince tezgâh temizlenir, eller sabunla yıkanır.', 'Yangın tüpü, ilk yardım dolabı ve acil çıkışın yeri bilinir.'].join('\n');
         return LAB_KURAL.join('\n');
       }, sorma: true },
       { k: 'sorumlu', l: 'Laboratuvar sorumlusu', tip: 'yazi', v: function (p) { return p.ogretmen || ''; }, sorma: true }
@@ -720,7 +727,7 @@
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.donem, '') + ' destek eğitim odası haftalık ders çizelgesi') },
         { t: 'tablo', bas: true, g: [28, 22, 25, 25], s: rows },
         { t: 'p', m: 'Destek eğitim odasında öğrenci başına haftalık ders saati, BEP geliştirme biriminin kararı ve Özel Eğitim Hizmetleri Yönetmeliği hükümlerine göre belirlenir.' },
-        onayli(p, 'BEP Geliştirme Birimi adına', bugun())
+        onayli(p, 'BEP Geliştirme Birimi adına', v.donem === '2. dönem' ? Y.donemIciTarih('2027-02-01', '2027-06-25') : Y.donemIciTarih('2026-09-01', '2027-01-22'))
       ];
     }
   });

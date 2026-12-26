@@ -90,14 +90,34 @@
       var d = v[a.k]; return d == null || (typeof d === 'string' && !d.trim());
     }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
   }
-  // Durum: hazir (kayıtlı belge ya da "elimde var"), gerekmez, zamani (henüz zamanı gelmedi), eksik
+  // Dosyaya eklenen kayıtlar: oe_dosya_ek = { evrakAnahtarı: { belgeId: true } }. Belgelerim'de kayıtlı olmak tek başına "hazır" saymaz;
+  // öğretmen "Dosyaya ekle" der ya da kutuyu işaretler. İşareti kaldırmak kaydı silmez, yalnız dosyadan çıkarır
+  function ekliler() { return App.oku('oe_dosya_ek', {}); }
+  function ekliKayitlar(x, ek) {
+    if (!x.s || !x.bul.hepsi) return null;
+    var m = (ek || ekliler())[x.k] || {}; return x.bul.hepsi().filter(function (b) { return m[b.id]; });
+  }
+  App.dosyaEkle = function (k, id, acik) {
+    var ek = ekliler(); ek[k] = ek[k] || {};
+    if (acik === false) delete ek[k][id]; else ek[k][id] = true;
+    if (!Object.keys(ek[k]).length) delete ek[k];
+    App.yaz('oe_dosya_ek', ek);
+  };
+  // Durum: hazir (dosyaya eklenmiş belge ya da "elimde var"), gerekmez, zamani (henüz zamanı gelmedi), eksik
   function durumu(x, isaret) {
-    var b = x.bul(), m = isaret[x.k];
+    var ekl = ekliKayitlar(x), b = ekl ? ekl[0] || null : x.bul(), m = isaret[x.k];
+    var aday = ekl ? x.bul.hepsi().filter(function (k) { return ekl.indexOf(k) < 0; }) : [];
+    var sonuc = durumu2(x, b, m, ekl);
+    sonuc.ekli = ekl || []; sonuc.aday = aday;
+    if (!b && aday.length && sonuc.d !== 'gerekmez') sonuc.not = 'Daha önce hazırlamıştın, dosyaya ekleyebilirsin';
+    return sonuc;
+  }
+  function durumu2(x, b, m, ekl) {
     if (b) {
       // Önizle'ye basmak belgeyi kaydeder: temel alanları boş kalmış belge "Hazır" değil "Yarım" görünür
       var bos = yarimAlanlar(b);
       if (bos.length) return { d: 'yarim', not: 'Yarım: ' + bos.slice(0, 2).join(', ').toLocaleLowerCase('tr-TR') + ' boş', b: b };
-      return { d: 'hazir', not: b.guncel ? 'Belgelerim · ' + Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) : 'Hazır' };
+      return { d: 'hazir', not: ekl && ekl.length > 1 ? 'Dosyada ' + ekl.length + ' belge' : b.guncel ? 'Dosyada · ' + Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) : 'Hazır' };
     }
     if (m === 'var') return { d: 'hazir', not: 'Elimde var (işaretledin)' };
     if (m === 'yok') return { d: 'gerekmez', not: 'Gerekmiyor (işaretledin)' };
@@ -112,7 +132,7 @@
   // Asistanı belirli bir evrakla başlatır; bitince dosyaya dönüş düğmesi çıkar
   function hazirla(x) {
     if (x.git && !x.s) return App.git(x.git);
-    window.__shHedef = { id: 's:' + x.s, on: x.on || null, dosya: true };
+    window.__shHedef = { id: 's:' + x.s, on: x.on || null, dosya: x.k };
     App.git('#/asistan');
   }
 
@@ -121,7 +141,7 @@
     var isaret = App.oku('oe_dosya', {}), liste = App.dosyaDurumu();
     var say = function (d) { return liste.filter(function (o) { return o.d.d === d; }).length; };
     var hazir = say('hazir'), eksik = say('eksik') + say('yarim'), zaman = say('zamani'), toplam = liste.length - say('gerekmez');
-    var topluN = liste.filter(function (o) { return o.d.d === 'hazir' && (o.x.bul() || o.x.bloklar); }).length;
+    var topluN = liste.filter(function (o) { return o.d.d === 'hazir' && (o.d.ekli.length || (!o.x.s && o.x.bul()) || o.x.bloklar); }).length;
     var yuzde = toplam ? Math.round(hazir * 100 / toplam) : 0;
     var IK = { hazir: '✓', eksik: '○', yarim: '◐', zamani: '◷', gerekmez: '–' };
     var gruplar = [];
@@ -136,16 +156,27 @@
         if (o.x.grup !== g) return '';
         return '<div class="satir dosya-satir d-' + o.d.d + '"><button class="dosya-ik" data-isaret="' + i + '" aria-label="Durumu değiştir">' + IK[o.d.d] + '</button>' +
           '<span class="ad">' + esc(o.x.a) + '<small>' + esc(o.d.not) + '</small></span>' +
-          (o.d.d === 'hazir' && !o.x.bul() ? '' : o.d.d === 'yarim' ? '<a class="kucuk dugme" href="#/form/' + o.d.b.sablon + '/' + o.d.b.id + '">Tamamla</a>' : '<button class="kucuk" data-hazirla="' + i + '">' + (o.d.d === 'hazir' ? (o.x.git ? 'Düzenle' : 'Yenile') : 'Hazırla') + '</button>') + '</div>';
+          (o.d.d === 'hazir' && !o.x.bul() ? '' : o.d.d === 'yarim' ? '<a class="kucuk dugme" href="#/form/' + o.d.b.sablon + '/' + o.d.b.id + '">Tamamla</a>' :
+            !o.d.ekli.length && o.d.aday.length && o.d.d !== 'gerekmez' ? '<button class="kucuk" data-dosya-ekle="' + i + '">Dosyaya ekle</button>' :
+            '<button class="kucuk" data-hazirla="' + i + '" data-dosya-hazirla="' + esc(o.x.k) + '">' + (o.d.d === 'hazir' ? (o.x.git ? 'Düzenle' : 'Yeniden hazırla') : 'Hazırla') + '</button>') + '</div>' +
+          (o.d.ekli.length + o.d.aday.length && o.d.d !== 'gerekmez' ? '<div class="dosya-ekler" data-dosya-baslik="' + esc(o.x.k) + '">' + o.d.ekli.concat(o.d.aday).map(function (b) {
+            return '<label class="dosya-ek"><input type="checkbox" data-dosya-ek="' + esc(b.id) + '" data-i="' + i + '"' + (o.d.ekli.indexOf(b) >= 0 ? ' checked' : '') + '><span>' + esc(App.belgeAdi ? App.belgeAdi(b) : (b.ad || b.sablon)) + '<small>' + (b.guncel ? Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) : '') + (o.d.ekli.indexOf(b) >= 0 ? ' · dosyada' : ' · dosyada değil') + '</small></span></label>';
+          }).join('') + (o.d.ekli.length && !o.x.git ? '' : '') + '</div>' : '');
       }).join('') + '</div>';
     });
-    html += App.profilNotu() + '<p class="ipucu">Evrakları asistanla tek tek hazırla, her biri “Kontrol listesine ekle” ile buraya işlenir. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Hazır olanlar Belgelerim’deki kayıtlarından otomatik işaretlenir. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki işarete dokunarak “Elimde var” veya “Gerekmiyor” yapabilirsin.</p>';
+    html += App.profilNotu() + '<p class="ipucu">Her başlıkta önce “Hazırla” de, bitince “Dosyaya ekle” ile buraya işlenir. Daha önce hazırladıkların başlığın altında kutucukla görünür: işaretlediğin dosyaya girer, işareti kaldırırsan belge silinmez, yalnız dosyadan çıkar. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki işarete dokunarak “Elimde var” veya “Gerekmiyor” yapabilirsin.</p>';
     $('#icerik').innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll('[data-hazirla]'), function (b) { b.onclick = function () { hazirla(liste[+b.getAttribute('data-hazirla')].x); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dosya-ekle]'), function (b) {
+      b.onclick = function () { var o = liste[+b.getAttribute('data-dosya-ekle')]; App.dosyaEkle(o.x.k, o.d.aday[0].id); App.bildir('Dosyaya eklendi'); E.dosya(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dosya-ek]'), function (c) {
+      c.onchange = function () { var o = liste[+c.getAttribute('data-i')]; App.dosyaEkle(o.x.k, c.getAttribute('data-dosya-ek'), c.checked); App.bildir(c.checked ? 'Dosyaya eklendi' : 'Dosyadan çıkarıldı, belge Belgelerim’de duruyor'); E.dosya(); };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-isaret]'), function (b) {
       b.onclick = function () {
         var o = liste[+b.getAttribute('data-isaret')], k = o.x.k;
-        if (o.x.bul()) return App.bildir('Bu evrak Belgelerim’de kayıtlı');
+        if (o.d.ekli.length || (!o.x.s && o.x.bul())) return App.bildir('Bu evrak dosyada. Çıkarmak için altındaki kutunun işaretini kaldır');
         isaret[k] = !isaret[k] ? 'var' : isaret[k] === 'var' ? 'yok' : undefined;
         if (!isaret[k]) delete isaret[k];
         App.yaz('oe_dosya', isaret); E.dosya();
@@ -165,7 +196,7 @@
     var kayitlar = [], sabit = [];
     liste.forEach(function (o) {
       if (o.x.bloklar) { var bl = o.x.bloklar(); if (bl) sabit.push({ sira: kayitlar.length, ad: o.x.a, bl: bl }); return; }
-      if (o.x.bul.hepsi) o.x.bul.hepsi().forEach(function (b) { kayitlar.push(b); });
+      (ekliKayitlar(o.x) || (o.x.bul.hepsi ? o.x.bul.hepsi() : [])).forEach(function (b) { kayitlar.push(b); });
     });
     App.topluHazirla(kayitlar, function (parcalar) {
       sabit.slice().reverse().forEach(function (s) { parcalar.splice(s.sira, 0, { ad: s.ad, bl: s.bl, yatay: false }); });
@@ -196,7 +227,11 @@
       return;
     }
     var siniflar = Y.siniflar(P), planli = function (d) { return siniflar.some(function (s) { return App.planAnahtar(d, s); }); };
-    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(planli);
+    // Profildeki ders öğretmenin sınıflarında okutulmuyorsa (Teknoloji ve Tasarım 7-8, sınıflar 5A, 6A) o dersin kendi kademesindeki düzeyleri gelir
+    var kadT = { ilkokul: [1, 4], ortaokul: [5, 8], lise: [9, 12] }[Y.kademeTur(P)] || [1, 12];
+    var duzeyli = function (d) { var o = []; for (var g = kadT[0]; g <= kadT[1]; g++) if (App.planAnahtar(d, g + '. sınıf')) o.push(g + '. sınıf'); return o; };
+    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(function (d) { return planli(d) || (!/^sınıf/i.test(d) && duzeyli(d).length); });
+    var duzeyNotu = '';
     // Sınıf öğretmeni: ana dersler
     if (!dersler.length && Y.kademeKucuk(P)) dersler = ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce'].filter(planli);
     // "Başka ders seç": önce kademe, sonra o kademenin MEB planı olan dersleri, sonra sınıf düzeyleri
@@ -217,6 +252,7 @@
     } else {
       if (dersler.indexOf(GT.ders) < 0) GT.ders = dersler[0] || '';
       sinifUygun = siniflar.filter(function (x) { return App.planAnahtar(GT.ders, x); });
+      if (!sinifUygun.length && GT.ders) { sinifUygun = duzeyli(GT.ders); duzeyNotu = App.dersDuzeyNotu ? App.dersDuzeyNotu(GT.ders) : ''; }
     }
     if (!GT.sinif || sinifUygun.indexOf(GT.sinif) < 0) { GT.sinif = sinifUygun[0] || ''; GT.sec = null; }
     var opt = function (l, v) { return l.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + App.esc(x) + '</option>'; }).join(''); };
@@ -224,7 +260,8 @@
         '<p class="ipucu">Profilindeki dersler için MEB planı yok. Önce kademeyi, sonra dersi seç.</p>') +
       (GT.baska ? '<div class="alan"><label>Kademe</label><select id="gtKad">' + opt(Object.keys(KAD), GT.kad) + '</select></div>' +
         '<div class="alan"><label>Hangi ders?</label><select id="gtBaska">' + (GT.ders ? '' : '<option value="">Ders seçin…</option>') + opt(diger, GT.ders) + '</select></div>' : '') +
-      (GT.ders ? '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' : '') + (GT.baska ? '' : App.profilNotu());
+      (GT.ders ? '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' : '') +
+      (duzeyNotu ? '<p class="ipucu">' + App.esc(duzeyNotu) + ' <a href="#/profil">Profilime ekle</a></p>' : '') + (GT.baska ? '' : App.profilNotu());
     var secimBagla = function () {
       var yenile = function () { GT.sec = null; E['gunluk-toplu'](); };
       if ($('#gtDers')) $('#gtDers').onchange = function () { GT.baska = this.value === '_baska'; GT.ders = GT.baska ? '' : this.value; GT.sinif = ''; yenile(); };

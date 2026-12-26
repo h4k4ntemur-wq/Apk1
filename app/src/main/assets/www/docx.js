@@ -73,7 +73,8 @@
   // ---- WordprocessingML ----
   var TOPLAM = 9638;
   function x(s) {
-    return String(s == null ? '' : s)
+    // XML'de geçersiz denetim karakterleri (planlarda ya da yapıştırılan metinde) Word dosyasını bozar: atılır
+    return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
