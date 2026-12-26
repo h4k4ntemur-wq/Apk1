@@ -416,7 +416,7 @@
     var list = [], cur = null;
     String(metin || '').split('\n').forEach(function (l) {
       var t = l.trim(); if (!t) return;
-      if (/^(İ\.[A-ZÇĞİÖŞÜ]+|T\.[DKOY])\.\d/.test(t)) { cur = { c: t, b: [] }; list.push(cur); }
+      if (/^(İ\.[A-ZÇĞİÖŞÜ]+(\.[A-ZÇĞİÖŞÜ]+)?|T\.[DKOY])\.\d/.test(t)) { cur = { c: t, b: [] }; list.push(cur); }
       else if (cur) cur.b.push(t);
     });
     var adim = [];
@@ -444,7 +444,10 @@
   }
   function iyepOturumlari(tema, v) {
     var adim = iyepCiktilar(tema.cikti), H = Math.max(1, tema.saat || adim.length), n = adim.length || 1;
-    var konular = String(tema.icerik || '').split('\n')[0].split(/,\s*/).filter(Boolean);
+    // Matematikte içerik çerçevesinin ilk satırı konu listesidir; Türkçede düz cümledir, konu çıktının beceri alanından gelir
+    var ilkSatir = String(tema.icerik || '').split('\n')[0], cumle = /\.\s*$/.test(ilkSatir);
+    var konular = cumle ? [] : ilkSatir.split(/,\s*/).filter(Boolean);
+    var BECERI = { D: 'Dinleme / İzleme', K: 'Konuşma', O: 'Okuma', Y: 'Yazma' };
     var olc = olcmeAraclari(tema.kanit);
     var mat = v.materyal || 'İYEP çalışma kitabı, somut materyaller, çalışma yaprağı';
     var ekc = etkinlikCumleleri(tema);
@@ -454,8 +457,9 @@
       var parca = adim.slice(a, b), son = i === H - 1, ilk = i === 0;
       var cikti = [];
       parca.forEach(function (p) { if (cikti.indexOf(p.c) < 0) cikti.push(p.c); if (p.b) cikti.push(p.b); });
-      var odak = parca.map(function (p) { return (p.b || p.c).replace(/^[a-zçğıöşü]\)\s*/i, '').replace(/^(İ\.[A-Z]+|T\.[DKOY])\.[\d.]+\s*/, ''); }).join(' ');
-      var konu = konular.length ? konular[Math.min(konular.length - 1, Math.floor(i * konular.length / H))] : tema.ad;
+      var odak = parca.map(function (p) { return (p.b || p.c).replace(/^[a-zçğıöşü]\)\s*/i, '').replace(/^(İ\.[A-ZÇĞİÖŞÜ]+(\.[A-ZÇĞİÖŞÜ]+)?|T\.[DKOY])\.[\d.]+\s*/, ''); }).join(' ');
+      var bm = /^İ\.T\.([DKOY])\./.exec((parca[0] || {}).c || '');
+      var konu = konular.length ? konular[Math.min(konular.length - 1, Math.floor(i * konular.length / H))] : bm ? BECERI[bm[1]] : tema.ad;
       var uyg;
       if (ilk) uyg = 'Ön değerlendirme: ' + (tema.onDeg || '') + ' Köprü kurma: ' + (tema.kopru || '') + ' Ardından etkinlik odağına geçilir: ' + odak;
       else if (son) uyg = 'Tema değerlendirmesi: ' + odak + ' Öğrenme kanıtları toplanır; öğrenme çıktısına ulaşamayan öğrencilerle destekleme etkinlikleri, ulaşanlarla zenginleştirme etkinlikleri yapılır. ' + genisZaman(String(tema.fark || '').split('\n')[0]);
@@ -529,7 +533,7 @@
           bl.push({ t: 'tablo', bas: true, sz: 14, g: [7, 9, 4, 22, 12, 26, 10, 10], s: rows });
         } else ti += ot.length;
       });
-      bl.push({ t: 'p', m: (v.ders === 'Matematik' ? 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Matematik öğretim programı esas alınarak hazırlanmıştır.' : 'Bu plan İYEP kapsamında, MEB Türkçe dersi öğretim programının 1 ve 2. sınıf öğrenme çıktıları esas alınarak hazırlanmıştır.') + ' Toplam ' + toplam + ' ders saati.' });
+      bl.push({ t: 'p', m: (v.ders === 'Matematik' ? 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Matematik öğretim programı esas alınarak hazırlanmıştır.' : 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Türkçe öğretim programı esas alınarak hazırlanmıştır.' + (iyepDuzey(v) === 3 ? ' 2026-2027 eğitim öğretim yılında 3. sınıflara 2. ve 3. sınıf İYEP Türkçe programı birlikte uygulanır (İYEP Yönergesi Geçici md. 1).' : '')) + ' Toplam ' + toplam + ' ders saati.' });
       bl.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: bos(p.brans, 'Sınıf') + ' Öğretmeni' }], kolon: 1 }, Y.onay(p, v.tarih));
       return bl;
     }
