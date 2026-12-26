@@ -737,7 +737,7 @@
       { k: 'veliGorusme', l: 'Veli görüşmesi sayısı', tip: 'sayi', v: '' },
       { k: 'yonlendirme', l: 'Rehberlik servisine yönlendirilen öğrenci sayısı', tip: 'sayi', v: '' },
       { k: 'veliToplanti', l: 'Yapılan veli toplantısı sayısı', tip: 'sayi', v: '2' },
-      { k: 'calismalar', l: 'Yapılan çalışmalar', tip: 'metin', v: function (p, v) { return 'Yıllık sınıf rehberlik planındaki etkinlikler uygulandı. İşlenen başlıca konular: ' + rehberlikPlani(p, v).slice(1, 9).filter(function (x) { return x.b !== 'Ocak'; }).map(function (x) { return satirlar(x.m)[0]; }).join('; ') + '.\nÖğrenci bilgi formları dolduruldu ve rehberlik servisine teslim edildi.\nSınıf risk haritası hazırlandı.\nDönem başlarında veli toplantıları yapıldı.'; } },
+      { k: 'calismalar', l: 'Yapılan çalışmalar', tip: 'metin', v: function (p, v) { return 'Yıllık sınıf rehberlik planındaki etkinlikler uygulandı. İşlenen başlıca konular: ' + rehberlikPlani(p, v).slice(1, 9).filter(function (x) { return x.b !== 'Ocak'; }).map(function (x) { return satirlar(x.m)[0].replace(/\s*\(.*?\)/g, ''); }).join('; ') + '.\nÖğrenci bilgi formları dolduruldu ve rehberlik servisine teslim edildi.\nSınıf risk haritası hazırlandı.\nDönem başlarında veli toplantıları yapıldı.'; } },
       { k: 'sorunlar', l: 'Karşılaşılan sorunlar', tip: 'metin', v: 'Bazı öğrencilerde devamsızlık ve ders çalışma alışkanlığı eksikliği gözlenmiş; bu öğrencilerin velileriyle görüşülerek iş birliği yapılmıştır.' },
       { k: 'oneriler', l: 'Öneriler', tip: 'metin', v: 'Gelecek yıl veli katılımını artırmak için veli toplantıları ve bireysel görüşmeler sıklaştırılmalı; okul rehberlik servisiyle iş birliği sürdürülmelidir.' }
     ],
