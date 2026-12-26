@@ -1042,7 +1042,7 @@
     ((s || durum.sablon).alanlar || []).forEach(function (a) { if (otoTarih(a) && !c[a.k]) c[a.k] = bug; });
     if (!c.tarih) c.tarih = c.gunu || c.baslangic || bug;
     // Düzey ("5. sınıf") ve şube seçildiyse belgede şube yazar (5/A)
-    if (c._sube && /^\d{1,2}\.\s*sınıf$/i.test(String(c.sinif || '').trim()) && sinifNo(c._sube) === sinifNo(c.sinif)) c.sinif = c._sube;
+    if (c._sube && ogrenciliMi(s || durum.sablon) && /^\d{1,2}\.\s*sınıf$/i.test(String(c.sinif || '').trim()) && sinifNo(c._sube) === sinifNo(c.sinif)) c.sinif = c._sube;
     return c;
   }
 
@@ -1160,7 +1160,7 @@
       if (!gecerli) v.sinif = op[0] || '';
       // Liste düzeylere döndüyse (kademe düğmesi) şube değeri düzeye çevrilir, şube Şube kutusunda kalır
       else if (v.sinif && op.indexOf(v.sinif) < 0 && sinifNo(v.sinif) && op.indexOf(sinifNo(v.sinif) + '. sınıf') >= 0 && (s.sinifDuzey || op.every(function (o) { return /^\d{1,2}\.\s*sınıf$/i.test(o); }))) {
-        if (!/sınıf/i.test(v.sinif)) v._sube = v.sinif; v.sinif = sinifNo(v.sinif) + '. sınıf';
+        if (!/sınıf/i.test(v.sinif) && ogrenciliMi(s)) v._sube = v.sinif; v.sinif = sinifNo(v.sinif) + '. sınıf';
       }
       var ss = document.querySelector('select.serbest-sec[data-hedef="f_sinif"]'), inp = $('#f_sinif');
       if (ss) ss.innerHTML = (v.sinif ? '' : '<option value="" selected>Seç</option>') + op.map(function (o) { return '<option' + (o === v.sinif ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
@@ -1333,6 +1333,7 @@
     if (!v._sube && out.length === 1) v._sube = out[0];
     return out;
   }
+  function ogrenciliMi(s) { return !!(s && (s.alanlar || []).some(function (a) { return a.k === 'ogrenci'; })); }
   function ogrKaynak() { var v = durum.degerler; return v._sube && /^\d{1,2}\.\s*sınıf$/i.test(String(v.sinif || '').trim()) ? v._sube : v.sinif; }
   function subeBagla() {
     var sl = $('#f__sube'); if (!sl) return;
@@ -1653,7 +1654,7 @@
     var ad = dersli ? dersKisa(v.ders) + ' · ' + s.ad + (ek.length ? ' · ' + ek.join(' · ') : '') : belgeAdi(s, v);
     return /\(kopya\)\s*$/.test(b.ad || '') ? ad + ' (kopya)' : ad;
   }
-  (window.App = window.App || {}).belgeAdi = gorunenAd;
+  (window.App = window.App || {}).belgeAdi = gorunenAd; window.App.dersKisa = dersKisa;
   function belgeAdi(s, v) {
     var ek = v.ders && v.sinif && s.id === 'yillik-plan' ? v.ders + ' ' + v.sinif : [v.sinif, v.donem, v.kulup, v.ogrenci].filter(function (x) { return x && typeof x === 'string'; }).slice(0, 2).join(' · ');
     return s.ad + (ek ? ' - ' + ek : '');

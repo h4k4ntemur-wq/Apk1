@@ -159,7 +159,7 @@ class MainActivity : Activity() {
                     val arr = JSONArray()
                     for (block in text.textBlocks) for (line in block.lines) {
                         val b = line.boundingBox ?: continue
-                        arr.put(JSONObject().put("t", line.text).put("x", b.left).put("y", b.centerY()).put("h", b.height()))
+                        arr.put(JSONObject().put("t", line.text).put("x", b.left).put("y", b.centerY()).put("h", b.height()).put("w", b.width()))
                     }
                     jsCagir("onFotoOkundu", arr.toString())
                 }
