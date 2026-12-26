@@ -48,9 +48,15 @@ async function formaBak({ id, A, B }) {
       const ss = secici('sinif'), dz = x => /yaş/i.test(x) ? [0] : (String(x).match(/\d+/g) || []).map(Number), v = dz(deger('sinif')), sl = ss ? secenek(ss).filter(x => dz(x).length) : [];
       if (v.some(n => !ic(n))) y.push('Ders ' + k + ' ' + ders + ' yapılınca sınıf “' + deger('sinif') + '” olarak kalıyor'); else if (sl.length && !sl.some(x => dz(x).every(ic))) y.push('Ders ' + k + ' ' + ders + ' yapılınca sınıf seçeneklerinde ' + k.toLocaleLowerCase('tr') + ' sınıfı yok');
       const kodlar = [...kod().matchAll(/(?:^|\s)[A-ZÇĞİÖŞÜ]{1,5}\.(?:[A-ZÇĞİÖŞÜ]\.)?(\d+)\.\d/g)].map(m => +m[1]); if (S.planli && kodlar.length > 2 && kodlar.every(n => !ic(n))) y.push('Ders ' + k + ' ' + ders + ' yapılınca içerik ' + kodlar[0] + '. sınıfta kalıyor');
-      const cb = S.alanlar.find(x => /cikti/i.test(x.k) && x.bagli && acik(x.k) && document.getElementById('f_' + x.k)); if (cb && !v.some(n => !ic(n)) && !deger(cb.k).trim()) y.push('Ders ' + k + ' ' + ders + ' yapılınca öğrenme çıktıları boş geliyor');
+      const cb = S.alanlar.find(x => /cikti/i.test(x.k) && x.bagli && acik(x.k) && document.getElementById('f_' + x.k)); if (cb && !v.some(n => !ic(n)) && !deger(cb.k).trim() && !await oncekiHaftaDolu(cb.k)) y.push('Ders ' + k + ' ' + ders + ' yapılınca öğrenme çıktıları boş geliyor');
       if (S.planli && ss && sl.filter(x => dz(x).every(ic)).length > 1) { const u = sl.filter(x => dz(x).every(ic)), once = kod(); await sec('sinif', u[u.length - 1] === deger('sinif') ? u[0] : u[u.length - 1]); await bekle(900); if (/[A-ZÇĞİÖŞÜ\d]\.\d+\.\d/.test(once) && kod() === once) y.push('Ders ' + k + ' iken sınıf değişince içerik değişmiyor'); } } }
   await ac();
+  // 21-25 Haziran 2027 okul temelli planlama haftası: o haftanın öğrenme çıktısı yok. Çıktının geldiğine bir önceki haftada bakılır
+  async function oncekiHaftaDolu(k) {
+    const g = S.alanlar.find(x => /^(tarih|gunu)$/.test(x.k) && acik(x.k) && (document.getElementById('f_' + x.k) || {}).type === 'date'), t = g && deger(g.k);
+    if (!t || t < '2027-06-21' || t > '2027-06-25') return false;
+    await yaz(g.k, '2027-06-16'); await bekle(900); const dolu = !!deger(k).trim(); await yaz(g.k, t); await bekle(900); return dolu;
+  }
   // 6. Bitiş başlangıçtan önce olamaz
   const T = k => { const e = document.getElementById('f_' + k); return e && acik(k) ? e.type : ''; };
   for (const a of S.alanlar) { if (!/^(bitis|son)/i.test(a.k) && !/bitiş/i.test(a.l || '')) continue; const t = T(a.k); if (t !== 'date' && t !== 'time') continue;
