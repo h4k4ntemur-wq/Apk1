@@ -489,6 +489,8 @@
   ];
   function shKademeDisi(yazi) {
     var t = shNorm(yazi), en = null, ep = 0, ktS = Y.kademeTur(P);
+    // Okul öncesinde karne yerine beceri edinim raporu var: normal arama onu bulur
+    if (ktS === 'okuloncesi' && /karne/.test(t)) return null;
     for (var ki = 0; ki < SH_KADEME_KAPALI.length; ki++) if (SH_KADEME_KAPALI[ki][0].test(t) && SH_KADEME_KAPALI[ki][1].indexOf(ktS) >= 0) return { ad: '', kt: [] };
     Sablonlar.liste.forEach(function (s) { if (s.id === 'oo-gunluk-plan' || s.id === '_ozel') return; var pu = shEvrakUyum(t, s); if (pu > ep || (pu === ep && en && Y.sablonUygun(s, P) && !Y.sablonUygun(en, P))) { ep = pu; en = s; } });
     return en && ep >= 3 && !Y.sablonUygun(en, P) ? en : null;
