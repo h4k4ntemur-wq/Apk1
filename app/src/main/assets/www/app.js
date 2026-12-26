@@ -13,9 +13,16 @@
     try { localStorage.setItem(k, JSON.stringify(v)); return true; }
     catch (e) { depoDolu(); return false; }
   }
+  var DEPO_MESAJ = 'Kaydedilemedi: uygulamanın kayıt yeri doldu. Kullanmadığın eski belgeleri Belgelerim’den sil, sonra yeniden kaydet. Önceki kayıtların bozulmadı.';
   function depoDolu() {
-    var m = 'Kaydedilemedi: uygulamanın kayıt yeri doldu. Kullanmadığın eski belgeleri Belgelerim’den sil, sonra yeniden kaydet. Önceki kayıtların bozulmadı.';
-    try { bildir(m); var ic = document.getElementById('icerik'); if (ic && !document.getElementById('depoUyari')) { var d = document.createElement('div'); d.id = 'depoUyari'; d.className = 'bilgi-cip uyari'; d.setAttribute('role', 'alert'); d.textContent = m; ic.insertBefore(d, ic.firstChild); } } catch (e) { }
+    depoDolu.son = Date.now();
+    try {
+      bildir(DEPO_MESAJ);
+      // Uyarı içeriğin dışında durur: ekran yeniden çizilince silinmez, sayfa değişince kalkar
+      var d = document.getElementById('depoUyari');
+      if (!d) { d = document.createElement('div'); d.id = 'depoUyari'; d.className = 'bilgi-cip uyari depo-uyari'; d.setAttribute('role', 'alert'); d.textContent = DEPO_MESAJ; document.body.appendChild(d);
+        var kaldir = function (e) { if (e && e.type === 'hashchange' && Date.now() - depoDolu.son < 1500) return; window.removeEventListener('hashchange', kaldir); if (d.parentNode) d.parentNode.removeChild(d); }; window.addEventListener('hashchange', kaldir); d.onclick = kaldir; }
+    } catch (e) { }
   }
   // Bozuk bir kayıt (ör. yanlış yedek) uygulamayı boş ekranda bırakmasın: türü uymayan kayıt varsayılana düşer
   function okuT(k, d) { var v = oku(k, d); return (Array.isArray(d) ? Array.isArray(v) : (v && typeof v === 'object' && !Array.isArray(v))) ? v : d; }
@@ -39,6 +46,8 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function bildir(m) {
+    // Kayıt yeri dolduysa hemen ardından gelen "Kaydedildi" gibi bildirimler gösterilmez
+    if (m !== DEPO_MESAJ && depoDolu.son && Date.now() - depoDolu.son < 3000) return;
     if (A && A.toast) { A.toast(m); return; }
     var t = $('#toast'); t.textContent = m; t.classList.add('acik');
     clearTimeout(bildir._t); bildir._t = setTimeout(function () { t.classList.remove('acik'); }, 2500);
@@ -468,13 +477,19 @@
     anahtar.forEach(function (a) {
       var k = a.split(' ').filter(function (x) { return x.length > 1 && SH_DOLGU.indexOf(x) < 0; }); if (!k.length) return;
       var n = k.filter(function (x) { return shKelimePuan(x, w) >= 2; }).length;
-      var puan = n === k.length ? n * 2 : (k.length >= 3 && n >= 2 && n >= k.length - 1 ? n * 2 - 1 : 0);
+      var puan = n === k.length ? n * 2 : (k.length >= 3 && n >= 2 && n >= k.length - 1 ? n * 2 - 1 : n >= 3 ? n * 2 - 2 : 0);
       if (puan > en) en = puan;
     });
     return en;
   }
+  // Kademeye kapalı olduğu belli konular: kelime eşleşmesine bırakılmaz (ör. ilkokulda sınav yapılmaz, okul öncesi başka kademe)
+  var SH_KADEME_KAPALI = [
+    [/\b(yazili|sinav)/, ['ilkokul', 'okuloncesi']],
+    [/okul oncesi|anaokul|ana sinifi/, ['ilkokul', 'ortaokul', 'lise', 'ozel', 'rehberlik']]
+  ];
   function shKademeDisi(yazi) {
-    var t = shNorm(yazi), en = null, ep = 0;
+    var t = shNorm(yazi), en = null, ep = 0, ktS = Y.kademeTur(P);
+    for (var ki = 0; ki < SH_KADEME_KAPALI.length; ki++) if (SH_KADEME_KAPALI[ki][0].test(t) && SH_KADEME_KAPALI[ki][1].indexOf(ktS) >= 0) return { ad: '', kt: [] };
     Sablonlar.liste.forEach(function (s) { if (s.id === 'oo-gunluk-plan' || s.id === '_ozel') return; var pu = shEvrakUyum(t, s); if (pu > ep || (pu === ep && en && Y.sablonUygun(s, P) && !Y.sablonUygun(en, P))) { ep = pu; en = s; } });
     return en && ep >= 3 && !Y.sablonUygun(en, P) ? en : null;
   }

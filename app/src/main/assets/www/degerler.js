@@ -149,8 +149,8 @@
           return { b: ay + ' - ' + deger, m: et.join('\n') };
         });
       } },
-      { k: 'guclu', l: 'Başarılı bulunan yönler', tip: 'metin', v: 'Öğrencilerin etkinliklere katılımı yüksek olmuştur.\nAile katılımlı etkinlikler olumlu karşılanmıştır.' },
-      { k: 'gelisim', l: 'Geliştirilmesi gereken yönler', tip: 'metin', v: 'Etkinliklerin okul dışı öğrenme ortamlarıyla zenginleştirilmesi\nVeli katılımının artırılması' },
+      { k: 'guclu', l: 'Başarılı bulunan yönler', tip: 'metin', v: '', ipucu: 'Dönem içinde gözlediklerini yaz.' },
+      { k: 'gelisim', l: 'Geliştirilmesi gereken yönler', tip: 'metin', v: '', ipucu: 'Örnek: Veli katılımının artırılması' },
       { k: 'oneri', l: 'Öneriler', tip: 'metin', v: 'Değerler eğitimi etkinliklerinin derslerle ilişkilendirilerek sürdürülmesi önerilir.' },
       { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', bagli: ['tur'], v: function (p, v) { return v.tur === 'Yıl sonu' ? Y.yilSonuTarihi() : Y.donemIciTarih('2027-01-04', '2027-01-22'); } }
     ],
@@ -160,8 +160,8 @@
       return [
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.sinif, '') + ' sınıfı değerler eğitimi ' + (v.tur === 'Yıl sonu' ? 'yıl sonu' : '1. dönem sonu') + ' raporu') },
         { t: 'tablo', bas: true, g: [28, 72], s: rows },
-        { t: 'bas2', m: 'BAŞARILI BULUNAN YÖNLER' }, { t: 'liste', m: satirlar(v.guclu) },
-        { t: 'bas2', m: 'GELİŞTİRİLMESİ GEREKEN YÖNLER' }, { t: 'liste', m: satirlar(v.gelisim) },
+        { t: 'bas2', m: 'BAŞARILI BULUNAN YÖNLER' }, (satirlar(v.guclu).length ? { t: 'liste', m: satirlar(v.guclu) } : { t: 'p', m: bos('') }),
+        { t: 'bas2', m: 'GELİŞTİRİLMESİ GEREKEN YÖNLER' }, (satirlar(v.gelisim).length ? { t: 'liste', m: satirlar(v.gelisim) } : { t: 'p', m: bos('') }),
         { t: 'bas2', m: 'ÖNERİLER' }, { t: 'p', m: bos(v.oneri) },
         { t: 'bosluk' }, rehberImza(p), Y.onay(p, v.tarih)
       ];

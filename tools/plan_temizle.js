@@ -20,16 +20,18 @@ function temizle(s) {
   t = t.replace(/[ \t]{2,}/g, ' ').replace(/ +\n/g, '\n');
   return t;
 }
-const ETK_TEMA = /^(OKUL TEMELL[İI] PLANLAMA|SCHOOL[- ]BASED PLANNING)\*?$/i;
+// Etkinlik haftasının adı: Türkçe, İngilizce ve Almanca planlarda farklı yazılır (MEB dosyasındaki gibi)
+const ETK_AD = /^(OKUL TEMELL[İIi] PLANLAMA|SOSYAL ETK[İI]NL[İI]K|SCHOOL[- ]?BASED PLANNING|SOCIAL ACTIVIT(?:I)?ES|SOZIALE AKTIVIT[ÄA]T(?:EN)?)\*?(\s*\([^)]*\))?$/i;
 function etkinlikHaftasi(h) {
-  const ilk = String(h.tema || '').split('\n')[0].trim();
-  if (!/SOSYAL ETK[İI]NL[İI]K/i.test(String(h.saat || '')) && !ETK_TEMA.test(ilk)) return h;
+  const ilk = String(h.tema || '').split('\n')[0].trim(), sa = String(h.saat || '').trim();
+  const saatAd = ETK_AD.test(sa) && !/^\d/.test(sa), temaAd = ETK_AD.test(ilk);
+  if (!saatAd && !temaAd) return h;
   const o = {};
   for (const k of Object.keys(h)) if (['ay', 'hafta', 'saat', 'gun', 'tatil'].includes(k)) o[k] = h[k];
-  // "SOSYAL ETKİNLİK" saat sütununda durursa dar sütunda kelime bölünür: temaya alınır
-  const sos = /SOSYAL ETK/i.test(String(h.saat || ''));
-  if (sos) o.saat = '';
-  o.tema = [sos ? 'SOSYAL ETKİNLİK' : '', ETK_TEMA.test(ilk) ? ilk : ''].filter(Boolean).join('\n'); o.otp = true;
+  // Ad saat sütunundaysa dar sütunda kelime bölünmesin diye temaya alınır
+  const ad = x => x.replace(/\s*\([^)]*\)\s*$/, '').replace(/\*$/, '').trim();
+  if (saatAd) o.saat = '';
+  o.tema = [saatAd ? ad(sa) : '', temaAd ? ad(ilk) : ''].filter((x, i, a) => x && a.indexOf(x) === i).join('\n'); o.otp = true;
   return o;
 }
 let n = 0;

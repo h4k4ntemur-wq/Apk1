@@ -184,7 +184,7 @@
     var br = bos(v.ders || p.brans, 'branş');
     var k = kademeKucuk(p), oo = kademeTur(p) === 'okuloncesi';
     // Rehber öğretmen ve özel eğitimde ortak sınav yapılmaz: ölçme gözlem ve süreç değerlendirmesiyle anlatılır
-    var ks = k || /^(rehberlik|ozel)$/.test(kademeTur(p));
+    var ks = k || /^(rehberlik|ozel)$/.test(kademeTur(p)) || /rehberlik|psikolojik/i.test(p.brans || '');
     var donem = v.donem || 'Sene başı';
     var baskan = (kisiler(v.katilimcilar)[0] || {}).ad || 'Zümre başkanı';
     var tek = kisiler(v.katilimcilar).length <= 1, idr = (kisiler(v.idareci)[0] || {});
@@ -238,7 +238,7 @@
       son];
   }
   function zumreKararlar(p, v) {
-    var donem = v.donem || 'Sene başı', k = kademeKucuk(p) || /^(rehberlik|ozel)$/.test(kademeTur(p)), oo = kademeTur(p) === 'okuloncesi';
+    var donem = v.donem || 'Sene başı', k = kademeKucuk(p) || /^(rehberlik|ozel)$/.test(kademeTur(p)) || /rehberlik|psikolojik/i.test(p.brans || ''), oo = kademeTur(p) === 'okuloncesi';
     if (/Kasım|Nisan/.test(donem)) return [
       'Yıllık plana göre geride kalan konular için şubeler arasında ortak telafi planı uygulanacaktır.',
       'Ortak sınav sonuçlarına göre ulaşılamayan öğrenme çıktıları için tekrar çalışmaları yapılacaktır.',
@@ -490,7 +490,7 @@
       if (id && !/^\.+$/.test(id.ad)) k = k.concat([{ ad: id.ad, unvan: id.unvan || 'Müdür Yardımcısı' }]);
       return [
         // İlkokulda zümre sınıf düzeyine göre kurulur: "2. SINIF ÖĞRETMENLERİ ZÜMRE..." (Eğitim Kurulları ve Zümreleri Yönergesi md. 12)
-        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && /^sınıf/i.test(v.ders || '') ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || /sınıf öğret/i.test(p.brans || '')) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
         { t: 'tablo', solBaslik: true, g: [30, 70], s: [
           ['Toplantı tarihi', tarih(v.tarih) + (v.saat ? ' - ' + v.saat : '')],
           ['Toplantı yeri', bos(v.yer)],
@@ -778,7 +778,7 @@
           ['Yapılan veli toplantısı', bos(v.veliToplanti, '..')]
         ] },
         { t: 'bas2', m: 'YAPILAN ÇALIŞMALAR' }, { t: 'liste', m: satirlar(v.calismalar) },
-        { t: 'bas2', m: 'KARŞILAŞILAN SORUNLAR' }, { t: 'p', m: bos(v.sorunlar, 'Önemli bir sorunla karşılaşılmamıştır.') },
+        { t: 'bas2', m: 'KARŞILAŞILAN SORUNLAR' }, { t: 'p', m: bos(v.sorunlar) },
         { t: 'bas2', m: 'ÖNERİLER' }, { t: 'p', m: bos(v.oneriler, '..............................') },
         { t: 'bosluk' },
         { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Sınıf Rehber Öğretmeni' }], kolon: 1 }
