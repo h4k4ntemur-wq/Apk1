@@ -377,7 +377,7 @@
       { k: 'ayrinti', l: 'Tabloda gösterilecekler', tip: 'secim', se: ['Kısa plan (yazdırmaya uygun)', 'Ayrıntılı plan (süreç bileşenleri dahil)'], v: 'Kısa plan (yazdırmaya uygun)' },
       { k: 'temalar', l: 'Kendi temaların (başlık: tema, açıklama: her satır bir haftanın konusu)', goster: function (v) { return v.kaynak === 'Kendi temalarım'; }, tip: 'maddeler', baslikEtiketi: 'Tema / ünite adı', v: [
         { b: '1. Tema', m: '1. hafta konusu\n2. hafta konusu' }] },
-      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.satirlar(p.zumre).join('\n') || ((p.ogretmen || 'Ad Soyad') + ' - ' + (p.brans || '') + ' Öğretmeni'); } },
+      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.zumreListesi(p); } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: '2026-09-14' }
     ],
     hazirla: function (v, cb) { planYukle(planAnahtar(v.ders, v.sinif), cb); },

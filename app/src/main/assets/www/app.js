@@ -856,12 +856,23 @@
   // ---------- Form ----------
   // Belgelerde girilen bazı bilgiler (kulüp adı, kulüp öğrencileri vb.) bir sonraki belge için hatırlanır
   var HATIRA = oku('oe_hatira', {});
-  function varsayilan(alan, v) {
-    if (alan.hatirla && HATIRA[alan.hatirla] != null && HATIRA[alan.hatirla] !== '') return HATIRA[alan.hatirla];
+  function hamVarsayilan(alan, v) {
     var d = alan.v;
     if (typeof d === 'function') d = d(aktifP(v), v);
     if (alan.tip === 'maddeler') return (d || []).map(function (m) { return { b: m.b, m: m.m }; });
     return d == null ? '' : d;
+  }
+  // Hatırlanan değer, hatırlandığı andaki hazır değer (ör. profildeki şube öğretmenleri) değişmediyse kullanılır;
+  // profil değiştiyse yeni hazır değer gelir
+  function hatiraKaynak(d) { return typeof d === 'string' ? d : JSON.stringify(d); }
+  function varsayilan(alan, v) {
+    var h = alan.hatirla && HATIRA[alan.hatirla];
+    if (h != null && h !== '') {
+      var k = HATIRA[alan.hatirla + '__kaynak'];
+      if (k == null) return h;
+      var d = hamVarsayilan(alan, v); if (hatiraKaynak(d) === k) return h; return d;
+    }
+    return hamVarsayilan(alan, v);
   }
 
   function formEkrani(id, belgeId, onJson) {
@@ -875,7 +886,8 @@
       var v = {};
       if (kayit) {
         v = JSON.parse(JSON.stringify(kayit.degerler));
-        s.alanlar.forEach(function (a) { durum.kirli[a.k] = true; });
+        // Hangi alanların elle değiştirildiği kayıtla saklanır; eski kayıtlarda bilinmediği için hepsi elle yazılmış sayılır
+        if (kayit.kirli) durum.kirli = Object.assign({}, kayit.kirli); else s.alanlar.forEach(function (a) { durum.kirli[a.k] = true; });
       } else {
         var on = {};
         try { on = onJson ? JSON.parse(onJson) : {}; } catch (e) { on = {}; }
@@ -1392,17 +1404,10 @@
       if (ilk) el.classList.add('acilan');
     });
   }
-  function bagimlilariGuncelle(k, derin) {
-    kosulluGuncelle();
-    if (k === 'sinif') ogrenciListesiYenile();
-    var degisen = [];
-    if (k === 'ders') sinifUyarla();
-    if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
-    durum.sablon.alanlar.forEach(function (b) {
-      if (!b.bagli || b.bagli.indexOf(k) < 0 || durum.kirli[b.k]) return;
+  function alanYenile(b) {
       var once = JSON.stringify(durum.degerler[b.k]);
       durum.degerler[b.k] = varsayilan(b, durum.degerler);
-      if (JSON.stringify(durum.degerler[b.k]) !== once) degisen.push(b.k);
+      var oldu = JSON.stringify(durum.degerler[b.k]) !== once;
       if (b.tip === 'maddeler') maddeCiz(b);
       else if (b.tip === 'secim' && b.serbest && (typeof b.se === 'function' || Array.isArray(b.se))) {
         // Listeli ve "kendim yazacağım" seçenekli alan: liste ve seçili satır yeni değere göre yenilenir
@@ -1421,6 +1426,27 @@
         var ss3 = document.querySelector('select.serbest-sec[data-hedef="f_' + b.k + '"]');
         serbestEsitle(b.k);
       }
+      return oldu;
+  }
+  function yenileNotu(b, k) {
+    var kutu = document.querySelector('#form .alan[data-k="' + b.k + '"]'); if (!kutu || kutu.querySelector('.yenile-not')) return;
+    var ka = (durum.sablon.alanlar.filter(function (x) { return x.k === k; })[0] || {}).l || k;
+    var d = document.createElement('div'); d.className = 'bilgi-cip uyari yenile-not';
+    d.innerHTML = '<span>“' + esc(String(ka).replace(/\s*\(.*\)\s*$/, '')) + '” değişti. Bu bölümü yeniden doldurayım mı? Elle yazdıkların silinir.</span><button type="button" class="kucuk">Yenile</button>';
+    kutu.insertBefore(d, kutu.children[1] || null);
+    d.querySelector('button').onclick = function () { durum.kirli[b.k] = false; d.remove(); alanYenile(b); bagimlilariGuncelle(b.k, 1); if (durum.sablon) taslakKaydet(); };
+  }
+  function bagimlilariGuncelle(k, derin) {
+    kosulluGuncelle();
+    if (k === 'sinif') ogrenciListesiYenile();
+    var degisen = [];
+    if (k === 'ders') sinifUyarla();
+    if ((k === 'ders' || k === 'sinif' || (durum.sablon.planAlanlari || []).indexOf(k) >= 0) && durum.sablon.planli) planiYukle();
+    durum.sablon.alanlar.forEach(function (b) {
+      if (!b.bagli || b.bagli.indexOf(k) < 0) return;
+      // Elle değiştirilmiş alan sessizce ezilmez ama eskisi de sessizce kalmaz: yenileme önerilir
+      if (durum.kirli[b.k]) { if (k.charAt(0) !== '_' && typeof b.v === 'function') yenileNotu(b, k); return; }
+      if (alanYenile(b)) degisen.push(b.k);
     });
     // Değişen alana bağlı alanlar da yenilenir (ör. ay → ayın değeri → değerlendirme cümlesi)
     if ((derin || 0) < 3) degisen.forEach(function (x) { bagimlilariGuncelle(x, (derin || 0) + 1); });
@@ -1437,13 +1463,13 @@
 
   function kaydet() {
     var s = durum.sablon, v = durum.degerler, simdi = new Date().toISOString();
-    (s.alanlar || []).forEach(function (a) { if (a.hatirla && v[a.k] != null && v[a.k] !== '') HATIRA[a.hatirla] = v[a.k]; });
+    (s.alanlar || []).forEach(function (a) { if (a.hatirla && v[a.k] != null && v[a.k] !== '') { HATIRA[a.hatirla] = v[a.k]; try { HATIRA[a.hatirla + '__kaynak'] = hatiraKaynak(hamVarsayilan(a, v)); } catch (e) { delete HATIRA[a.hatirla + '__kaynak']; } } });
     yaz('oe_hatira', HATIRA);
     if (durum.belgeId) {
-      BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.ad = belgeAdi(s, v); b.guncel = simdi; } });
+      BELGELER.forEach(function (b) { if (b.id === durum.belgeId) { b.degerler = v; b.kirli = Object.assign({}, durum.kirli); b.ad = belgeAdi(s, v); b.guncel = simdi; } });
     } else {
       durum.belgeId = 'b' + Date.now().toString(36);
-      BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v });
+      BELGELER.unshift({ id: durum.belgeId, sablon: s.id, ad: belgeAdi(s, v), olusma: simdi, guncel: simdi, degerler: v, kirli: Object.assign({}, durum.kirli) });
     }
     yaz('oe_belgeler', BELGELER);
     // Kaydedilen formun taslağı silinir; önizleme sayfası yenilenirse bu belge açılır
@@ -1766,7 +1792,7 @@
       { k: 'siniflar', l: 'Girdiğin sınıflar', ph: '5/A, 6/B' },
       { k: 'rehberSinif', l: 'Rehber öğretmeni olduğun sınıf', ph: 'ör. 7/A' },
       { k: 'subeOgretmenleri', l: 'Rehber sınıfına giren öğretmenler (ŞÖK için, her satıra "Ad Soyad - Ders")', metin: true },
-      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Branş Öğretmeni", ilk satır zümre başkanı)', metin: true }] },
+      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Branş Öğretmeni", ilk satır zümre başkanı)', metin: true, not: 'Kendini yazmasan da eklenir. İlk satır zümre başkanıdır.' }] },
     { ad: 'Dilekçe bilgileri', ik: 'kalem', alanlar: [
       { k: 'telefon', l: 'Telefon', tel: 1 },
       { k: 'adres', l: 'Adres', metin: true }] }
@@ -1781,7 +1807,7 @@
     a = a || {};
     return '<div class="alan' + (a.yarim ? ' yarim' : '') + '" data-k="' + (a.dk || id) + '"><label for="' + id + '">' + esc(a.l) + (a.z ? ' <span class="zorunlu">*</span>' : '') + '</label>' +
       (a.metin ? '<textarea id="' + id + '" rows="3">' + esc(v) + '</textarea>'
-        : '<input id="' + id + '"' + (a.tel ? ' type="tel" inputmode="tel"' : '') + ' value="' + esc(v || '') + '" placeholder="' + esc(a.ph || '') + '">') + '</div>';
+        : '<input id="' + id + '"' + (a.tel ? ' type="tel" inputmode="tel"' : '') + ' value="' + esc(v || '') + '" placeholder="' + esc(a.ph || '') + '">') + (a.not ? '<small class="not">' + esc(a.not) + '</small>' : '') + '</div>';
   }
   function secimHtml(id, liste, v, bosYazi) {
     return '<select id="' + id + '"><option value="">' + esc(bosYazi || 'Seç') + '</option>' +
