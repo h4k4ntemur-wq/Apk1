@@ -1124,10 +1124,12 @@
   function sinifUyarla() {
     var s = durum.sablon, v = durum.degerler, a = s.alanlar.filter(function (b) { return b.k === 'sinif'; })[0];
     if (!a || !dersliSinif(a)) return;
-    var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
+    // Yaş grubu ("3 Yaş") yalnız okul öncesi dersinde geçerli; sayısı sınıf düzeyi sanılmaz
+    var yasMi = function (x) { return /yaş|anasınıf/i.test(String(x || '')) && !/okul öncesi|anasınıf/i.test(String(v.ders || '')); };
+    var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || (g.indexOf(sinifNo(v.sinif)) >= 0 && !yasMi(v.sinif)), eski = v.sinif;
     if (a.coklu) gecerli = true;
     if (a.coklu) {
-      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf|yaş)/i.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
+      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || yasMi(x) ? opc.indexOf(x) >= 0 : !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf|yaş)/i.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
       if (!kalan.length && opc.length) kalan = [opc[0]];
       v.sinif = kalan.join(', ');
       var gc = document.querySelector('.cip-grup.coklu[data-hedef="f_sinif"]'), ic = $('#f_sinif');
