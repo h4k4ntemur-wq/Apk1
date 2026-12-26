@@ -572,3 +572,6 @@ button, input, select, textarea { font-family: inherit; }
 .ogr-satir { display: flex; gap: 6px; align-items: flex-start; }
 .ogr-satir .ogr-sube { flex: 0 0 86px; width: 86px; padding-left: 10px; padding-right: 4px; }
 .ogr-satir .ogr-ad { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.grup-klasor { background: var(--kart, #fff); border-radius: 18px; margin-bottom: 10px; border-bottom: 0; overflow: hidden; }
+.grup-klasor > .liste { margin: 0; box-shadow: none; border-radius: 0; }
+.alt-bolum { padding: 10px 14px 2px; font-size: 13px; }

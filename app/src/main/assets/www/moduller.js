@@ -87,9 +87,20 @@
     var kt = Sablonlar.yardimci.kademeTur(App.profil ? App.profil() : {});
     var pr = App.profil ? App.profil() : {};
     list = list.filter(function (s) { return Y.sablonUygun(s, pr); });
-    $('#icerik').innerHTML = '<div class="liste">' + list.map(function (s) {
-      return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>';
-    }).join('') + '</div>';
+    var satir = function (s) { return '<a class="satir" href="' + f(s.id) + '">' + App.ikon(s.kat) + '<span class="ad">' + App.esc(s.ad) + (s.acik ? '<small>' + App.esc(s.acik) + '</small>' : '') + '</span>' + App.CHEV + '</a>'; };
+    // Dilekçeler açılır başlıklarda (İzinler, Okul İşleri, Belge, Adres ve Tayin, Askerlik); başlıksız olanlar en altta. Açık başlık geri dönünce açık kalır
+    if (list.some(function (s) { return s.klasor; })) {
+      var acik = App.oku('oe_grup_acik', {}), kl = [];
+      list.forEach(function (s) { if (s.klasor && kl.indexOf(s.klasor) < 0) kl.push(s.klasor); });
+      $('#icerik').innerHTML = kl.map(function (k) {
+        var ic = list.filter(function (s) { return s.klasor === k; }), alt = '';
+        return '<details class="dosya-aile grup-klasor" data-klasor="' + App.esc(k) + '"' + (acik[k] ? ' open' : '') + '><summary><span class="ad">' + App.esc(k) + '<small>' + ic.length + ' dilekçe</small></span><i class="ok">▾</i></summary><div class="liste">' +
+          ic.map(function (s) { var h = s.alt && s.alt !== alt ? '<div class="bolum alt-bolum">' + App.esc(s.alt) + '</div>' : ''; alt = s.alt || ''; return h + satir(s); }).join('') + '</div></details>';
+      }).join('') + '<div class="liste">' + list.filter(function (s) { return !s.klasor; }).map(satir).join('') + '</div>';
+      Array.prototype.forEach.call(document.querySelectorAll('.grup-klasor'), function (d) { d.addEventListener('toggle', function () { var a = App.oku('oe_grup_acik', {}); a[d.getAttribute('data-klasor')] = d.open; App.yaz('oe_grup_acik', a); }); });
+      return;
+    }
+    $('#icerik').innerHTML = '<div class="liste">' + list.map(satir).join('') + '</div>';
   };
 
   // ---------------- Kazanım / öğretim programları ----------------

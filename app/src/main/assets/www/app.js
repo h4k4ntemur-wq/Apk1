@@ -400,7 +400,7 @@
     var bg = Sablonlar.bul('belirli-gun');
     var gunler = bg ? (window.BELIRLI_GUNLER || []).map(function (g) { return { id: 'g:' + g.ad, ad: g.ad, s: bg, on: { gun: g.ad }, k: 'belirli gun hafta ' + (g.kural || ''), gun: 1 }; }) : [];
     var kt = Y.kademeTur(P);
-    return Sablonlar.liste.filter(function (s) { return Y.sablonUygun(s, P); }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: SH_ESANLAM[s.id] || '' }; }).concat(shSayfalar()).concat(gunler);
+    return Sablonlar.liste.filter(function (s) { return Y.sablonUygun(s, P); }).map(function (s) { return { id: 's:' + s.id, ad: s.ad, s: s, k: (SH_ESANLAM[s.id] || '') + ' ' + s.kat + ' ' + (s.acik || ''), ana: ((SH_ESANLAM[s.id] || '') + (s.soz ? ' ' + shNorm(s.soz.join(' ')) : '')).trim() }; }).concat(shSayfalar()).concat(gunler);
   }
   function shHedefBul(id) { return shHedefler().filter(function (h) { return h.id === id || h.id === 's:' + id; })[0]; }
   // Yazım hatası toleransı: en fazla 1 harf farkı
