@@ -1210,6 +1210,8 @@
         if (a.duzeyler) { sl = sl.filter(function (x) { return a.duzeyler.indexOf(sinifNo(x)) >= 0; }); if (!sl.length) sl = a.duzeyler.map(function (n) { return n + '. sınıf'; }); }
         h += sl.length ? serbestHtml(id, sl, deger) : '<input id="' + id + '" value="' + esc(deger) + '" placeholder="ör. 7/A">';
         break;
+      case 'gunsaat':
+        h += gunSaatHtml(id, deger); break;
       case 'maddeler':
         h += '<div class="maddeler" id="' + id + '"></div><div class="madde-btn"><button type="button" class="kucuk" data-ekle="' + a.k + '">+ Madde ekle</button>' +
           (a.bagli || typeof a.v === 'function' ? '<button type="button" class="kucuk" data-yenile="' + a.k + '">Hazır metni yeniden yükle</button>' : '') + '</div>';
@@ -1275,7 +1277,70 @@
   function sdSatir(deger, sinif) { var n = Y.sinifNorm(sinif); return String(deger || '').split('\n').findIndex(function (l) { return n && sdIlk(l) === n; }); }
   function sdKisi(sinif) { var n = Y.sinifNorm(sinif), k = Y.kayitliSiniflar().filter(function (x) { return Y.sinifNorm(x.ad) === n; })[0]; return k && k.ogrenciler.length ? k.ogrenciler.length : 0; }
   function sdToplam(deger) { var t = 0, var_ = true; String(deger || '').split('\n').forEach(function (l) { if (!l.trim()) return; var m = l.match(/(\d+)\s*(kişi|öğrenci)/i), k = m ? +m[1] : sdKisi(l.trim().split(/[\s,;:–-]+/)[0]); if (k) t += k; else var_ = false; }); return var_ ? t : 0; }
+  // Gün ve saat kutusu: gün listeden, saat ve dakika ayrı kutularda, aradaki iki nokta sabit. Değer düz yazı olarak saklanır:
+  // "Cumartesi 09:00-11:40, Pazar 10:00-12:40". Eski yazılar ("Cuma, Cumartesi 09:00-09:40", "Pazar-11:40") kutulara dağılır.
+  var GS_GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  function gsCoz(t) {
+    var out = [], bekleyen = [];
+    String(t || '').split(/[,;\n]+|\s+ve\s+/).forEach(function (p) {
+      var g = GS_GUN.filter(function (x) { return new RegExp('(^|[^a-zçğıöşü])' + x.toLocaleLowerCase('tr-TR') + '(?![a-zçğıöşü])').test(p.toLocaleLowerCase('tr-TR')); })[0];
+      var m = p.match(/(\d{1,2})[:.](\d{2})(?:\s*[-–]\s*(\d{1,2})[:.](\d{2}))?/);
+      if (!g) return;
+      var x = { g: g, a: m ? [m[1].padStart(2, '0'), m[2]] : null, b: m && m[3] ? [m[3].padStart(2, '0'), m[4]] : null };
+      if (!x.a) { bekleyen.push(x); return; }
+      bekleyen.forEach(function (y) { y.a = x.a; y.b = x.b; out.push(y); }); bekleyen = []; out.push(x);
+    });
+    bekleyen.forEach(function (y) { out.push(y); });
+    return out.length ? out : [{ g: '', a: null, b: null }];
+  }
+  function gsYaz(l) {
+    return l.filter(function (x) { return x.g; }).map(function (x) {
+      var a = x.a && (x.a[0] || x.a[1]) ? (x.a[0] || '00') + ':' + (x.a[1] || '00') : '', b = x.b && (x.b[0] || x.b[1]) ? (x.b[0] || '00') + ':' + (x.b[1] || '00') : '';
+      return x.g + (a ? ' ' + a + (b ? '-' + b : '') : '');
+    }).join(', ');
+  }
+  function gsSatir(x, i, tek) {
+    var sa = function (c, v, ph) { return '<input class="gs-s" inputmode="numeric" maxlength="2" data-c="' + c + '" value="' + esc(v || '') + '" placeholder="' + ph + '" aria-label="' + (ph === 'ss' ? 'saat' : 'dakika') + '">'; };
+    return '<div class="gs-satir" data-i="' + i + '"><select class="gs-gun" aria-label="Gün"><option value="">Gün</option>' + GS_GUN.map(function (g) { return '<option' + (g === x.g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select>' +
+      '<span class="gs-saat">' + sa('a0', x.a && x.a[0], 'ss') + '<b>:</b>' + sa('a1', x.a && x.a[1], 'dd') + '</span><span class="gs-ara">–</span>' +
+      '<span class="gs-saat">' + sa('b0', x.b && x.b[0], 'ss') + '<b>:</b>' + sa('b1', x.b && x.b[1], 'dd') + '</span>' +
+      (tek ? '' : '<button type="button" class="gs-sil" aria-label="Bu günü sil">&times;</button>') + '</div>';
+  }
+  function gunSaatHtml(id, deger) {
+    var l = gsCoz(deger);
+    return '<div class="gunsaat" data-hedef="' + id + '">' + l.map(function (x, i) { return gsSatir(x, i, l.length < 2); }).join('') +
+      '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button></div><input type="hidden" id="' + id + '" value="' + esc(deger) + '">';
+  }
+  function gunSaatBagla(kok) {
+    Array.prototype.forEach.call((kok || document).querySelectorAll('.gunsaat'), function (w) {
+      var inp = document.getElementById(w.getAttribute('data-hedef'));
+      var oku = function () {
+        return Array.prototype.map.call(w.querySelectorAll('.gs-satir'), function (r) {
+          var v = function (c) { var e = r.querySelector('[data-c="' + c + '"]'); return e ? e.value.replace(/\D/g, '') : ''; };
+          return { g: r.querySelector('.gs-gun').value, a: v('a0') || v('a1') ? [v('a0'), v('a1')] : null, b: v('b0') || v('b1') ? [v('b0'), v('b1')] : null };
+        });
+      };
+      var bildir = function () { inp.value = gsYaz(oku()); inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change')); };
+      var ciz = function (l) { w.innerHTML = l.map(function (x, i) { return gsSatir(x, i, l.length < 2); }).join('') + '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button>'; };
+      w.onchange = function (e) { if (e.target.classList.contains('gs-gun')) bildir(); };
+      w.oninput = function (e) {
+        var el = e.target; if (!el.classList.contains('gs-s')) return;
+        el.value = el.value.replace(/\D/g, '').slice(0, 2);
+        var c = el.getAttribute('data-c'), n = +el.value;
+        if (el.value.length === 2 && (c.charAt(1) === '0' ? n > 23 : n > 59)) el.value = c.charAt(1) === '0' ? '23' : '59';
+        // İki rakam yazılınca sıradaki kutuya geçer
+        if (el.value.length === 2) { var hep = Array.prototype.slice.call(el.closest('.gs-satir').querySelectorAll('.gs-s')), j = hep.indexOf(el); if (hep[j + 1]) hep[j + 1].focus(); }
+        bildir();
+      };
+      w.onclick = function (e) {
+        var l;
+        if (e.target.closest('.gs-ekle')) { l = oku(); var son = l[l.length - 1] || {}; l.push({ g: '', a: son.a, b: son.b }); ciz(l); bildir(); var ss = w.querySelectorAll('.gs-gun'); ss[ss.length - 1].focus(); }
+        else if (e.target.closest('.gs-sil')) { l = oku(); l.splice(+e.target.closest('.gs-satir').getAttribute('data-i'), 1); ciz(l); bildir(); }
+      };
+    });
+  }
   function serbestBagla(kok) {
+    gunSaatBagla(kok);
     Array.prototype.forEach.call((kok || document).querySelectorAll('.cip-grup.sinif-dugme'), function (g) {
       var inp = document.getElementById(g.getAttribute('data-hedef')), k = g.getAttribute('data-hedef').slice(2), a = (durum.sablon.alanlar || []).filter(function (x) { return x.k === k; })[0] || {};
       var esitle = function () { Array.prototype.forEach.call(g.querySelectorAll('[data-sd]'), function (b) { b.classList.toggle('secili', sdSatir(inp.value, b.getAttribute('data-sd')) >= 0); }); };
