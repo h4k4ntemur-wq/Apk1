@@ -53,7 +53,7 @@ function secimYorumla(r, ekleY) {
     if (ilk.belge && top.every(d => metin(d) === metin(ilk) && formYazi(d) === formYazi(ilk))) { ekle('secim-etkisiz', 'Hangi seçenek seçilirse seçilsin belge de form da değişmiyor (' + top.length + ' seçenek)'); continue; }
     if (top.length < 4) continue;
     // Seçeneklerin çoğunun adı belgede geçiyor, birkaçınınki geçmiyorsa o birkaçı şüphelidir
-    const yok = top.filter(d => d.belge && d.secim.v !== '' && !/bütün|tüm|hepsi|otomatik|diğer/i.test(d.secim.t) && !adiGecer(metin(d), d.secim.t)); if (yok.length && yok.length <= Math.max(1, top.length * 0.2)) ekle('secim-gecmedi', 'Öbür seçenekler belgeye yazılıyor, bu yazılmıyor: ' + yok.map(d => d.secim.t).slice(0, 5).join(' | '));
+    const yok = top.filter(d => d.belge && d.secim.v !== '' && !/bütün|tüm|hepsi|otomatik|diğer|boş bırak/i.test(d.secim.t) && !adiGecer(metin(d), d.secim.t)); if (yok.length && yok.length <= Math.max(1, top.length * 0.2)) ekle('secim-gecmedi', 'Öbür seçenekler belgeye yazılıyor, bu yazılmıyor: ' + yok.map(d => d.secim.t).slice(0, 5).join(' | '));
     // (imzadaki branş ve okul adı seçimle değişmez, onlara bakılmaz)
     // Açılıştaki seçeneğin adı, başka seçenek seçilince de her belgede kalıyorsa bir yer güncellenmiyordur
     if (a0 && a0.v && yalin(a0.v).length > 3 && !/^(sınıf|seç|tarih|✎.*)$/i.test(a0.v)) { const gecer = (d, x) => (' ' + metin(d).replace(/[^\n|]*öğretmeni(?=\s*(imza|\n|\||$))/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ').includes(' ' + kucuk(x).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '), bsk = top.filter(d => d.secim.t !== a0.v && !kucuk(d.secim.t).includes(kucuk(a0.v))), kal = bsk.filter(d => gecer(d, a0.v)), x2 = bsk[0] && bsk[0].secim.t;

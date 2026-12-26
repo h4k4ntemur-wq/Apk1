@@ -5,4 +5,12 @@ module.exports = [
   { tur: 'kabul', kural: 'eski-secim', yer: 'deger-yillik', re: /Temizlik/, neden: '“temizlik etkinliği” sıradan bir kelime, değerin adı değil' },
   { tur: 'kabul', kural: 'secim-etkisiz', yer: 'bep-plan', re: /Amaçların dönemi/, neden: 'Okul öncesi öğretmeninde MEB yıllık planı yok, dönem seçimi içerik değiştirmez' },
   { tur: 'kabul', kural: 'secim-etkisiz', yer: 'yillik-plan', re: /Tabloda gösterilecekler/, neden: 'Okul öncesi öğretmeninde MEB yıllık planı yok, kısa ve ayrıntılı plan aynı' },
+  { tur: 'kabul', kural: 'yanlis-duzey', yer: 'iyep-plan', re: /çoğu 1, 2\. sınıfın/, neden: 'İYEP 3 ve 4. sınıfta uygulanır ama kazanımları bilerek 1 ve 2. sınıftandır' },
+  { tur: 'kabul', kural: 'satir-tekrar', yer: 'oturma-plani', re: /\.{5}/, neden: 'Öğrenci listesi olmayan sınıfta sıralar elle doldurulsun diye boş çıkar' },
+  { tur: 'kabul', kural: 'secim-eksik', yer: 'oturma-plani', re: /çok kısa/, neden: 'Yalnız listesi kayıtlı sınıfta öğrenci adları yazılır' },
+  { tur: 'bekleyen', kural: 'yol-eski-kaliyor', neden: 'Kayıtlı belgede bütün alanlar elle yazılmış sayılıyor (app.js, durum.kirli). Geliştirme başlığına iletildi' },
+  { tur: 'bekleyen', kural: 'yol-sessiz-eski', neden: 'Elle ekleme yapılmış alanda ders değişince uyarı ve “Yenile” düğmesi istenecek. Geliştirme başlığına iletildi' },
+  { tur: 'bekleyen', kural: 'gun-tarih', neden: 'DYK ve İYEP tarihleri gün ve başlangıca tam uymuyor. Geliştirme başlığına iletildi' },
+  { tur: 'bekleyen', kural: 'liste-tekrar', yer: 'karne-gorusu', re: /Yazma = Yazma/, neden: 'Belgeye yazmama seçeneğinin adı “Boş bırak” olacak. Geliştirme başlığına iletildi' },
+  { tur: 'bekleyen', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /: Yazma/, neden: 'Üstteki satırla aynı neden' },
 ];

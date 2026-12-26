@@ -30,6 +30,8 @@ Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu ol
 | `gezgin.js` | 81 formun her listesindeki her seçeneği ve her ders + sınıf çiftini seçer, her seferinde belgeyi önizler | `node gezgin.js [profil-id] [--form=dyk-plan] [--sinir=25]` |
 | `davranis.js` | Aynı formu vazgeçen, acele eden, yarıda bırakan, garip karakter yazan, hiçbir şey yazmayan öğretmen gibi kullanır | `node davranis.js [profil-id]` |
 | `araclar.js` | Araç sayfalarında her listeyi ve silme dışındaki her düğmeyi dener | `node araclar.js [profil-id]` |
+| `yol.js` | Aynı değişikliği önizleyip dönünce, Belgelerim'den açınca, yarıda bırakıp gelince de yapar; sonuç yeni formdakiyle aynı olmalı | `node yol.js [profil-id]` |
+| `gun.js` | DYK ve İYEP'te her günü farklı başlangıçlarla dener; tarihler güne, başlangıca, bitişe ve tatile uymalı | `node gun.js` |
 | `yorum.js` | Görülenleri yorumlayan kurallar | |
 | `insan.js` | Üçünün yayın öncesi kısa turu | `node calistir.js gezgin` |
 | `bilinen.js` | Yayını durdurmaması gereken bulgular, nedenleriyle | |
