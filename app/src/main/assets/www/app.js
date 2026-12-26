@@ -535,6 +535,19 @@
         if (nh) return [nh];
       }
     }
+    // "... günü / haftası" yazılıp kalan kelimeler bir belirli gün adına uyuyorsa (ör. "sağlık günü raporu") belirli gün dilekçeden önce gelir
+    if (!hepsi) {
+      var gw = shNorm(yazi).split(' '), gunMu = gw.indexOf('gunu') >= 0, haftaMu = gw.indexOf('haftasi') >= 0;
+      if (gunMu || haftaMu) {
+        var kal = gw.filter(function (w) { return w.length > 2 && SH_DOLGU.indexOf(w) < 0 && SH_GENEL.indexOf(w) < 0 && ['gunu', 'haftasi', 'program', 'programi', 'etkinlik', 'etkinligi'].indexOf(w) < 0; });
+        var gh = kal.length ? shHedefler().filter(function (h) {
+          if (!h.gun) return false; var ad = shNorm(h.ad).split(' ');
+          if ((gunMu && ad.indexOf('gunu') < 0) || (haftaMu && ad.indexOf('haftasi') < 0 && !gunMu)) return false;
+          return kal.every(function (w) { return shKelimePuan(w, ad) >= 2; });
+        }) : [];
+        if (gh.length) return gh.slice(0, 8);
+      }
+    }
     var DUZ = { klup: 'kulup', klub: 'kulub', kulub: 'kulup', kaynastirma: 'bep', bireysellestirilmis: 'bep', gelemeyecegim: 'mazeret', gelemicem: 'mazeret', gelemem: 'mazeret', gelemeyecem: 'mazeret', hastayim: 'saglik', yerli: 'tutum', mali: 'tutum', mallari: 'tutum', izni: 'izin', izinli: 'izin', teftis: 'mufettis', denetim: 'mufettis', rubrik: 'dereceli', tutanak: 'tutanak', ogretmenlergunu: 'ogretmenler' };
     var k = shNorm(yazi).split(' ').filter(function (w) { return w.length > 1 && SH_DOLGU.indexOf(w) < 0; }).map(function (w) { return DUZ[w] || w; });
     if (!k.length) return [];
