@@ -5,6 +5,7 @@ const MESLEKI = [['2027-02-01', '2027-02-05']]; // öğrenciye tatil, öğretmen
 const DONEM_AY = [[/Sene başı/, [8, 9]], [/2\. dönem başı/, [1, 2]], [/Sene sonu/, [6, 7]], [/^1\. dönem$/, [9, 10, 11]], [/^2\. dönem$/, [2, 3]], [/Ekim/, [10]], [/Kasım/, [11]], [/Şubat/, [2]], [/Nisan/, [4]], [/Haziran/, [6]]];
 const DERS_SONU = '2027-06-30'; // haziran sonuna kadar mesleki çalışma sayılır
 const kucuk = s => String(s).toLocaleLowerCase('tr-TR');
+const sade = s => s.replace(/(\d+)\s*[\/-]\s*(?=\p{L}(?!\p{L}))/gu, '$1'); // 5/A ile 5A aynı şube
 module.exports = function denetle(o, i, b) {
   const S = [], t = b.metin, dus = kucuk(t), yaz = (onem, m) => S.push([onem, m]);
   if (/undefined|NaN|\[object|null\b/.test(t)) yaz('hata', 'Belgede program kalıntısı var: ' + t.match(/.{0,20}(undefined|NaN|\[object|null\b).{0,20}/)[0]);
@@ -14,7 +15,8 @@ module.exports = function denetle(o, i, b) {
   if (/okul müdürü/i.test(t) && !dus.includes(kucuk(o.mudur))) yaz('eksik', 'Müdür imza yeri var ama adı yazmıyor');
   if (/Öğretmeni\s+Öğretmeni/i.test(t)) yaz('hata', '“Öğretmeni Öğretmeni” yazıyor');
   const c = i.cev || {};
-  if (c.sinif && !dus.includes(kucuk(c.sinif))) yaz('hata', 'İstenen sınıf (' + c.sinif + ') belgede yok');
+  if (c.sinif instanceof RegExp) { if (!c.sinif.test(t)) yaz('hata', 'İstenen sınıf belgede yok: ' + c.sinif.source.match(/\d+(?=\()/)[0]); }
+  else if (c.sinif && !sade(dus).includes(sade(kucuk(c.sinif)))) yaz('hata', 'İstenen sınıf (' + c.sinif + ') belgede yok');
   if (c.ders && !dus.includes(kucuk(c.ders))) yaz('hata', 'İstenen ders (' + c.ders + ') belgede yok');
   if (c.kulup && !dus.includes(kucuk(c.kulup))) yaz('hata', 'Kulüp adı belgede yok');
   // Hafta sonu ya da tatile düşen tarih

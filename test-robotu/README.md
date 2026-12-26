@@ -21,6 +21,15 @@ node plan-tara.js                   # bütün ders ve sınıfların plan metnini
 
 Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu olmalı.
 
+## Her testte değişen 20 öğretmen
+
+`node rastgele.js` (yaklaşık 9 dakika; `evrak`, `form` ya da `liste` yazılırsa yalnız o bölüm) sabit 35 profilin yanında 20 yeni öğretmen üretir ve üç testi de onlarla yapar: evrakları tek tek hazırlama, formların mantığı, sınıf listeleri. Öğretmenler her çalıştırmada baştan seçilir.
+
+- Dağılım dengelidir: 5 ortaokul, 4 ilkokul, 3 lise, 2 okul öncesi, 2 meslek lisesi, 2 imam hatip, 1 özel eğitim, 1 rehber öğretmen. Branş, önceki denemelerde en az çıkanlardan seçilir (`rastgele-gecmis.json`). Ay, sınıf sayısı, öğrenci sayısı, ek ders, rehber sınıfı ve görevler karılmış desteden gelir, yani biri bitmeden aynısı tekrar gelmez.
+- Yaklaşık dört branş öğretmeninden birine, sınıflarının hiçbirinde okutulmayan bir ders de yazılır.
+- `--goster` yalnız öğretmenleri yazar. `--hatali`, son denemede sorun çıkaran öğretmenleri (`rastgele-hatali.json`) aynı bilgilerle yeniden dener; düzeltme böyle doğrulanır. `--ayni`, son 20 öğretmenin hepsini yeniden dener.
+- Yayın kapısında çalışmaz, çünkü rastgele bir öğretmen yüzünden sürüm durmamalı.
+
 ## İnsan gibi deneyen robot (gezgin)
 
 Öbür testler belirli bir şeyi arar. Bu bölüm bir hatayı önceden bilmeden arar: her ekranı kullanır, gördüğüne "bunda bir gariplik var mı?" diye bakar.

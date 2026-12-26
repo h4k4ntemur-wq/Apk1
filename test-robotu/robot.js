@@ -42,6 +42,13 @@ async function profilDoldur(p, o) {
   return { not, dersSayisi, kayit: await p.evaluate(() => JSON.parse(localStorage.oe_profil)) };
 }
 
+// Sınıfın öğrenci listesini Sınıflarım ekranından yazar
+async function ogrenciEkle(p, sinif, liste) {
+  await git(p, '#/siniflar'); const v = p.locator('#icerik a.satir', { hasText: sinif });
+  if (await v.count()) await v.first().click(); else { await p.fill('#yeniSinif', sinif); await p.click('#sinifEkle'); }
+  await p.waitForSelector('#sOgr'); await p.fill('#sOgr', liste); await p.click('#sKaydet'); await bekle(p, 150);
+}
+
 // Seçeneksiz sorulara öğretmenin yazacağı cevaplar
 const YAZARAK = [[/sınıf/i, '7/A'], [/hangi hafta/i, 'bu hafta'], [/hangi gün|tarih|gündü|ne zaman/i, 'bugün'], [/boş geç|bilmiyorsan/i, 'boş geç'], [/adı soyadı|öğrenci/i, 'Deniz Yılmaz'], [/işletme/i, 'Yıldız Bilgisayar'], [/nöbet yeri/i, 'Bahçe'], [/gezi yeri|nereye/i, 'Anıtkabir'], [/alan/i, 'Bilişim Teknolojileri'], [/adres/i, 'Yeni Mah. Gül Sok. No: 5 Ankara']];
 const uyar = (cev, o) => Object.values(cev || {}).some(c => c instanceof RegExp ? c.test(o) : c === o);
@@ -160,4 +167,4 @@ async function tekBasina(f) {
   const t0 = Date.now(), t = await baslat(), S = await f(t, module.exports, path.resolve(process.env.CIKTI || path.join(__dirname, 'cikti'))); await t.close();
   S.forEach(g => console.log(g.gecti ? 'GEÇTİ ' : 'KALDI ', g.ad, g.gecti ? '' : '→ ' + g.ayrinti)); console.log(S.filter(g => g.gecti).length + '/' + S.length + ' geçti, ' + Math.round((Date.now() - t0) / 1000) + ' sn'); process.exitCode = S.every(g => g.gecti) ? 0 : 1;
 }
-module.exports = { chromium, baslat, denemeler, tekBasina, ac, git, metin, bekle, profilDoldur, asistanla, formVeOnizle, onizlemeBekle, belgeOku, wordIndir };
+module.exports = { chromium, baslat, denemeler, tekBasina, ac, git, metin, bekle, profilDoldur, ogrenciEkle, asistanla, formVeOnizle, onizlemeBekle, belgeOku, wordIndir };

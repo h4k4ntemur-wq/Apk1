@@ -7,7 +7,7 @@ const dosyaAdi = s => s.replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 70);
 async function profilTest(tarayici, o) {
   const klasor = path.join(CIKTI, o.id); fs.rmSync(klasor, { recursive: true, force: true }); fs.mkdirSync(klasor, { recursive: true });
   const { p, ctx, hatalar } = await R.ac(tarayici, o.tarih), son = { id: o.id, baslik: o.baslik, tarih: o.tarih, belgeler: [] };
-  son.profil = await R.profilDoldur(p, o);
+  son.profil = await R.profilDoldur(p, o); if (o.ogrenciler) await R.ogrenciEkle(p, o.rehber || o.siniflar.split(',')[0].trim(), o.ogrenciler);
   await R.git(p, '#/'); son.anasayfa = await R.metin(p, '#icerik'); await p.screenshot({ path: path.join(klasor, '_anasayfa.png'), fullPage: true });
   await R.git(p, '#/dosya'); son.dosyaIlk = await R.metin(p, '#icerik');
   const L = ihtiyaclar(o);
@@ -56,7 +56,8 @@ async function profilTest(tarayici, o) {
   }
   return son;
 }
-(async () => {
+module.exports = { profilTest };
+if (require.main === module) (async () => {
   const kaydet = process.argv.includes('--kaydet'), ekle = process.argv.includes('--ekle'), sec = process.argv.slice(2).filter(a => !a.startsWith('--')), var_ = id => !sec.length || sec.includes(id), liste = profiller.filter(o => var_(o.id)), tam = !sec.length || ekle;
   fs.mkdirSync(CIKTI, { recursive: true });
   const TAM = path.join(CIKTI, 'sonuc.json'), tarayici = await R.baslat();
