@@ -557,8 +557,8 @@
   function bepAmaclari(v) {
     if (ooDersi(v)) return (window.OO_ALANLAR || []).map(function (b) { return { b: b.alan + ': ' + b.beceri, m: b.c.join('\n') }; });
     var ws = mebHaftalar(v);
-    if (v.kapsam === BEP_KAPSAM[0]) ws = ws.filter(function (w) { return w.h && w.h.bas < '2027-01-25'; });
-    else if (v.kapsam === BEP_KAPSAM[1]) ws = ws.filter(function (w) { return w.h && w.h.bas >= '2027-01-25'; });
+    if (v.kapsam === BEP_KAPSAM[0]) ws = ws.filter(function (w) { return w.h && w.h.bas < Y.IKINCI_DONEM; });
+    else if (v.kapsam === BEP_KAPSAM[1]) ws = ws.filter(function (w) { return w.h && w.h.bas >= Y.IKINCI_DONEM; });
     var sira = [], ad = {}, kda = {};
     ws.forEach(function (w) {
       var ic = satirlar(w.icerik), sc = satirlar(w.surec), kodlar = [];
@@ -654,7 +654,7 @@
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'alan', l: 'Yetenek alanı', tip: 'secim', se: ['Genel zihinsel yetenek', 'Resim', 'Müzik'], v: 'Genel zihinsel yetenek' },
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
       { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', bagli: ['alan'], v: function (p, v) { return ZEP_GUCLU[v.alan] || ZEP_GUCLU['Genel zihinsel yetenek']; } },
       { k: 'hedefler', l: 'Zenginleştirme hedefleri ve etkinlikleri', tip: 'maddeler', baslikEtiketi: 'Hedef', bagli: ['ders', 'sinif', 'alan', 'tarih', '_plan'], v: zepHedefler },
@@ -972,7 +972,7 @@
     id: 'surec-olcek', kat: 'Sınıf İşlemleri', ad: 'Süreç Değerlendirme Ölçeği (Dereceli Puanlama Anahtarı)',
     acik: 'Performans görevi, proje veya süreç değerlendirmesi için ölçütlü dereceli puanlama anahtarı.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
       { k: 'gorev', l: 'Görevin / etkinliğin adı', tip: 'yazi', v: '' },
       { k: 'olcutler', l: 'Ölçütler (başlık: ölçüt, açıklama: puan)', tip: 'maddeler', baslikEtiketi: 'Ölçüt', bagli: ['ders'], v: function (p, v) { return olcutlerDers(v.ders); } },

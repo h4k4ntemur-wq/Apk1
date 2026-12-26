@@ -13,7 +13,7 @@ window.Takvim = [
   { d: '2026-11-27', ad: 'Sınıf risk haritası rehberlik servisine', evrak: null },
   { d: '2027-01-22', ad: '1. dönem sonu, karneler', resmi: true },
   { d: '2027-01-25', ad: 'Yarıyıl tatili (25 Ocak - 5 Şubat)', resmi: true },
-  { d: '2027-02-01', ad: 'Şubat mesleki çalışması: 2. dönem başı zümre toplantısı', evrak: 'zumre', on: { donem: '2. dönem başı' } },
+  { d: '2027-02-09', ad: '2. dönem başı zümre toplantısı', evrak: 'zumre', on: { donem: '2. dönem başı' } },
   { d: '2027-02-08', ad: '2. dönem başlangıcı', resmi: true },
   { d: '2027-02-19', ad: 'Şube öğretmenler kurulu (Şubat)', kademe: 'ortaokul', evrak: 'sok', on: { donem: '2. dönem (Şubat)' } },
   { d: '2027-02-26', ad: '2. dönem veli toplantısı', evrak: 'veli-toplanti', on: { donem: '2. dönem' } },

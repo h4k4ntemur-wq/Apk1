@@ -338,6 +338,8 @@ body { transition: background-color .35s, color .35s; }
 @media print {
   html, body, body.onizleme-modu, [data-tema=koyu] body.onizleme-modu { background: #fff !important; }
   header, #cekmece, #perde, .ipucu, .onizle-ust, .altbar, #toast { display: none !important; }
+  /* Belge dışındaki her şey (boş alan ve tarih uyarıları, yön düğmeleri) kâğıda basılmaz */
+  #icerik > :not(.sayfa-kap):not(.toplu) { display: none !important; }
   main { padding: 0; max-width: none; }
   .sayfa-kap { box-shadow: none; margin: 0; border-radius: 0; animation: none; }
   #icerik { animation: none !important; }
@@ -564,3 +566,14 @@ button, input, select, textarea { font-family: inherit; }
 .dosya-aile>summary .ok{font-style:normal;transition:transform .2s}
 .dosya-aile[open]>summary .ok{transform:rotate(180deg)}
 .dosya-aile .dosya-satir{padding-left:22px}
+.gunsaat .gs-bas { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 2px; font-size: 12px; font-weight: 400; color: var(--soluk); line-height: 1.2; }
+.gunsaat .gs-bas .gs-gun { flex: 1 1 96px; min-width: 0; }
+.gunsaat .gs-bas .gs-saat { width: 78px; justify-content: center; }
+.gunsaat .gs-bas .gs-ara { visibility: hidden; }
+.gunsaat .gs-bas .gs-sil { width: 32px; }
+.ogr-satir { display: flex; gap: 6px; align-items: flex-start; }
+.ogr-satir .ogr-sube { flex: 0 0 86px; width: 86px; padding-left: 10px; padding-right: 4px; }
+.ogr-satir .ogr-ad { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.grup-klasor { background: var(--kart, #fff); border-radius: 18px; margin-bottom: 10px; border-bottom: 0; overflow: hidden; }
+.grup-klasor > .liste { margin: 0; box-shadow: none; border-radius: 0; }
+.alt-bolum { padding: 10px 14px 2px; font-size: 13px; }

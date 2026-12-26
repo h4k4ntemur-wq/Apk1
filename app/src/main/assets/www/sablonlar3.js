@@ -13,7 +13,7 @@
   var AYLAR = ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
   var AY_NO = { 'Eylül': 9, 'Ekim': 10, 'Kasım': 11, 'Aralık': 12, 'Ocak': 1, 'Şubat': 2, 'Mart': 3, 'Nisan': 4, 'Mayıs': 5, 'Haziran': 6 };
   function buAy() { var m = new Date().getMonth() + 1; for (var k in AY_NO) if (AY_NO[k] === m) return k; return 'Eylül'; }
-  var IKINCI_DONEM = '2027-01-25';
+  var IKINCI_DONEM = Y.IKINCI_DONEM;
   function rehberMi(p) { return Y.kademeTur(p) == 'rehberlik' || /rehber|psikolojik/i.test(p.brans || ''); }
   function ciktiKodu(l) { var m = String(l || '').trim().match(/^([A-ZÇĞİÖŞÜ]{1,6}[\w]*\.(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+|\d{1,2}\.\d+\.\d+(?:\.\d+)?)\.?\s/); return m ? m[1] : ''; } // lise planlarında kod harfsiz: 9.1.1.
   function mebHaftalar(v) {
@@ -35,7 +35,8 @@
   // Seçilen sınavın dönemi bugünü kapsıyorsa bugün, değilse o sınavın olağan haftası
   function sinavTarihi(p, v) {
     var i = SINAVLAR.indexOf(v && v.sinav);
-    return i < 0 || SINAVLAR[i] === sinavV() ? bugun() : ['2026-11-02', '2027-01-04', '2027-03-29', '2027-05-31'][i];
+    // Bugün tatildeyse (yarıyıl, ara tatil) en yakın okul günü
+    return i < 0 || SINAVLAR[i] === sinavV() ? (Y.kapaliGun(bugun()) ? Y.okulGunu(bugun(), 1) : bugun()) : ['2026-11-02', '2027-01-04', '2027-03-29', '2027-05-31'][i];
   }
   // Sınav tarihine kadar o dönemde işlenen öğrenme çıktıları
   function sinavCiktilari(v) {
@@ -462,7 +463,7 @@
     'Haziran': 'Yıl sonu rehberlik faaliyet raporunun hazırlanması\nYaz tatili önerileri'
   };
   ekle({
-    id: 'okul-rehberlik-programi', kat: 'Rehberlik Araçları', ad: 'Okul Rehberlik ve Psikolojik Danışma Programı',
+    id: 'okul-rehberlik-programi', kat: 'Rehberlik Araçları', ad: 'Okul Rehberlik ve Psikolojik Danışma Programı', rehber: true,
     acik: 'Okul rehberlik hizmetlerinin aylara göre yıllık çalışma programı. Aylık çalışmaları okulunun ihtiyacına göre düzenle.',
     alanlar: [
       { k: 'komisyon', l: 'Yürütme komisyonu (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return (p.mudur || '') + ' - Okul Müdürü (Başkan)\n' + (p.mudurYrd || '') + ' - Müdür Yardımcısı\n' + (rehberMi(p) ? p.ogretmen || '' : '') + ' - Rehber Öğretmen\n - Sınıf Rehber Öğretmeni\n - Okul Aile Birliği Temsilcisi'; }, sor: true, soru: 'Yürütme komisyonunda kimler var? Bilmiyorsan boş geç.' },
@@ -511,7 +512,7 @@
 
   var RISK_ALAN = ['Akademik başarısızlık', 'Devamsızlık', 'Parçalanmış aile / ebeveyn kaybı', 'Ekonomik yetersizlik', 'Sürekli hastalık / engel', 'Uyum ve davranış sorunları', 'Akran zorbalığı', 'Madde kullanımı şüphesi', 'Dijital bağımlılık', 'İhmal ve istismar şüphesi', 'Diğer'];
   ekle({
-    id: 'okul-risk-haritasi', kat: 'Rehberlik Araçları', ad: 'Okul Risk Haritası',
+    id: 'okul-risk-haritasi', kat: 'Rehberlik Araçları', ad: 'Okul Risk Haritası', rehber: true,
     acik: 'Sınıf risk haritalarından okul geneli toplam tablosu. Her satıra "sınıf sayı" yaz (ör. 7/A 3). Gizlidir.',
     alanlar: [
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun, sor: true },
@@ -688,7 +689,7 @@
     'Kırılan cam malzeme ve her türlü kaza hemen öğretmene bildirilir.', 'Elektrikli araçlar ıslak elle kullanılmaz.', 'Atıklar lavaboya dökülmez, öğretmenin gösterdiği atık kabına konur.',
     'Deney bitince malzemeler temizlenip yerine konur, eller yıkanır.', 'Yangın tüpü, ilk yardım dolabı ve acil çıkışın yeri bilinir.'];
   ekle({
-    id: 'lab-talimat', kat: 'Diğer Evraklar', ad: 'Laboratuvar Kullanım Talimatı', kt: ['ortaokul', 'lise', 'ozel'],
+    id: 'lab-talimat', kat: 'Diğer Evraklar', ad: 'Laboratuvar Kullanım Talimatı', kt: ['ortaokul', 'lise', 'ozel'], brans: /fen|fizik|kimya|biyoloji|bilim|teknoloji ve tasarım|laboratuvar|sınıf|bilişim/,
     acik: 'Fen, kimya, fizik, biyoloji veya bilişim laboratuvarına asılan kullanım ve güvenlik talimatı.',
     alanlar: [
       { k: 'lab', l: 'Laboratuvar', tip: 'secim', serbest: true, se: ['Fen Bilimleri Laboratuvarı', 'Kimya Laboratuvarı', 'Fizik Laboratuvarı', 'Biyoloji Laboratuvarı', 'Bilişim Teknolojileri Sınıfı'], v: function (p) { return /bilişim/i.test(p.brans || '') ? 'Bilişim Teknolojileri Sınıfı' : /kimya/i.test(p.brans || '') ? 'Kimya Laboratuvarı' : /fizik/i.test(p.brans || '') ? 'Fizik Laboratuvarı' : /biyoloji/i.test(p.brans || '') ? 'Biyoloji Laboratuvarı' : 'Fen Bilimleri Laboratuvarı'; }, sor: true },
@@ -727,7 +728,7 @@
         { t: 'baslik', m: Y.ustBaslik(p, bos(v.donem, '') + ' destek eğitim odası haftalık ders çizelgesi') },
         { t: 'tablo', bas: true, g: [28, 22, 25, 25], s: rows },
         { t: 'p', m: 'Destek eğitim odasında öğrenci başına haftalık ders saati, BEP geliştirme biriminin kararı ve Özel Eğitim Hizmetleri Yönetmeliği hükümlerine göre belirlenir.' },
-        onayli(p, 'BEP Geliştirme Birimi adına', v.donem === '2. dönem' ? Y.donemIciTarih('2027-02-01', '2027-06-25') : Y.donemIciTarih('2026-09-01', '2027-01-22'))
+        onayli(p, 'BEP Geliştirme Birimi adına', v.donem === '2. dönem' ? Y.donemIciTarih(Y.IKINCI_DONEM, '2027-06-25') : Y.donemIciTarih('2026-09-01', '2027-01-22'))
       ];
     }
   });

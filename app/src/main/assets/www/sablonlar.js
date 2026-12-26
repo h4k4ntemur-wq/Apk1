@@ -16,7 +16,9 @@
     ['2027-05-01', '2027-05-01', '1 Mayıs'], ['2027-05-15', '2027-05-19', 'Kurban Bayramı ve 19 Mayıs'], ['2027-06-26', '2027-09-12', 'yaz tatili']];
   function isoT(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   // Öğrenciler tatildeyken öğretmenlerin okulda olduğu mesleki çalışma haftaları (zümre bu günlerde yapılır)
-  var MESLEKI = [['2026-09-01', '2026-09-11'], ['2027-02-01', '2027-02-05'], ['2027-06-28', '2027-07-02']];
+  // MEB 2026-2027 çalışma takvimi: Eylül ve Haziran sonu mesleki çalışma (Şubat'ta yok; 25 Ocak-5 Şubat yarıyıl tatili). 2. dönem 8 Şubat'ta başlar
+  var MESLEKI = [['2026-09-01', '2026-09-11'], ['2027-06-28', '2027-06-30']];
+  var IKINCI_DONEM = '2027-02-08';
   function meslekiGun(t) { var w = new Date(t + 'T00:00:00').getDay(); return w > 0 && w < 6 && MESLEKI.some(function (m) { return t >= m[0] && t <= m[1]; }); }
   // Tarih okulun kapalı olduğu bir güne düşüyorsa sebebi, değilse null
   function kapaliGun(t, mesleki) {
@@ -100,6 +102,8 @@
     if (s.kt && s.kt.indexOf(kt) < 0) return false;
     if (s.ktDegil && s.ktDegil.indexOf(kt) >= 0) return false;
     if (s.iho && !/imam hatip/.test(okul)) return false;
+    // Okulun rehberlik programı ve risk haritası rehber öğretmenin (psikolojik danışmanın) işidir
+    if (s.rehber && kt !== 'rehberlik' && !/rehberlik|psikolojik/.test([p.brans || ''].concat(p.dersler || []).join(' ').toLocaleLowerCase('tr-TR'))) return false;
     if (s.meslek && !/meslek|teknik|çok programlı|mtal/.test(okul)) return false;
     if (s.brans && !s.brans.test([p.brans || ''].concat(p.dersler || []).join(' ').toLocaleLowerCase('tr-TR')) && !(s.bransIho && /imam hatip/.test(okul))) return false;
     return true;
@@ -113,7 +117,7 @@
   function sokDonemleri(p) { return kademeLise(p) ? ['1. dönem (Kasım)', '2. dönem (Nisan)'] : ['1. dönem (Ekim)', '2. dönem (Şubat)', 'Ders yılı sonu (Haziran)']; }
   // Toplantı tarihi seçilen döneme göre önerilir: bugün o toplantının zamanına yakınsa bugün, değilse takvimdeki tarih
   var TOPLANTI_TARIHI = {
-    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-01', 'Sene sonu': '2027-06-29',
+    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-09', 'Sene sonu': '2027-06-29',
     '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
     '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
     '1. dönem': '2026-10-23', '2. dönem': '2027-02-26',
@@ -123,7 +127,8 @@
     var d = TOPLANTI_TARIHI[(v && (v.donem || v.tur)) || ''], b = bugun();
     if (!d) return b;
     var fark = (new Date(b) - new Date(d)) / 86400000;
-    return fark >= -10 && fark <= 20 ? b : d;
+    // Bugün tatilse (yarıyıl tatili) toplantının olağan günü önerilir
+    return fark >= -10 && fark <= 20 && !kapaliGun(b) ? b : d;
   }
   // Rapor tarihi, raporun anlattığı döneme uyar: bugün o dönemin içindeyse bugün, değilse dönemin son okul günü
   function donemIciTarih(bas, son) { var b = bugun(); return b >= bas && b <= son ? b : okulGunu(son, -1); }
@@ -412,11 +417,12 @@
   }
 
   // ---------------- DİLEKÇE ----------------
-  function dilekce(p, v, govde, ekler) {
+  function dilekce(p, v, govde, ekler, il) {
+    // il: dilekçe il millî eğitim müdürlüğüne yazılır (askerdeyken atananlar)
     var bl = [
       { t: 'bosluk', n: 2 },
-      { t: 'p', m: U(bos(p.okul, 'OKUL')) + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
-      { t: 'p', m: U(bos(p.ilce, 'İLÇE')), b: true, h: 'r' },
+      il ? { t: 'p', m: U(bos(v.il || p.il, '..........')) + ' İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜNE', b: true, h: 'c' } : { t: 'p', m: U(bos(p.okul, 'OKUL')) + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
+      { t: 'p', m: il ? '' : U(bos(p.ilce, 'İLÇE')), b: true, h: 'r' },
       { t: 'bosluk', n: 2 },
       { t: 'p', m: String(govde || '').replace(/(^|[^\d.])([.!?]\s+)([a-zçğıöşü])/g, function (m, o, a, b) { return o + a + b.toLocaleUpperCase('tr-TR'); }), ind: true },
       { t: 'p', m: 'Gereğini bilgilerinize arz ederim.', ind: true },
@@ -432,11 +438,11 @@
     }
     return bl;
   }
-  var dilekceAlanlari = function (extra) {
+  var dilekceAlanlari = function (extra, ekV) {
     return [{ k: 'tarih', l: 'Dilekçe tarihi', tip: 'tarih', v: bugun }].concat(extra || []).concat([
       { k: 'adres', l: 'Adres', tip: 'metin', v: function (p) { return p.adres || ''; } },
       { k: 'telefon', l: 'Telefon', tip: 'yazi', v: function (p) { return p.telefon || ''; } },
-      { k: 'ekler', l: 'Ekler (her satıra bir)', tip: 'metin', v: '' }
+      { k: 'ekler', l: 'Ekler (her satıra bir)', tip: 'metin', v: (ekV || '') }
     ]);
   };
 
@@ -1017,7 +1023,7 @@
     'd-evlilik': { evlilik: [], baslangic: [] },
     'd-olum': { yakin: ['annem', 'babam', 'eşim', 'kardeşim', 'çocuğum'], tarih2: GUN_ONERI },
     'd-babalik': { dogum: GUN_ONERI },
-    'd-ucretsiz': { baslangic: [], sure: ['6 ay', '1 yıl', '2 yıl'], neden: ['çocuk bakımı', 'askerlik', 'eşimin görev yeri'] },
+    'd-ucretsiz': { baslangic: [], sure: ['6 ay', '1 yıl', '2 yıl'], neden: ['çocuk bakımı', 'eşimin görev yeri', 'sağlık nedenleri'] },
     'd-adres': { yeniAdres: [] },
     'd-seminer': { etkinlik: [], baslangic: [], bitis: [] },
     'd-gezi': { yer: [], gunu: [], sayi: [] }
@@ -1031,14 +1037,25 @@
     'd-adres.yeniAdres': 'Yeni adresin ne?', 'd-seminer.etkinlik': 'Seminer ya da kursun adı ne?', 'd-seminer.baslangic': 'Hangi gün başlıyor?', 'd-seminer.bitis': 'Hangi gün bitiyor?',
     'd-gezi.yer': 'Gezi nereye?', 'd-gezi.gunu': 'Gezi hangi tarihte?', 'd-gezi.sayi': 'Kaç öğrenci katılacak?'
   };
-  function D(id, ad, acik, extra, govdeFn) {
+  // o (isteğe bağlı): klasor (Dilekçeler sayfasındaki açılır başlık), alt (başlık içindeki ara başlık), ekler (hazır ekler), il, uyari, soz (asistanın tanıdığı sözler)
+  function D(id, ad, acik, extra, govdeFn, o) {
+    o = o || {};
     var sor = DILEKCE_SOR[id];
     if (sor) extra.forEach(function (a) { if (sor[a.k]) { a.sor = true; a.oneri = sor[a.k]; a.soru = DILEKCE_SORU[id + '.' + a.k] || DILEKCE_SORU[a.k]; } });
-    S.push({
-      id: id, kat: 'Dilekçeler', ad: ad, acik: acik, alanlar: dilekceAlanlari(extra),
-      olustur: function (v, p) { return dilekce(p, v, govdeFn(v, p), v.ekler); }
-    });
+    var x = {
+      id: id, kat: 'Dilekçeler', ad: ad, acik: acik, alanlar: dilekceAlanlari(extra, o.ekler), klasor: o.klasor || DILEKCE_KLASOR[id] || '', alt: o.alt || '',
+      olustur: function (v, p) { return dilekce(p, v, govdeFn(v, p), v.ekler, o.il); }
+    };
+    if (o.uyari) x.uyari = o.uyari;
+    if (o.soz) x.soz = o.soz;
+    S.push(x);
   }
+  // Dilekçeler sayfasındaki açılır başlıklar (d-serbest başlıksız, en altta)
+  var DILEKCE_KLASOR = {
+    'd-mazeret': 'İzinler', 'd-saatlik': 'İzinler', 'd-rapor': 'İzinler', 'd-evlilik': 'İzinler', 'd-babalik': 'İzinler', 'd-olum': 'İzinler', 'd-ucretsiz': 'İzinler',
+    'd-nobet': 'Okul İşleri', 'd-ders-degisim': 'Okul İşleri', 'd-seminer': 'Okul İşleri', 'd-gezi': 'Okul İşleri',
+    'd-gorev-yeri': 'Belge, Adres ve Tayin', 'd-hizmet': 'Belge, Adres ve Tayin', 'd-adres': 'Belge, Adres ve Tayin', 'd-tayin': 'Belge, Adres ve Tayin'
+  };
   var kimlik = function (p) { return 'Okulunuzda ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmaktayım. '; };
 
   D('d-mazeret', 'Mazeret İzni Dilekçesi', '657 sayılı Kanun kapsamında mazeret izni talebi.', [
@@ -1133,6 +1150,88 @@
     { k: 'amac', l: 'Gezinin amacı', tip: 'metin', bagli: ['yer'], v: function (p, v) { return v.yer ? 'öğrencilerin ' + v.yer + ' hakkında yerinde gözlem yaparak öğrenmeleri ve sosyal-kültürel gelişimlerinin desteklenmesi' : ''; } }
   ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(sinifYazi(v.sinif)) + (/,/.test(sinifYazi(v.sinif)) ? ' sınıflarından ' : ' sınıfından ') + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine Okul Dışı Eğitim ve Öğretim Faaliyetleri kapsamında gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
 
+  // ===== ASKERLİK DİLEKÇELERİ (657 sayılı DMK md. 81-84 ve 108, 7179 sayılı Askeralma Kanunu md. 20 ve 53, Sözleşmeli Personel Esasları Ek md. 1) =====
+  var brOg = function (p) { return bos(p.brans, '..........') + ' öğretmeni'; };
+  var sozlesmeliKimlik = function (p) { return 'Okulunuzda sözleşmeli ' + brOg(p) + ' olarak görev yapmaktayım. '; };
+  var AS = { klasor: 'Askerlik' }, AS1 = 'Askere gitmeden önce', AS2 = 'Askerden dönünce', AS3 = 'Askerlik süresinin sayılması';
+  var ao = function (o) { return Object.assign({}, AS, o); };
+  // Terhisten sonra başvuru süresi: gün (30) ya da ay (1); geçtiyse uyarır
+  function terhisUyari(sureGun, ayMi) {
+    return function (v) {
+      if (!v.terhis) return '';
+      var d = new Date(v.terhis + 'T00:00:00'); if (ayMi) d.setMonth(d.getMonth() + 1); else d.setDate(d.getDate() + sureGun);
+      var son = isoT(d), gecti = son < bugun();
+      return (gecti ? 'Dikkat: son başvuru günü geçti (' : 'Son başvuru günü: ') + tarih(son) + (gecti ? '). ' : '. ') + 'Terhisten sonra ' + (ayMi ? 'bir ay' : '30 gün') + ' içinde verilmeli.';
+    };
+  }
+  D('d-asker-erteleme', 'Askerlik Erteleme Dilekçesi', 'Askerliğin 7179 sayılı Kanun 20. madde gereğince ertelenmesi için kurum teklifi talebi.', [
+    { k: 'aday', l: 'Aday öğretmen misin?', soru: 'Aday öğretmen misin?', tip: 'secim', se: ['Hayır', 'Evet'], v: 'Hayır' },
+    { k: 'bitis', l: 'Erteleme istenen tarih', tip: 'tarih', v: '' }
+  ], function (v, p) { return kimlik(p) + (v.aday === 'Evet' ? 'Adaylık sürem devam etmektedir. ' : '') + 'Askerliğimin, 7179 sayılı Askeralma Kanunu’nun 20. maddesi ve Askeralma Yönetmeliği’nin ilgili hükümleri gereğince ' + tarih(v.bitis) + ' tarihine kadar ertelenmesi için gerekli teklifin yapılmasını istiyorum.'; },
+  ao({ alt: AS1, ekler: 'Erteleme formu (Ek-A)\nAday öğretmensem Ek-4 formu\nAskerlik durum belgesi\nÖğrenim belgesi\nKimlik fotokopisi\nMEBBİS hizmet belgesi', soz: ['askerlik erteleme', 'askerlik tecil', 'askerliğimi ertele', 'tecil'] }));
+  D('d-asker-izin', 'Askerlik Nedeniyle Aylıksız İzin Dilekçesi (Kadrolu)', 'Muvazzaf askerlik süresince 657 sayılı Kanun 108. madde gereğince aylıksız izin.', [
+    { k: 'sevk', l: 'Sevk tarihi', tip: 'tarih', v: '' },
+    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: '' }
+  ], function (v, p) { return kimlik(p) + tarih(v.sevk) + ' tarihinde muvazzaf askerlik hizmetimi yapmak üzere sevk edileceğim. 657 sayılı Devlet Memurları Kanunu’nun 108. maddesi gereğince, görev yerim saklı kalmak üzere ' + tarih(v.baslangic) + ' tarihinden itibaren askerlik sürem boyunca aylıksız izinli sayılmak istiyorum.'; },
+  ao({ alt: AS1, ekler: 'Askerlik sevk belgesi', soz: ['askere gidiyorum', 'askerlik izni', 'askere gideceğim', 'askerlik aylıksız'] }));
+  D('d-asker-bedelli', 'Bedelli Askerlik Nedeniyle Aylıksız İzin Dilekçesi (Kadrolu)', 'Bedelli askerlikte temel askerlik eğitimi süresince aylıksız izin. Bu sürede maaş ödenmez.', [
+    { k: 'katilis', l: 'Birliğe katılış tarihi', tip: 'tarih', v: '' },
+    { k: 'birlik', l: 'Birlik', tip: 'yazi', v: '' },
+    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: '' }
+  ], function (v, p) { return kimlik(p) + 'Bedelli askerlik kapsamında temel askerlik eğitimimi yapmak üzere ' + tarih(v.katilis) + ' tarihinde ' + bos(v.birlik) + ' birliğine katılacağım. 657 sayılı Devlet Memurları Kanunu’nun 108. maddesi gereğince, görev yerim saklı kalmak üzere ' + tarih(v.baslangic) + ' tarihinden itibaren temel askerlik eğitimim süresince aylıksız izinli sayılmak istiyorum.'; },
+  ao({ alt: AS1, ekler: 'Askerlik sevk belgesi', soz: ['bedelli', 'bedelli askerlik'] }));
+  D('d-asker-sozlesmeli', 'Askerlik Nedeniyle Görevden Ayrılma Dilekçesi (Sözleşmeli)', 'Sözleşmeli öğretmenin askerlik nedeniyle ayrılışı ve pozisyonunun saklı tutulması.', [
+    { k: 'sevk', l: 'Sevk tarihi', tip: 'tarih', v: '' },
+    { k: 'ayrilis', l: 'Ayrılış tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return sozlesmeliKimlik(p) + tarih(v.sevk) + ' tarihinde askerlik hizmetimi yapmak üzere sevk edileceğim. ' + tarih(v.ayrilis) + ' tarihi itibarıyla görevimden ayrılışımın yapılmasını, Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar’ın Ek 1. maddesi gereğince pozisyonumun saklı tutulmasını istiyorum.'; },
+  ao({ alt: AS1, ekler: 'Askerlik sevk belgesi', soz: ['sözleşmeli askerlik', 'sözleşmeli askere'] }));
+  D('d-asker-atama', 'Askerdeyken Atananların Bildirim Dilekçesi', 'Askerdeyken öğretmenliğe atananların il millî eğitim müdürlüğüne bildirimi.', [
+    { k: 'il', l: 'Atandığın il', tip: 'yazi', v: function (p) { return p.il || ''; } },
+    { k: 'atama', l: 'Atama tarihi', tip: 'tarih', v: '' },
+    { k: 'birlik', l: 'Askerlik yaptığın birlik', tip: 'yazi', v: '' },
+    { k: 'terhis', l: 'Muhtemel terhis tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return tarih(v.atama) + ' tarihinde ilinize ' + brOg(p) + ' olarak atandım. Hâlen ' + bos(v.birlik) + ' birliğinde askerlik hizmetimi yapmaktayım. Muhtemel terhis tarihim ' + tarih(v.terhis) + '’dir. Göreve başlama işlemlerimin terhisimden sonra yapılmasını istiyorum.'; },
+  ao({ alt: AS1, il: true, ekler: 'Askerde olduğumu ve muhtemel terhis tarihimi gösteren belge', soz: ['askerdeyken atandım'] }));
+  D('d-asker-silahalti', 'Silahaltına Alınanların İzin Dilekçesi', 'Eğitim, tatbikat veya seferberlik için silahaltına alınan yedek personelin izinli sayılması.', [
+    { k: 'cagri', l: 'Silahaltına çağrı tarihi', tip: 'tarih', v: '' },
+    { k: 'amac', l: 'Çağrı amacı', soru: 'Silahaltına hangi amaçla çağrıldın?', tip: 'secim', se: ['eğitim', 'tatbikat', 'seferberlik'], v: 'eğitim' }
+  ], function (v, p) { return kimlik(p) + 'Muvazzaf askerliğimi tamamladım. Yedek personel olarak ' + tarih(v.cagri) + ' tarihinde ' + bos(v.amac) + ' amacıyla silahaltına çağrıldım. 657 sayılı Devlet Memurları Kanunu’nun 81. maddesi ve 7179 sayılı Askeralma Kanunu’nun 53. maddesi gereğince silahaltında bulunduğum sürece izinli sayılmak istiyorum.'; },
+  ao({ alt: AS1, ekler: 'Çağrı veya sevk belgesi', soz: ['silahaltı', 'yedek askerlik', 'tatbikat'] }));
+  D('d-asker-donus', 'Askerlik Dönüşü Göreve Başlama Dilekçesi (Kadrolu)', 'Terhisten sonra 30 gün içinde verilir. Bedelli askerlik dönüşünde de kullanılır.', [
+    { k: 'izin', l: 'İzne ayrılış tarihi', tip: 'tarih', v: '' },
+    { k: 'terhis', l: 'Terhis tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return 'Okulunuzda ' + brOg(p) + ' olarak görev yapmakta iken ' + tarih(v.izin) + ' tarihinde muvazzaf askerlik nedeniyle aylıksız izne ayrıldım. ' + tarih(v.terhis) + ' tarihinde terhis oldum. 657 sayılı Devlet Memurları Kanunu’nun 83. maddesi gereğince görevime başlatılmak istiyorum.'; },
+  ao({ alt: AS2, ekler: 'Terhis belgesi', uyari: terhisUyari(30), soz: ['askerden döndüm', 'terhis oldum', 'askerlik dönüşü'] }));
+  D('d-asker-donus-sozlesmeli', 'Askerlik Dönüşü Yeniden Göreve Başlama Dilekçesi (Sözleşmeli)', 'Terhisten sonra en geç 30 gün içinde yazılı olarak verilir.', [
+    { k: 'ayrilis', l: 'Görevden ayrılış tarihi', tip: 'tarih', v: '' },
+    { k: 'terhis', l: 'Terhis tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return 'Okulunuzda sözleşmeli ' + brOg(p) + ' olarak görev yapmakta iken ' + tarih(v.ayrilis) + ' tarihinde askerlik nedeniyle görevimden ayrıldım. ' + tarih(v.terhis) + ' tarihinde terhis oldum. Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar’ın Ek 1. maddesi gereğince saklı tutulan pozisyonumda yeniden göreve başlatılmak istiyorum.'; },
+  ao({ alt: AS2, ekler: 'Terhis belgesi', uyari: terhisUyari(30), soz: ['sözleşmeli askerden döndüm'] }));
+  D('d-asker-atama-donus', 'Askerdeyken Atananların Göreve Başlama Dilekçesi', 'Terhisten sonraki bir ay içinde il millî eğitim müdürlüğüne verilir.', [
+    { k: 'il', l: 'Atandığın il', tip: 'yazi', v: function (p) { return p.il || ''; } },
+    { k: 'atama', l: 'Atama tarihi', tip: 'tarih', v: '' },
+    { k: 'terhis', l: 'Terhis tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return tarih(v.atama) + ' tarihinde ilinize ' + brOg(p) + ' olarak atandım. Askerlik hizmetimi tamamlayarak ' + tarih(v.terhis) + ' tarihinde terhis oldum. Göreve başlatılmak istiyorum.'; },
+  ao({ alt: AS2, il: true, ekler: 'Terhis belgesi\nAtama duyurusunda istenen diğer belgeler', uyari: terhisUyari(0, true) }));
+  D('d-asker-silahalti-donus', 'Silahaltından Dönüş Dilekçesi', 'Eğitim, tatbikat veya seferberlik dönüşünde bekletmeden verilir (30 günlük süre yok).', [
+    { k: 'cagri', l: 'Silahaltına alınma tarihi', tip: 'tarih', v: '' },
+    { k: 'amac', l: 'Amaç', soru: 'Silahaltına hangi amaçla alındın?', tip: 'secim', se: ['eğitim', 'tatbikat', 'seferberlik'], v: 'eğitim' },
+    { k: 'terhis', l: 'Terhis tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return kimlik(p) + tarih(v.cagri) + ' tarihinde ' + bos(v.amac) + ' amacıyla silahaltına alındım, ' + tarih(v.terhis) + ' tarihinde terhis edildim. 657 sayılı Devlet Memurları Kanunu’nun 82. maddesi gereğince görevime başlatılmak istiyorum.'; },
+  ao({ alt: AS2, ekler: 'Terhis belgesi' }));
+  D('d-asker-intibak', 'Askerlik Süresinin Derece ve Kademede Değerlendirilmesi Dilekçesi', 'Askerlikte geçen sürenin 657 sayılı Kanun 83 veya 84. madde gereğince derece ve kademe ilerlemesinde sayılması. Borçlanma gerekmez.', [
+    { k: 'baslangic', l: 'Askerlik başlangıcı', tip: 'tarih', v: '' },
+    { k: 'bitis', l: 'Askerlik bitişi', tip: 'tarih', v: '' },
+    { k: 'ne', l: 'Askere ne zaman gittin?', soru: 'Askere ne zaman gittin?', tip: 'secim', se: ['Memurken (madde 83)', 'Memur olmadan önce (madde 84)'], v: 'Memur olmadan önce (madde 84)' }
+  ], function (v, p) { return kimlik(p) + tarih(v.baslangic) + ' ile ' + tarih(v.bitis) + ' tarihleri arasında askerlik hizmetimi yaptım. Askerlikte geçen süremin 657 sayılı Devlet Memurları Kanunu’nun ' + (/83/.test(v.ne || '') ? '83' : '84') + '. maddesi gereğince derece ve kademe ilerlememde değerlendirilmesini istiyorum.'; },
+  ao({ alt: AS3, ekler: 'Askerlik durum belgesi ya da terhis belgesi (sevk, kıtaya katılış ve terhis tarihleriyle)\nMEBBİS hizmet belgesi', soz: ['askerlik intibak', 'askerlik derece kademe', 'askerlik süresi'] }));
+  D('d-asker-borclanma', 'Askerlik Borçlanması Dilekçesi', 'Askerlik süresinin borçlanılması için başvurunun SGK’ya iletilmesi. e-Devlet’ten de yapılabilir.', [
+    { k: 'baslangic', l: 'Askerlik başlangıcı', tip: 'tarih', v: '' },
+    { k: 'bitis', l: 'Askerlik bitişi', tip: 'tarih', v: '' },
+    { k: 'sekil', l: 'Askerlik şekli', soru: 'Askerliği nasıl yaptın?', tip: 'secim', se: ['er', 'kısa dönem er', 'yedek subay', 'yedek astsubay'], v: 'er' }
+  ], function (v, p) { return kimlik(p) + tarih(v.baslangic) + ' ile ' + tarih(v.bitis) + ' tarihleri arasında ' + bos(v.sekil) + ' olarak yaptığım askerlik hizmetimi borçlanmak istiyorum. Borçlanma başvurumun Sosyal Güvenlik Kurumuna iletilmesini istiyorum.'; },
+  ao({ alt: AS3, ekler: 'Askerlik durum belgesi veya terhis belgesi', soz: ['askerlik borçlanması', 'askerlik borçlanma'] }));
+
   D('d-serbest', 'Serbest Dilekçe', 'Konusunu kendin yazdığın genel dilekçe.', [
     { k: 'govde', l: 'Dilekçe metni', tip: 'metin', v: '' }
   ], function (v, p) { return kimlik(p) + bos(v.govde); });
@@ -1145,6 +1244,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { sinifOnce(x); S.push(x); },
-    yardimci: { zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { IKINCI_DONEM: IKINCI_DONEM, zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

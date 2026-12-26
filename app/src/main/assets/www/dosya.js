@@ -167,7 +167,7 @@
             !o.d.ekli.length && o.d.aday.length && o.d.d !== 'gerekmez' ? '<button class="kucuk" data-dosya-ekle="' + i + '">Dosyaya ekle</button>' :
             '<button class="kucuk" data-hazirla="' + i + '" data-dosya-hazirla="' + esc(o.x.k) + '">' + (o.d.d === 'hazir' ? (o.x.git ? 'Düzenle' : 'Yeniden hazırla') : 'Hazırla') + '</button>') + '</div>' +
           (o.d.ekli.length + o.d.aday.length && o.d.d !== 'gerekmez' ? '<div class="dosya-ekler" data-dosya-baslik="' + esc(o.x.k) + '">' + o.d.ekli.concat(o.d.aday).map(function (b) {
-            return '<label class="dosya-ek"><input type="checkbox" data-dosya-ek="' + esc(b.id) + '" data-i="' + i + '"' + (o.d.ekli.indexOf(b) >= 0 ? ' checked' : '') + '><span>' + esc(App.belgeAdi ? App.belgeAdi(b) : (b.ad || b.sablon)) + '<small>' + (b.guncel ? Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) : '') + (o.d.ekli.indexOf(b) >= 0 ? (yarimAlanlar(b).length ? ' · dosyada, ' + yarimAlanlar(b)[0].toLocaleLowerCase('tr-TR') + ' boş olduğu için Word’e girmez' : ' · dosyada') : ' · dosyada değil') + '</small></span></label>';
+            return '<label class="dosya-ek"><input type="checkbox" data-dosya-ek="' + esc(b.id) + '" data-i="' + i + '"' + (o.d.ekli.indexOf(b) >= 0 ? ' checked' : '') + '><span>' + esc(App.belgeAdi ? App.belgeAdi(b) : (b.ad || b.sablon)) + '<small>' + (b.guncel ? Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) + (o.d.ekli.concat(o.d.aday).filter(function (y) { return App.belgeAdi(y) === App.belgeAdi(b); }).length > 1 ? ' ' + new Date(b.guncel).toTimeString().slice(0, 5) : '') : '') + (o.d.ekli.indexOf(b) >= 0 ? (yarimAlanlar(b).length ? ' · dosyada, ' + yarimAlanlar(b)[0].toLocaleLowerCase('tr-TR') + ' boş olduğu için Word’e girmez' : ' · dosyada') : ' · dosyada değil') + '</small></span></label>';
           }).join('') + '</div>' : '');
       };
       var ici = liste.map(function (o, i) { return { o: o, i: i }; }).filter(function (z) { return z.o.x.grup === g; }), yapildi = {};
@@ -180,6 +180,7 @@
           uye.map(function (y) { return yap(y.o, y.i); }).join('') + '</details>';
       }).join('') + '</div>';
     });
+    html += '<a class="bilgi-cip" href="#/form/ogretmen-dosyasi/yeni">' + window.ikonSvg('klasor', 'ui') + '<span><b>Yalnız kapak ve içindekiler</b>Dosyanın kapağını ve içindekiler sayfasını ayrı hazırla</span></a>';
     html += App.profilNotu() + '<p class="ipucu">Her başlıkta önce “Hazırla” de, bitince “Dosyaya ekle” ile buraya işlenir. Daha önce hazırladıkların başlığın altında kutucukla görünür: işaretlediğin dosyaya girer, işareti kaldırırsan belge silinmez, yalnız dosyadan çıkar. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki işarete dokunarak “Elimde var” veya “Gerekmiyor” yapabilirsin.</p>';
     $('#icerik').innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll('.dosya-aile'), function (d) { d.addEventListener('toggle', function () { var a = App.oku('oe_dosya_acik', {}); a[d.getAttribute('data-aile')] = d.open; App.yaz('oe_dosya_acik', a); }); });
