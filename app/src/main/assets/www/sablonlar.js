@@ -16,7 +16,9 @@
     ['2027-05-01', '2027-05-01', '1 Mayıs'], ['2027-05-15', '2027-05-19', 'Kurban Bayramı ve 19 Mayıs'], ['2027-06-26', '2027-09-12', 'yaz tatili']];
   function isoT(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   // Öğrenciler tatildeyken öğretmenlerin okulda olduğu mesleki çalışma haftaları (zümre bu günlerde yapılır)
-  var MESLEKI = [['2026-09-01', '2026-09-11'], ['2027-02-01', '2027-02-05'], ['2027-06-28', '2027-07-02']];
+  // MEB 2026-2027 çalışma takvimi: Eylül ve Haziran sonu mesleki çalışma (Şubat'ta yok; 25 Ocak-5 Şubat yarıyıl tatili). 2. dönem 8 Şubat'ta başlar
+  var MESLEKI = [['2026-09-01', '2026-09-11'], ['2027-06-28', '2027-06-30']];
+  var IKINCI_DONEM = '2027-02-08';
   function meslekiGun(t) { var w = new Date(t + 'T00:00:00').getDay(); return w > 0 && w < 6 && MESLEKI.some(function (m) { return t >= m[0] && t <= m[1]; }); }
   // Tarih okulun kapalı olduğu bir güne düşüyorsa sebebi, değilse null
   function kapaliGun(t, mesleki) {
@@ -113,7 +115,7 @@
   function sokDonemleri(p) { return kademeLise(p) ? ['1. dönem (Kasım)', '2. dönem (Nisan)'] : ['1. dönem (Ekim)', '2. dönem (Şubat)', 'Ders yılı sonu (Haziran)']; }
   // Toplantı tarihi seçilen döneme göre önerilir: bugün o toplantının zamanına yakınsa bugün, değilse takvimdeki tarih
   var TOPLANTI_TARIHI = {
-    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-01', 'Sene sonu': '2027-06-29',
+    'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-09', 'Sene sonu': '2027-06-29',
     '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
     '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
     '1. dönem': '2026-10-23', '2. dönem': '2027-02-26',
@@ -123,7 +125,8 @@
     var d = TOPLANTI_TARIHI[(v && (v.donem || v.tur)) || ''], b = bugun();
     if (!d) return b;
     var fark = (new Date(b) - new Date(d)) / 86400000;
-    return fark >= -10 && fark <= 20 ? b : d;
+    // Bugün tatilse (yarıyıl tatili) toplantının olağan günü önerilir
+    return fark >= -10 && fark <= 20 && !kapaliGun(b) ? b : d;
   }
   // Rapor tarihi, raporun anlattığı döneme uyar: bugün o dönemin içindeyse bugün, değilse dönemin son okul günü
   function donemIciTarih(bas, son) { var b = bugun(); return b >= bas && b <= son ? b : okulGunu(son, -1); }
@@ -1145,6 +1148,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { sinifOnce(x); S.push(x); },
-    yardimci: { zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { IKINCI_DONEM: IKINCI_DONEM, zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

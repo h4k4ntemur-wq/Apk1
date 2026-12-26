@@ -266,7 +266,7 @@
       { id: 'risk-haritasi', ad: 'Sınıf risk haritası', b: T(10, 1), s: T(11, 15), n: 'Okul rehberlik servisine teslim edilir.' },
       { id: 'veli-toplanti', ad: '1. dönem veli toplantısı tutanağı', on: { donem: '1. dönem' }, b: T(10, 1), s: T(11, 15), n: 'Dönem başında veli toplantısı yapılır.' },
       { id: 'dyk-plan', ad: 'DYK planı (kurs açılırsa)', b: T(10, 1), s: T(11, 15), n: 'Kurs başlamadan önce hazırlanır.' },
-      { id: 'zumre', ad: '2. dönem başı zümre toplantısı', on: { donem: '2. dönem başı' }, b: T(1, 20), s: T(2, 15), n: 'İkinci dönem başlamadan yapılır.' },
+      { id: 'zumre', ad: '2. dönem başı zümre toplantısı', on: { donem: '2. dönem başı' }, b: T(2, 8), s: T(2, 15), n: 'İkinci dönemin ilk haftasında yapılır.' },
       { id: 'veli-toplanti', ad: '2. dönem veli toplantısı tutanağı', on: { donem: '2. dönem' }, b: T(2, 9), s: T(3, 15), n: 'İkinci dönem başında yapılır.' },
       { id: 'zumre', ad: 'Sene sonu zümre toplantısı', on: { donem: 'Sene sonu' }, b: T(6, 1), s: T(6, 30), n: 'Ders yılı sonunda yapılır.' },
       { id: 'rehberlik-rapor', ad: 'Sınıf rehberlik yıl sonu raporu', b: T(6, 1), s: T(6, 30), n: 'Rehberlik servisine teslim edilir.' },
@@ -1369,9 +1369,11 @@
       '<span class="gs-saat">' + sa('b0', x.b && x.b[0], 'ss') + '<b>:</b>' + sa('b1', x.b && x.b[1], 'dd') + '</span>' +
       (tek ? '' : '<button type="button" class="gs-sil" aria-label="Bu günü sil">&times;</button>') + '</div>';
   }
+  // Saat kutularının üstünde bir kez "Başlangıç" ve "Bitiş" (satırlarla aynı genişlikte, hizalı)
+  function gsBaslik(cok) { return '<div class="gs-bas" aria-hidden="true"><span class="gs-gun"></span><span class="gs-saat">Başlangıç</span><span class="gs-ara">–</span><span class="gs-saat">Bitiş</span>' + (cok ? '<span class="gs-sil"></span>' : '') + '</div>'; }
   function gunSaatHtml(id, deger) {
     var l = gsCoz(deger);
-    return '<div class="gunsaat" data-hedef="' + id + '">' + l.map(function (x, i) { return gsSatir(x, i, l.length < 2, l.filter(function (y, j) { return j !== i && y.g; }).map(function (y) { return y.g; })); }).join('') +
+    return '<div class="gunsaat" data-hedef="' + id + '">' + gsBaslik(l.length > 1) + l.map(function (x, i) { return gsSatir(x, i, l.length < 2, l.filter(function (y, j) { return j !== i && y.g; }).map(function (y) { return y.g; })); }).join('') +
       '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button></div><input type="hidden" id="' + id + '" value="' + esc(deger) + '">';
   }
   function gunSaatBagla(kok) {
@@ -1384,7 +1386,7 @@
         });
       };
       var bildir = function () { inp.value = gsYaz(oku()); inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change')); };
-      var ciz = function (l) { w.innerHTML = l.map(function (x, i) { return gsSatir(x, i, l.length < 2, l.filter(function (y, j) { return j !== i && y.g; }).map(function (y) { return y.g; })); }).join('') + '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button>'; };
+      var ciz = function (l) { w.innerHTML = gsBaslik(l.length > 1) + l.map(function (x, i) { return gsSatir(x, i, l.length < 2, l.filter(function (y, j) { return j !== i && y.g; }).map(function (y) { return y.g; })); }).join('') + '<button type="button" class="kucuk gs-ekle">+ Gün ekle</button>'; };
       w.onchange = function (e) { if (e.target.classList.contains('gs-gun')) { ciz(oku()); bildir(); } };
       w.oninput = function (e) {
         var el = e.target; if (!el.classList.contains('gs-s')) return;
@@ -1616,12 +1618,18 @@
   // ---------- Form uyarıları: tatile/hafta sonuna düşen tarih, yapılmamış etkinliğin raporu ----------
   var GUN_ADI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   function gunYaz(t) { return Y.tarih(t) + ' ' + GUN_ADI[new Date(t + 'T00:00:00').getDay()]; }
+  var HAFTA_SONU = { 'dyk-plan': 2, 'iyep-ders-plan': 2, 'iyep-plan': 2, 'egzersiz-plan': 2, 'ev-ziyareti': 1 };
   function formUyarilari(s, v) {
     var out = [];
     (s.alanlar || []).forEach(function (a) {
       if (a.tip !== 'tarih' || /dogum|bitis|son$/i.test(a.k) || (typeof a.goster === 'function' && !a.goster(v))) return;
       var t = v[a.k], k = Y.kapaliGun && Y.kapaliGun(t, s.mesleki);
-      if (k) { var o = Y.okulGunu(t, 1, s.mesleki); out.push({ m: a.l.replace(/\s*\(.*\)\s*$/, '') + ' ' + Y.tarih(t) + ': okul kapalı (' + k + '). En yakın okul günü ' + gunYaz(o) + '.', alan: a.k, oneri: o }); }
+      // Hafta sonu yapılabilen çalışmalar (kurs, egzersiz, ev ziyareti): Cumartesi/Pazar uyarısı yok; resmî ve ara tatil uyarısı kalır. Kurslarda imza tarihi (Plan tarihi) için kalır
+      if (k && /^(Cumartesi|Pazar)$/.test(k) && (HAFTA_SONU[s.id] === 1 || (HAFTA_SONU[s.id] === 2 && a.k !== 'tarih'))) return;
+      if (k) {
+        // Ders yılı bitmişse (1 Temmuz) en yakın gün geriye, son çalışma günü önerilir; Eylül değil
+        var o = Y.okulGunu(t, 1, s.mesleki), o2 = Y.okulGunu(t, -1, s.mesleki);
+        if ((new Date(o) - new Date(t)) / 86400000 > 30 && (new Date(t) - new Date(o2)) / 86400000 <= 30) o = o2; out.push({ m: a.l.replace(/\s*\(.*\)\s*$/, '') + ' ' + Y.tarih(t) + ': okul kapalı (' + k + '). En yakın okul günü ' + gunYaz(o) + '.', alan: a.k, oneri: o }); }
     });
     // Bitiş tarihi başlangıçtan önce olamaz (DYK, seminer dilekçesi vb.)
     var bk = v.baslangic != null ? 'baslangic' : v.baslama != null ? 'baslama' : null;

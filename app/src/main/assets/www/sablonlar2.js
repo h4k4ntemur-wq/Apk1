@@ -557,8 +557,8 @@
   function bepAmaclari(v) {
     if (ooDersi(v)) return (window.OO_ALANLAR || []).map(function (b) { return { b: b.alan + ': ' + b.beceri, m: b.c.join('\n') }; });
     var ws = mebHaftalar(v);
-    if (v.kapsam === BEP_KAPSAM[0]) ws = ws.filter(function (w) { return w.h && w.h.bas < '2027-01-25'; });
-    else if (v.kapsam === BEP_KAPSAM[1]) ws = ws.filter(function (w) { return w.h && w.h.bas >= '2027-01-25'; });
+    if (v.kapsam === BEP_KAPSAM[0]) ws = ws.filter(function (w) { return w.h && w.h.bas < Y.IKINCI_DONEM; });
+    else if (v.kapsam === BEP_KAPSAM[1]) ws = ws.filter(function (w) { return w.h && w.h.bas >= Y.IKINCI_DONEM; });
     var sira = [], ad = {}, kda = {};
     ws.forEach(function (w) {
       var ic = satirlar(w.icerik), sc = satirlar(w.surec), kodlar = [];

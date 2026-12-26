@@ -564,3 +564,8 @@ button, input, select, textarea { font-family: inherit; }
 .dosya-aile>summary .ok{font-style:normal;transition:transform .2s}
 .dosya-aile[open]>summary .ok{transform:rotate(180deg)}
 .dosya-aile .dosya-satir{padding-left:22px}
+.gunsaat .gs-bas { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 2px; font-size: 12px; font-weight: 400; color: var(--soluk); line-height: 1.2; }
+.gunsaat .gs-bas .gs-gun { flex: 1 1 96px; min-width: 0; }
+.gunsaat .gs-bas .gs-saat { width: 78px; justify-content: center; }
+.gunsaat .gs-bas .gs-ara { visibility: hidden; }
+.gunsaat .gs-bas .gs-sil { width: 32px; }
