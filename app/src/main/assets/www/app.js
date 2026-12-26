@@ -754,7 +754,7 @@
       SH.eksik = SH.sablon.alanlar.filter(function (a) { return !(typeof a.goster === 'function' && !a.goster(v)) && ['yazi', 'metin', 'tarih', 'sayi', 'saat', 'sinif'].indexOf(a.tip) >= 0 && (v[a.k] == null || v[a.k] === '') && !(a.tip === 'tarih' && otoTarih(a)) || (typeof a.goster === 'function' && a.goster(v)); }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
       // Bu ders ve sınıf için MEB planı/öğretim programı yoksa açıkça söyle
       var planYok = (SH.sablon.planli || SH.sablon.id === 'yillik-plan') && v.ders && v.sinif && App.planAnahtar && !App.planAnahtar(v.ders, v.sinif);
-      var fu = formUyarilari(SH.sablon, v).map(function (x) { return x.m; }).join(' ');
+      var fu = formUyarilari(SH.sablon, v).filter(function (x) { return !x.plan; }).map(function (x) { return x.m; }).join(' ');
       shBot((ozet ? ozet + '. ' : '') + (fu ? 'Dikkat: ' + fu + ' ' : '') + (planYok ? 'Dikkat: MEB bu ders ve sınıf için yıllık plan ya da öğretim programı yayımlamadı, bu yüzden haftalık konular kendiliğinden gelmez. Formda temaları ve konuları senin yazman gerekiyor. ' : 'Okul bilgilerin ve seçtiklerinle dolduruldu. ') +
         (SH.eksik.length ? 'Formda senin yazman gerekenler: ' + SH.eksik.slice(0, 5).join(', ') + (SH.eksik.length > 5 ? ' vb.' : '') + '.' : 'Önizleyip indirebilir ya da önce formda kontrol edebilirsin.'),
         SH.sablon.ad + ' hazır', shKaynak(SH.sablon));
@@ -1035,9 +1035,21 @@
 
   function sinifListesi() { var l = Y.siniflar(P); (P.okullar || []).forEach(function (o) { String(o.siniflar || '').split(/[,;\n]/).forEach(function (x) { x = x.trim(); if (x && l.indexOf(x) < 0) l.push(x); }); }); return l; }
   // Branş + girdiği dersler, MEB'deki ders adlarıyla (plan eşleşsin diye)
-  function benimDerslerim() {
+  function benimDerslerim() { return dersListesi(P); }
+  function dersListesi(P) {
     var es0 = App.dersEslestir || function (d) { return d; }, out = [];
-    var es = function (d) { return /^seçmeli /i.test(String(d || '').trim()) ? String(d).trim() : es0(d); };
+    // Ders öğretmenin kademesinde okutulmuyorsa (ilkokulda "Beden Eğitimi ve Spor", lisede ortaokulun "Bilişim Teknolojileri ve Yazılım")
+    // aynı adla başlayan o kademenin dersi gelir (Beden Eğitimi ve Oyun); yoksa öğretmenin yazdığı ad kalır, planı olmadığı formda söylenir
+    var kar = { ilkokul: [1, 4], ortaokul: [5, 8], lise: [9, 12] }[Y.kademeTur(P)], LST = window.MEB_PLAN_LISTE || {};
+    var aralikta = function (gl) { return gl.some(function (g) { g = +g; return g >= kar[0] && g <= kar[1]; }); };
+    var es = function (d) {
+      if (/^seçmeli /i.test(String(d || '').trim())) return String(d).trim();
+      var m = es0(d); if (!kar || !App.dersSiniflari || /^sınıf|okul öncesi|özel eğitim|rehberlik/i.test(String(d))) return m;
+      if (aralikta(App.dersSiniflari(m))) return m;
+      var kok = String(m).toLocaleLowerCase('tr-TR').split(/\s+/).slice(0, 2).join(' ');
+      var alt = Object.keys(LST).filter(function (k) { return k.toLocaleLowerCase('tr-TR').indexOf(kok) === 0 && aralikta(Object.keys(LST[k])); })[0];
+      return alt || String(d).trim();
+    };
     (P.brans ? [P.brans] : []).concat(P.dersler || []).forEach(function (d) { d = es(d); if (d && out.indexOf(d) < 0) out.push(d); });
     // Sınıf öğretmeninin "Sınıf" diye bir dersi yok: sınıfta okuttuğu ana dersler gelir
     if (Y.kademeKucuk(P) && out.some(function (d) { return /^sınıf/i.test(d); })) {
@@ -1051,6 +1063,8 @@
     return out;
   }
   (window.App = window.App || {}).benimDerslerim = benimDerslerim;
+  // Branşın öğretmenin kademesindeki ders adı (ilkokulda Beden Eğitimi ve Spor -> Beden Eğitimi ve Oyun)
+  window.App.bransDersi = function (p) { p = p || P; if (!p.brans) return ''; return dersListesi(Object.assign({}, p, { dersler: [] }))[0] || p.brans; };
 
   // Ders seçilen evraklarda sınıf listesi yalnızca o dersin okutulduğu sınıf düzeylerini içerir
   function dersliSinif(a) {
@@ -1095,7 +1109,7 @@
     // Kurs grubu gibi sınıf düzeyiyle hazırlanan evraklarda yalnız "5. sınıf"; diğerlerinde öğretmenin şubeleri,
     // şubesi olmayan düzeyler için "7. sınıf" (aynı düzey hem "5A" hem "5. sınıf" diye iki kez çıkmaz)
     // Okul öncesi: sınıf düzeyi yok, yalnız yaş grupları (profildeki "5 Yaş A" ve 3-4-5 yaş)
-    if (/okul öncesi|anasınıf/i.test(String(ders || '')) || (!ders && Y.kademeTur(P) === 'okuloncesi')) {
+    if (/okul öncesi|anasınıf/i.test(String(ders || ''))) {
       var yl = Y.siniflar(P).filter(function (x) { return /yaş|anasınıf/i.test(x); });
       ['3 Yaş', '4 Yaş', '5 Yaş'].forEach(function (y) { if (!yl.some(function (x) { return x.toLocaleLowerCase('tr-TR').indexOf(y.toLocaleLowerCase('tr-TR')) === 0; })) yl.push(y); });
       return yl;
@@ -1604,6 +1618,9 @@
     if (bk && v.bitis && v[bk] && v.bitis < v[bk]) out.push({ m: 'Bitiş tarihi (' + Y.tarih(v.bitis) + ') başlangıçtan (' + Y.tarih(v[bk]) + ') önce. Tarihleri düzelt.', alan: 'bitis' });
     // Kendi dersi profildeki sınıflarda okutulmuyorsa (ör. Teknoloji ve Tasarım 7-8, sınıflar 5A, 6A) söylenir
     var dn = dersDuzeyNotu(v.ders); if (dn && s.alanlar.some(function (a) { return a.k === 'sinif'; })) out.push({ m: dn, link: ['#/profil', 'Profilime ekle'] });
+    // MEB bu ders ve sınıf için plan yayımlamadıysa (ya da uygulamada yoksa) form açılırken söylenir
+    if ((s.planli || s.id === 'yillik-plan') && v.ders && v.sinif && sinifNo(v.sinif) && !/okul öncesi/i.test(v.ders) && App.planAnahtar && window.MEB_PLAN_LISTE && !App.planAnahtar(v.ders, v.sinif))
+      out.push({ m: v.ders + ' ' + sinifNo(v.sinif) + '. sınıf için MEB planı bulunamadı. Plandan gelen bölümler (tema, konu, çıktılar) boş kalır, onları kendin yazabilirsin.', plan: true });
     if (typeof s.uyari === 'function') { var u = s.uyari(v, P); if (u) out.push({ m: u }); }
     return out;
   }

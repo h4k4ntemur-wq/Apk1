@@ -14,7 +14,8 @@
   var AY_AD = ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
 
   function belgeler(id) { return App.belgeler().filter(function (b) { return b.sablon === id; }); }
-  function dersEs(d) { return App.dersEslestir ? App.dersEslestir(d) : d; }
+  // "Seçmeli Matematik" kendi dersidir: plan eşlemesi "Matematik"e bağlasa da dosyada ayrı başlık kalır
+  function dersEs(d) { if (/^seçmeli /i.test(String(d || '').trim())) return String(d).trim(); return App.dersEslestir ? App.dersEslestir(d) : d; }
 
   var GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
   function programBloklari() {
@@ -152,20 +153,33 @@
       (eksik ? '<button class="birincil genis" id="dosyaSiradaki">Sıradaki eksiği hazırla</button>' : '') +
       (topluN ? '<button class="' + (eksik ? 'ikincil' : 'birincil') + ' genis" id="dosyaToplu">Dosyayı tek Word ve PDF olarak al (' + topluN + ' evrak)</button>' : '') + '</div>';
     gruplar.forEach(function (g) {
-      html += '<div class="bolum">' + esc(g) + '</div><div class="liste dosya-liste">' + liste.map(function (o, i) {
-        if (o.x.grup !== g) return '';
+      // Aynı türden birden çok evrak (her ders ve sınıfın yıllık planı, dönem dönem zümre ve ŞÖK) tek açılır başlıkta toplanır
+      var AILE = { yillik: 'Yıllık planlar', zumre: 'Zümre tutanakları', sok: 'ŞÖK tutanakları', veli: 'Veli toplantısı tutanakları' };
+      var aile = function (o) { var f = String(o.x.k).split(':'); return f.length > 1 && AILE[f[0]] ? f[0] : ''; };
+      var acik = App.oku('oe_dosya_acik', {});
+      var yap = function (o, i) {
         return '<div class="satir dosya-satir d-' + o.d.d + '"><button class="dosya-ik" data-isaret="' + i + '" aria-label="Durumu değiştir">' + IK[o.d.d] + '</button>' +
           '<span class="ad">' + esc(o.x.a) + '<small>' + esc(o.d.not) + '</small></span>' +
           (o.d.d === 'hazir' && !o.x.bul() ? '' : o.d.d === 'yarim' ? '<a class="kucuk dugme" href="#/form/' + o.d.b.sablon + '/' + o.d.b.id + '">Tamamla</a>' :
             !o.d.ekli.length && o.d.aday.length && o.d.d !== 'gerekmez' ? '<button class="kucuk" data-dosya-ekle="' + i + '">Dosyaya ekle</button>' :
             '<button class="kucuk" data-hazirla="' + i + '" data-dosya-hazirla="' + esc(o.x.k) + '">' + (o.d.d === 'hazir' ? (o.x.git ? 'Düzenle' : 'Yeniden hazırla') : 'Hazırla') + '</button>') + '</div>' +
           (o.d.ekli.length + o.d.aday.length && o.d.d !== 'gerekmez' ? '<div class="dosya-ekler" data-dosya-baslik="' + esc(o.x.k) + '">' + o.d.ekli.concat(o.d.aday).map(function (b) {
-            return '<label class="dosya-ek"><input type="checkbox" data-dosya-ek="' + esc(b.id) + '" data-i="' + i + '"' + (o.d.ekli.indexOf(b) >= 0 ? ' checked' : '') + '><span>' + esc(App.belgeAdi ? App.belgeAdi(b) : (b.ad || b.sablon)) + '<small>' + (b.guncel ? Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) : '') + (o.d.ekli.indexOf(b) >= 0 ? ' · dosyada' : ' · dosyada değil') + '</small></span></label>';
-          }).join('') + (o.d.ekli.length && !o.x.git ? '' : '') + '</div>' : '');
+            return '<label class="dosya-ek"><input type="checkbox" data-dosya-ek="' + esc(b.id) + '" data-i="' + i + '"' + (o.d.ekli.indexOf(b) >= 0 ? ' checked' : '') + '><span>' + esc(App.belgeAdi ? App.belgeAdi(b) : (b.ad || b.sablon)) + '<small>' + (b.guncel ? Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) : '') + (o.d.ekli.indexOf(b) >= 0 ? (yarimAlanlar(b).length ? ' · dosyada, ' + yarimAlanlar(b)[0].toLocaleLowerCase('tr-TR') + ' boş olduğu için Word’e girmez' : ' · dosyada') : ' · dosyada değil') + '</small></span></label>';
+          }).join('') + '</div>' : '');
+      };
+      var ici = liste.map(function (o, i) { return { o: o, i: i }; }).filter(function (z) { return z.o.x.grup === g; }), yapildi = {};
+      html += '<div class="bolum">' + esc(g) + '</div><div class="liste dosya-liste">' + ici.map(function (z) {
+        var f = aile(z.o), uye = f ? ici.filter(function (y) { return aile(y.o) === f; }) : [];
+        if (uye.length < 2) return yap(z.o, z.i);
+        if (yapildi[f]) return ''; yapildi[f] = 1;
+        var hz = uye.filter(function (y) { return y.o.d.d === 'hazir'; }).length, sayilan = uye.filter(function (y) { return y.o.d.d !== 'gerekmez'; }).length;
+        return '<details class="dosya-aile" data-aile="' + f + '"' + (acik[f] ? ' open' : '') + '><summary><span class="ad">' + AILE[f] + '<small>' + hz + '/' + sayilan + ' dosyada' + (hz < sayilan ? ', açıp eksikleri hazırla' : '') + '</small></span><i class="ok">▾</i></summary>' +
+          uye.map(function (y) { return yap(y.o, y.i); }).join('') + '</details>';
       }).join('') + '</div>';
     });
     html += App.profilNotu() + '<p class="ipucu">Her başlıkta önce “Hazırla” de, bitince “Dosyaya ekle” ile buraya işlenir. Daha önce hazırladıkların başlığın altında kutucukla görünür: işaretlediğin dosyaya girer, işareti kaldırırsan belge silinmez, yalnız dosyadan çıkar. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki işarete dokunarak “Elimde var” veya “Gerekmiyor” yapabilirsin.</p>';
     $('#icerik').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('.dosya-aile'), function (d) { d.addEventListener('toggle', function () { var a = App.oku('oe_dosya_acik', {}); a[d.getAttribute('data-aile')] = d.open; App.yaz('oe_dosya_acik', a); }); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-hazirla]'), function (b) { b.onclick = function () { hazirla(liste[+b.getAttribute('data-hazirla')].x); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-dosya-ekle]'), function (b) {
       b.onclick = function () { var o = liste[+b.getAttribute('data-dosya-ekle')]; App.dosyaEkle(o.x.k, o.d.aday[0].id); App.bildir('Dosyaya eklendi'); E.dosya(); };

@@ -556,3 +556,11 @@ button, input, select, textarea { font-family: inherit; }
 .dosya-ek{display:flex;align-items:center;gap:10px;min-height:40px;font-size:.9rem}
 .dosya-ek input{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--ana,#5b3fd6)}
 .dosya-ek small{display:block;color:var(--soluk,#777);font-size:.78rem}
+.dosya-aile{border-bottom:1px solid var(--cizgi,#eee)}
+.dosya-aile>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;cursor:pointer;font-weight:700}
+.dosya-aile>summary::-webkit-details-marker{display:none}
+.dosya-aile>summary .ad{flex:1}
+.dosya-aile>summary small{display:block;font-weight:400;color:var(--soluk,#777);font-size:.8rem}
+.dosya-aile>summary .ok{font-style:normal;transition:transform .2s}
+.dosya-aile[open]>summary .ok{transform:rotate(180deg)}
+.dosya-aile .dosya-satir{padding-left:22px}

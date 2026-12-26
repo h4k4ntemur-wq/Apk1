@@ -5,7 +5,7 @@
   var ekle = Sablonlar.ekle;
   var NOKTA = '..............................';
   var sinifV = function (p) { return p.rehberSinif || Y.siniflar(p)[0] || ''; };
-  var dersEs = function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); };
+  var dersEs = function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); };
   var imza = function (p, unvan) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan || (bos(p.brans, '') + ' Öğretmeni') }], kolon: 1 }; };
   var onayli = function (p, unvan, t) { return { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: unvan }, { ad: 'UYGUNDUR\n' + tarih(t) + '\n\n' + bos(p.mudur, ''), unvan: 'Okul Müdürü' }], kolon: 2 }; };
   var bilgi = function (s) { return { t: 'tablo', solBaslik: true, g: [35, 65], s: s }; };
@@ -86,7 +86,7 @@
       return '';
     },
     olustur: function (v, p) {
-      var q = sorular(v), baslik = bos(v.sinif, '') + (/sınıf[ıi]?$/i.test(String(v.sinif || '').trim()) ? ' ' : ' SINIFI ') + bos(v.ders, 'DERS') + ' DERSİ ' + bos(v.sinav, '') + ' SINAVI';
+      var q = sorular(v), baslik = bos(v.sinif, '') + (/sınıf[ıi]?$/.test(String(v.sinif || '').trim().toLocaleLowerCase('tr-TR')) ? ' ' : ' SINIFI ') + bos(v.ders, 'DERS') + ' DERSİ ' + bos(v.sinav, '') + ' SINAVI';
       var out = [
         { t: 'baslik', m: Y.ustBaslik(p, baslik) },
         { t: 'tablo', g: [18, 42, 18, 22], s: [['Adı Soyadı', '', 'Numarası', ''], ['Sınıfı', bos(v.sinif, ''), 'Puanı', '']] },
