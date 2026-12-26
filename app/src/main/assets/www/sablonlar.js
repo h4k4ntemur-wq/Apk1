@@ -116,14 +116,29 @@
     'Sene başı': '2026-09-03', '2. dönem başı': '2027-02-01', 'Sene sonu': '2027-06-29',
     '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
     '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
-    '1. dönem': '2026-10-23', '2. dönem': '2027-02-26'
+    '1. dönem': '2026-10-23', '2. dönem': '2027-02-26',
+    'İlk toplantı (temsilci ve yönetim kurulu seçimi)': '2026-10-02', '1. dönem sonu değerlendirme toplantısı': '2027-01-15', 'Yıl sonu genel kurul toplantısı': '2027-06-11'
   };
   function donemTarihi(p, v) {
-    var d = TOPLANTI_TARIHI[(v && v.donem) || ''], b = bugun();
+    var d = TOPLANTI_TARIHI[(v && (v.donem || v.tur)) || ''], b = bugun();
     if (!d) return b;
     var fark = (new Date(b) - new Date(d)) / 86400000;
     return fark >= -10 && fark <= 20 ? b : d;
   }
+  // Rapor tarihi, raporun anlattığı döneme uyar: bugün o dönemin içindeyse bugün, değilse dönemin son okul günü
+  function donemIciTarih(bas, son) { var b = bugun(); return b >= bas && b <= son ? b : okulGunu(son, -1); }
+  function ayRaporTarihi(ay) {
+    var i = ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'].indexOf(ay);
+    if (i < 0) return bugun();
+    var n = (i + 8) % 12 + 1, a = (n >= 9 ? 2026 : 2027) + '-' + String(n).padStart(2, '0');
+    return donemIciTarih(a + '-01', a + '-' + new Date(+a.slice(0, 4), n, 0).getDate());
+  }
+  // O ay için hazırlanan plan ve mektuplar: bugün o aydaysa bugün, değilse ayın ilk okul günü
+  function ayBasiTarihi(ay) {
+    var s = ayRaporTarihi(ay), b = bugun(), ilk = s.slice(0, 7) + '-01';
+    return s === b ? b : okulGunu(ay === 'Eylül' ? '2026-09-14' : ilk, 1);
+  }
+  function yilSonuTarihi() { return donemIciTarih('2027-06-01', '2027-06-25'); }
   // ŞÖK katılımcıları: profilde şubenin öğretmenleri yazılıysa onlar, yoksa o sınıf düzeyinin zorunlu dersleri adları boş bırakılarak
   function subeOgretmenleri(p, v) {
     var ilk = bos(p.ogretmen, 'Ad Soyad') + ' - Sınıf Rehber Öğretmeni' + (p.brans ? ', ' + p.brans : '');
@@ -162,12 +177,12 @@
   // ---------------- ZÜMRE ----------------
   function zumreGundem(p, v) {
     var br = bos(v.ders || p.brans, 'branş');
-    var k = kademeKucuk(p);
+    var k = kademeKucuk(p), oo = kademeTur(p) === 'okuloncesi';
     var donem = v.donem || 'Sene başı';
     var baskan = (kisiler(v.katilimcilar)[0] || {}).ad || 'Zümre başkanı';
     var tek = kisiler(v.katilimcilar).length <= 1, idr = (kisiler(v.idareci)[0] || {});
     var ac = tek
-      ? { b: 'Açılış ve yoklama', m: 'Okulda ' + br + ' dersini okutan tek öğretmen olduğundan zümre toplantısı ' + (idr.ad ? (idr.unvan || 'okul idarecisi') + ' ' + idr.ad : 'okul idarecisi') + ' ile birlikte yapıldı. Gündem maddeleri okunarak görüşmelere geçildi.' }
+      ? { b: 'Açılış ve yoklama', m: (k ? 'Okulda tek ' + sinifUnvan(p).toLocaleLowerCase('tr-TR') + ' bulunduğundan' : 'Okulda ' + br + ' dersini okutan tek öğretmen olduğundan') + ' zümre toplantısı ' + (idr.ad ? (idr.unvan || 'okul idarecisi') + ' ' + idr.ad : 'okul idarecisi') + ' ile birlikte yapıldı. Gündem maddeleri okunarak görüşmelere geçildi.' }
       : { b: 'Açılış ve yoklama', m: 'Toplantı zümre başkanı ' + baskan + ' tarafından açıldı. Yoklama yapıldı, tüm zümre öğretmenlerinin toplantıda hazır bulunduğu görüldü. Gündem maddeleri okunarak görüşmelere geçildi.' };
     var son = { b: 'Dilek ve temenniler, kapanış', m: 'Zümre öğretmenleri eğitim-öğretim yılının başarılı geçmesi dileklerini ilettiler. Başka görüşülecek konu olmadığından toplantı zümre başkanı tarafından kapatıldı.' };
     if (donem === '2. dönem başı') {
@@ -176,7 +191,7 @@
         { b: 'Birinci dönem başarı durumunun analizi', m: br + (k ? ' alanında birinci dönem gözlem ve süreç değerlendirme sonuçları sınıf bazında incelendi.' : ' dersinde birinci dönem ortak sınav ve performans sonuçları şube bazında incelendi.') + ' Öğrenme çıktılarına ulaşılamayan konular belirlendi.' },
         { b: 'Öğretim programının uygulanması ve yıllık planlar', m: 'İkinci dönem yıllık plan konuları gözden geçirildi. Türkiye Yüzyılı Maarif Modeli öğretim programındaki beceri ve değerlerin derslerde etkin kullanılması kararlaştırıldı.' },
         { b: 'Ölçme ve değerlendirme', m: k ? 'Öğrencilerin gelişiminin gözlem formu, kontrol listesi ve ürün dosyası ile izlenmesine devam edilecektir.' : 'İkinci dönem ortak sınav, performans görevi ve proje ödevi takvimi görüşüldü. Süreç değerlendirme araçlarının (gözlem formu, kontrol listesi, dereceli puanlama anahtarı) kullanılmasına devam edilecektir.' },
-        k ? { b: 'Eksik öğrenmelerin telafisi', m: 'Okuma-yazma ve temel matematik becerilerinde desteğe ihtiyaç duyan öğrenciler için sınıf içi telafi çalışmaları ve gerekirse İYEP planlandı.' } : { b: 'Eksik öğrenmelerin telafisi ve destekleme kursları', m: 'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme ve yetiştirme kursları planlandı.' },
+        oo ? { b: 'Desteğe ihtiyaç duyan çocuklar', m: 'Gelişimi desteklenmesi gereken çocuklar için bireysel etkinlikler ve aile iş birliği planlandı.' } : k ? { b: 'Eksik öğrenmelerin telafisi', m: 'Okuma-yazma ve temel matematik becerilerinde desteğe ihtiyaç duyan öğrenciler için sınıf içi telafi çalışmaları ve gerekirse İYEP planlandı.' } : { b: 'Eksik öğrenmelerin telafisi ve destekleme kursları', m: 'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme ve yetiştirme kursları planlandı.' },
         { b: 'Özel eğitim gereksinimli öğrenciler', m: 'Kaynaştırma öğrencilerinin BEP hedefleri ve birinci dönem gelişimleri değerlendirildi.' },
         son];
     }
@@ -193,28 +208,30 @@
     if (donem === 'Sene sonu') {
       return [ac,
         { b: 'Yıl boyunca alınan zümre kararlarının değerlendirilmesi', m: 'Sene başı ve ikinci dönem başında alınan kararların uygulanma durumu görüşüldü.' },
-        { b: 'Yıl sonu başarı durumunun değerlendirilmesi', m: br + ' dersinde yıl sonu başarı durumu şube bazında incelendi. Başarıyı etkileyen etkenler görüşüldü.' },
+        { b: 'Yıl sonu başarı durumunun değerlendirilmesi', m: oo ? 'Çocukların yıl sonundaki gelişim durumu gelişim alanlarına göre değerlendirildi. Gelişimi etkileyen etkenler görüşüldü.' : (k ? 'Yıl sonu başarı durumu dersler ve şubeler bazında incelendi.' : br + ' dersinde yıl sonu başarı durumu şube bazında incelendi.') + ' Başarıyı etkileyen etkenler görüşüldü.' },
         { b: 'Öğretim programının uygulanmasında karşılaşılan sorunlar', m: 'Programın uygulanmasında süre, materyal ve öğrenci hazırbulunuşluğu açısından karşılaşılan sorunlar ve çözüm önerileri görüşüldü.' },
-        { b: 'Gelecek eğitim-öğretim yılına yönelik öneriler', m: 'Ders kitapları, yardımcı kaynaklar, araç-gereç ve laboratuvar/atölye ihtiyaçları belirlendi. Gelecek yıl uygulanacak ortak çalışmalar önerildi.' },
+        { b: 'Gelecek eğitim-öğretim yılına yönelik öneriler', m: (oo ? 'Etkinlik kitapları, oyun ve öğrenme merkezi materyalleri ile araç-gereç ihtiyaçları belirlendi.' : k ? 'Ders kitapları, yardımcı kaynaklar ve araç-gereç ihtiyaçları belirlendi.' : 'Ders kitapları, yardımcı kaynaklar, araç-gereç ve laboratuvar/atölye ihtiyaçları belirlendi.') + ' Gelecek yıl uygulanacak ortak çalışmalar önerildi.' },
         { b: 'Sosyal etkinlikler ve belirli gün ve haftalar', m: 'Yıl içinde yapılan etkinlikler değerlendirildi.' },
         son];
     }
     return [ac,
-      { b: 'Geçen yılın zümre kararlarının ve başarı durumunun değerlendirilmesi', m: 'Geçen eğitim-öğretim yılı sene sonu zümre kararları okundu. ' + br + ' dersindeki başarı durumu değerlendirildi.' },
-      { b: 'Öğretim programının incelenmesi', m: 'Türkiye Yüzyılı Maarif Modeli kapsamında ' + br + ' dersi öğretim programı; öğrenme çıktıları, beceriler, eğilimler, değerler ve okuryazarlık becerileri açısından incelendi.' },
+      { b: 'Geçen yılın zümre kararlarının ve başarı durumunun değerlendirilmesi', m: 'Geçen eğitim-öğretim yılı sene sonu zümre kararları okundu. ' + (oo ? 'Çocukların gelişim durumu değerlendirildi.' : k ? 'Sınıfların başarı durumu değerlendirildi.' : br + ' dersindeki başarı durumu değerlendirildi.') },
+      { b: 'Öğretim programının incelenmesi', m: 'Türkiye Yüzyılı Maarif Modeli kapsamında ' + (oo ? 'okul öncesi eğitim programı' : k ? 'ilkokul dersleri öğretim programları' : br + ' dersi öğretim programı') + '; öğrenme çıktıları, beceriler, eğilimler, değerler ve okuryazarlık becerileri açısından incelendi.' },
       { b: 'Yıllık planların hazırlanması', m: 'Yıllık planların Bakanlık çerçeve planına, okulun çalışma takvimine ve belirli gün ve haftalara uygun olarak hazırlanmasına karar verildi.' },
-      { b: 'Ders kitapları, kaynaklar ve dijital içerikler', m: 'Bakanlıkça belirlenen ders kitaplarının kullanılmasına; ek kaynak olarak Bakanlığın dijital platformlarındaki içeriklerden yararlanılmasına karar verildi.' },
+      oo ? { b: 'Etkinlik kitapları, materyaller ve dijital içerikler', m: 'Bakanlığın okul öncesi etkinlik kitaplarının ve öğrenme merkezi materyallerinin kullanılmasına; Bakanlığın dijital platformlarındaki içeriklerden yararlanılmasına karar verildi.' }
+        : { b: 'Ders kitapları, kaynaklar ve dijital içerikler', m: 'Bakanlıkça belirlenen ders kitaplarının kullanılmasına; ek kaynak olarak Bakanlığın dijital platformlarındaki içeriklerden yararlanılmasına karar verildi.' },
       { b: 'Ölçme ve değerlendirme', m: k
         ? 'Öğrencilerin gelişimi gözlem, kontrol listesi, öz değerlendirme ve ürün dosyası ile süreç içinde izlenecektir.'
         : 'Ortak sınavların sayısı ve uygulanma esasları, performans görevi ve proje ödevlerinin verilmesi ile dereceli puanlama anahtarlarının ortak hazırlanması görüşüldü. Süreç değerlendirme araçlarının etkin kullanılmasına karar verildi.' },
       { b: 'Okul temelli planlama, belirli gün ve haftalar, sosyal etkinlikler', m: 'Belirli gün ve haftalara ilişkin etkinlikler ile okul temelli planlama kapsamındaki çalışmalar görüşüldü.' },
       { b: 'Özel eğitim gereksinimli öğrenciler ve BEP', m: 'Kaynaştırma/bütünleştirme yoluyla eğitim alan öğrenciler için BEP geliştirme birimi ile iş birliği yapılmasına ve ders BEP’lerinin hazırlanmasına karar verildi.' },
-      k ? { b: 'Destek ihtiyacı olan öğrenciler ve diğer zümrelerle iş birliği', m: 'Okuma-yazma ve temel becerilerde desteğe ihtiyaç duyan öğrencilerin belirlenmesine, gerekirse İYEP kapsamına alınmasına ve diğer zümrelerle ortak çalışmalar yapılmasına karar verildi.' }
+      oo ? { b: 'Destek ihtiyacı olan çocuklar ve aile iş birliği', m: 'Gelişimi desteklenmesi gereken çocukların gözlemle belirlenmesine, aile katılım çalışmalarının planlanmasına ve rehberlik servisiyle iş birliği yapılmasına karar verildi.' }
+        : k ? { b: 'Destek ihtiyacı olan öğrenciler ve diğer zümrelerle iş birliği', m: 'Okuma-yazma ve temel becerilerde desteğe ihtiyaç duyan öğrencilerin belirlenmesine, gerekirse İYEP kapsamına alınmasına ve diğer zümrelerle ortak çalışmalar yapılmasına karar verildi.' }
         : { b: 'Destekleme ve yetiştirme kursları ile diğer zümrelerle iş birliği', m: 'İhtiyaç duyulması hâlinde destekleme ve yetiştirme kursu açılmasına, diğer zümrelerle ortak çalışmalar yapılmasına karar verildi.' },
       son];
   }
   function zumreKararlar(p, v) {
-    var donem = v.donem || 'Sene başı', k = kademeKucuk(p);
+    var donem = v.donem || 'Sene başı', k = kademeKucuk(p), oo = kademeTur(p) === 'okuloncesi';
     if (/Kasım|Nisan/.test(donem)) return [
       'Yıllık plana göre geride kalan konular için şubeler arasında ortak telafi planı uygulanacaktır.',
       'Ortak sınav sonuçlarına göre ulaşılamayan öğrenme çıktıları için tekrar çalışmaları yapılacaktır.',
@@ -226,14 +243,14 @@
       k ? 'Desteğe ihtiyaç duyan öğrenciler için sınıf içi telafi çalışmaları yapılacaktır.' : 'Başarısı düşük öğrenciler için telafi çalışmaları ve destekleme kursları planlanacaktır.',
       'Kaynaştırma öğrencilerinin BEP’leri gözden geçirilecektir.'].join('\n');
     if (donem === 'Sene sonu') return [
-      'Gelecek yıl için ders kitabı ve kaynak önerileri idareye bildirilecektir.',
+      oo ? 'Gelecek yıl için etkinlik kitabı ve materyal önerileri idareye bildirilecektir.' : 'Gelecek yıl için ders kitabı ve kaynak önerileri idareye bildirilecektir.',
       'Araç-gereç ve materyal ihtiyaçları listelenerek okul idaresine iletilecektir.',
       'Gelecek yıl sene başı zümre toplantısında bu yılki öneriler dikkate alınacaktır.'].join('\n');
     if (k) return [
       'Yıllık planlar Bakanlık çerçeve planına uygun hazırlanarak okul idaresine teslim edilecektir.',
       'Öğrencilerin gelişimi gözlem formu, kontrol listesi ve ürün dosyası ile izlenecektir.',
       'Belirli gün ve haftalarda zümre olarak ortak etkinlik yapılacaktır.',
-      'Desteğe ihtiyaç duyan öğrenciler erken belirlenerek sınıf içi destek ve gerekirse İYEP planlanacaktır.',
+      oo ? 'Gelişimi desteklenmesi gereken çocuklar için aile iş birliğiyle bireysel etkinlikler planlanacaktır.' : 'Desteğe ihtiyaç duyan öğrenciler erken belirlenerek sınıf içi destek ve gerekirse İYEP planlanacaktır.',
       'Kaynaştırma öğrencileri için ders BEP’leri hazırlanacaktır.'].join('\n');
     return [
       'Yıllık planlar Bakanlık çerçeve planına uygun hazırlanarak okul idaresine teslim edilecektir.',
@@ -291,8 +308,9 @@
   function veliGundem(p, v) {
     var ilk = (v.donem || '1. dönem') === '1. dönem';
     var g = [
-      { b: 'Açılış ve tanışma', m: 'Toplantı ' + bos(p.ogretmen, 'sınıf öğretmeni') + ' tarafından açıldı. Velilerle tanışıldı ve toplantının amacı açıklandı.' },
-      { b: 'Okul ve sınıf kuralları, devam-devamsızlık', m: 'Okulun işleyişi, giriş-çıkış saatleri, kılık kıyafet ve devam-devamsızlık kuralları hakkında bilgi verildi.' },
+      ilk ? { b: 'Açılış ve tanışma', m: 'Toplantı ' + bos(p.ogretmen, 'sınıf öğretmeni') + ' tarafından açıldı. Velilerle tanışıldı ve toplantının amacı açıklandı.' }
+        : { b: 'Açılış ve birinci dönem kararlarının değerlendirilmesi', m: 'Toplantı ' + bos(p.ogretmen, 'sınıf öğretmeni') + ' tarafından açıldı. Birinci dönem veli toplantısında alınan kararlar okundu ve uygulanma durumu değerlendirildi.' },
+      { b: 'Okul ve sınıf kuralları, devam-devamsızlık', m: ilk ? 'Okulun işleyişi, giriş-çıkış saatleri, kılık kıyafet ve devam-devamsızlık kuralları hakkında bilgi verildi.' : 'Birinci dönemin devam-devamsızlık durumu paylaşıldı, okul ve sınıf kuralları hatırlatıldı.' },
       { b: 'Öğrencilerin başarı durumu', m: ilk ? 'Öğretim programı, dönem içinde yapılacak çalışmalar ve ölçme-değerlendirme uygulamaları tanıtıldı; öğrencilerin uyum ve gelişim durumları hakkında genel bilgi verildi.' : 'Birinci dönem başarı durumu genel olarak değerlendirildi; ikinci dönem hedefleri paylaşıldı.' },
       { b: 'Ders çalışma alışkanlıkları ve ev ortamı', m: 'Evde düzenli çalışma ortamı, uyku ve beslenmenin önemi anlatıldı.' },
       { b: 'Dijital bağımlılık ve güvenli internet kullanımı', m: 'Ekran süresinin sınırlandırılması ve çocukların internet kullanımının takibi konusunda velilere önerilerde bulunuldu.' },
@@ -362,6 +380,17 @@
   function kulupPlani(p, v) {
     var ki = kulupIcerik(v.kulup);
     return kulupPlaniGenel(p, v).map(function (x) { return ki && ki[x.b] ? { b: x.b, a: x.a, m: x.m + '\n' + ki[x.b] } : x; });
+  }
+  // Kulübe özel çalışmalar tek cümlede (aylar verilirse yalnız o aylar)
+  function kulupBaslica(v, aylar) {
+    var ki = kulupIcerik(v.kulup) || {};
+    return (aylar || Object.keys(ki)).filter(function (a) { return ki[a]; }).map(function (a) { return ki[a]; }).join('; ');
+  }
+  // Yıl sonu raporu: o ayın kayıtlı aylık raporu varsa oradaki çalışmalar, yoksa yıllık plandakiler
+  function kulupYapilanlar(p, v) {
+    var kayit = {};
+    if (window.App && App.belgeler) App.belgeler().forEach(function (b) { var g = b.degerler || {}; if (b.sablon === 'kulup-aylik' && g.kulup === v.kulup && !kayit[g.ay] && (g.calismalar || []).length) kayit[g.ay] = g.calismalar.map(function (m) { return m.b; }).filter(Boolean).join('\n'); });
+    return kulupPlani(p, v).map(function (x) { return { b: x.b, m: kayit[x.b] || x.m }; });
   }
   function kulupPlaniGenel(p, v) {
     var k = v.kulup || 'Kulüp', th = thAd(p);
@@ -450,7 +479,7 @@
       if (k[0]) k[0] = { ad: k[0].ad, unvan: 'Zümre Başkanı' };
       if (id && !/^\.+$/.test(id.ad)) k = k.concat([{ ad: id.ad, unvan: id.unvan || 'Müdür Yardımcısı' }]);
       return [
-        { t: 'baslik', m: ustBaslik(p, bos(v.ders, '') + ' dersi ' + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, (kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
         { t: 'tablo', solBaslik: true, g: [30, 70], s: [
           ['Toplantı tarihi', tarih(v.tarih) + (v.saat ? ' - ' + v.saat : '')],
           ['Toplantı yeri', bos(v.yer)],
@@ -523,10 +552,16 @@
       { k: 'veliSayisi', l: 'Katılan veli sayısı', tip: 'sayi', v: '' },
       { k: 'temsilci', l: 'Sınıf veli temsilcisi (seçildiyse)', tip: 'yazi', v: '' },
       { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: veliGundem, bagli: ['donem'] },
-      { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: [
-        'Veliler öğrencilerin devam durumunu e-Okul Veli Bilgilendirme Sistemi üzerinden düzenli takip edecektir.',
-        'Evde günlük düzenli ders çalışma ve kitap okuma saati belirlenecektir.',
-        'Veli görüşmeleri önceden randevu alınarak yapılacaktır.'].join('\n') }
+      { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', bagli: ['donem'], v: function (p, v) {
+        var kucuk = kademeTur(p) === 'okuloncesi';
+        return (v.donem === '2. dönem' ? [
+          kucuk ? 'Birinci dönemde desteklenmesi gereken gelişim alanları için evde yapılacak etkinlikler velilerle paylaşılacaktır.' : 'Birinci dönemde başarısı düşen öğrencilerin velileriyle birebir görüşme yapılacaktır.',
+          'Devamsızlığı fazla olan öğrencilerin durumu velileriyle birlikte izlenecektir.',
+          kucuk ? 'Evde her gün birlikte kitap okuma saatine devam edilecektir.' : 'Evde günlük düzenli ders çalışma ve kitap okuma saatine devam edilecektir.'] : [
+          kucuk ? 'Çocukların okula düzenli devamı için veliler gerekli özeni gösterecektir.' : 'Veliler öğrencilerin devam durumunu e-Okul Veli Bilgilendirme Sistemi üzerinden düzenli takip edecektir.',
+          kucuk ? 'Evde her gün birlikte kitap okuma saati belirlenecektir.' : 'Evde günlük düzenli ders çalışma ve kitap okuma saati belirlenecektir.',
+          'Veli görüşmeleri önceden randevu alınarak yapılacaktır.']).join('\n');
+      } }
     ],
     olustur: function (v, p) {
       var imza = [{ ad: bos(p.ogretmen, 'Ad Soyad'), unvan: sinifUnvan(p) }];
@@ -702,7 +737,7 @@
     acik: 'Ders yılı sonunda okul rehberlik servisine teslim edilen rapor.',
     alanlar: [
       { k: 'sinif', l: 'Sınıf / şube', tip: 'sinif', v: function (p) { return p.rehberSinif || siniflar(p)[0] || ''; } },
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: yilSonuTarihi },
       { k: 'kiz', l: 'Kız öğrenci sayısı', tip: 'sayi', v: '' },
       { k: 'erkek', l: 'Erkek öğrenci sayısı', tip: 'sayi', v: '' },
       { k: 'etkinlik', l: 'Yapılan sınıf rehberlik etkinliği sayısı', tip: 'sayi', v: '' },
@@ -710,7 +745,7 @@
       { k: 'veliGorusme', l: 'Veli görüşmesi sayısı', tip: 'sayi', v: '' },
       { k: 'yonlendirme', l: 'Rehberlik servisine yönlendirilen öğrenci sayısı', tip: 'sayi', v: '' },
       { k: 'veliToplanti', l: 'Yapılan veli toplantısı sayısı', tip: 'sayi', v: '2' },
-      { k: 'calismalar', l: 'Yapılan çalışmalar', tip: 'metin', v: 'Yıllık sınıf rehberlik planındaki etkinlikler uygulandı.\nÖğrenci bilgi formları dolduruldu ve rehberlik servisine teslim edildi.\nSınıf risk haritası hazırlandı.\nDönem başlarında veli toplantıları yapıldı.' },
+      { k: 'calismalar', l: 'Yapılan çalışmalar', tip: 'metin', v: function (p, v) { return 'Yıllık sınıf rehberlik planındaki etkinlikler uygulandı. İşlenen başlıca konular: ' + rehberlikPlani(p, v).slice(1, 9).filter(function (x) { return x.b !== 'Ocak'; }).map(function (x) { return satirlar(x.m)[0].replace(/\s*\(.*?\)/g, ''); }).join('; ') + '.\nÖğrenci bilgi formları dolduruldu ve rehberlik servisine teslim edildi.\nSınıf risk haritası hazırlandı.\nDönem başlarında veli toplantıları yapıldı.'; } },
       { k: 'sorunlar', l: 'Karşılaşılan sorunlar', tip: 'metin', v: 'Bazı öğrencilerde devamsızlık ve ders çalışma alışkanlığı eksikliği gözlenmiş; bu öğrencilerin velileriyle görüşülerek iş birliği yapılmıştır.' },
       { k: 'oneriler', l: 'Öneriler', tip: 'metin', v: 'Gelecek yıl veli katılımını artırmak için veli toplantıları ve bireysel görüşmeler sıklaştırılmalı; okul rehberlik servisiyle iş birliği sürdürülmelidir.' }
     ],
@@ -771,29 +806,30 @@
     alanlar: [
       kulupAlan,
       { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci ve yönetim kurulu seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu genel kurul toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci ve yönetim kurulu seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu genel kurul toplantısı'; } },
-      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: bugun },
-      { k: 'uyeler', hatirla: 'kulup_ogrenciler', l: 'Toplantıya katılan öğrenciler (her satıra "Ad Soyad - Sınıf")', tip: 'metin', v: '' },
+      { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['tur'] },
+      { k: 'uyeler', hatirla: 'kulup_ogrenciler', l: 'Toplantıya katılan öğrenciler (her satıra: No Ad Soyad Sınıf)', tip: 'metin', v: '' },
       { k: 'baskan', hatirla: 'kulup_baskan', l: 'Seçilen başkan', tip: 'yazi', v: '' },
       { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı', tip: 'yazi', v: '' },
       { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter', tip: 'yazi', v: '' },
       { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman', tip: 'yazi', v: '' },
       { k: 'gundem', l: 'Gündem ve görüşmeler', tip: 'maddeler', v: function (p, v) {
+        var IKINCI = ['Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
         var k = v.kulup || 'Kulüp', th = thAd(p), ac = { b: 'Açılış ve yoklama', m: 'Toplantı danışman öğretmen tarafından açıldı, yoklama yapıldı.' }, son = { b: 'Dilek ve temenniler', m: 'Toplantı iyi dileklerle sona erdi.' };
         if (/dönem/i.test(v.tur || '')) return [ac,
-          { b: 'Birinci dönem çalışmalarının değerlendirilmesi', m: k + ' tarafından birinci dönemde yapılan çalışmalar ve belirli gün ve haftalara katılım değerlendirildi.' },
+          { b: 'Birinci dönem çalışmalarının değerlendirilmesi', m: k + ' tarafından birinci dönemde yapılan çalışmalar ve belirli gün ve haftalara katılım değerlendirildi.' + (kulupBaslica(v, ['Ekim', 'Kasım', 'Aralık']) ? ' Görüşülen çalışmalar: ' + kulupBaslica(v, ['Ekim', 'Kasım', 'Aralık']) + '.' : '') },
           { b: th.charAt(0).toUpperCase() + th.slice(1) + ' hazırlıkları', m: 'Üyelerin küçük gruplara ayrılması ve ikinci dönemde uygulanacak etkinlik/proje fikirleri görüşüldü.' },
-          { b: 'İkinci dönem çalışma takvimi', m: 'İkinci dönemde yapılacak çalışmalar ve görev dağılımı belirlendi.' }, son];
+          { b: 'İkinci dönem çalışma takvimi', m: 'İkinci dönemde yapılacak çalışmalar ve görev dağılımı belirlendi.' + (kulupBaslica(v, IKINCI) ? ' Planlanan çalışmalar: ' + kulupBaslica(v, IKINCI) + '.' : '') }, son];
         if (/yıl sonu/i.test(v.tur || '')) return [ac,
-          { b: 'Yıl içinde yapılan çalışmaların değerlendirilmesi', m: k + ' tarafından yıl boyunca yapılan çalışmalar ve ' + th + ' etkinlikleri değerlendirildi.' },
+          { b: 'Yıl içinde yapılan çalışmaların değerlendirilmesi', m: k + ' tarafından yıl boyunca yapılan çalışmalar ve ' + th + ' etkinlikleri değerlendirildi.' + (kulupBaslica(v) ? ' Görüşülen çalışmalar: ' + kulupBaslica(v) + '.' : '') },
           { b: 'Yıl sonu etkinlik haftası', m: 'Kulüp çalışmalarının yıl sonu etkinlik haftasında sergilenmesi görüşüldü.' },
           { b: 'Gelecek yıl için öneriler', m: 'Üyelerin gelecek yıl kulüp çalışmalarına ilişkin önerileri alındı.' }, son];
         return [ac,
           { b: 'Kulübün amaç ve çalışma alanlarının tanıtılması', m: k + ' çalışmalarının amacı ve kapsamı üyelere açıklandı.' },
           { b: 'Öğrenci kulübü temsilcisi ve yönetim kurulu seçimi', m: 'Gizli oyla yapılan seçim sonucunda öğrenci kulübü temsilcisi ve yönetim kurulu belirlendi.' },
-          { b: 'Yıllık çalışma planının görüşülmesi', m: 'Yıllık çalışma planı ve ' + th + ' görüşüldü.' }, son]; }, bagli: ['kulup', 'tur'] }
+          { b: 'Yıllık çalışma planının görüşülmesi', m: 'Yıllık çalışma planı ve ' + th + ' görüşüldü.' + (kulupBaslica(v) ? ' Planlanan başlıca çalışmalar: ' + kulupBaslica(v) + '.' : '') }, son]; }, bagli: ['kulup', 'tur'] }
     ],
     olustur: function (v, p) {
-      var uyeler = kisiler(v.uyeler, 'Üye');
+      var uyeler = ogrenciAyristir(v.uyeler);
       var bl = [
         { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' ' + String(v.tur || 'toplantı').replace(/\s*\(.*\)/, '').replace(/ toplantı(sı)?$/i, '') + ' toplantı tutanağı') },
         { t: 'p', m: 'Toplantı tarihi: ' + tarih(v.tarih), h: 'l' },
@@ -804,7 +840,7 @@
       bl.push({ t: 'tablo', solBaslik: true, g: [35, 65], s: [['Başkan', bos(v.baskan)], ['Başkan yardımcısı', bos(v.baskanYrd)], ['Sekreter', bos(v.sekreter)], ['Sayman', bos(v.sayman)]] });
       if (uyeler.length) {
         var rows = [['S.No', 'Adı Soyadı', 'Sınıfı', 'İmza']];
-        uyeler.forEach(function (u, i) { rows.push([String(i + 1), u.ad, u.unvan === 'Üye' ? '' : u.unvan, '']); });
+        uyeler.forEach(function (u, i) { rows.push([String(i + 1), u.ad, u.sinif, '']); });
         bl.push({ t: 'bas2', m: 'KATILAN ÜYELER' });
         bl.push({ t: 'tablo', bas: true, g: [10, 45, 20, 25], s: rows });
       }
@@ -815,22 +851,25 @@
 
   S.push({
     id: 'kulup-rapor', kat: 'Kulüp Evrakları', ad: 'Kulüp Yıl Sonu Faaliyet Raporu',
-    acik: 'Ders yılı sonunda kulübün yaptığı çalışmaların raporu.',
+    acik: 'Ders yılı sonunda kulübün yaptığı çalışmaların raporu. Çalışmalar seçtiğin kulübün yıllık planından, kaydettiğin aylık raporlar varsa onlardan gelir.',
+    uyari: function () { return bugun() < '2027-05-31' ? 'Ders yılı henüz bitmedi. Rapor yıl sonunda verilir; rapor tarihi ders yılı sonuna ayarlandı, yapılmayan çalışmaları listeden çıkar.' : null; },
     alanlar: [
       kulupAlan,
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: yilSonuTarihi },
       { k: 'uyeSayisi', l: 'Üye öğrenci sayısı', tip: 'sayi', v: function () { var h = (window.App && App.oku) ? App.oku('oe_hatira', {}) : {}; return h.kulup_ogrenciler ? String(satirlar(h.kulup_ogrenciler).length) : ''; } },
-      { k: 'faaliyetler', l: 'Yapılan faaliyetler (her satıra bir)', tip: 'metin', v: 'Kulüp yönetim kurulu seçimi yapıldı.\nYıllık çalışma planı hazırlandı.\nBelirli gün ve haftalarda etkinliklere katılındı.\nKulüp panosu hazırlandı.' },
-      { k: 'toplum', l: 'Toplum hizmeti çalışmaları', tip: 'metin', v: 'Kulüp üyeleriyle okul ve çevresinde toplum hizmeti çalışması planlanıp uygulandı (ör. okul bahçesinin düzenlenmesi, kitap / kıyafet bağış kampanyası).' },
-      { k: 'degerlendirme', l: 'Genel değerlendirme', tip: 'metin', v: 'Kulüp çalışmaları yıllık plana uygun olarak yürütülmüştür.' },
+      { k: 'aylar', l: 'Aylara göre yapılan çalışmalar', tip: 'maddeler', baslikEtiketi: 'Ay', bagli: ['kulup'], v: kulupYapilanlar },
+      { k: 'toplum', l: 'Toplum hizmeti çalışmaları', tip: 'metin', v: function (p) { return 'Üyeler küçük gruplara ayrıldı; ikinci dönemde ' + (/program/.test(thAd(p)) ? 'sosyal sorumluluk programı' : 'toplum hizmeti çalışmaları') + ' kapsamında belirlenen etkinlikler okulda ve çevresinde uygulandı, sonuçları okul panosunda paylaşıldı.'; } },
+      { k: 'degerlendirme', l: 'Genel değerlendirme', tip: 'metin', bagli: ['kulup'], v: function (p, v) { var b = kulupBaslica(v); return 'Kulüp çalışmaları yıl boyunca yıllık plana uygun olarak yürütülmüştür.' + (b ? ' Yılın başlıca çalışmaları şunlardır: ' + b + '.' : '') + ' Üyelerin çalışmalara istekle katıldığı, sorumluluk alma ve birlikte çalışma becerilerinin geliştiği gözlenmiştir.'; } },
       { k: 'oneriler', l: 'Öneriler', tip: 'metin', v: 'Gelecek yıl kulüp çalışmalarında öğrenci katılımını artırmak için etkinlik sayısı artırılmalı, okul dışı öğrenme ortamlarından daha fazla yararlanılmalıdır.' }
     ],
     olustur: function (v, p) {
       return [
         { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' yıl sonu faaliyet raporu') },
         { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Danışman öğretmen', bos(p.ogretmen)], ['Üye öğrenci sayısı', bos(v.uyeSayisi, '....')]] },
-        { t: 'bas2', m: 'YAPILAN FAALİYETLER' }, { t: 'liste', m: satirlar(v.faaliyetler) },
-        { t: 'bas2', m: 'TOPLUM HİZMETİ ÇALIŞMALARI' }, { t: 'p', m: bos(v.toplum) },
+        { t: 'bas2', m: 'YAPILAN FAALİYETLER' },
+        // Eski sürümde kaydedilen raporlarda faaliyetler düz listeydi
+        v.aylar ? { t: 'tablo', bas: true, g: [16, 84], s: [['Ay', 'Yapılan Çalışmalar']].concat(v.aylar.map(function (m) { return [m.b || '', satirlar(m.m).map(function (s) { return '- ' + s; }).join('\n')]; })) } : { t: 'liste', m: satirlar(v.faaliyetler) },
+        { t: 'bas2', m: U(thAd(p)) }, { t: 'p', m: bos(v.toplum) },
         { t: 'bas2', m: 'GENEL DEĞERLENDİRME' }, { t: 'p', m: bos(v.degerlendirme) },
         { t: 'bas2', m: 'ÖNERİLER' }, { t: 'p', m: bos(v.oneriler) },
         { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }], kolon: 1 },
@@ -859,16 +898,22 @@
     alanlar: [
       kulupAlan,
       { k: 'ay', l: 'Rapor ayı', tip: 'secim', se: AYLAR_OKUL, v: buAy },
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', bagli: ['ay'], v: function (p, v) { return ayRaporTarihi(v.ay || buAy()); } },
       { k: 'toplantiSayisi', l: 'Bu ay yapılan kulüp toplantısı / etkinlik sayısı', tip: 'sayi', v: '2' },
       { k: 'katilim', hatirla: 'kulup_katilim', l: 'Çalışmalara katılan öğrenci sayısı', tip: 'sayi', v: '' },
       { k: 'calismalar', l: 'Bu ay yapılan çalışmalar', tip: 'maddeler', baslikEtiketi: 'Çalışma', bagli: ['ay', 'kulup'], v: function (p, v) {
         return satirlar(ayPlani(p, v, v.ay || buAy())).map(function (s) { return { b: s, m: 'Planlandığı şekilde yapıldı.' }; });
       } },
-      { k: 'toplum', l: 'Toplum hizmeti çalışmaları', tip: 'metin', v: 'Bu ay toplum hizmeti çalışmasının hazırlıkları yapıldı.' },
+      { k: 'toplum', l: 'Toplum hizmeti çalışmaları', tip: 'metin', bagli: ['ay'], v: function (p, v) {
+        var th = thAd(p), i = AYLAR_OKUL.indexOf(v.ay || buAy());
+        return i < 1 ? 'Yıl içinde yapılacak ' + th + ' görüşüldü.'
+          : i < 3 ? 'Üyelere ' + th + ' hakkında bilgi verildi.'
+            : i < 6 ? U(th.charAt(0)) + th.slice(1) + ' için gruplar oluşturuldu, etkinlik fikirleri belirlendi.'
+              : i < 9 ? 'Planlanan ' + th + ' uygulandı.' : 'Yıl boyunca yapılan ' + th + ' değerlendirildi.';
+      } },
       { k: 'aksayan', l: 'Yapılamayan / aksayan çalışmalar ve nedeni', tip: 'metin', v: 'Yoktur.' },
       { k: 'sonraki', l: 'Gelecek ay yapılacak çalışmalar', tip: 'metin', bagli: ['ay', 'kulup'], v: function (p, v) {
-        var i = AYLAR_OKUL.indexOf(v.ay || buAy()); return i >= 0 && i < AYLAR_OKUL.length - 1 ? ayPlani(p, v, AYLAR_OKUL[i + 1]) : '';
+        var i = AYLAR_OKUL.indexOf(v.ay || buAy()); return i >= 0 && i < AYLAR_OKUL.length - 1 ? ayPlani(p, v, AYLAR_OKUL[i + 1]) : 'Kulübün yıl sonu faaliyet raporunun okul idaresine teslim edilmesi\nGelecek yılın kulüp çalışmaları için önerilerin iletilmesi';
       } },
       { k: 'baskan', hatirla: 'kulup_baskan', l: 'Kulüp başkanı (öğrenci)', tip: 'yazi', v: '' }
     ],
@@ -904,7 +949,7 @@
         var t = l.trim().split(/\s+/);
         if (/^\d+$/.test(t[0])) no = t.shift();
         if (t.length > 1 && /^\d{1,2}\s*[\/.-]?\s*[A-ZÇĞİÖŞÜa-zçğıöşü]$/.test(t[t.length - 1])) sn = t.pop();
-        ad = t.join(' ');
+        ad = t.join(' ').replace(/^[-–]\s*|\s*[-–]$/g, '');
       }
       return { no: no, ad: ad, sinif: sn };
     });
@@ -1069,7 +1114,7 @@
   ], function (v, p) {
     var t = v.tur || TAYIN_TUR[0], maz = /mazeret|özür/i.test(t);
     return kimlik(p) + (v.aciklama ? bos(v.aciklama) + '. ' : '') + 'Millî Eğitim Bakanlığı Öğretmenlerinin Atama ve Yer Değiştirme Yönetmeliği hükümleri gereğince ' +
-      (maz ? t.toLocaleLowerCase('tr-TR').replace(/ mazereti$/, '') + ' mazeretime bağlı olarak ' : t.toLocaleLowerCase('tr-TR').replace(/ yer değiştirme$/, '') + ' olarak ') +
+      (/^Eş/.test(t) ? 'eşimin özür durumuna bağlı olarak ' : maz ? t.toLocaleLowerCase('tr-TR').replace(/ mazereti$/, '') + ' mazeretime bağlı olarak ' : t.toLocaleLowerCase('tr-TR').replace(/ yer değiştirme$/, '') + ' olarak ') +
       bos(v.hedef, '..........') + ' iline/ilçesine yer değiştirmek istiyorum. ' + (maz ? 'Mazeretimi gösteren belgeler ekte sunulmuştur.' : '');
   });
 
@@ -1100,6 +1145,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { sinifOnce(x); S.push(x); },
-    yardimci: { zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();

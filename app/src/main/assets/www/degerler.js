@@ -105,7 +105,7 @@
         return 'Öğrencilerin ' + U(v.deger || '').toLocaleLowerCase('tr-TR') + ' değerine yönelik farkındalıklarının arttığı, etkinliklere istekli katıldıkları gözlenmiştir.';
       } },
       { k: 'aksayan', l: 'Yapılamayan / aksayan çalışmalar', tip: 'metin', v: 'Yoktur.' },
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun }
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', bagli: ['ay'], v: function (p, v) { return Y.ayRaporTarihi(v.ay || buAy()); } }
     ],
     olustur: function (v, p) {
       var rows = [['S.No', 'Yapılan Etkinlik', 'Açıklama / Sonuç']];
@@ -149,7 +149,7 @@
       { k: 'guclu', l: 'Başarılı bulunan yönler', tip: 'metin', v: 'Öğrencilerin etkinliklere katılımı yüksek olmuştur.\nAile katılımlı etkinlikler olumlu karşılanmıştır.' },
       { k: 'gelisim', l: 'Geliştirilmesi gereken yönler', tip: 'metin', v: 'Etkinliklerin okul dışı öğrenme ortamlarıyla zenginleştirilmesi\nVeli katılımının artırılması' },
       { k: 'oneri', l: 'Öneriler', tip: 'metin', v: 'Değerler eğitimi etkinliklerinin derslerle ilişkilendirilerek sürdürülmesi önerilir.' },
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun }
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', bagli: ['tur'], v: function (p, v) { return v.tur === 'Yıl sonu' ? Y.yilSonuTarihi() : Y.donemIciTarih('2027-01-04', '2027-01-22'); } }
     ],
     olustur: function (v, p) {
       var rows = [['Ay - Değer', 'Yapılan Etkinlikler']];
@@ -213,7 +213,7 @@
       sinifAlan, ayAlan, degerAlan(true),
       { k: 'evde', l: 'Evde yapılabilecekler', tip: 'metin', bagli: ['deger'], v: function (p, v) { return d(v.deger).v.join('\n'); } },
       { k: 'adet', l: 'Sayfada kaç mektup olsun', tip: 'secim', se: ['1', '2'], v: '1' },
-      { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }
+      { k: 'tarih', l: 'Tarih', tip: 'tarih', bagli: ['ay'], v: function (p, v) { return Y.ayBasiTarihi(v.ay || buAy()); } }
     ],
     olustur: function (v, p) {
       var x = d(v.deger), deger = bos(v.deger);
@@ -243,7 +243,7 @@
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '1 ders saati (40 dakika)', goster: function (v) { return v.tur === 'Etkinlik planı'; } },
       { k: 'materyal', l: 'Araç-gereç', tip: 'yazi', v: 'Renkli kartonlar, kalem, yapıştırıcı, akıllı tahta', goster: function (v) { return v.tur === 'Etkinlik planı'; } },
       { k: 'akis', l: 'Etkinliğin akışı', tip: 'metin', bagli: ['deger', 'etkinlik'], goster: function (v) { return v.tur === 'Etkinlik planı'; }, v: function (p, v) {
-        return '1. Giriş (5 dk): "' + bos(v.deger, '') + '" değeri ile ilgili kısa bir hikâye ya da soru ile dikkat çekilir.\n2. Değerin anlamı (10 dk): Öğrencilerle değerin tanımı ve günlük hayattan örnekler konuşulur.\n3. Uygulama (20 dk): ' + bos(v.etkinlik, 'Etkinlik') + ' yapılır.\n4. Değerlendirme (5 dk): Öğrenciler etkinlikten ne öğrendiklerini paylaşır, ürünler panoda sergilenir.';
+        return '1. Giriş (5 dk): "' + bos(v.deger, '') + '" değeri ile ilgili kısa bir hikâye ya da soru ile dikkat çekilir.\n2. Değerin anlamı (10 dk): Öğrencilerle değerin tanımı ve günlük hayattan örnekler konuşulur.\n3. Uygulama (20 dk): “' + bos(v.etkinlik, 'Etkinlik').replace(/"/g, '') + '” etkinliği öğrencilerle uygulanır.\n4. Değerlendirme (5 dk): Öğrenciler etkinlikten ne öğrendiklerini paylaşır, ürünler panoda sergilenir.';
       } },
       { k: 'ifadeler', l: 'Anket ifadeleri (her satıra bir ifade)', tip: 'metin', bagli: ['deger'], goster: function (v) { return v.tur !== 'Etkinlik planı'; }, v: function (p, v) { return d(v.deger).a.join('\n'); } },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }

@@ -12,4 +12,8 @@ module.exports = [
   { tur: 'kabul', kural: 'satir-tekrar', yer: 'oturma-plani', re: /\.{5}/, neden: 'Öğrenci listesi olmayan sınıfta sıralar elle doldurulsun diye boş çıkar' },
   { tur: 'kabul', kural: 'secim-eksik', yer: 'oturma-plani', re: /çok kısa/, neden: 'Yalnız listesi kayıtlı sınıfta öğrenci adları yazılır' },
   { tur: 'kabul', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /eklenmesin/, neden: '“Görüşe eklenmesin” seçeneği bilerek görüşe bir şey yazmaz' },
+  { tur: 'kabul', kural: 'icerik-ayni', yer: 'oo-beceri-raporu', neden: 'Her çocuk için öğretmenin dolduracağı boş taslak, dönem yalnız başlığa yazılır' },
+  { tur: 'kabul', kural: 'icerik-ayni', yer: 'destek-odasi', neden: 'Öğrenci ve saatleri öğretmen yazar, dönem yalnız başlığa ve tarihe yansır' },
+  { tur: 'kabul', kural: 'eski-secim', re: /günleri ve saatleri/, neden: 'İki günlü kursta bir satır değişince öteki satırın günü belgede kalmalı' },
+  { tur: 'kabul', kural: 'geri-donmuyor', yer: 'iyep-ders-plan', re: /Ders günleri ve saatleri: Cuma 09:00-09:40, Cumartesi 09:00-09:40/, neden: 'Aynı gün ve saatler; “Cuma, Cumartesi 09:00” yazısı gün başına ayrı saatle yazılıyor' },
 ];

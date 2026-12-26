@@ -875,6 +875,37 @@
     return hamVarsayilan(alan, v);
   }
 
+  // Alanın hazır metni, bağlı olduğu seçimlerin (dönem, sınıf, kurul başkanı...) başka bir birleşimine mi ait?
+  function baskaSecim(s, a, v, uygun) {
+    var haller = [v];
+    (a.bagli || []).forEach(function (k) {
+      var c = s.alanlar.filter(function (x) { return x.k === k && (x.tip === 'secim' || x.tip === 'sinif'); })[0]; if (!c) return;
+      var l = [];
+      okulListesi().forEach(function (o, n) {
+        var d = Object.assign({}, v, { _okul: n }), p = aktifP(d);
+        l = l.concat(c.tip === 'sinif' ? [p.rehberSinif].concat(String(o.siniflar || p.siniflar || '').split(/[,;\n]/)).map(function (x) { return String(x || '').trim(); }) : (typeof c.se === 'function' ? c.se(p, d) : c.se) || []);
+      });
+      l = l.filter(function (x, n) { return x && x !== v[k] && l.indexOf(x) === n; });
+      if (haller.length * (l.length + 1) > 600) return;
+      haller = haller.concat.apply(haller, l.map(function (o) { return haller.map(function (h) { var d = Object.assign({}, h); d[k] = o; return d; }); }));
+    });
+    return haller.slice(1).some(uygun);
+  }
+  // Kayıtlı belgede hangi alanlar elle yazılmış? Yeni kayıtlarda belgeyle birlikte saklanır.
+  // Eski kayıtlarda: hazır metinle (seçili ya da başka bir dönem, sınıf, tür seçeneğininkiyle) aynı olan alan elle yazılmamıştır.
+  // Hazır metin başka bir seçeneğe aitse "eski" listesine girer, belge açılınca seçili döneme ve sınıfa göre yenilenir.
+  function kirliBul(s, b) {
+    if (b.kirli) return { kirli: JSON.parse(JSON.stringify(b.kirli)), eski: [] };
+    var v = b.degerler, kirli = {}, eski = [];
+    var esit = function (a, d) { try { return JSON.stringify(varsayilan(a, d)) === JSON.stringify(v[a.k]); } catch (e) { return false; } };
+    s.alanlar.forEach(function (a) {
+      if (esit(a, v)) return;
+      var baska = typeof a.v === 'function' && a.tip !== 'secim' && a.tip !== 'sinif' && baskaSecim(s, a, v, function (d) { return esit(a, d); });
+      if (baska) eski.push(a); else kirli[a.k] = true;
+    });
+    return { kirli: kirli, eski: eski };
+  }
+
   function formEkrani(id, belgeId, onJson) {
     var s = Sablonlar.bul(id), taslakVar = false;
     if (!s) return git('#/');
@@ -886,8 +917,9 @@
       var v = {};
       if (kayit) {
         v = JSON.parse(JSON.stringify(kayit.degerler));
-        // Hangi alanların elle değiştirildiği kayıtla saklanır; eski kayıtlarda bilinmediği için hepsi elle yazılmış sayılır
-        if (kayit.kirli) durum.kirli = Object.assign({}, kayit.kirli); else s.alanlar.forEach(function (a) { durum.kirli[a.k] = true; });
+        var kb = kirliBul(s, kayit); durum.kirli = kb.kirli;
+        kb.eski.forEach(function (a) { v[a.k] = varsayilan(a, v); });
+        if (kb.eski.length) bildir('İçerik seçimlerine göre yenilendi');
       } else {
         var on = {};
         try { on = onJson ? JSON.parse(onJson) : {}; } catch (e) { on = {}; }
@@ -1663,7 +1695,7 @@
       // Sayfa yenilendiyse son önizlenen belgeyi aç
       var sb = oku('oe_son_belge', null), b = sb && BELGELER.filter(function (x) { return x.id === sb; })[0], ss = b && Sablonlar.bul(b.sablon);
       if (!ss) return git('#/');
-      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = {};
+      durum.sablon = ss; durum.belgeId = b.id; durum.degerler = JSON.parse(JSON.stringify(b.degerler)); durum.kirli = kirliBul(ss, b).kirli;
     }
     if (durum.sablon.hazirla && !durum.hazir) {
       ust('Önizleme', true);
