@@ -107,7 +107,7 @@
         { b: '2. okul temelli planlama haftası', m: 'Öğrenme çıktılarının pekiştirilmesine yönelik etkinlikler\nÖğrenci ürünlerinin sergilenmesi' }
       ] },
       { k: 'gerekce', l: 'Planlamanın gerekçesi (okulun ve öğrencilerin ihtiyaçları)', tip: 'metin', v: 'Okulun bulunduğu çevrenin özellikleri ve öğrencilerin ilgi, ihtiyaç ve hazırbulunuşlukları dikkate alınmıştır.' },
-      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return satirlar(p.zumre).join('\n') || bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, '') + ' Öğretmeni'; } }
+      { k: 'zumre', l: 'Zümre öğretmenleri (her satıra "Ad Soyad - Görev")', tip: 'metin', v: function (p) { return Y.zumreListesi(p); } }
     ],
     olustur: function (v, p) {
       return [

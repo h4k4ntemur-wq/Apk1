@@ -67,9 +67,15 @@
   function siniflar(p) {
     return String(p.siniflar || '').split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
   }
+  // Ad karşılaştırması: büyük/küçük harf ve boşluk farkı sayılmaz, "Ad Soyad - Görev" satırında yalnız ad
+  function kisiAdi(l) { return String(l || '').split(/\s+[-–]\s+|,/)[0].toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+  function listedeVar(liste, ad) { var a = kisiAdi(ad); return !!a && liste.some(function (l) { return kisiAdi(l) === a; }); }
+  // Zümre listesi: öğretmen kendini yazmasa da sona eklenir (ilk satır zümre başkanı)
   function zumreListesi(p) {
-    if (satirlar(p.zumre).length) return satirlar(p.zumre).join('\n');
-    return bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, 'Branş') + ' Öğretmeni';
+    var l = satirlar(p.zumre), ben = bos(p.ogretmen, 'Ad Soyad') + ' - ' + bos(p.brans, 'Branş') + ' Öğretmeni';
+    if (!l.length) return ben;
+    if (p.ogretmen && !listedeVar(l, p.ogretmen)) l.push(ben);
+    return l.join('\n');
   }
   // Kademe türü: okuloncesi, ilkokul, ortaokul, lise, ozel, rehberlik. İmam Hatip'te okul adı ya da sınıflar ortaokul/lise ayrımını verir.
   // (Türkçe "İ" büyük harfi /i bayrağıyla "i" ile eşleşmediği için önce tr-TR küçük harfe çevrilir.)
@@ -137,7 +143,7 @@
   function subeOgretmenleri(p, v) {
     var ilk = bos(p.ogretmen, 'Ad Soyad') + ' - Sınıf Rehber Öğretmeni' + (p.brans ? ', ' + p.brans : '');
     var yazili = satirlar(p.subeOgretmenleri);
-    if (yazili.length) return [ilk].concat(yazili).join('\n');
+    if (yazili.length) return (listedeVar(yazili, p.ogretmen) ? yazili : [ilk].concat(yazili)).join('\n');
     var g = +((String((v && v.sinif) || p.rehberSinif || '').match(/\d+/) || [0])[0]), K = window.DERS_KATALOG || [];
     var kendi = String(p.brans || '').toLocaleLowerCase('tr-TR');
     var dersler = K.filter(function (d) { return d.t === 'Z' && /^(İlkokul|Ortaokul|Lise)$/.test(d.g) && d.s.indexOf(g) >= 0 && d.ad.toLocaleLowerCase('tr-TR').indexOf(kendi) < 0 && (!kendi || kendi.indexOf(d.ad.toLocaleLowerCase('tr-TR')) < 0); })
@@ -527,7 +533,9 @@
         { t: 'bas2', m: 'ALINAN KARARLAR' },
         { t: 'liste', m: satirlar(v.kararlar) },
         { t: 'bosluk' },
-        { t: 'imza', k: imz, kolon: 3 }
+        // İmzalar sütunlu tabloda: adı yazılmamış satırın adı imza sırasında elle yazılır
+        { t: 'bas2', m: 'KATILANLAR' },
+        { t: 'tablo', bas: true, g: [8, 32, 38, 22], s: [['S.No', 'Adı Soyadı', 'Branşı / Görevi', 'İmza']].concat(imz.map(function (x, i) { return [String(i + 1), x.ad || '', x.unvan || '', '']; })) }
       ]);
     }
   });
@@ -1137,6 +1145,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { sinifOnce(x); S.push(x); },
-    yardimci: { sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();
