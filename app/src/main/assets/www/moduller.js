@@ -564,28 +564,41 @@
     if (i >= 0) { if (yeni) l[i] = yeni; else l.splice(i, 1); } else if (yeni) l.push(yeni); else return;
     p.siniflar = l.join(', '); App.yaz('oe_profil', p);
   }
-  // Öğrenci kayıtları (puan, sınav, görev, gelişim) "numara ya da ad" ile tutulur. Liste değişince kayıtlar ada göre
-  // yeni anahtara taşınır; listeden çıkan öğrencinin kaydı silinir ki eski numara başka öğrenciye verilince puan ona geçmesin
+  // Öğrenci kayıtları (puan, sınav, görev, gelişim) "numara ya da ad" ile tutulur. Liste değişince kayıtlar yeni anahtara taşınır.
+  // Eşleştirme: önce aynı ad, sonra aynı numara (ad düzeltilmiş). Hiçbir kayıt silinmez: listeden çıkan öğrencinin kaydı
+  // anahtarında kalır (öğrenci geri yazılınca puanları da gelir); başka öğrencinin kaydının üstüne yazılacaksa oe_ogr_arsiv'e konur.
   function ogrAnahtar(o) { return o.no || o.ad; }
   function ogrTasi(sid, eski, yeni) {
     var nrm = function (x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); };
-    var harita = {}, sil = {}, kullanildi = [];
+    var harita = {}, kullanildi = [], eslesmedi = [];
     eski.forEach(function (o) {
       var j = -1; yeni.some(function (n, i) { if (kullanildi.indexOf(i) < 0 && nrm(n.ad) === nrm(o.ad)) { j = i; return true; } });
-      if (j >= 0) { kullanildi.push(j); harita[ogrAnahtar(o)] = ogrAnahtar(yeni[j]); } else sil[ogrAnahtar(o)] = 1;
+      if (j >= 0) { kullanildi.push(j); harita[ogrAnahtar(o)] = ogrAnahtar(yeni[j]); } else eslesmedi.push(o);
     });
-    var degisti = Object.keys(sil).length || Object.keys(harita).some(function (k) { return harita[k] !== k; });
-    if (!degisti) return;
-    var tasi = function (obj) {
-      if (!obj) return obj; var out = {};
-      Object.keys(obj).forEach(function (k) { if (!(k in harita) && !sil[k]) out[k] = obj[k]; });
-      Object.keys(harita).forEach(function (k) { if (k in obj) out[harita[k]] = obj[k]; });
+    eslesmedi.forEach(function (o) {
+      if (!o.no) return;
+      var j = -1; yeni.some(function (n, i) { if (kullanildi.indexOf(i) < 0 && String(n.no) === String(o.no)) { j = i; return true; } });
+      if (j >= 0) { kullanildi.push(j); harita[ogrAnahtar(o)] = ogrAnahtar(yeni[j]); }
+    });
+    if (!Object.keys(harita).some(function (k) { return harita[k] !== k; })) return;
+    var arsiv = okuG('oe_ogr_arsiv', {}), zaman = new Date().toISOString();
+    var tasi = function (obj, yer) {
+      if (!obj || typeof obj !== 'object') return obj;
+      var out = {}, hedef = {};
+      Object.keys(harita).forEach(function (k) { if (k in obj) hedef[harita[k]] = obj[k]; });
+      Object.keys(obj).forEach(function (k) {
+        if (k in harita) return; // eşleşen öğrencinin kaydı yeni anahtarına gider
+        if (k in hedef) { (arsiv[sid] = arsiv[sid] || []).push({ yer: yer, anahtar: k, veri: obj[k], zaman: zaman }); return; } // üstüne yazılacak eski kayıt saklanır
+        out[k] = obj[k];
+      });
+      Object.keys(hedef).forEach(function (k) { out[k] = hedef[k]; });
       return out;
     };
-    var cz = okuG('oe_cizelge', {}); Object.keys(cz).forEach(function (k) { if (k.split(':').pop() === sid && cz[k]) cz[k].veri = tasi(cz[k].veri); }); App.yaz('oe_cizelge', cz);
-    var gl = okuG('oe_gelisim', {}); Object.keys(gl).forEach(function (k) { if (k.indexOf(sid + '|') === 0 && gl[k]) { gl[k].d = tasi(gl[k].d); gl[k].n = tasi(gl[k].n); } }); App.yaz('oe_gelisim', gl);
-    var gr = okuG('oe_gorev', {}); (gr[sid] || []).forEach(function (g) { g.o = tasi(g.o); }); App.yaz('oe_gorev', gr);
-    var sn = okuG('oe_sinav', {}); Object.keys(sn).forEach(function (k) { if ((k === sid || k.indexOf(sid + ':') === 0) && sn[k]) sn[k].veri = tasi(sn[k].veri); }); App.yaz('oe_sinav', sn);
+    var cz = okuG('oe_cizelge', {}); Object.keys(cz).forEach(function (k) { if (k.split(':').pop() === sid && cz[k]) cz[k].veri = tasi(cz[k].veri, 'cizelge:' + k); }); App.yaz('oe_cizelge', cz);
+    var gl = okuG('oe_gelisim', {}); Object.keys(gl).forEach(function (k) { if (k.indexOf(sid + '|') === 0 && gl[k]) { gl[k].d = tasi(gl[k].d, 'gelisim:' + k); gl[k].n = tasi(gl[k].n, 'gelisim-not:' + k); } }); App.yaz('oe_gelisim', gl);
+    var gr = okuG('oe_gorev', {}); (Array.isArray(gr[sid]) ? gr[sid] : []).forEach(function (g) { if (g) g.o = tasi(g.o, 'gorev:' + g.id); }); App.yaz('oe_gorev', gr);
+    var sn = okuG('oe_sinav', {}); Object.keys(sn).forEach(function (k) { if ((k === sid || k.indexOf(sid + ':') === 0) && sn[k]) sn[k].veri = tasi(sn[k].veri, 'sinav:' + k); }); App.yaz('oe_sinav', sn);
+    if (arsiv[sid] && arsiv[sid].length) App.yaz('oe_ogr_arsiv', arsiv);
   }
   App.ogrTasi = ogrTasi;
   function ogrParse(metin) {

@@ -589,11 +589,11 @@
         { t: 'p', m: '... / ... / 20...', h: 'r' },
         { t: 'p', m: (String(p.okul || '').trim() ? String(p.okul).trim().toLocaleUpperCase('tr-TR') : '………………………….. İLKOKULU') + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
         { t: 'p', ind: true, m: 'Okulunuz ' + (v.sinif ? String(v.sinif).trim() : '……') + ' sınıfında okuyan ' + (String(v.no || '').trim() || '……') + ' numaralı ' + (String(v.ogrenci || '').trim() ? ilgiEki(v.ogrenci) : '………………………………..’nin') + ' okulunuzda açılacak olan İlkokullarda Yetiştirme Programına (İYEP) katılmasına,' },
-        { t: 'p', m: '☐ izin veriyorum.\n☐ izin vermiyorum.', h: 'l', ind: true },
+        { t: 'p', m: '☐ izin veriyorum.', h: 'l', ind: true }, { t: 'p', m: '☐ izin vermiyorum.', h: 'l', ind: true },
         { t: 'p', m: 'Gereğini arz ederim.', ind: true },
         { t: 'p', m: 'İmza\n\nVelinin Adı ve Soyadı', h: 'r' },
         { t: 'p', ind: true, m: 'Okul yönetimi tarafından İlkokullarda Yetiştirme Programı (İYEP) hakkında,' },
-        { t: 'p', m: '☐ bilgilendirildim.\n☐ bilgilendirilmedim.', h: 'l', ind: true },
+        { t: 'p', m: '☐ bilgilendirildim.', h: 'l', ind: true }, { t: 'p', m: '☐ bilgilendirilmedim.', h: 'l', ind: true },
         { t: 'p', m: 'Veli İletişim Bilgileri:', h: 'l' }
       ];
       var bl = tek.slice();
