@@ -32,6 +32,7 @@ Playwright gerekir. Sayfa saymak için LibreOffice ve poppler-utils da kurulu ol
 | `araclar.js` | Araç sayfalarında her listeyi ve silme dışındaki her düğmeyi dener | `node araclar.js [profil-id]` |
 | `yol.js` | Aynı değişikliği önizleyip dönünce, Belgelerim'den açınca, yarıda bırakıp gelince de yapar; sonuç yeni formdakiyle aynı olmalı | `node yol.js [profil-id]` |
 | `gun.js` | DYK ve İYEP'te her günü farklı başlangıçlarla dener; tarihler güne, başlangıca, bitişe ve tatile uymalı | `node gun.js` |
+| `kisi.js` | Profildeki zümre ve şube listesini kendini yazmayan, kendini de yazan öğretmen gibi doldurur; adı her evrakta bir kez çıkmalı | `node kisi.js` |
 | `yorum.js` | Görülenleri yorumlayan kurallar | |
 | `insan.js` | Üçünün yayın öncesi kısa turu | `node calistir.js gezgin` |
 | `bilinen.js` | Yayını durdurmaması gereken bulgular, nedenleriyle | |
