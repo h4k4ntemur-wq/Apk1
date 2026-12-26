@@ -329,7 +329,8 @@
     var diger = tum.filter(function (d) { return benim.indexOf(d) < 0; });
     return diger.length ? [{ g: 'Derslerim', l: benim }, { g: 'Diğer DYK dersleri', l: diger }] : benim;
   }
-  function dykIlk(p) { var l = dykDersleri(p); return l[0] && l[0].g ? l[0].l[0] : l[0] || ''; }
+  // Öğretmenin kendi dersi DYK listesinde yoksa (Bilişim) başka ders seçilmez: alan boş kalır, öğretmen kurs dersini kendisi seçer
+  function dykIlk(p) { var l = dykDersleri(p); var tum = dykTum(p); if (l[0] && l[0].g) return l[0].l[0]; return l.length && l.length < tum.length ? l[0] : ''; }
 
   ekle({
     id: 'dyk-plan', kat: 'Planlar', kt: ['ortaokul', 'lise', 'ozel'], sinifDuzey: true, sinifAraligi: function (p) { return Y.kademeLise(p) ? [9, 10, 11, 12] : [5, 6, 7, 8]; }, ad: 'DYK (Destekleme ve Yetiştirme Kursu) Planı',

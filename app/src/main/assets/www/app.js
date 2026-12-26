@@ -1109,7 +1109,7 @@
     // Kurs grubu gibi sınıf düzeyiyle hazırlanan evraklarda yalnız "5. sınıf"; diğerlerinde öğretmenin şubeleri,
     // şubesi olmayan düzeyler için "7. sınıf" (aynı düzey hem "5A" hem "5. sınıf" diye iki kez çıkmaz)
     // Okul öncesi: sınıf düzeyi yok, yalnız yaş grupları (profildeki "5 Yaş A" ve 3-4-5 yaş)
-    if (/okul öncesi|anasınıf/i.test(String(ders || '')) || (!ders && Y.kademeTur(P) === 'okuloncesi')) {
+    if (/okul öncesi|anasınıf/i.test(String(ders || ''))) {
       var yl = Y.siniflar(P).filter(function (x) { return /yaş|anasınıf/i.test(x); });
       ['3 Yaş', '4 Yaş', '5 Yaş'].forEach(function (y) { if (!yl.some(function (x) { return x.toLocaleLowerCase('tr-TR').indexOf(y.toLocaleLowerCase('tr-TR')) === 0; })) yl.push(y); });
       return yl;
