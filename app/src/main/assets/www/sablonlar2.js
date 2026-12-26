@@ -467,7 +467,7 @@
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS, v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'sinif', l: 'İYEP sınıfı / grubu', tip: 'yazi', v: iyepSinifV },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
-      { k: 'gunler', l: 'İYEP ders günleri ve saatleri', tip: 'gunsaat', v: 'Cuma, Cumartesi 09:00-09:40', hatirla: 'iyep_gunler', sor: true, oneri: ['Cuma, Cumartesi 09:00-09:40', 'Cumartesi, Pazar 09:00-10:20', 'Pazartesi, Çarşamba 15:00-15:40'] },
+      { k: 'gunler', l: 'İYEP ders günleri ve saatleri', tip: 'gunsaat', v: 'Cuma 09:00-09:40, Cumartesi 09:00-09:40', hatirla: 'iyep_gunler', sor: true, oneri: ['Cuma 09:00-09:40, Cumartesi 09:00-09:40', 'Cumartesi 09:00-10:20, Pazar 09:00-10:20', 'Pazartesi 15:00-15:40, Çarşamba 15:00-15:40'] },
       { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', bagli: ['ders', 'gunler', 'baslangic', '_plan'], hatirla: 'iyep_saat',
         // Varsayılan, seçilen günlerde programın ders yılı bitmeden tamamlanacağı en az saat sayısıdır (kendi uyarısını tetiklemez)
         v: function (p, v) { var n = window.IYEP_PROGRAM ? iyepToplamSaat(v) : 66; /* program dosyası yüklenmeden: Türkçe ve Matematik 66 saat */ for (var x = 1; x <= 6; x++) if (!n || iyepTarihleri(Object.assign({}, v, { gunlukSaat: x }), n).length >= n) return String(x); return '6'; } },
@@ -551,7 +551,10 @@
 
   // BEP: seçilen dersin MEB planından uzun dönemli amaç (öğrenme çıktısı) ve kısa dönemli amaçlar (süreç bileşenleri)
   var BEP_KAPSAM = ['1. dönem', '2. dönem', 'Bütün yıl'];
+  // Okul öncesinde ders planı yok: amaç ve çıktılar MEB Okul Öncesi Eğitim Programı'nın alan becerilerinden gelir
+  function ooDersi(v) { return /okul öncesi|anasınıf/i.test(String(v.ders || '')); }
   function bepAmaclari(v) {
+    if (ooDersi(v)) return (window.OO_ALANLAR || []).map(function (b) { return { b: b.alan + ': ' + b.beceri, m: b.c.join('\n') }; });
     var ws = mebHaftalar(v);
     if (v.kapsam === BEP_KAPSAM[0]) ws = ws.filter(function (w) { return w.h && w.h.bas < '2027-01-25'; });
     else if (v.kapsam === BEP_KAPSAM[1]) ws = ws.filter(function (w) { return w.h && w.h.bas >= '2027-01-25'; });
@@ -612,7 +615,7 @@
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
-      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir; MEB planından gelir, gereksizleri sil)', tip: 'metin', bagli: PB, v: function (p, v) { var l = ciktiSatirlari(mebHaftalar(v)).filter(function (x) { return !/\bbkz\.|\bEK\s*\d/i.test(x); }), k = l.filter(function (x) { return ciktiKodu(x); }); /* harfli (Mü.3.A.4.) ve boşluklu kodlar da tanınır; "bkz. EK 6" notu çıktı değildir; kodsuz planda (TKMT.) satırlar olduğu gibi */ return (k.length ? k : l.filter(function (x) { return x.length > 15; })).join('\n'); } },
+      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir; MEB planından gelir, gereksizleri sil)', tip: 'metin', bagli: PB, v: function (p, v) { if (ooDersi(v)) return (window.OO_ALANLAR || []).reduce(function (a, b) { return a.concat(b.c); }, []).join('\n'); var l = ciktiSatirlari(mebHaftalar(v)).filter(function (x) { return !/\bbkz\.|\bEK\s*\d/i.test(x); }), k = l.filter(function (x) { return ciktiKodu(x); }); /* harfli (Mü.3.A.4.) ve boşluklu kodlar da tanınır; "bkz. EK 6" notu çıktı değildir; kodsuz planda (TKMT.) satırlar olduğu gibi */ return (k.length ? k : l.filter(function (x) { return x.length > 15; })).join('\n'); } },
       { k: 'tarih', l: 'Değerlendirme tarihi', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
@@ -753,7 +756,7 @@
       { k: 'alan', l: 'Egzersiz alanı', tip: 'secim', se: Object.keys(EGZ), v: egzAlanV, hatirla: 'egz_alan' },
       { k: 'brans', l: 'Dalı / çalışma adı', tip: 'secim', serbest: true, bagli: ['alan'], se: function (p, v) { return (EGZ[(v && v.alan) || 'Spor'] || EGZ.Spor).dal; }, v: function (p, v) { return (EGZ[v.alan] || EGZ.Spor).dal[0]; }, hatirla: 'egz_dal' },
       { k: 'grup', l: 'Öğrenci grubu (ör. 5-6. sınıflar, küçük erkek)', tip: 'yazi', v: function (p) { var g = []; Y.siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; }, hatirla: 'egz_grup' },
-      { k: 'gunSaat', l: 'Çalışma günleri ve saatleri', tip: 'gunsaat', v: 'Salı 15:00-16:20, Perşembe 15:00-16:20', hatirla: 'egz_gun', sor: true, oneri: ['Salı ve Perşembe 15:00-16:20', 'Cumartesi 10:00-11:20', 'Çarşamba 15:00-16:20'] },
+      { k: 'gunSaat', l: 'Çalışma günleri ve saatleri', tip: 'gunsaat', v: 'Salı 15:00-16:20, Perşembe 15:00-16:20', hatirla: 'egz_gun', sor: true, oneri: ['Salı 15:00-16:20, Perşembe 15:00-16:20', 'Cumartesi 10:00-11:20', 'Çarşamba 15:00-16:20'] },
       { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', bagli: ['gunSaat'], v: function (p, v) { return egzGunSaat(v.gunSaat); }, sorma: true },
       { k: 'baslangic', l: 'Çalışma başlangıç tarihi', tip: 'tarih', v: function () { var b = bugun(); return b < '2026-10-01' ? '2026-10-01' : b; } },
       { k: 'bitis', l: 'Çalışma bitiş tarihi', tip: 'tarih', v: '2027-06-11' },

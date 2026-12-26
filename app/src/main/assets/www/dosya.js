@@ -227,7 +227,11 @@
       return;
     }
     var siniflar = Y.siniflar(P), planli = function (d) { return siniflar.some(function (s) { return App.planAnahtar(d, s); }); };
-    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(planli);
+    // Profildeki ders öğretmenin sınıflarında okutulmuyorsa (Teknoloji ve Tasarım 7-8, sınıflar 5A, 6A) o dersin kendi kademesindeki düzeyleri gelir
+    var kadT = { ilkokul: [1, 4], ortaokul: [5, 8], lise: [9, 12] }[Y.kademeTur(P)] || [1, 12];
+    var duzeyli = function (d) { var o = []; for (var g = kadT[0]; g <= kadT[1]; g++) if (App.planAnahtar(d, g + '. sınıf')) o.push(g + '. sınıf'); return o; };
+    var dersler = (App.benimDerslerim ? App.benimDerslerim() : []).filter(function (d) { return planli(d) || (!/^sınıf/i.test(d) && duzeyli(d).length); });
+    var duzeyNotu = '';
     // Sınıf öğretmeni: ana dersler
     if (!dersler.length && Y.kademeKucuk(P)) dersler = ['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler', 'İngilizce'].filter(planli);
     // "Başka ders seç": önce kademe, sonra o kademenin MEB planı olan dersleri, sonra sınıf düzeyleri
@@ -248,6 +252,7 @@
     } else {
       if (dersler.indexOf(GT.ders) < 0) GT.ders = dersler[0] || '';
       sinifUygun = siniflar.filter(function (x) { return App.planAnahtar(GT.ders, x); });
+      if (!sinifUygun.length && GT.ders) { sinifUygun = duzeyli(GT.ders); duzeyNotu = App.dersDuzeyNotu ? App.dersDuzeyNotu(GT.ders) : ''; }
     }
     if (!GT.sinif || sinifUygun.indexOf(GT.sinif) < 0) { GT.sinif = sinifUygun[0] || ''; GT.sec = null; }
     var opt = function (l, v) { return l.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + App.esc(x) + '</option>'; }).join(''); };
@@ -255,7 +260,8 @@
         '<p class="ipucu">Profilindeki dersler için MEB planı yok. Önce kademeyi, sonra dersi seç.</p>') +
       (GT.baska ? '<div class="alan"><label>Kademe</label><select id="gtKad">' + opt(Object.keys(KAD), GT.kad) + '</select></div>' +
         '<div class="alan"><label>Hangi ders?</label><select id="gtBaska">' + (GT.ders ? '' : '<option value="">Ders seçin…</option>') + opt(diger, GT.ders) + '</select></div>' : '') +
-      (GT.ders ? '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' : '') + (GT.baska ? '' : App.profilNotu());
+      (GT.ders ? '<div class="alan"><label>Sınıf</label><select id="gtSinif">' + opt(sinifUygun, GT.sinif) + '</select></div>' : '') +
+      (duzeyNotu ? '<p class="ipucu">' + App.esc(duzeyNotu) + ' <a href="#/profil">Profilime ekle</a></p>' : '') + (GT.baska ? '' : App.profilNotu());
     var secimBagla = function () {
       var yenile = function () { GT.sec = null; E['gunluk-toplu'](); };
       if ($('#gtDers')) $('#gtDers').onchange = function () { GT.baska = this.value === '_baska'; GT.ders = GT.baska ? '' : this.value; GT.sinif = ''; yenile(); };
