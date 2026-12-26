@@ -1985,7 +1985,9 @@
     }).join('') + '</div>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-sil]'), function (btn) {
       btn.onclick = function () {
-        if (btn.getAttribute('data-onay') !== '1') { btn.setAttribute('data-onay', '1'); btn.classList.add('onay'); btn.innerHTML = 'Sil?'; return; }
+        if (btn.getAttribute('data-onay') !== '1') { btn.setAttribute('data-onay', '1'); btn.setAttribute('data-zaman', Date.now()); btn.classList.add('onay'); btn.innerHTML = 'Sil?'; return; }
+        // Çift dokunuşun ikinci vuruşu onay sayılmaz: "Sil?" görünür olduktan sonra en az 0,4 sn beklenir
+        if (Date.now() - (+btn.getAttribute('data-zaman') || 0) < 400) return;
         var id = btn.getAttribute('data-sil');
         BELGELER = BELGELER.filter(function (b) { return b.id !== id; }); yaz('oe_belgeler', BELGELER); belgelerEkrani();
       };
@@ -2288,7 +2290,7 @@
     if (tur === 'sinif') return '<p class="profil-notu">Burada yalnız Sınıflarım’a eklediğin sınıflar görünür. Eksik varsa <a href="#/siniflar">Sınıflarım’dan ekleyebilirsin</a>.</p>';
     return '<p class="profil-notu">Burada yalnız profilindeki dersler ve sınıflar görünür. Eksik varsa <a href="#/profil/dersler">Profilim’den ekleyebilirsin</a>.</p>';
   };
-  App.esc = esc; App.ust = ust; App.bildir = bildir; App.git = git; App.oku = oku; App.yaz = yaz;
+  App.esc = esc; App.ust = ust; App.bildir = bildir; App.git = git; App.oku = oku; App.okuT = okuT; App.yaz = yaz;
   App.ikon = ikon; App.CHEV = CHEV; App.profil = function () { return P; }; App.indir = indir;
   App.belgeler = function () { return BELGELER; };
   // Formu açmadan, varsayılan değerlerle belge kaydeder (toplu yıllık plan için)
