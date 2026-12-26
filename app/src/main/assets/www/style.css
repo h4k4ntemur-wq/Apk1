@@ -552,3 +552,7 @@ button, input, select, textarea { font-family: inherit; }
 .gunsaat .gs-s { width: 36px; min-width: 36px; padding: 10px 2px; text-align: center; }
 .gunsaat .gs-ara { flex: none; color: var(--soluk); }
 .gunsaat .gs-sil { flex: none; width: 32px; min-height: 40px; padding: 0; background: transparent; color: var(--soluk); box-shadow: none; font-size: 20px; }
+.dosya-ekler{margin:-4px 0 8px 44px;display:flex;flex-direction:column;gap:2px}
+.dosya-ek{display:flex;align-items:center;gap:10px;min-height:40px;font-size:.9rem}
+.dosya-ek input{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--ana,#5b3fd6)}
+.dosya-ek small{display:block;color:var(--soluk,#777);font-size:.78rem}
