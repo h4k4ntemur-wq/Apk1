@@ -6,6 +6,15 @@ const DONEM_AY = [[/Sene başı/, [8, 9]], [/2\. dönem başı/, [1, 2]], [/Sene
 const DERS_SONU = '2027-06-30'; // haziran sonuna kadar mesleki çalışma sayılır
 const kucuk = s => String(s).toLocaleLowerCase('tr-TR');
 const sade = s => s.replace(/(\d+)\s*[\/-]\s*(?=\p{L}(?!\p{L}))/gu, '$1'); // 5/A ile 5A aynı şube
+// MEB planının kendi metnindeki noktalı satırlar (ör. Abazaca 5: "Capa ……… cхыҵуеиT." alıştırması) doldurulmamış yer değildir
+const NOKTALI = /\.{8,}|…{3,}/;
+let mebNokta;
+function mebNoktali(satir) {
+  if (!mebNokta) { const fs = require('fs'), dir = require('path').join(__dirname, '../app/src/main/assets/www/planlar'), window = {}; mebNokta = new Set();
+    fs.readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'index.js').forEach(f => new Function('window', fs.readFileSync(dir + '/' + f, 'utf8'))(window));
+    Object.values(window.MEB_PLAN).flat().forEach(h => Object.values(h).forEach(v => String(v).split('\n').filter(l => NOKTALI.test(l)).forEach(l => mebNokta.add(l.trim())))); }
+  return satir.split(' | ').filter(h => NOKTALI.test(h)).every(h => mebNokta.has(h.trim()));
+}
 module.exports = function denetle(o, i, b) {
   const S = [], t = b.metin, dus = kucuk(t), yaz = (onem, m) => S.push([onem, m]);
   if (/undefined|NaN|\[object|null\b/.test(t)) yaz('hata', 'Belgede program kalıntısı var: ' + t.match(/.{0,20}(undefined|NaN|\[object|null\b).{0,20}/)[0]);
@@ -43,7 +52,7 @@ module.exports = function denetle(o, i, b) {
     : o.kademe === 'İlkokul' ? /ortak sınav|LGS|YKS|destekleme ve yetiştirme kurs|sınav kaygısı/i : /Lise/.test(o.kademe) || (o.kademe === 'İmam Hatip' && !o.iho) ? /LGS|ilkokul/i : /YKS|üniversite tercih/i;
   const u = t.match(new RegExp('.{0,30}(' + uymaz.source + ').{0,30}', 'i')); if (u) yaz('hata', 'Kademeye uymayan ifade: “' + u[0].trim() + '”');
   // Doldurulmamış yerler: uygulama önizlemede “boş kalan alan” uyarısı verdiyse öğretmen biliyor demektir
-  const nokta = t.split('\n').filter(l => /\.{8,}|…{3,}/.test(l)).map(l => l.trim().slice(0, 60));
+  const nokta = t.split('\n').filter(l => NOKTALI.test(l) && !(i.plan && mebNoktali(l))).map(l => l.trim().slice(0, 60));
   if (i.s === 'yazili-sinav') { if (nokta.length > 4 && !b.bosUyari) yaz('eksik', 'Soru yazılmadan sınav kâğıdı boş sorularla iniyor, uyarı çıkmıyor'); }
   else if (nokta.length && !b.bosUyari) yaz('bos', nokta.length + ' yerde noktalı boşluk kaldı: ' + nokta.slice(0, 3).join(' / '));
   if (b.tasan.length) yaz('gorunum', b.tasan.length + ' hücrede yazı taşıyor: ' + b.tasan.slice(0, 3).join(', '));

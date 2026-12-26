@@ -379,7 +379,17 @@
   var AY_ADLARI = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
   function isoG(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   var DERS_YILI_SONU = '2027-06-25';
-  function iyepToplamSaat(v) { var prog = ((window.IYEP_PROGRAM || {})[v.ders || 'Türkçe']) || [], n = 0; prog.forEach(function (t) { if (!v.kapsam || v.kapsam === 'Tüm temalar' || v.kapsam.indexOf(t.no + '. tema') === 0) n += t.saat; }); return n; }
+  // İYEP (Yönerge 16.11.2026): 2. sınıfta Türkçe; 3. sınıfta Türkçe ve Matematik. Program verisi ders başına dizi ya da
+  // sınıf düzeyine göre { 2: [...], 3: [...] } olabilir. 2026-2027'de 3. sınıflara 2. ve 3. sınıf Türkçe programı birlikte uygulanır (Geçici md. 1)
+  function iyepDuzey(v) { var m = /^\s*([23])\b/.exec(String((v && v.sinif) || '')); return m ? +m[1] : 3; }
+  function iyepProg(v) {
+    var d = (window.IYEP_PROGRAM || {})[(v && v.ders) || 'Türkçe'];
+    if (!d) return [];
+    if (Array.isArray(d)) return d;
+    var z = iyepDuzey(v), l = z === 3 && (v.ders || 'Türkçe') === 'Türkçe' ? (d[2] || []).concat(d[3] || []) : (d[z] || []);
+    return l.map(function (t, i) { return Object.assign({}, t, { no: i + 1 }); });
+  }
+  function iyepToplamSaat(v) { var prog = iyepProg(v), n = 0; prog.forEach(function (t) { if (!v.kapsam || v.kapsam === 'Tüm temalar' || v.kapsam.indexOf(t.no + '. tema') === 0) n += t.saat; }); return n; }
   function iyepTarihleri(v, adet) {
     var gunler = String(v.gunler || '').split(/[,;\s]+/).map(function (g) { return g.toLocaleLowerCase('tr-TR'); }).filter(Boolean);
     // Gün adı tam eşleşir ("pazar" Pazartesi'yi, "cuma" Cumartesi'yi getirmez); kısaltma yalnız tek güne uyuyorsa sayılır
@@ -387,14 +397,16 @@
     gunler.forEach(function (x) { var i = kucukG.indexOf(x); if (i < 0) { var on = kucukG.filter(function (g) { return g.indexOf(x) === 0; }); if (on.length === 1) i = kucukG.indexOf(on[0]); } if (i >= 0 && idx.indexOf(i) < 0) idx.push(i); });
     idx.sort();
     if (!idx.length) idx = [5, 6];
-    var saat = Math.max(1, +v.gunlukSaat || 1);
+    // Yönerge md. 13/6: hafta içi günde en çok 2, hafta sonu günde en çok 6, haftada toplam en çok 10 ders saati
+    var saat = Math.max(1, +v.gunlukSaat || 1), haftaSay = {};
     var tatilHaftalari = (window.App && App.okulHaftalari ? App.okulHaftalari() : []).filter(function (h) { return h.tatil; }).map(function (h) { return h.bas; });
     var d = new Date((v.baslangic || Y.bugun()) + 'T00:00:00'), out = [], guvenlik = 0;
     while (out.length < adet && guvenlik++ < 800) {
       var s = isoG(d), pzt = new Date(d.getTime() - ((d.getDay() + 6) % 7) * 86400000), hafta = isoG(pzt);
       if (s > DERS_YILI_SONU) break;
       if (idx.indexOf(d.getDay()) >= 0 && IYEP_RESMI.indexOf(s) < 0 && tatilHaftalari.indexOf(hafta) < 0) {
-        for (var k = 0; k < saat && out.length < adet; k++) out.push(d);
+        var gs = Math.min(saat, d.getDay() === 0 || d.getDay() === 6 ? 6 : 2);
+        for (var k = 0; k < gs && out.length < adet && (haftaSay[hafta] || 0) < 10; k++) { out.push(d); haftaSay[hafta] = (haftaSay[hafta] || 0) + 1; }
       }
       d = new Date(d.getTime() + 86400000);
     }
@@ -404,7 +416,7 @@
     var list = [], cur = null;
     String(metin || '').split('\n').forEach(function (l) {
       var t = l.trim(); if (!t) return;
-      if (/^(İ\.[A-ZÇĞİÖŞÜ]+|T\.[DKOY])\.\d/.test(t)) { cur = { c: t, b: [] }; list.push(cur); }
+      if (/^(İ\.[A-ZÇĞİÖŞÜ]+(\.[A-ZÇĞİÖŞÜ]+)?|T\.[DKOY])\.\d/.test(t)) { cur = { c: t, b: [] }; list.push(cur); }
       else if (cur) cur.b.push(t);
     });
     var adim = [];
@@ -432,7 +444,10 @@
   }
   function iyepOturumlari(tema, v) {
     var adim = iyepCiktilar(tema.cikti), H = Math.max(1, tema.saat || adim.length), n = adim.length || 1;
-    var konular = String(tema.icerik || '').split('\n')[0].split(/,\s*/).filter(Boolean);
+    // Matematikte içerik çerçevesinin ilk satırı konu listesidir; Türkçede düz cümledir, konu çıktının beceri alanından gelir
+    var ilkSatir = String(tema.icerik || '').split('\n')[0], cumle = /\.\s*$/.test(ilkSatir);
+    var konular = cumle ? [] : ilkSatir.split(/,\s*/).filter(Boolean);
+    var BECERI = { D: 'Dinleme / İzleme', K: 'Konuşma', O: 'Okuma', Y: 'Yazma' };
     var olc = olcmeAraclari(tema.kanit);
     var mat = v.materyal || 'İYEP çalışma kitabı, somut materyaller, çalışma yaprağı';
     var ekc = etkinlikCumleleri(tema);
@@ -442,8 +457,9 @@
       var parca = adim.slice(a, b), son = i === H - 1, ilk = i === 0;
       var cikti = [];
       parca.forEach(function (p) { if (cikti.indexOf(p.c) < 0) cikti.push(p.c); if (p.b) cikti.push(p.b); });
-      var odak = parca.map(function (p) { return (p.b || p.c).replace(/^[a-zçğıöşü]\)\s*/i, '').replace(/^(İ\.[A-Z]+|T\.[DKOY])\.[\d.]+\s*/, ''); }).join(' ');
-      var konu = konular.length ? konular[Math.min(konular.length - 1, Math.floor(i * konular.length / H))] : tema.ad;
+      var odak = parca.map(function (p) { return (p.b || p.c).replace(/^[a-zçğıöşü]\)\s*/i, '').replace(/^(İ\.[A-ZÇĞİÖŞÜ]+(\.[A-ZÇĞİÖŞÜ]+)?|T\.[DKOY])\.[\d.]+\s*/, ''); }).join(' ');
+      var bm = /^İ\.T\.([DKOY])\./.exec((parca[0] || {}).c || '');
+      var konu = konular.length ? konular[Math.min(konular.length - 1, Math.floor(i * konular.length / H))] : bm ? BECERI[bm[1]] : tema.ad;
       var uyg;
       if (ilk) uyg = 'Ön değerlendirme: ' + (tema.onDeg || '') + ' Köprü kurma: ' + (tema.kopru || '') + ' Ardından etkinlik odağına geçilir: ' + odak;
       else if (son) uyg = 'Tema değerlendirmesi: ' + odak + ' Öğrenme kanıtları toplanır; öğrenme çıktısına ulaşamayan öğrencilerle destekleme etkinlikleri, ulaşanlarla zenginleştirme etkinlikleri yapılır. ' + genisZaman(String(tema.fark || '').split('\n')[0]);
@@ -457,13 +473,14 @@
   var IYEP_DERS = ['Türkçe', 'Matematik'];
   function iyepDersV(p) { var b = (window.App && App.benimDerslerim ? App.benimDerslerim() : []); return b.indexOf('Matematik') >= 0 && b.indexOf('Türkçe') < 0 ? 'Matematik' : 'Türkçe'; }
   function iyepSinifV(p) {
-    var s = Y.siniflar(p).concat(p.rehberSinif ? [p.rehberSinif] : []).filter(function (x) { return /^\s*[34]\b/.test(x); })[0];
+    var s = Y.siniflar(p).concat(p.rehberSinif ? [p.rehberSinif] : []).filter(function (x) { return /^\s*[23]\b/.test(x); })[0];
     return (s || '3. sınıf') + ' İYEP grubu';
   }
   ekle({
-    id: 'iyep-ders-plan', kat: 'Planlar', kt: ['ilkokul', 'ozel'], sinifSerbest: true, ad: 'İYEP Tema ve Günlük Ders Planı',
-    acik: 'İYEP Türkçe veya Matematik için her tema için program bilgileri (beceriler, öğrenme çıktıları, içerik, ölçme, farklılaştırma) ve ders günlerine göre tarihli günlük plan otomatik hazırlanır.',
+    id: 'iyep-ders-plan', kat: 'Planlar', kt: ['ilkokul'], sinifSerbest: true, ad: 'İYEP Tema ve Günlük Ders Planı',
+    acik: 'İYEP 2. sınıfta Türkçe, 3. sınıfta Türkçe ve Matematik dersinde uygulanır. Her tema için program bilgileri (beceriler, öğrenme çıktıları, içerik, ölçme, farklılaştırma) ve ders günlerine göre tarihli günlük plan otomatik hazırlanır.',
     uyari: function (v) {
+      if (iyepDuzey(v) === 2 && v.ders === 'Matematik') return '2. sınıflarda İYEP yalnız Türkçe dersinde uygulanır. Matematik 3. sınıf içindir.';
       var n = iyepToplamSaat(v); if (!n) return null;
       var t = iyepTarihleri(v, n), son = t[t.length - 1];
       return t.length < n ? 'Seçtiğin günlerle ' + n + ' saatin ' + t.length + '’i ders yılı bitmeden (' + tarih(DERS_YILI_SONU) + ') yapılabiliyor. Ders günü ya da günlük saat sayısını artır.' : null;
@@ -471,12 +488,13 @@
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS, v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'sinif', l: 'İYEP sınıfı / grubu', tip: 'yazi', v: iyepSinifV },
-      { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
+      // 2026-2027 takvimi: 3. sınıfta 21.12.2026, 2. sınıfta 08.02.2027 (ÖBA 4-8 Ocak 2027)
+      { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', bagli: ['sinif'], v: function (p, v) { return iyepDuzey(v) === 2 ? '2027-02-08' : '2026-12-21'; } },
       { k: 'gunler', l: 'İYEP ders günleri ve saatleri', tip: 'gunsaat', v: 'Cuma 09:00-09:40, Cumartesi 09:00-09:40', hatirla: 'iyep_gunler', sor: true, oneri: ['Cuma 09:00-09:40, Cumartesi 09:00-09:40', 'Cumartesi 09:00-10:20, Pazar 09:00-10:20', 'Pazartesi 15:00-15:40, Çarşamba 15:00-15:40'] },
-      { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', bagli: ['ders', 'gunler', 'baslangic', '_plan'], hatirla: 'iyep_saat',
+      { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', bagli: ['ders', 'sinif', 'gunler', 'baslangic', '_plan'], hatirla: 'iyep_saat', ipucu: 'Hafta içi günde en çok 2, hafta sonu günde en çok 6, haftada en çok 10 ders saati yapılabilir.',
         // Varsayılan, seçilen günlerde programın ders yılı bitmeden tamamlanacağı en az saat sayısıdır (kendi uyarısını tetiklemez)
         v: function (p, v) { var n = window.IYEP_PROGRAM ? iyepToplamSaat(v) : 66; /* program dosyası yüklenmeden: Türkçe ve Matematik 66 saat */ for (var x = 1; x <= 6; x++) if (!n || iyepTarihleri(Object.assign({}, v, { gunlukSaat: x }), n).length >= n) return String(x); return '6'; } },
-      { k: 'kapsam', l: 'Temalar', tip: 'secim', sorma: true, bagli: ['ders'], se: function (p, v) { var t = (window.IYEP_PROGRAM || {})[(v && v.ders) || 'Türkçe'] || []; return ['Tüm temalar'].concat(t.map(function (x) { return x.no + '. tema: ' + x.ad; })); }, v: 'Tüm temalar' },
+      { k: 'kapsam', l: 'Temalar', tip: 'secim', sorma: true, bagli: ['ders', 'sinif'], se: function (p, v) { var t = iyepProg(v || {}); return ['Tüm temalar'].concat(t.map(function (x) { return x.no + '. tema: ' + x.ad; })); }, v: 'Tüm temalar' },
       { k: 'ayrinti', l: 'İçerik', tip: 'secim', sorma: true, se: ['Tema planı ve günlük plan', 'Yalnızca tema planı', 'Yalnızca günlük plan'], v: 'Tema planı ve günlük plan' },
       { k: 'materyal', l: 'Kullanılacak materyaller', tip: 'yazi', bagli: ['ders'], v: function (p, v) { return v.ders === 'Matematik' ? 'İYEP Matematik kitabı, sayma nesneleri, nokta ve sayı kartları, çalışma yaprağı' : 'İYEP Türkçe kitabı, harf ve hece kartları, resimli hikâye kartları, okuma metinleri, çalışma yaprağı'; } },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
@@ -486,7 +504,7 @@
       var s = document.createElement('script'); s.src = 'planlar/iyep.js'; s.onload = s.onerror = function () { cb(); }; document.head.appendChild(s);
     },
     olustur: function (v, p) {
-      var prog = ((window.IYEP_PROGRAM || {})[v.ders || 'Türkçe']) || [];
+      var prog = iyepProg(v);
       var temalar = prog.filter(function (t) { return !v.kapsam || v.kapsam === 'Tüm temalar' || v.kapsam.indexOf(t.no + '. tema') === 0; });
       var toplam = 0; prog.forEach(function (t) { if (temalar.indexOf(t) >= 0) toplam += t.saat; });
       var tarihler = iyepTarihleri(v, toplam), ti = 0;
@@ -515,24 +533,24 @@
           bl.push({ t: 'tablo', bas: true, sz: 14, g: [7, 9, 4, 22, 12, 26, 10, 10], s: rows });
         } else ti += ot.length;
       });
-      bl.push({ t: 'p', m: (v.ders === 'Matematik' ? 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Matematik öğretim programı esas alınarak hazırlanmıştır.' : 'Bu plan İYEP kapsamında, MEB Türkçe dersi öğretim programının 1 ve 2. sınıf öğrenme çıktıları esas alınarak hazırlanmıştır.') + ' Toplam ' + toplam + ' ders saati.' });
+      bl.push({ t: 'p', m: (v.ders === 'Matematik' ? 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Matematik öğretim programı esas alınarak hazırlanmıştır.' : 'Bu plan MEB İlkokullarda Yetiştirme Programı (İYEP) Türkçe öğretim programı esas alınarak hazırlanmıştır.' + (iyepDuzey(v) === 3 ? ' 2026-2027 eğitim öğretim yılında 3. sınıflara 2. ve 3. sınıf İYEP Türkçe programı birlikte uygulanır (İYEP Yönergesi Geçici md. 1).' : '')) + ' Toplam ' + toplam + ' ders saati.' });
       bl.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: bos(p.brans, 'Sınıf') + ' Öğretmeni' }], kolon: 1 }, Y.onay(p, v.tarih));
       return bl;
     }
   });
 
   ekle({
-    id: 'iyep-plan', kat: 'Planlar', kt: ['ilkokul', 'ozel'], sinifSerbest: true, ad: 'İYEP Öğrenci Takip Formu',
-    acik: 'İlkokullarda Yetiştirme Programı (3. ve 4. sınıflar, Türkçe ve Matematik) için öğrenci bazlı plan.',
+    id: 'iyep-plan', kat: 'Planlar', kt: ['ilkokul'], sinifSerbest: true, ad: 'İYEP Öğrenci Takip Formu',
+    acik: 'İsteğe bağlı öğretmen formudur, yönergede resmî bir form değildir. Devam ve ilerleme e-Okul İYEP İşlemleri Modülü’ne işlenir. İYEP 2. sınıfta Türkçe, 3. sınıfta Türkçe ve Matematik dersinde uygulanır.',
     alanlar: [
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
-      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', duzeyler: [3, 4], v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', duzeyler: [2, 3], v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS.concat(['Türkçe ve Matematik']), v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
-      { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (tarama sonucu)', tip: 'metin', v: '', ipucu: 'Tarama testinde öğrencinin gerçekleştiremediği çıktıları yaz.' },
-      { k: 'moduller', l: 'Çalışılacak modüller / hedefler', tip: 'maddeler', baslikEtiketi: 'Modül', v: [{ b: '1. modül', m: '' }, { b: '2. modül', m: '' }] },
+      { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (ÖBA sonucu)', tip: 'metin', v: '', ipucu: 'Öğrenci belirleme aracında (ÖBA) öğrencinin gerçekleştiremediği çıktıları yaz.' },
+      { k: 'moduller', l: 'Çalışılacak temalar / hedefler', tip: 'maddeler', baslikEtiketi: 'Tema', v: [{ b: '1. tema', m: '' }, { b: '2. tema', m: '' }] },
       { k: 'ilerleme', l: 'İlerleme notları', tip: 'metin', v: '' },
-      { k: 'sonuc', l: 'Sonuç', tip: 'secim', se: ['Devam ediyor', 'Modülleri tamamladı', 'Programdan çıkarıldı'], v: 'Devam ediyor' },
+      { k: 'sonuc', l: 'Sonuç', tip: 'secim', se: ['Devam ediyor', 'Programı tamamladı', 'Programdan çıkarıldı'], v: 'Devam ediyor' },
       { k: 'tarih', l: 'Form tarihi', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
@@ -540,10 +558,47 @@
         { t: 'baslik', m: Y.ustBaslik(p, 'İYEP öğrenci planı ve takip formu') },
         bilgiTablosu([['Öğrenci', bos(v.ogrenci)], ['Sınıfı', bos(v.sinif)], ['Ders', bos(v.ders)], ['Başlama tarihi', tarih(v.baslangic)], ['Sonuç', bos(v.sonuc)]]),
         { t: 'bas2', m: 'TESPİT EDİLEN EKSİK ÖĞRENMELER' }, { t: 'p', m: bos(v.tespit) },
-        maddeTablosu(['Modül', 'Hedefler / Çalışmalar'], v.moduller),
+        maddeTablosu(['Tema', 'Hedefler / Çalışmalar'], v.moduller),
         { t: 'bas2', m: 'İLERLEME NOTLARI' }, { t: 'p', m: bos(v.ilerleme) },
+        { t: 'p', m: 'Not: Bu form öğretmenin kendi takibi içindir. Öğrencinin devam ve ilerleme bilgileri e-Okul İYEP İşlemleri Modülü’ne işlenir.' },
         ogretmenImza(p, 'Sınıf Öğretmeni'), Y.onay(p, v.tarih)
       ];
+    }
+  });
+
+  // Özel adın ilgi eki (Ali’nin, Mert’in, Deniz’in, Ayşe’nin, Ufuk’un)
+  function ilgiEki(ad) {
+    var a = String(ad || '').trim(), son = (a.toLocaleLowerCase('tr-TR').match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ['e'])[0];
+    var u = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[son];
+    return a + '’' + (/[aeıioöuü]$/i.test(a) ? 'n' : '') + u + 'n';
+  }
+  // İYEP Yönergesi Ek-1: Veli İzin Belgesi (metin yönergeden aynen; program başlamadan önce alınır, md. 14/11)
+  ekle({
+    id: 'iyep-veli-izin', kat: 'Planlar', kt: ['ilkokul'], sinifSerbest: true, ad: 'İYEP Veli İzin Belgesi',
+    acik: 'İYEP Yönergesi Ek-1. İYEP’e alınacak her öğrencinin velisinden program başlamadan önce alınır. Öğrenci adını boş bırakırsan veli eliyle doldurur.',
+    alanlar: [
+      { k: 'sinif', l: 'Sınıfı', tip: 'sinif', duzeyler: [2, 3], v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
+      { k: 'ogrenci', l: 'Öğrencinin adı soyadı (boş bırakılabilir)', tip: 'yazi', v: '' },
+      { k: 'no', l: 'Öğrencinin numarası (boş bırakılabilir)', tip: 'yazi', v: '' },
+      { k: 'adet', l: 'Sayfada kaç belge olsun', tip: 'secim', se: ['1', '2'], v: '1' }
+    ],
+    olustur: function (v, p) {
+      var tek = [
+        { t: 'p', m: 'İLKOKULLARDA YETİŞTİRME PROGRAMI\nVELİ İZİN BELGESİ', b: true, h: 'c' },
+        { t: 'p', m: 'Sayın Veli, öğrencinizin İlkokullarda Yetiştirme Programına katılmasını istiyorsanız “izin veriyorum” kutucuğunu, istemiyorsanız “izin vermiyorum” kutucuğunu işaretleyiniz. Okul tarafından İlkokullarda Yetiştirme Programı hakkında tarafınıza bilgi verildiyse “bilgilendirildim” kutucuğunu, bilgi verilmediyse “bilgilendirilmedim” kutucuğunu işaretleyiniz.' },
+        { t: 'p', m: '... / ... / 20...', h: 'r' },
+        { t: 'p', m: (String(p.okul || '').trim() ? String(p.okul).trim().toLocaleUpperCase('tr-TR') : '………………………….. İLKOKULU') + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
+        { t: 'p', ind: true, m: 'Okulunuz ' + (v.sinif ? String(v.sinif).trim() : '……') + ' sınıfında okuyan ' + (String(v.no || '').trim() || '……') + ' numaralı ' + (String(v.ogrenci || '').trim() ? ilgiEki(v.ogrenci) : '………………………………..’nin') + ' okulunuzda açılacak olan İlkokullarda Yetiştirme Programına (İYEP) katılmasına,' },
+        { t: 'p', m: '☐ izin veriyorum.\n☐ izin vermiyorum.', h: 'l', ind: true },
+        { t: 'p', m: 'Gereğini arz ederim.', ind: true },
+        { t: 'p', m: 'İmza\n\nVelinin Adı ve Soyadı', h: 'r' },
+        { t: 'p', ind: true, m: 'Okul yönetimi tarafından İlkokullarda Yetiştirme Programı (İYEP) hakkında,' },
+        { t: 'p', m: '☐ bilgilendirildim.\n☐ bilgilendirilmedim.', h: 'l', ind: true },
+        { t: 'p', m: 'Veli İletişim Bilgileri:', h: 'l' }
+      ];
+      var bl = tek.slice();
+      if (v.adet === '2') bl = bl.concat([{ t: 'p', m: '- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -', h: 'c' }]).concat(tek);
+      return bl;
     }
   });
 
@@ -1039,7 +1094,7 @@
           ['Belirli gün ve haftalar etkinlik kayıtları', durum(['belirli-gun'])],
           ['Nöbet çizelgesi ve ders programı', progVar || say(['nobet-cizelgesi']) ? 'Hazır' : 'Eksik']
         ].filter(Boolean);
-        if (Y.kademeKucuk(p)) a.push(['Okuma-yazma takip / İYEP evrakları', durum(['iyep-plan', 'iyep-ders-plan'], 'İYEP sınıfı varsa hazırla')]);
+        if (Y.kademeKucuk(p)) a.push(['Okuma-yazma takip / İYEP evrakları', durum(['iyep-plan', 'iyep-ders-plan', 'iyep-veli-izin'], 'İYEP sınıfı varsa hazırla')]);
         if (Y.kademeTur(p) === 'okuloncesi') a.push(['Gelişim / beceri edinim raporları (okul öncesi)', durum(['oo-beceri-raporu'])]);
         return a.map(function (x) { return { b: x[0], m: x[1] }; });
       } },

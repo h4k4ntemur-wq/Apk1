@@ -102,6 +102,11 @@
     if (s.kt && s.kt.indexOf(kt) < 0) return false;
     if (s.ktDegil && s.ktDegil.indexOf(kt) >= 0) return false;
     if (s.iho && !/imam hatip/.test(okul)) return false;
+    // Özel eğitim okulunun ilkokul kademesinde (sınıf düzeyleri 1-4 ya da branşı Sınıf) sınav yapılmaz (RG 14.11.2026)
+    if (s.ozelIlkokulDegil && kt === 'ozel') {
+      var oz = siniflar(p).concat([p.rehberSinif || '']).map(function (x) { return +((String(x).match(/\d+/) || [0])[0]); }).filter(Boolean);
+      if (/^sınıf/i.test(String(p.brans || '').trim()) || (oz.length && Math.max.apply(null, oz) <= 4)) return false;
+    }
     // Okulun rehberlik programı ve risk haritası rehber öğretmenin (psikolojik danışmanın) işidir
     if (s.rehber && kt !== 'rehberlik' && !/rehberlik|psikolojik/.test([p.brans || ''].concat(p.dersler || []).join(' ').toLocaleLowerCase('tr-TR'))) return false;
     if (s.meslek && !/meslek|teknik|çok programlı|mtal/.test(okul)) return false;
@@ -121,7 +126,7 @@
     '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
     '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
     '1. dönem': '2026-10-23', '2. dönem': '2027-02-26',
-    'İlk toplantı (temsilci ve yönetim kurulu seçimi)': '2026-10-02', '1. dönem sonu değerlendirme toplantısı': '2027-01-15', 'Yıl sonu genel kurul toplantısı': '2027-06-11'
+    'İlk toplantı (temsilci seçimi)': '2026-10-02', '1. dönem sonu değerlendirme toplantısı': '2027-01-15', 'Yıl sonu değerlendirme toplantısı': '2027-06-11'
   };
   function donemTarihi(p, v) {
     var d = TOPLANTI_TARIHI[(v && (v.donem || v.tur)) || ''], b = bugun();
@@ -474,14 +479,14 @@
     acik: 'Sene başı, 2. dönem başı ve sene sonu zümre toplantıları için. Gündem döneme göre otomatik dolar.',
     alanlar: [
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: function (p) { return kademeLise(p) ? ['Sene başı', '1. dönem (Kasım)', '2. dönem başı', '2. dönem (Nisan)', 'Sene sonu'] : ['Sene başı', '2. dönem başı', 'Sene sonu']; }, v: function (p) { var m = ayNo(); if (kademeLise(p) && m === 11) return '1. dönem (Kasım)'; if (kademeLise(p) && m === 4) return '2. dönem (Nisan)'; return m >= 7 && m <= 10 ? 'Sene başı' : (m >= 11 || m <= 3) ? '2. dönem başı' : 'Sene sonu'; } },
-      { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'ilkokul' && /sınıf öğret/i.test(p.brans || '')) return 'Sınıf öğretmenliği'; return p.brans && window.App && App.dersEslestir ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); } },
+      { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'ilkokul' && /^sınıf/i.test(String(p.brans || '').trim())) return 'Sınıf öğretmenliği'; return p.brans && window.App && App.dersEslestir ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); } },
       { k: 'sinifDuzeyi', l: 'Sınıf düzeyleri (ör. 5, 6, 7, 8. sınıflar)', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'okuloncesi') { var y = []; siniflar(p).forEach(function (x) { var m = x.match(/(\d)\s*ya[şs]/i); if (m && y.indexOf(m[1]) < 0) y.push(m[1]); }); return y.length ? y.sort().join(', ') + ' yaş grupları' : '36-72 ay grupları'; } var g = []; siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['donem'] },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '14:00' },
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
       { k: 'idareci', l: 'Toplantıya katılan idareci (Yönerge md. 12: müdür veya görevlendirdiği müdür yardımcısı)', tip: 'secim', serbest: true, se: idareciSecenek, v: idareciV, hatirla: 'zumre_idareci' },
       { k: 'katilimcilar', l: 'Katılan öğretmenler (her satıra "Ad Soyad - Görev"; ilk satır zümre başkanı)', tip: 'metin', v: zumreListesi },
-      { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem', 'katilimcilar', 'idareci'] },
+      { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem', 'ders', 'katilimcilar', 'idareci'] },
       { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: zumreKararlar, bagli: ['donem'] }
     ],
     olustur: function (v, p) {
@@ -490,7 +495,7 @@
       if (id && !/^\.+$/.test(id.ad)) k = k.concat([{ ad: id.ad, unvan: id.unvan || 'Müdür Yardımcısı' }]);
       return [
         // İlkokulda zümre sınıf düzeyine göre kurulur: "2. SINIF ÖĞRETMENLERİ ZÜMRE..." (Eğitim Kurulları ve Zümreleri Yönergesi md. 12)
-        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || /sınıf öğret/i.test(p.brans || '')) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || (!String(v.ders || '').trim() && /^sınıf/i.test(String(p.brans || '').trim()))) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
         { t: 'tablo', solBaslik: true, g: [30, 70], s: [
           ['Toplantı tarihi', tarih(v.tarih) + (v.saat ? ' - ' + v.saat : '')],
           ['Toplantı yeri', bos(v.yer)],
@@ -787,10 +792,11 @@
   });
 
   // ===== KULÜP =====
+  function kulupOgrenciImzasiz(p) { var k = kademeTur(p); return k === 'okuloncesi' || k === 'ozel'; }
   var kulupAlan = { k: 'kulup', l: 'Danışmanı olduğun kulüp', tip: 'secim', se: KULUPLER, serbest: true, hatirla: 'kulup', v: function (p) { return p.kulup || ''; } };
   S.push({
     id: 'kulup-plan', kat: 'Kulüp Evrakları', ad: 'Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı',
-    acik: 'MEB Sosyal Sorumluluk Programı ve Toplum Hizmeti Çalışmaları Uygulama Kılavuzu EK-2 biçiminde (Tarih, Amaç, Yapılacak Etkinlikler). Aylara göre dolu gelir.',
+    acik: 'Sosyal Etkinlikler Yönetmeliği EK-7/b biçiminde (Tarih, Amaç, Yapılacak Etkinlikler). Aylara göre dolu gelir. Plan 1-25 Eylül arasında hazırlanır.',
     alanlar: [
       kulupAlan,
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
@@ -805,7 +811,8 @@
       (v.aylar || []).forEach(function (m) { rows.push([m.b, amac[m.b] || '', satirlar(m.m).map(function (s) { return '- ' + s; }).join('\n')]); });
       var imza = [{ ad: bos(v.kurulBaskani, '..............................'), unvan: 'Sosyal Etkinlikler Kurul Başkanı' }]
         .concat(kisiler(v.danismanlar, 'Danışman Öğretmen'))
-        .concat([{ ad: bos(v.baskan, '..............................'), unvan: 'Öğrenci Kulübü Temsilcisi' }]);
+        // Anaokulu ve özel eğitimde temsilcinin görevini danışman öğretmen yapar (Yönetmelik md. 17/2): öğrenci imzası yok
+        .concat(kulupOgrenciImzasiz(p) ? [] : [{ ad: bos(v.baskan, '..............................'), unvan: 'Öğrenci Kulübü Temsilcisi' }]);
       return [
         { t: 'baslik', m: bos(p.okul, '..............................').toLocaleUpperCase('tr-TR') + ' MÜDÜRLÜĞÜ\nÖĞRENCİ KULÜBÜ SOSYAL ETKİNLİKLER YILLIK ÇALIŞMA PLANI' },
         { t: 'tablo', solBaslik: true, g: [35, 65], s: [['Öğrenci kulübünün / etkinliğin adı', bos(v.kulup)], ['Eğitim-öğretim yılı', bos(p.egitimYili, '2026-2027')]] },
@@ -818,16 +825,16 @@
 
   S.push({
     id: 'kulup-toplanti', kat: 'Kulüp Evrakları', ad: 'Kulüp Toplantı Tutanağı',
-    acik: 'Kulübün ilk toplantısı (yönetim kurulu seçimi) veya dönem toplantıları için.',
+    acik: 'Kulübün ilk toplantısı (temsilci seçimi) veya dönem toplantıları için. Başkan dışındaki görevler isteğe bağlıdır; boş bırakılan görev tutanağa yazılmaz.',
     alanlar: [
       kulupAlan,
-      { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci ve yönetim kurulu seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu genel kurul toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci ve yönetim kurulu seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu genel kurul toplantısı'; } },
+      { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu değerlendirme toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu değerlendirme toplantısı'; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['tur'] },
       { k: 'uyeler', hatirla: 'kulup_ogrenciler', l: 'Toplantıya katılan öğrenciler (her satıra: No Ad Soyad Sınıf)', tip: 'metin', v: '' },
       { k: 'baskan', hatirla: 'kulup_baskan', l: 'Seçilen başkan', tip: 'yazi', v: '' },
-      { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı', tip: 'yazi', v: '' },
-      { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter', tip: 'yazi', v: '' },
-      { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman', tip: 'yazi', v: '' },
+      { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı (isteğe bağlı)', tip: 'yazi', v: '' },
+      { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter (isteğe bağlı)', tip: 'yazi', v: '' },
+      { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman (isteğe bağlı)', tip: 'yazi', v: '' },
       { k: 'gundem', l: 'Gündem ve görüşmeler', tip: 'maddeler', v: function (p, v) {
         var IKINCI = ['Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
         var k = v.kulup || 'Kulüp', th = thAd(p), ac = { b: 'Açılış ve yoklama', m: 'Toplantı danışman öğretmen tarafından açıldı, yoklama yapıldı.' }, son = { b: 'Dilek ve temenniler', m: 'Toplantı iyi dileklerle sona erdi.' };
@@ -841,7 +848,7 @@
           { b: 'Gelecek yıl için öneriler', m: 'Üyelerin gelecek yıl kulüp çalışmalarına ilişkin önerileri alındı.' }, son];
         return [ac,
           { b: 'Kulübün amaç ve çalışma alanlarının tanıtılması', m: k + ' çalışmalarının amacı ve kapsamı üyelere açıklandı.' },
-          { b: 'Öğrenci kulübü temsilcisi ve yönetim kurulu seçimi', m: 'Gizli oyla yapılan seçim sonucunda öğrenci kulübü temsilcisi ve yönetim kurulu belirlendi.' },
+          { b: 'Öğrenci kulübü temsilcisi seçimi', m: 'Yapılan seçim sonucunda öğrenci kulübü temsilcisi belirlendi.' },
           { b: 'Yıllık çalışma planının görüşülmesi', m: 'Yıllık çalışma planı ve ' + th + ' görüşüldü.' + (kulupBaslica(v) ? ' Planlanan başlıca çalışmalar: ' + kulupBaslica(v) + '.' : '') }, son]; }, bagli: ['kulup', 'tur'] }
     ],
     olustur: function (v, p) {
@@ -852,35 +859,41 @@
         { t: 'bas2', m: 'GÜNDEM' }, gundemListesi(v.gundem),
         { t: 'bas2', m: 'GÖRÜŞMELER' }
       ].concat(maddeBloklari(v.gundem));
-      bl.push({ t: 'bas2', m: 'YÖNETİM KURULU' });
-      bl.push({ t: 'tablo', solBaslik: true, g: [35, 65], s: [['Başkan', bos(v.baskan)], ['Başkan yardımcısı', bos(v.baskanYrd)], ['Sekreter', bos(v.sekreter)], ['Sayman', bos(v.sayman)]] });
+      var gor = [['Başkan (kulüp temsilcisi)', bos(v.baskan)]];
+      [['Başkan yardımcısı', v.baskanYrd], ['Sekreter', v.sekreter], ['Sayman', v.sayman]].forEach(function (g) { if (String(g[1] || '').trim()) gor.push([g[0], String(g[1]).trim()]); });
+      if (!kulupOgrenciImzasiz(p)) { bl.push({ t: 'bas2', m: 'KULÜP GÖREVLİLERİ' }); bl.push({ t: 'tablo', solBaslik: true, g: [35, 65], s: gor }); }
       if (uyeler.length) {
         var rows = [['S.No', 'Adı Soyadı', 'Sınıfı', 'İmza']];
         uyeler.forEach(function (u, i) { rows.push([String(i + 1), u.ad, u.sinif, '']); });
         bl.push({ t: 'bas2', m: 'KATILAN ÜYELER' });
         bl.push({ t: 'tablo', bas: true, g: [10, 45, 20, 25], s: rows });
       }
-      bl.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }, { ad: bos(v.baskan, ''), unvan: 'Kulüp Başkanı' }], kolon: 2 });
+      bl.push({ t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }].concat(kulupOgrenciImzasiz(p) ? [] : [{ ad: bos(v.baskan, ''), unvan: 'Kulüp Başkanı' }]), kolon: kulupOgrenciImzasiz(p) ? 1 : 2 });
       return bl;
     }
   });
 
   S.push({
     id: 'kulup-rapor', kat: 'Kulüp Evrakları', ad: 'Kulüp Yıl Sonu Faaliyet Raporu',
-    acik: 'Ders yılı sonunda kulübün yaptığı çalışmaların raporu. Çalışmalar seçtiğin kulübün yıllık planından, kaydettiğin aylık raporlar varsa onlardan gelir.',
-    uyari: function () { return bugun() < '2027-05-31' ? 'Ders yılı henüz bitmedi. Rapor yıl sonunda verilir; rapor tarihi ders yılı sonuna ayarlandı, yapılmayan çalışmaları listeden çıkar.' : null; },
+    acik: 'Dönem ya da ders yılı sonunda kulübün yaptığı çalışmaların raporu. Çalışmalar seçtiğin kulübün yıllık planından, kaydettiğin aylık raporlar varsa onlardan gelir.',
+    uyari: function (v) {
+      if (v.donem === '1. dönem sonu') return bugun() < '2027-01-11' ? 'Birinci dönem henüz bitmedi. Yapılmayan çalışmaları listeden çıkar.' : null;
+      return bugun() < '2027-05-31' ? 'Ders yılı henüz bitmedi. Rapor yıl sonunda verilir; rapor tarihi ders yılı sonuna ayarlandı, yapılmayan çalışmaları listeden çıkar.' : null;
+    },
     alanlar: [
       kulupAlan,
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: yilSonuTarihi },
+      { k: 'donem', l: 'Rapor dönemi', tip: 'secim', se: ['Yıl sonu', '1. dönem sonu'], v: function () { var b = bugun(); return b >= '2026-12-01' && b <= '2027-02-15' ? '1. dönem sonu' : 'Yıl sonu'; } },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', bagli: ['donem'], v: function (p, v) { return v.donem === '1. dönem sonu' ? donemIciTarih('2027-01-11', '2027-01-22') : yilSonuTarihi(); } },
       { k: 'uyeSayisi', l: 'Üye öğrenci sayısı', tip: 'sayi', v: function () { var h = (window.App && App.oku) ? App.oku('oe_hatira', {}) : {}; return h.kulup_ogrenciler ? String(satirlar(h.kulup_ogrenciler).length) : ''; } },
-      { k: 'aylar', l: 'Aylara göre yapılan çalışmalar', tip: 'maddeler', baslikEtiketi: 'Ay', bagli: ['kulup'], v: kulupYapilanlar },
+      { k: 'aylar', l: 'Aylara göre yapılan çalışmalar', tip: 'maddeler', baslikEtiketi: 'Ay', bagli: ['kulup', 'donem'], v: function (p, v) {
+        var l = kulupYapilanlar(p, v); return v.donem === '1. dönem sonu' ? l.filter(function (x) { return ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak'].indexOf(x.b) >= 0; }) : l; } },
       { k: 'toplum', l: 'Toplum hizmeti çalışmaları', tip: 'metin', v: function (p) { return 'Üyeler küçük gruplara ayrıldı; ikinci dönemde ' + (/program/.test(thAd(p)) ? 'sosyal sorumluluk programı' : 'toplum hizmeti çalışmaları') + ' kapsamında belirlenen etkinlikler okulda ve çevresinde uygulandı, sonuçları okul panosunda paylaşıldı.'; } },
       { k: 'degerlendirme', l: 'Genel değerlendirme', tip: 'metin', bagli: ['kulup'], v: function (p, v) { var b = kulupBaslica(v); return 'Kulüp çalışmaları yıl boyunca yıllık plana uygun olarak yürütülmüştür.' + (b ? ' Yılın başlıca çalışmaları şunlardır: ' + b + '.' : '') + ' Üyelerin çalışmalara istekle katıldığı, sorumluluk alma ve birlikte çalışma becerilerinin geliştiği gözlenmiştir.'; } },
       { k: 'oneriler', l: 'Öneriler', tip: 'metin', v: 'Gelecek yıl kulüp çalışmalarında öğrenci katılımını artırmak için etkinlik sayısı artırılmalı, okul dışı öğrenme ortamlarından daha fazla yararlanılmalıdır.' }
     ],
     olustur: function (v, p) {
       return [
-        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' yıl sonu faaliyet raporu') },
+        { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + (v.donem === '1. dönem sonu' ? ' 1. dönem' : ' yıl sonu') + ' faaliyet raporu') },
         { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Danışman öğretmen', bos(p.ogretmen)], ['Üye öğrenci sayısı', bos(v.uyeSayisi, '....')]] },
         { t: 'bas2', m: 'YAPILAN FAALİYETLER' },
         // Eski sürümde kaydedilen raporlarda faaliyetler düz listeydi
@@ -906,7 +919,7 @@
   }
   S.push({
     id: 'kulup-aylik', kat: 'Kulüp Evrakları', ad: 'Kulüp Aylık Çalışma Raporu',
-    acik: 'Her ay sonunda kulübün o ay yaptığı çalışmaların raporu. Seçilen aya göre yıllık plandaki çalışmalar hazır gelir.',
+    acik: 'Yönetmelikte zorunlu bir aylık rapor yoktur; okulun ya da ilçenin isterse hazırla. Seçilen aya göre yıllık plandaki çalışmalar hazır gelir.',
     uyari: function (v) {
       var i = AYLAR_OKUL.indexOf(v.ay), ay = i < 0 ? null : (i + 8) % 12 + 1, yil = ay >= 9 ? 2026 : 2027, son = new Date(yil, ay, 0);
       return ay && new Date() < son ? v.ay + ' ayı henüz bitmedi. Rapor ay sonunda hazırlanır; yapılmayan çalışmaları listeden çıkar.' : null;
@@ -972,7 +985,7 @@
   }
   S.push({
     id: 'kulup-liste', kat: 'Kulüp Evrakları', ad: 'Kulüp Öğrenci Listesi ve Yönetim Kurulu',
-    acik: 'Kulübe kayıtlı öğrenciler, yönetim kurulu (başkan, başkan yardımcısı, sekreter, sayman) ve imza listesi. Öğrencileri her satıra “No Ad Soyad Sınıf” şeklinde yaz (ör. 245 Ayşe Kaya 6/A).',
+    acik: 'Kulübe kayıtlı öğrenciler ve imza listesi. Görevliler (başkan, başkan yardımcısı, sekreter, sayman) isteğe bağlıdır; boş bırakılırsa liste görevsiz çıkar. Öğrencileri her satıra “No Ad Soyad Sınıf” şeklinde yaz (ör. 245 Ayşe Kaya 6/A).',
     alanlar: [
       kulupAlan,
       { k: 'tarih', l: 'Liste tarihi', tip: 'tarih', v: bugun },
@@ -1003,20 +1016,21 @@
       ogr.forEach(function (o, i) { rows.push([String(i + 1), o.no, o.ad, o.sinif, gorev[o.ad.toLocaleLowerCase('tr-TR')] || 'Üye', '']); });
       for (var b = ogr.length; b < Math.max(ogr.length, 10); b++) rows.push([String(b + 1), '', '', '', '', '']);
       var yk = [['Görev', 'Adı Soyadı']];
-      GOREVLER.forEach(function (g) { yk.push([g[1], bos(v[g[0]], '')]); });
+      GOREVLER.forEach(function (g) { if (String(v[g[0]] || '').trim()) yk.push([g[1], String(v[g[0]]).trim()]); });
       if (v.temsilci) yk.push(['Öğrenci temsilcileri kurulu', v.temsilci]);
+      var ykVar = yk.length > 1;
       return [
         { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' öğrenci listesi') },
         { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Danışman öğretmen', bos(p.ogretmen)], ['Üye sayısı', String(ogr.length || '....')],
-          ['Çalışma günü / saati', bos(v.gunSaat)], ['Yönetim kurulu seçim tarihi', v.secimTarihi ? tarih(v.secimTarihi) : '....']] },
-        { t: 'bas2', m: 'KULÜP YÖNETİM KURULU' },
-        { t: 'tablo', bas: true, solBaslik: true, g: [40, 60], s: yk },
+          ['Çalışma günü / saati', bos(v.gunSaat)]].concat(ykVar && v.secimTarihi ? [['Seçim tarihi', tarih(v.secimTarihi)]] : []) }]
+        .concat(ykVar ? [{ t: 'bas2', m: 'KULÜP GÖREVLİLERİ' }, { t: 'tablo', bas: true, solBaslik: true, g: [40, 60], s: yk }] : [])
+        .concat([
         { t: 'bas2', m: 'KULÜP ÜYESİ ÖĞRENCİLER' },
         { t: 'tablo', bas: true, g: [7, 12, 33, 10, 20, 18], s: rows },
         { t: 'bosluk' },
         { t: 'imza', k: [{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }], kolon: 1 },
         onay(p, v.tarih)
-      ];
+      ]);
     }
   });
 
@@ -1030,10 +1044,10 @@
     'd-nobet': { nobetGunu: GUN_ONERI, yeniGun: [], ogretmen: [] },
     'd-ders-degisim': { gunu: GUN_ONERI, dersler: [], ogretmen: [] },
     'd-rapor': { baslangic: GUN_ONERI, gun: ['1', '2', '3', '5'], kurum: ['Devlet hastanesi', 'Aile sağlığı merkezi'] },
-    'd-evlilik': { evlilik: [], baslangic: [] },
-    'd-olum': { yakin: ['annem', 'babam', 'eşim', 'kardeşim', 'çocuğum'], tarih2: GUN_ONERI },
+    'd-evlilik': { evlilik: [] },
+    'd-olum': { yakin: ['annem', 'babam', 'eşim', 'kardeşim', 'çocuğum', 'eşimin annesi', 'eşimin babası', 'eşimin kardeşi'], tarih2: GUN_ONERI },
     'd-babalik': { dogum: GUN_ONERI },
-    'd-ucretsiz': { baslangic: [], sure: ['6 ay', '1 yıl', '2 yıl'], neden: ['çocuk bakımı', 'eşimin görev yeri', 'sağlık nedenleri'] },
+    'd-ucretsiz': { neden: ['Doğum sonrası çocuk bakımı', 'Yakınımın ağır hastalığı (refakat sonrası)', 'Kişisel nedenler (5 yıl hizmeti dolduran)', 'Diğer'], baslangic: [] },
     'd-adres': { yeniAdres: [] },
     'd-seminer': { etkinlik: [], baslangic: [], bitis: [] },
     'd-gezi': { yer: [], gunu: [], sayi: [] }
@@ -1043,7 +1057,7 @@
     'd-tayin.hedef': 'Hangi il ya da ilçeye gitmek istiyorsun?', 'd-mazeret.neden': 'Mazeretin ne?', 'd-rapor.baslangic': 'Rapor hangi gün başladı?', 'd-rapor.gun': 'Rapor kaç gün?', 'd-rapor.kurum': 'Raporu hangi sağlık kuruluşu verdi?',
     'd-nobet.nobetGunu': 'Şu anki nöbet günün hangi tarih?', 'd-nobet.yeniGun': 'Yeni nöbet günün hangi tarih?', 'd-nobet.ogretmen': 'Nöbeti değişeceğin öğretmen kim?',
     'd-ders-degisim.gunu': 'Değişiklik hangi gün?', 'd-ders-degisim.dersler': 'Hangi dersler değişecek (sınıf ve saat)?', 'd-ders-degisim.ogretmen': 'Dersleri değişeceğin öğretmen kim?',
-    'd-evlilik.evlilik': 'Evlilik tarihin ne?', 'd-olum.yakin': 'Başın sağ olsun. Vefat eden yakının kim?', 'd-olum.tarih2': 'Vefat tarihi ne?', 'd-babalik.dogum': 'Doğum hangi tarihte oldu?',
+    'd-evlilik.evlilik': 'Resmî nikâh tarihi ne?', 'd-ucretsiz.neden': 'Aylıksız izni hangi nedenle istiyorsun?', 'd-olum.yakin': 'Başın sağ olsun. Vefat eden yakının kim?', 'd-olum.tarih2': 'Vefat tarihi ne?', 'd-babalik.dogum': 'Doğum hangi tarihte oldu?',
     'd-adres.yeniAdres': 'Yeni adresin ne?', 'd-seminer.etkinlik': 'Seminer ya da kursun adı ne?', 'd-seminer.baslangic': 'Hangi gün başlıyor?', 'd-seminer.bitis': 'Hangi gün bitiyor?',
     'd-gezi.yer': 'Gezi nereye?', 'd-gezi.gunu': 'Gezi hangi tarihte?', 'd-gezi.sayi': 'Kaç öğrenci katılacak?'
   };
@@ -1067,19 +1081,33 @@
     'd-gorev-yeri': 'Belge, Adres ve Tayin', 'd-hizmet': 'Belge, Adres ve Tayin', 'd-adres': 'Belge, Adres ve Tayin', 'd-tayin': 'Belge, Adres ve Tayin'
   };
   var kimlik = function (p) { return 'Okulunuzda ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmaktayım. '; };
+  // Sözleşmeli öğretmende evlilik, ölüm ve babalık izninin dayanağı 657 md. 104 değil, Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar md. 9'dur (süreler aynı)
+  var STATU_ALAN = { k: 'statu', l: 'Kadro durumu', tip: 'secim', se: ['Kadrolu', 'Sözleşmeli'], v: 'Kadrolu', hatirla: 'kadro_durumu' };
+  var statuAlani = function () { return Object.assign({}, STATU_ALAN); };
+  var izinKimlik = function (v, p) { return v.statu === 'Sözleşmeli' ? 'Okulunuzda sözleşmeli ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmaktayım. ' : kimlik(p); };
+  var izinDayanak = function (v) { return v.statu === 'Sözleşmeli' ? 'Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar’ın 9. maddesi' : '657 sayılı Devlet Memurları Kanunu’nun 104. maddesi'; };
+  // Aylıksız izin: süre ve fıkra nedene göre (657 md. 108)
+  var AYLIKSIZ = [
+    { ad: 'Doğum sonrası çocuk bakımı', f: 'B', sure: '24 ay', azami: 'en çok 24 ay', m: 'doğum sonrası çocuğumun bakımı' },
+    { ad: 'Yakınımın ağır hastalığı (refakat sonrası)', f: 'A', sure: '18 ay', azami: 'en çok 18 ay', m: 'bakmakla yükümlü olduğum yakınımın ağır kaza veya hastalığı (refakat izninin bitiminden sonra)' },
+    { ad: 'Kişisel nedenler (5 yıl hizmeti dolduran)', f: 'E', sure: '6 ay', azami: 'memuriyet süresince iki defada toplam en çok 1 yıl', m: 'kişisel nedenlerim (hizmet sürem 5 yılı doldurduğundan)' },
+    { ad: 'Diğer', f: '', sure: '', azami: '', m: '' }
+  ];
+  var aylNeden = function (v) { return AYLIKSIZ.filter(function (x) { return x.ad === v.neden; })[0] || AYLIKSIZ[3]; };
 
-  D('d-mazeret', 'Mazeret İzni Dilekçesi', '657 sayılı Kanun kapsamında mazeret izni talebi.', [
+  D('d-mazeret', 'Mazeret İzni Dilekçesi', '657 sayılı Kanun kapsamında mazeret izni talebi. Mazeret izni müdürün takdirindedir.', [
     { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun },
     { k: 'gun', l: 'Gün sayısı', tip: 'sayi', v: '1' },
     { k: 'neden', l: 'Mazeret', tip: 'metin', v: 'ailevi mazeretim' }
-  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle 657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (C) fıkrası gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün mazeret izni kullanmak istiyorum.'; });
+  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle 657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (C) fıkrası gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün mazeret izni kullanmak istiyorum.'; },
+  { uyari: function (v) { return (+v.gun || 0) > 10 ? 'Mazeret izni yılda toplam en çok 10 gündür ve müdürün takdirindedir. Öğretmenlere ikinci 10 gün verilmez (MEB İzin Yönergesi md. 10).' : null; } });
 
-  D('d-saatlik', 'Saatlik İzin Dilekçesi', 'Gün içinde birkaç saatlik izin talebi.', [
+  D('d-saatlik', 'Saatlik İzin Dilekçesi', 'Gün içinde birkaç saatlik izin talebi. Saatlik izin kanunda düzenlenmiş bir hak değildir, müdürün takdirindedir.', [
     { k: 'gunu', l: 'İzin günü', tip: 'tarih', v: bugun },
     { k: 'saatler', l: 'Saat aralığı (ör. 10:00-12:00)', tip: 'yazi', v: '' },
     { k: 'neden', l: 'Nedeni', tip: 'metin', v: 'özel işlerim' },
-    { k: 'yerine', l: 'Derslerimi telafi şekli', tip: 'yazi', v: 'Boş geçen derslerimi idarenin uygun göreceği bir zamanda telafi edeceğim.' }
-  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle ' + tarih(v.gunu) + ' tarihinde ' + bos(v.saatler, '..........') + ' saatleri arasında izinli sayılmak istiyorum. ' + bos(v.yerine, ''); });
+    { k: 'yerine', l: 'Derslerin telafisi (isteğe bağlı)', tip: 'yazi', v: '', ipucu: 'Okul idaresiyle konuştuysan telafi şeklini yaz; boş bırakabilirsin.' }
+  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle ' + tarih(v.gunu) + ' tarihinde ' + bos(v.saatler, '..........') + ' saatleri arasında izinli sayılmak istiyorum.' + (String(v.yerine || '').trim() ? ' ' + String(v.yerine).trim() : ''); });
 
   D('d-nobet', 'Nöbet Değişikliği Dilekçesi', 'Nöbet gününün başka bir öğretmenle değiştirilmesi talebi.', [
     { k: 'nobetGunu', l: 'Mevcut nöbet günüm', tip: 'tarih', v: bugun },
@@ -1095,31 +1123,39 @@
     { k: 'neden', l: 'Nedeni', tip: 'yazi', v: 'özel bir mazeretim' }
   ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle ' + tarih(v.gunu) + ' tarihindeki ' + bos(v.dersler) + ' derslerimin, ' + bos(v.ogretmen) + ' isimli öğretmenin dersleri ile karşılıklı olarak yer değiştirmesini istiyorum. Değişiklik için ilgili öğretmenin onayı alınmıştır.'; });
 
-  D('d-rapor', 'Sağlık Raporu Bildirimi Dilekçesi', 'Hastalık izni (sağlık raporu) bildirimi.', [
+  D('d-rapor', 'Sağlık Raporu Bildirimi Dilekçesi', 'Hastalık izni (sağlık raporu) bildirimi. Rapor, düzenlendiği günü izleyen günün mesai bitimine kadar okula ulaştırılır.', [
     { k: 'baslangic', l: 'Rapor başlangıcı', tip: 'tarih', v: bugun },
     { k: 'gun', l: 'Gün sayısı', tip: 'sayi', v: '2' },
     { k: 'kurum', l: 'Raporu veren sağlık kuruluşu', tip: 'yazi', v: '' }
-  ], function (v, p) { return kimlik(p) + bos(v.kurum) + ' tarafından ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün süreyle verilen sağlık raporum ekte sunulmuştur. Raporlu olduğum günlerde hastalık izinli sayılmamı istiyorum.'; });
+  ], function (v, p) { return kimlik(p) + bos(v.kurum) + ' tarafından ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün süreyle verilen sağlık raporum ekte sunulmuştur. Raporlu olduğum günlerde hastalık izinli sayılmamı istiyorum.'; },
+  { uyari: function (v) { return (+v.gun || 0) > 10 ? 'Tek hekim bir defada en çok 10 gün rapor verebilir. Daha uzun rapor sağlık kurulundan alınır; raporunun türünü kontrol et.' : null; } });
 
-  D('d-evlilik', 'Evlilik İzni Dilekçesi', '657 sayılı Kanun 104. madde: 7 gün evlilik izni.', [
-    { k: 'evlilik', l: 'Evlilik tarihi', tip: 'tarih', v: '' },
-    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun }
-  ], function (v, p) { return kimlik(p) + tarih(v.evlilik) + ' tarihinde evleneceğimden 657 sayılı Devlet Memurları Kanunu’nun 104. maddesi gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren 7 (yedi) gün evlilik izni kullanmak istiyorum.'; });
+  D('d-evlilik', 'Evlilik İzni Dilekçesi', 'Kendisinin ya da çocuğunun evlenmesinde 7 gün evlilik izni. İzin resmî nikâh tarihinden başlar.', [
+    { k: 'kim', l: 'Evlenen', tip: 'secim', se: ['Kendim', 'Çocuğum'], v: 'Kendim' },
+    { k: 'evlilik', l: 'Resmî nikâh tarihi', tip: 'tarih', v: '' },
+    statuAlani()
+  ], function (v, p) { return izinKimlik(v, p) + tarih(v.evlilik) + ' tarihinde ' + (v.kim === 'Çocuğum' ? 'çocuğumun resmî nikâhı kıyılacağından' : 'resmî nikâhım kıyılacağından') + ' ' + izinDayanak(v) + ' gereğince nikâh tarihinden itibaren 7 (yedi) gün evlilik izni kullanmak istiyorum.'; });
 
-  D('d-olum', 'Ölüm İzni Dilekçesi', 'Eşinin, çocuğunun, anne-babasının veya kardeşinin ölümü hâlinde 7 gün izin.', [
+  D('d-olum', 'Ölüm İzni Dilekçesi', 'Eşinin, çocuğunun, annesinin, babasının, kardeşinin ya da eşinin annesi, babası veya kardeşinin ölümü hâlinde 7 gün izin.', [
     { k: 'yakin', l: 'Vefat eden yakını', tip: 'yazi', v: '' },
-    { k: 'tarih2', l: 'Vefat tarihi', tip: 'tarih', v: bugun }
-  ], function (v, p) { return kimlik(p) + tarih(v.tarih2) + ' tarihinde ' + bos(v.yakin) + ' vefat etmiştir. 657 sayılı Devlet Memurları Kanunu’nun 104. maddesi gereğince 7 (yedi) gün ölüm izni kullanmak istiyorum.'; });
+    { k: 'tarih2', l: 'Vefat tarihi', tip: 'tarih', v: bugun },
+    statuAlani()
+  ], function (v, p) { return izinKimlik(v, p) + tarih(v.tarih2) + ' tarihinde ' + bos(v.yakin) + ' vefat etmiştir. ' + izinDayanak(v) + ' gereğince 7 (yedi) gün ölüm izni kullanmak istiyorum.'; });
 
   D('d-babalik', 'Babalık İzni Dilekçesi', 'Eşinin doğum yapması hâlinde 10 gün babalık izni.', [
-    { k: 'dogum', l: 'Doğum tarihi', tip: 'tarih', v: bugun }
-  ], function (v, p) { return kimlik(p) + 'Eşim ' + tarih(v.dogum) + ' tarihinde doğum yapmıştır. 657 sayılı Devlet Memurları Kanunu’nun 104. maddesi gereğince 10 (on) gün babalık izni kullanmak istiyorum.'; });
+    { k: 'dogum', l: 'Doğum tarihi', tip: 'tarih', v: bugun },
+    statuAlani()
+  ], function (v, p) { return izinKimlik(v, p) + 'Eşim ' + tarih(v.dogum) + ' tarihinde doğum yapmıştır. ' + izinDayanak(v) + ' gereğince 10 (on) gün babalık izni kullanmak istiyorum.'; });
 
-  D('d-ucretsiz', 'Aylıksız (Ücretsiz) İzin Dilekçesi', '657 sayılı Kanun 108. madde kapsamında aylıksız izin talebi.', [
-    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun },
-    { k: 'sure', l: 'Süre (ör. 6 ay)', tip: 'yazi', v: '' },
-    { k: 'neden', l: 'Nedeni', tip: 'metin', v: '' }
-  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle 657 sayılı Devlet Memurları Kanunu’nun 108. maddesi gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.sure) + ' süreyle aylıksız izin kullanmak istiyorum.'; });
+  D('d-ucretsiz', 'Aylıksız (Ücretsiz) İzin Dilekçesi', '657 sayılı Kanun 108. madde kapsamında aylıksız izin talebi. Süre nedene göre değişir: doğumda en çok 24 ay, refakat sonrası en çok 18 ay, 5 yılını dolduranlara toplam en çok 1 yıl.', [
+    { k: 'neden', l: 'Nedeni', tip: 'secim', se: AYLIKSIZ.map(function (x) { return x.ad; }), v: AYLIKSIZ[0].ad },
+    { k: 'aciklama', l: 'Nedeni yaz', tip: 'metin', v: '', bagli: ['neden'], goster: function (v) { return v.neden === 'Diğer'; } },
+    { k: 'sure', l: 'Süre', tip: 'yazi', bagli: ['neden'], v: function (p, v) { return aylNeden(v).sure; }, ipucu: 'Doğumda en çok 24 ay, refakat sonrası en çok 18 ay, 5 yılını dolduranlara toplam en çok 1 yıl.' },
+    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun }
+  ], function (v, p) {
+    var n = aylNeden(v), m = n.m || bos(v.aciklama);
+    return kimlik(p) + m + ' nedeniyle 657 sayılı Devlet Memurları Kanunu’nun 108. ' + (n.f ? 'maddesinin (' + n.f + ') fıkrası' : 'maddesi') + ' gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.sure) + ' süreyle aylıksız izin kullanmak istiyorum.';
+  });
 
   D('d-gorev-yeri', 'Görev Yeri Belgesi Talep Dilekçesi', 'Resmî işlemlerde kullanılmak üzere görev yeri belgesi.', [
     { k: 'amac', l: 'Belgenin verileceği yer / amaç', tip: 'yazi', v: 'ilgili kuruma ibraz etmek' }

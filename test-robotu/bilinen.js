@@ -6,7 +6,7 @@ module.exports = [
   { tur: 'kabul', kural: 'eski-secim', yer: 'deger-yillik', re: /Temizlik/, neden: '“temizlik etkinliği” sıradan bir kelime, değerin adı değil' },
   { tur: 'kabul', kural: 'secim-etkisiz', yer: 'bep-plan', re: /Amaçların dönemi/, neden: 'Okul öncesi öğretmeninde MEB yıllık planı yok, dönem seçimi içerik değiştirmez' },
   { tur: 'kabul', kural: 'secim-etkisiz', yer: 'yillik-plan', re: /Tabloda gösterilecekler/, neden: 'Okul öncesi öğretmeninde MEB yıllık planı yok, kısa ve ayrıntılı plan aynı' },
-  { tur: 'kabul', kural: 'yanlis-duzey', yer: 'iyep-plan', re: /çoğu 1, 2\. sınıfın/, neden: 'İYEP 3 ve 4. sınıfta uygulanır ama kazanımları bilerek 1 ve 2. sınıftandır' },
+  { tur: 'kabul', kural: 'yanlis-duzey', yer: 'iyep-plan', re: /çoğu 1, 2\. sınıfın/, neden: 'İYEP 2 ve 3. sınıfta uygulanır; Türkçe çıktıları 1 ve 2. sınıf programındandır (Yönerge 16.11.2026, Geçici md. 1)' },
   { tur: 'kabul', kural: 'satir-tekrar', yer: 'oturma-plani', re: /\.{5}/, neden: 'Öğrenci listesi olmayan sınıfta sıralar elle doldurulsun diye boş çıkar' },
   { tur: 'kabul', kural: 'secim-eksik', yer: 'okul-temelli', re: /8\. sınıf/, neden: 'MEB 8. sınıf çerçeve planlarında okul temelli planlama haftası az (çoğunda bir hafta); plan yalnız o haftaları yazar' },
   { tur: 'kabul', kural: 'secim-eksik', yer: 'oturma-plani', re: /çok kısa/, neden: 'Yalnız listesi kayıtlı sınıfta öğrenci adları yazılır' },

@@ -243,7 +243,7 @@
       html += '<a class="kart uyari" href="#/profil">' + window.ikonSvg('okul') + '<span><b>Okul bilgilerini bir kez gir</b>Okul, il, ilçe ve müdür adı tüm evraklara kendiliğinden yazılsın.</span></a>';
     }
 
-    html += '<div class="hizli">' + [['#/defter', 'defter', 'Defter Doldur', 'r1'], ['#/form/yillik-plan/yeni', 'yillik', 'Yıllık Plan', 'r0'], ['#/form/' + (Sablonlar.yardimci.kademeTur(P) === 'okuloncesi' ? 'oo-gunluk-plan' : 'gunluk-plan') + '/yeni', 'gunluk', 'Günlük Plan', 'r2'], ['#/program', 'program', 'Ders Programım', 'r4']].map(function (x) {
+    html += '<div class="hizli">' + [['#/defter', 'defter', 'Defter Doldur', 'r1'], (function () { var k = Sablonlar.yardimci.kademeTur(P); return k === 'okuloncesi' ? ['#/form/oo-aylik-plan/yeni', 'yillik', 'Aylık Plan', 'r0'] : k === 'ozel' ? ['#/form/bep-plan/yeni', 'yillik', 'BEP', 'r0'] : ['#/form/yillik-plan/yeni', 'yillik', 'Yıllık Plan', 'r0']; })(), ['#/form/' + (Sablonlar.yardimci.kademeTur(P) === 'okuloncesi' ? 'oo-gunluk-plan' : 'gunluk-plan') + '/yeni', 'gunluk', 'Günlük Plan', 'r2'], ['#/program', 'program', 'Ders Programım', 'r4']].map(function (x) {
       return '<a class="' + x[3] + '" href="' + x[0] + '"><span class="ik-kap">' + window.ikonSvg(x[1]) + '</span><b>' + x[2] + '</b></a>';
     }).join('') + '</div>';
     html += asistanHtml();
@@ -285,12 +285,13 @@
     var kt = Y.kademeTur(P), lise = kt === 'lise', ilk = kt === 'ilkokul' || kt === 'okuloncesi';
     var L = [
       { id: 'zumre', ad: 'Sene başı zümre toplantısı', on: { donem: 'Sene başı' }, b: T(9, 1), s: T(9, 15), n: 'Ders yılı başlamadan önce yapılır.' },
-      { id: 'yillik-plan', ad: 'Yıllık planlar', b: T(9, 1), s: T(9, 30), n: 'Zümrede görüşülüp okul idaresine teslim edilir.' },
+      kt === 'okuloncesi' ? { id: 'oo-aylik-plan', ad: 'Eylül aylık eğitim planı', b: T(9, 1), s: T(9, 30), n: 'Okul öncesinde yıllık plan yerine aylık plan ve günlük eğitim akışı hazırlanır.' }
+        : { id: 'yillik-plan', ad: 'Yıllık planlar', b: T(9, 1), s: T(9, 30), n: 'Zümrede görüşülüp okul idaresine teslim edilir.' },
       { id: 'ogrenci-bilgi', ad: 'Öğrenci bilgi formları', b: T(9, 8), s: T(10, 15), n: 'Sınıf rehberliği kapsamında yıl başında doldurulur.' },
       { id: 'rehberlik-plan', ad: 'Sınıf rehberlik yıllık planı', b: T(9, 8), s: T(10, 15), n: 'Okul rehberlik programına göre hazırlanır.' },
       { id: 'kulup-toplanti', ad: 'Kulüp ilk toplantısı (temsilci ve yönetim kurulu seçimi)', b: T(9, 15), s: T(10, 15), n: 'Kulüp çalışmaları başlarken yapılır.' },
       { id: 'kulup-liste', ad: 'Kulüp öğrenci listesi', b: T(9, 15), s: T(10, 15), n: 'Üyeler ve yönetim kurulu belirlenince hazırlanır.' },
-      { id: 'kulup-plan', ad: 'Kulüp yıllık çalışma planı (EK-2)', b: T(9, 15), s: T(10, 31), n: 'Sosyal etkinlikler kurulu onayına sunulur.' },
+      { id: 'kulup-plan', ad: 'Kulüp yıllık çalışma planı (EK-7/b)', b: T(9, 1), s: T(9, 25), n: '1-25 Eylül arasında hazırlanıp sosyal etkinlikler kurulu onayına sunulur.' },
       { id: 'bep-plan', ad: 'BEP (kaynaştırma öğrencisi varsa)', b: T(9, 15), s: T(10, 31), n: 'BEP geliştirme birimince hazırlanır.' },
       { id: 'risk-haritasi', ad: 'Sınıf risk haritası', b: T(10, 1), s: T(11, 15), n: 'Okul rehberlik servisine teslim edilir.' },
       { id: 'veli-toplanti', ad: '1. dönem veli toplantısı tutanağı', on: { donem: '1. dönem' }, b: T(10, 1), s: T(11, 15), n: 'Dönem başında veli toplantısı yapılır.' },
@@ -304,11 +305,13 @@
     if (!ilk) (lise ? [[11, 'Kasım', '1. dönem (Kasım)'], [4, 'Nisan', '2. dönem (Nisan)']] : [[10, 'Ekim', '1. dönem (Ekim)'], [2, 'Şubat', '2. dönem (Şubat)'], [6, 'Haziran', 'Ders yılı sonu (Haziran)']]).forEach(function (x) {
       L.push({ id: 'sok', ad: x[1] + ' şube öğretmenler kurulu', on: { donem: x[2] }, b: T(x[0], 1), s: new Date(T(x[0], 1).getFullYear(), x[0], 0), n: 'Eğitim Kurulları ve Zümreleri Yönergesi’ne göre bu ay toplanır.' });
     });
+    var kulupAylikVar = BELGELER.some(function (x) { return x.sablon === 'kulup-aylik'; });
     // Aylık raporlar: ayın son haftası ile sonraki ayın ilk 5 günü
     [9, 10, 11, 12, 1, 2, 3, 4, 5, 6].forEach(function (a) {
       var son = new Date(T(a, 1).getFullYear(), a, 0), ad = ['', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', '', '', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][a];
       var b = new Date(son.getTime() - 6 * 864e5), s2 = new Date(son.getTime() + 5 * 864e5);
-      L.push({ id: 'kulup-aylik', ad: ad + ' ayı kulüp çalışma raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay sonunda kulüp çalışmaları raporlanır.' });
+      // Aylık kulüp raporu zorunlu değil: yalnız daha önce hazırlamış (okulu istiyor) öğretmene hatırlatılır
+      if (kulupAylikVar) L.push({ id: 'kulup-aylik', ad: ad + ' ayı kulüp çalışma raporu', on: { ay: ad }, b: b, s: s2, n: 'Okulun istiyorsa ay sonunda hazırla.' });
       L.push({ id: 'aylik-rapor', ad: ad + ' ayı Maarif raporu', on: { ay: ad }, b: b, s: s2, n: 'Ay içinde işlenen tema ve çıktılar MEB planından dolar.' });
     });
     (window.BELIRLI_GUNLER || []).forEach(function (g) {
@@ -316,8 +319,17 @@
       L.push({ id: 'belirli-gun', yakin: true, ad: g.ad, on: { gun: g.ad }, b: new Date(d.getTime() - 4 * 864e5), s: new Date((g.s || g.d) + 'T00:00:00'), n: g.kural + ' · program, plan veya rapor hazırla.' });
     });
     // Kademeye uymayan öneriler çıkarılır: DYK ilkokul ve okul öncesinde yok (ilkokulda İYEP var); okul öncesinde kulüp ve Maarif aylık raporu yok
-    if (kt === 'ilkokul') L.push({ id: 'iyep-ders-plan', ad: 'İYEP planı (3 ve 4. sınıflarda programa alınan öğrenci varsa)', b: T(10, 1), s: T(11, 15), n: 'İYEP başlamadan önce hazırlanır.' });
-    var cikar = kt === 'okuloncesi' ? /^(dyk-plan|kulup|aylik-rapor|iyep)/ : kt === 'ilkokul' ? /^dyk-plan$/ : kt === 'lise' ? /^iyep/ : null;
+    // İYEP 2026-2027 takvimi: 3. sınıfta program 21.12.2026'da, 2. sınıfta ÖBA 4-8 Ocak 2027'den sonra 08.02.2027'de başlar
+    if (kt === 'ilkokul') {
+      var iyDz = Y.siniflar(P).concat(P.rehberSinif ? [P.rehberSinif] : []).map(function (x) { var m = /^\s*(\d)/.exec(x); return m ? +m[1] : 0; }).filter(Boolean);
+      var iy3 = !iyDz.length || iyDz.indexOf(3) >= 0, iy2 = !iyDz.length || iyDz.indexOf(2) >= 0;
+      if (iy3) L.push({ id: 'iyep-veli-izin', ad: 'İYEP veli izin belgesi (3. sınıf, programa alınan öğrenci varsa)', b: T(12, 7), s: T(12, 20), n: 'Program başlamadan önce veliden alınır (Ek-1).' });
+      if (iy3) L.push({ id: 'iyep-ders-plan', ad: 'İYEP planı (3. sınıf, programa alınan öğrenci varsa)', b: T(12, 7), s: T(12, 21), n: 'Program 21 Aralık’ta başlar.' });
+      if (iy2) L.push({ id: 'iyep-veli-izin', ad: 'İYEP veli izin belgesi (2. sınıf, programa alınan öğrenci varsa)', b: T(1, 11), s: T(2, 6), n: 'ÖBA 4-8 Ocak’ta uygulanır; program başlamadan önce veliden alınır (Ek-1).' });
+      if (iy2) L.push({ id: 'iyep-ders-plan', ad: 'İYEP planı (2. sınıf, programa alınan öğrenci varsa)', b: T(1, 11), s: T(2, 8), n: 'Program 8 Şubat’ta başlar.' });
+    }
+    // Okul öncesinde kulüp evrakı vardır (Sosyal Etkinlikler Yönetmeliği md. 17/2) ama yalnız profilde kulüp yazılıysa hatırlatılır
+    var cikar = kt === 'okuloncesi' ? (P.kulup ? /^(dyk-plan|kulup-aylik|aylik-rapor|iyep)/ : /^(dyk-plan|kulup|aylik-rapor|iyep)/) : kt === 'ilkokul' ? /^dyk-plan$/ : kt === 'lise' ? /^iyep/ : kt === 'ozel' ? /^yillik-plan$/ : null;
     return L.filter(function (g) { return Sablonlar.bul(g.id) && !(cikar && cikar.test(g.id)); });
   }
   function gorevYapildi(g) {
@@ -366,7 +378,7 @@
   };
   var SH_ESANLAM = { 'yazili-sinav': 'yazili sorulari sinav kagidi yazili kagidi cevap anahtari konu soru dagilim tablosu', 'karne-gorusu': 'karne gorusu ogretmen gorusu karne cumleleri', 'oturma-plani': 'oturma plani oturma duzeni sira duzeni', 'nobet-raporu': 'nobet raporu nobet defteri nobetci ogretmen', 'toplum-hizmeti': 'toplum hizmeti cizelgesi', 'gezi-plani': 'gezi plani okul disi ogrenme', 'oo-aylik-plan': 'okul oncesi aylik plan anaokulu', 'oo-gunluk-plan': 'okul oncesi gunluk plan gunluk akis anaokulu', 'oo-beceri-raporu': 'gelisim raporu beceri edinim raporu okul oncesi karne gorusu', 'riba-rapor': 'riba rehberlik ihtiyaci belirleme anketi', 'okul-rehberlik-programi': 'okul rehberlik programi yillik rehberlik', 'okul-risk-haritasi': 'okul risk haritasi', 'koordinator-ziyaret': 'koordinator isletme ziyaret raporu koordinatorluk beceri egitimi staj', 'd-tayin': 'tayin yer degistirme atama dilekcesi', 'birlesik-gunluk': 'birlestirilmis sinif gunluk plan', 'staj-devam': 'staj devam cizelgesi isletme beceri egitimi devam', 'deney-foyu': 'deney foyu deney raporu', 'lab-talimat': 'laboratuvar talimati laboratuvar kurallari', 'destek-odasi': 'destek egitim odasi cizelgesi', 'ezber-takip': 'ezber takip cizelgesi sure ezberi', 'cami-uygulama': 'cami uygulamasi takip formu', 'aday-kapak': 'aday dosyasi kapagi aday ogretmen dosya kapak', 'toren-programi': 'okuma bayrami mevlid nebi bilisim haftasi program', 'deger-yillik': 'degerler egitimi yillik plani deger plani', 'deger-aylik': 'degerler egitimi aylik rapor ayin degeri raporu', 'deger-donem': 'degerler egitimi donem sonu yil sonu raporu', 'deger-kurul': 'degerler egitimi yurutme kurulu toplanti tutanagi', 'deger-veli': 'degerler egitimi veli mektubu ayin degeri veli', 'deger-etkinlik': 'degerler egitimi etkinlik plani anket on test son test', 'surec-olcek': 'surec degerlendirme olcegi dereceli puanlama anahtari rubrik degerlendirme olcek', 'kaba-degerlendirme': 'kaba degerlendirme bep', 'mufettis': 'mufettis teftis denetim kontrol listesi', 'd-ucretsiz': 'ucretsiz izin aylıksiz izin dogum sonrasi', 'kulup-aylik': 'aylik kulup calisma raporu tutanagi', 'kulup-rapor': 'kulup yil sonu raporu', 'kulup-liste': 'kulup ogrenci listesi uyeler yonetim kurulu', 'kulup-plan': 'kulup yillik plan', 'kulup-toplanti': 'kulup toplanti tutanagi',
     'veli-katilim': 'veli imza listesi katilim', 'risk-haritasi': 'risk haritasi',  'nobet-cizelgesi': 'nobet cizelgesi', 'egzersiz-plan': 'egzersiz spor', 'sosyal-etkinlik': 'sosyal etkinlik',
-    'aday-gozlem': 'aday ogretmen ders gozlem', 'd-mazeret': 'mazeret izni dilekce gelemeyecegim izin almak', 'bep-plan': 'bep kaynastirma ogrencisi plani bireysellestirilmis', 'ogrenci-bilgi': 'ogrenci bilgi formu tanima fisi', 'd-saatlik': 'saatlik izin dilekce', 'd-rapor': 'saglik raporu', 'd-gezi': 'gezi dilekcesi', 'gezi-izin': 'gezi veli izin', 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk ders plani gunluk plan', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
+    'aday-gozlem': 'aday ogretmen ders gozlem', 'd-mazeret': 'mazeret izni dilekce gelemeyecegim izin almak', 'iyep-veli-izin': 'iyep veli izin belgesi yetistirme programi veli onayi', 'bep-plan': 'bep kaynastirma ogrencisi plani bireysellestirilmis', 'ogrenci-bilgi': 'ogrenci bilgi formu tanima fisi', 'd-saatlik': 'saatlik izin dilekce', 'd-rapor': 'saglik raporu', 'd-gezi': 'gezi dilekcesi', 'gezi-izin': 'gezi veli izin', 'yillik-plan': 'yillik plan cerceve plan', 'zumre': 'zumre tutanak toplanti', 'sok': 'sok sube ogretmenler kurulu', 'gunluk-plan': 'gunluk ders plani gunluk plan', 'belirli-gun': 'belirli gun hafta kutlama anma program', 'veli-toplanti': 'veli toplantisi', 'iyep-ders-plan': 'iyep plan', 'dyk-plan': 'dyk kurs plani destekleme' };
   var SH_SORU = { _dk: 'Hangi kademede ders veriyorsunuz?', ders: 'Hangi ders?', sinif: 'Kaçıncı sınıf?', donem: 'Hangi toplantı / dönem için?', tur: 'Hangisi gerekiyor?', gun: 'Hangi gün veya hafta için?', ay: 'Hangi ay için?', kulup: 'Hangi kulüp?' };
   function shNorm(x) { return arNorm(x).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function shEslesen(yazi, liste) {
@@ -489,6 +501,8 @@
   ];
   function shKademeDisi(yazi) {
     var t = shNorm(yazi), en = null, ep = 0, ktS = Y.kademeTur(P);
+    // Okul öncesinde karne yerine beceri edinim raporu var: normal arama onu bulur
+    if (ktS === 'okuloncesi' && /karne/.test(t)) return null;
     for (var ki = 0; ki < SH_KADEME_KAPALI.length; ki++) if (SH_KADEME_KAPALI[ki][0].test(t) && SH_KADEME_KAPALI[ki][1].indexOf(ktS) >= 0) return { ad: '', kt: [] };
     Sablonlar.liste.forEach(function (s) { if (s.id === 'oo-gunluk-plan' || s.id === '_ozel') return; var pu = shEvrakUyum(t, s); if (pu > ep || (pu === ep && en && Y.sablonUygun(s, P) && !Y.sablonUygun(en, P))) { ep = pu; en = s; } });
     return en && ep >= 3 && !Y.sablonUygun(en, P) ? en : null;
@@ -1983,7 +1997,9 @@
     }).join('') + '</div>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-sil]'), function (btn) {
       btn.onclick = function () {
-        if (btn.getAttribute('data-onay') !== '1') { btn.setAttribute('data-onay', '1'); btn.classList.add('onay'); btn.innerHTML = 'Sil?'; return; }
+        if (btn.getAttribute('data-onay') !== '1') { btn.setAttribute('data-onay', '1'); btn.setAttribute('data-zaman', Date.now()); btn.classList.add('onay'); btn.innerHTML = 'Sil?'; return; }
+        // Çift dokunuşun ikinci vuruşu onay sayılmaz: "Sil?" görünür olduktan sonra en az 0,4 sn beklenir
+        if (Date.now() - (+btn.getAttribute('data-zaman') || 0) < 400) return;
         var id = btn.getAttribute('data-sil');
         BELGELER = BELGELER.filter(function (b) { return b.id !== id; }); yaz('oe_belgeler', BELGELER); belgelerEkrani();
       };
@@ -2286,7 +2302,7 @@
     if (tur === 'sinif') return '<p class="profil-notu">Burada yalnız Sınıflarım’a eklediğin sınıflar görünür. Eksik varsa <a href="#/siniflar">Sınıflarım’dan ekleyebilirsin</a>.</p>';
     return '<p class="profil-notu">Burada yalnız profilindeki dersler ve sınıflar görünür. Eksik varsa <a href="#/profil/dersler">Profilim’den ekleyebilirsin</a>.</p>';
   };
-  App.esc = esc; App.ust = ust; App.bildir = bildir; App.git = git; App.oku = oku; App.yaz = yaz;
+  App.esc = esc; App.ust = ust; App.bildir = bildir; App.git = git; App.oku = oku; App.okuT = okuT; App.yaz = yaz;
   App.ikon = ikon; App.CHEV = CHEV; App.profil = function () { return P; }; App.indir = indir;
   App.belgeler = function () { return BELGELER; };
   // Formu açmadan, varsayılan değerlerle belge kaydeder (toplu yıllık plan için)

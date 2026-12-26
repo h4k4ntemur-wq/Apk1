@@ -46,6 +46,11 @@ module.exports = async function genel(tarayici, R, cikti) {
   await dene('Kulüp planı seçilen kulübe göre değişiyor', async p => { const al = async k => { await R.git(p, '#/form/kulup-plan/yeni'); await p.selectOption('[data-hedef=f_kulup]', k); await p.click('#onizleBtn'); await R.onizlemeBekle(p); return (await R.belgeOku(p)).metin.split(k).join('X'); }; return await al('Satranç Kulübü') === await al('Yeşilay Kulübü') && 'Satranç ve Yeşilay kulübünün planı, kulüp adı dışında kelimesi kelimesine aynı'; });
   const ilk = profiller.find(x => x.id === 'sinif-3');
   await dene('İlkokul öğretmeninden ŞÖK istenmiyor', async p => { const y = []; await R.git(p, '#/dosya'); if (/ŞÖK/.test(await R.metin(p, '#icerik'))) y.push('Öğretmen Dosyası'); await R.git(p, '#/takvim'); if (/Şube öğretmenler kurulu/.test(await R.metin(p, '#icerik'))) y.push('Takvim'); return y.length && y.join(' ve ') + ' ŞÖK gösteriyor; yönergeye göre ilkokul ve okul öncesinde bu kurul yok'; }, ilk.tarih, ilk);
+  // Hiçbir alan değiştirilmeden: ilkokulda sınıf öğretmeninin zümresi sınıf düzeyiyle, branş öğretmenininki ders adıyla anılır (Eğitim Kurulları ve Zümreleri Yönergesi md. 12)
+  for (const [id, ad, re] of [['sinif-2', 'Sınıf öğretmeninin (2/B) zümre başlığı sınıf düzeyiyle', /(^|\s)2\. SINIF ÖĞRETMENLERİ .*ZÜMRE ÖĞRETMENLER TOPLANTISI TUTANAĞI/], ['ingilizce-ilk-orta', 'İlkokul İngilizce öğretmeninin zümre başlığı ders adıyla', /(^|\s)İNGİLİZCE DERSİ .*ZÜMRE ÖĞRETMENLER TOPLANTISI TUTANAĞI/]]) {
+    const z = profiller.find(x => x.id === id);
+    await dene(ad, async p => { await R.git(p, '#/form/zumre/yeni'); await p.click('#onizleBtn'); await R.onizlemeBekle(p); const b = (await R.metin(p, '#sayfa')).replace(/\s+/g, ' '), m = b.match(/.{0,120}TOPLANTISI TUTANAĞI/); return !re.test(m ? m[0] : '') && 'Başlık: ' + (m ? m[0] : b.slice(0, 160)); }, z.tarih, z);
+  }
   const lise = profiller.find(x => x.id === 'edebiyat-lise');
   await dene('Lise takviminde ŞÖK Kasım ve Nisan’da', async p => { await R.git(p, '#/takvim'); const t = await R.metin(p, '#icerik'); return /ortaokul: Ekim/.test(t) && 'Lise öğretmenine ortaokulun Ekim, Şubat, Haziran ŞÖK tarihleri gösteriliyor, Kasım ve Nisan yok'; }, lise.tarih, lise);
   const iho = profiller.find(x => x.id === 'imam-hatip-ortaokulu');

@@ -170,7 +170,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--ana)
 .madde-ust .no { width: 28px; height: 28px; border-radius: 10px; background: var(--acik); color: var(--ana-koyu); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
 .madde-ust input, .madde-ust textarea.madde-b { font-weight: 700; }
 .madde-ust textarea.madde-b { flex: 1; min-height: 44px; resize: none; overflow: hidden; }
-.sil { background: none; border: 0; font-size: 26px; color: var(--soluk); padding: 0 6px; box-shadow: none; }
+.sil { background: none; border: 0; font-size: 26px; color: var(--soluk); padding: 0 6px; box-shadow: none; min-width: 40px; min-height: 40px; }
 .madde-btn { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Düğmeler */
@@ -581,3 +581,16 @@ button, input, select, textarea { font-family: inherit; }
 /* Kayıt yeri doldu uyarısı: içeriğin üstünde sabit durur, dokununca kapanır */
 .depo-uyari { position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 60; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 @media print { .depo-uyari { display: none !important; } }
+
+/* Sınav analizinde sorunun puanını aşan ya da eksi değer */
+.izgara input.hatali { background: #FDE2E2; color: #B42318; outline: 2px solid #E5484D; }
+/* 320 px: iki okullu öğretmende okul adı kesilmesin; simge gizlenir, Düzenle alta iner */
+@media (max-width: 340px) {
+  .bilgi-cip { flex-wrap: wrap; row-gap: 6px; }
+  .bilgi-cip > svg.ui { display: none; }
+  .bilgi-cip > span { flex-basis: 100%; }
+}
+@media (max-width: 340px) { .ust-arac { width: 46px; } }
+/* Ders programında bugünün sütunu (koyu temada da okunur) */
+.izgara th.bugun, table th.bugun { background: #CFE0F5; color: #1E2A44; }
+[data-tema=koyu] th.bugun { background: #2E4A70; color: #fff; }

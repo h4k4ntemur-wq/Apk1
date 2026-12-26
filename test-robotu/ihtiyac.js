@@ -70,7 +70,11 @@ module.exports = function ihtiyaclar(p) {
   });
   // 6. Ölçme (öğretmen derse giriyorsa)
   if (dersler.length && !okulOncesi) {
-    if (!(ilkokul && +duzey[duzey.length - 1] < 4)) {
+    // İlkokulda sınav yapılmaz: asistan sınav evrakı açmamalı, "Bunu bulamadım" demeli. Ortaokul sınıfına da giren ilkokul öğretmeninin sınav evrakına ihtiyacı sürer
+    if (ilkokul && duzey.every(n => +n < 5)) {
+      ek('Ölçme', { k: 'sinav', ad: 'Yazılı sınav analizi (ilkokulda kapalı)', soz: 'sınav analizi', s: null, kapali: ['p:#/sinav', 's:yazili-sinav'], neden: 'İlkokulda yazılı sınav yapılmaz' });
+      ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı (ilkokulda kapalı)', soz: 'yazılı soruları cevap anahtarı', s: null, kapali: ['p:#/sinav', 's:yazili-sinav'], neden: 'İlkokulda yazılı sınav yapılmaz' });
+    } else {
       ek('Ölçme', { k: 'sinav', ad: 'Yazılı sınav analizi', soz: 'sınav analizi', s: '#/sinav', neden: 'Zümre kararı' });
       ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı ve cevap anahtarı', soz: 'yazılı soruları cevap anahtarı', s: 'yazili-sinav', cev: { ders: mebAdi(dersler[0], duzey[0]), sinif: subeVeyaDuzey(duzey[0]) }, plan: true, neden: 'Teftişte istenen sınav evrakı' });
     }
