@@ -15,4 +15,6 @@ module.exports = [
   { tur: 'bekleyen', kural: 'kisi-profil-eski', yer: 'sok', neden: 'Hatırlanan katılımcı listesi profildeki değişikliği eziyor (sok_katilimcilar). Geliştirme başlığına iletildi' },
   { tur: 'bekleyen', kural: 'gun-tarih', neden: 'DYK ve İYEP tarihleri gün ve başlangıca tam uymuyor. Geliştirme başlığına iletildi' },
   { tur: 'kabul', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /eklenmesin/, neden: '“Görüşe eklenmesin” seçeneği bilerek görüşe bir şey yazmaz' },
+  { tur: 'kabul', kural: 'icerik-ayni', yer: 'oo-beceri-raporu', neden: 'Her çocuk için öğretmenin dolduracağı boş taslak, dönem yalnız başlığa yazılır' },
+  { tur: 'kabul', kural: 'icerik-ayni', yer: 'destek-odasi', neden: 'Öğrenci ve saatleri öğretmen yazar, dönem yalnız başlığa ve tarihe yansır' },
 ];

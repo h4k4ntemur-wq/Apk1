@@ -67,7 +67,7 @@
       { k: 'ay', l: 'Ay', tip: 'secim', se: AYLAR, v: function () { var m = new Date().getMonth(); return AYLAR[(m + 4) % 12] || 'Eylül'; } },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
       { k: 'sinif', l: 'Sınıf / şubeler', tip: 'yazi', coklu: true, v: function (p) { return p.siniflar || ''; } },
-      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', v: bugun },
+      { k: 'tarih', l: 'Rapor tarihi', tip: 'tarih', bagli: ['ay'], v: function (p, v) { return Y.ayRaporTarihi(v.ay); } },
       { k: 'tema', l: 'İşlenen tema / ünite', tip: 'metin', bagli: AB, v: function (p, v) { return ayGrupMetni(v, function (w) { return satirTopla(w, 'tema'); }); } },
       { k: 'ciktilar', l: 'Ele alınan öğrenme çıktıları', tip: 'metin', bagli: AB, v: function (p, v) { return ayGrupMetni(v, ciktiSatirlari); } },
       { k: 'beceriler', l: 'Kazandırılan beceriler (alan becerileri, kavramsal beceriler)', tip: 'metin', bagli: AB, v: function (p, v) { return ayTumHaftalar(v).length ? alanBecerisi(v.ders) + '\n' + kavramsal(v.ders) : ''; } },
@@ -743,6 +743,13 @@
     return (l[0] || BG()[0] || {}).ad || '';
   }
   function bgProgram(g, tur) {
+    if (/rapor|tutanak/i.test(tur) && g.t !== 'bayram' && g.t !== 'anma') return [
+      g.ad + ' kapsamında okulumuzda planlanan etkinlikler gerçekleştirildi.',
+      'Okul ve sınıf panoları hazırlandı.',
+      'Günün anlam ve önemi hakkında öğrencilere bilgi verildi.',
+      'Sınıflarda konuyla ilgili etkinlik ve tartışmalar yapıldı.',
+      'Afiş, resim, şiir ve kompozisyon çalışmaları sergilendi.',
+      'Etkinliklere öğrencilerin istekli katılımı sağlandı.'].join('\n');
     if (/rapor|tutanak/i.test(tur)) return [
       g.ad + ' kapsamında okulumuzda planlanan etkinlikler gerçekleştirildi.',
       'Program saygı duruşu ve İstiklâl Marşı ile başladı.',
@@ -1011,7 +1018,7 @@
     ],
     olustur: function (v, p) {
       return [
-        { t: 'baslik', m: Y.ustBaslik(p, bos(v.tur, '') + ' proje taslağı') },
+        { t: 'baslik', m: Y.ustBaslik(p, bos(v.tur, '').replace('eTwinning', 'ETWINNING').replace(/ projesi$/i, '') + ' proje taslağı') },
         bilgiTablosu([['Projenin adı', bos(v.ad)], ['Alan / konu', bos(v.alan)], ['Danışman öğretmen', bos(p.ogretmen)], ['Öğrenciler', bos(v.ogrenciler)]]),
         { t: 'bas2', m: 'PROBLEM' }, { t: 'p', m: bos(v.problem) }, { t: 'bas2', m: 'AMAÇ' }, { t: 'p', m: bos(v.amac) },
         { t: 'bas2', m: 'YÖNTEM' }, { t: 'p', m: bos(v.yontem) },
