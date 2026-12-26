@@ -690,16 +690,19 @@
       if (cift) return App.bildir(cift + ' iki öğrencide var. Puanları karışmasın diye düzeltip yeniden kaydet.');
       var eskiAd = s.ad, eskiL = s.ogrenciler.slice(); s.ad = $('#sAd').value.trim() || s.ad; s.ogrenciler = yeniL;
       if (!App.yaz('oe_siniflar', l)) { s.ad = eskiAd; s.ogrenciler = eskiL; return; }
-      ogrTasi(s.id, eskiL, yeniL); try { localStorage.removeItem('oe_sinif_taslak'); } catch (e) { }
+      ogrTasi(s.id, eskiL, yeniL); taslakSil();
       if (s.ad !== eskiAd) profilSinif(eskiAd, s.ad); App.bildir(s.ogrenciler.length + ' öğrenci kaydedildi'); App.git('#/siniflar');
     };
     // 3: Kaydet'e basmadan çıkılırsa yazılanlar taslak olarak kalır, geri gelince sorulmadan yerine konur
-    var tsk = okuG('oe_sinif_taslak', null);
-    if (tsk && tsk.id === s.id && (tsk.ogr !== ta.value || tsk.ad !== $('#sAd').value)) {
+    // Taslaklar sınıf başına tutulur: { sınıfKimliği: { ad, ogr } } (eski tek taslak { id, ad, ogr } de okunur)
+    var taslaklar = function () { var t = okuG('oe_sinif_taslak', {}); if (t && typeof t.id === 'string') { var y = {}; y[t.id] = { ad: t.ad, ogr: t.ogr }; t = y; } return t; };
+    var taslakSil = function () { var t = taslaklar(); delete t[s.id]; try { if (Object.keys(t).length) App.yaz('oe_sinif_taslak', t); else localStorage.removeItem('oe_sinif_taslak'); } catch (e) { } };
+    var tsk = taslaklar()[s.id];
+    if (tsk && typeof tsk.ogr === 'string' && (tsk.ogr !== ta.value || tsk.ad !== $('#sAd').value)) {
       ta.value = tsk.ogr; $('#sAd').value = tsk.ad;
       ta.insertAdjacentHTML('afterend', '<small class="not">Kaydetmeden çıktığın liste geri getirildi. Kaydet’e basmayı unutma.</small>');
     }
-    var taslakYaz = function () { App.yaz('oe_sinif_taslak', { id: s.id, ad: $('#sAd').value, ogr: ta.value }); };
+    var taslakYaz = function () { var t = taslaklar(); t[s.id] = { ad: $('#sAd').value, ogr: ta.value }; App.yaz('oe_sinif_taslak', t); };
     ta.addEventListener('input', taslakYaz); $('#sAd').addEventListener('input', taslakYaz);
     $('#sSil').onclick = function () {
       if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.textContent = 'Emin misin? Evraklardan da kalkar'; return; }
@@ -1031,7 +1034,7 @@
     html += '<div class="alan"><label>Sınav</label><div class="yanyana"><select id="snSec">' + snListe.map(function (k) {
         var x = hepsi[k] || a, kk = k === s.id ? '' : k.slice(s.id.length + 1);
         return '<option value="' + App.esc(kk) + '"' + (k === key ? ' selected' : '') + '>' + App.esc(x.ad || 'Sınav') + '</option>'; }).join('') +
-      '</select><button class="ikincil" id="snYeni" type="button">+ Yeni sınav</button></div></div>' +
+      '</select></div><div class="yanyana"><button class="ikincil" id="snYeni" type="button">+ Yeni sınav</button>' + (snListe.length > 1 ? '<button class="ikincil" id="snSil" type="button">Bu sınavı sil</button>' : '') + '</div></div>' +
       '<div class="alan"><label>Sınavın adı</label><input id="snAd" value="' + App.esc(a.ad) + '"></div>' +
       '<div class="yatay"><table class="izgara sinav"><tr><th>Soru</th>' + a.sorular.map(function (q, i) { return '<th>' + (i + 1) + '</th>'; }).join('') + '<th>Top.</th></tr>' +
       '<tr><td class="ad">Puanı</td>' + a.sorular.map(function (q, i) { return '<td><input type="number" data-qp="' + i + '" value="' + q.puan + '"></td>'; }).join('') + '<td class="oz" id="maks"></td></tr>' +
@@ -1073,8 +1076,19 @@
     }
     hesapla();
     $('#snAd').oninput = function () { a.ad = this.value; kaydet(); };
+    var snSil = $('#snSil');
+    if (snSil) snSil.onclick = function () {
+      if (this.getAttribute('data-onay') !== '1') { this.setAttribute('data-onay', '1'); this.setAttribute('data-zaman', Date.now()); this.textContent = 'Puanlarıyla silinsin mi? Yeniden dokun'; return; }
+      if (Date.now() - (+this.getAttribute('data-zaman') || 0) < 400) return;
+      delete hepsi[key];
+      // İlk sınav silinirse sıradaki sınav ilk anahtara geçer
+      if (key === s.id) { var sonraki = snListe.filter(function (k) { return k !== key && hepsi[k]; })[0]; if (sonraki) { hepsi[s.id] = hepsi[sonraki]; delete hepsi[sonraki]; } }
+      if (App.yaz('oe_sinav', hepsi)) { App.bildir('Sınav silindi'); App.git('#/sinav/' + s.id); }
+    };
     $('#snSec').onchange = function () { App.git('#/sinav/' + s.id + (this.value ? '/' + this.value : '')); };
     $('#snYeni').onclick = function () {
+      if (this.disabled) return; this.disabled = true;
+      hepsi[key] = a; // açık olan (henüz kaydedilmemiş) sınav da listede kalsın
       var yk = 'n' + Date.now().toString(36), n = snListe.length + 1;
       hepsi[s.id + ':' + yk] = { ad: n + '. sınav', ders: a.ders, sorular: a.sorular.map(function (q) { return { puan: q.puan, cikti: '' }; }), veri: {} };
       if (App.yaz('oe_sinav', hepsi)) App.git('#/sinav/' + s.id + '/' + yk);
@@ -1098,12 +1112,13 @@
       a.sorular.forEach(function (q, i) { qrows.push([String(i + 1), String(q.puan), q.cikti || '', q.yuzde == null ? '' : String(q.yuzde), q.yuzde == null ? '' : q.yuzde < 50 ? 'Tekrar edilmeli' : 'Ulaşıldı']); });
       var orows = [['No', 'Adı Soyadı', 'Puan']];
       s.ogrenciler.forEach(function (o, ri) { orows.push([o.no, o.ad, $('[data-top="' + ri + '"]').textContent]); });
+      var puanVar = a.sorular.some(function (q) { return q.yuzde != null; });
       var dusuk = a.sorular.map(function (q, i) { return q.yuzde != null && q.yuzde < 50 ? (i + 1) + '. soru' + (q.cikti ? ' (' + q.cikti + ')' : '') : null; }).filter(Boolean);
       App.onizle('Sınav analizi ' + s.ad, [
         { t: 'baslik', m: Y.ustBaslik(P, s.ad + ' ' + (P.brans || '') + ' dersi ' + a.ad + ' analizi') },
         { t: 'tablo', bas: true, g: [10, 10, 44, 14, 22], s: qrows },
         { t: 'p', m: 'Sınıf başarı ortalaması: %' + (a.ortalama == null ? '-' : a.ortalama.toFixed(1)) + '. ' +
-          (dusuk.length ? 'Başarı oranı %50’nin altında kalan sorular: ' + dusuk.join(', ') + '. Bu öğrenme çıktılarına yönelik telafi ve tekrar çalışmaları yapılacaktır.' : 'Tüm sorularda başarı oranı %50 ve üzerindedir.') },
+          (dusuk.length ? 'Başarı oranı %50’nin altında kalan sorular: ' + dusuk.join(', ') + '. Bu öğrenme çıktılarına yönelik telafi ve tekrar çalışmaları yapılacaktır.' : puanVar ? 'Tüm sorularda başarı oranı %50 ve üzerindedir.' : 'Henüz puan girilmediği için soru başarı oranları hesaplanmadı.') },
         { t: 'tablo', bas: true, g: [15, 60, 25], s: orows },
         { t: 'imza', k: [{ ad: P.ogretmen || '', unvan: (P.brans || '') + ' Öğretmeni' }], kolon: 1 }
       ]);
