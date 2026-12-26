@@ -163,7 +163,7 @@ class MainActivity : Activity() {
                     }
                     jsCagir("onFotoOkundu", arr.toString())
                 }
-                .addOnFailureListener { e -> jsCagir("onFotoHata", "Yazılar okunamadı: ${e.message}") }
+                .addOnFailureListener { e -> jsCagir("onFotoHata", "Yazılar okunamadı. Yazı tanıma ilk kullanımda internetten iner; internete bağlıyken birkaç dakika sonra yeniden dene. (${e.message})") }
         } catch (e: Exception) {
             jsCagir("onFotoHata", "Fotoğraf açılamadı: ${e.message}")
         }
