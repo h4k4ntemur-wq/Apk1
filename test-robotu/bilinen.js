@@ -11,4 +11,5 @@ module.exports = [
   { tur: 'kabul', kural: 'secim-gecmedi', yer: 'karne-gorusu', re: /eklenmesin/, neden: '“Görüşe eklenmesin” seçeneği bilerek görüşe bir şey yazmaz' },
   { tur: 'kabul', kural: 'icerik-ayni', yer: 'oo-beceri-raporu', neden: 'Her çocuk için öğretmenin dolduracağı boş taslak, dönem yalnız başlığa yazılır' },
   { tur: 'kabul', kural: 'icerik-ayni', yer: 'destek-odasi', neden: 'Öğrenci ve saatleri öğretmen yazar, dönem yalnız başlığa ve tarihe yansır' },
+  { tur: 'kabul', kural: 'eski-secim', re: /günleri ve saatleri/, neden: 'İki günlü kursta bir satır değişince öteki satırın günü belgede kalmalı' },
 ];
