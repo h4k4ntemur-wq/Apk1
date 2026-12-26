@@ -19,7 +19,12 @@ async function profilTest(tarayici, o) {
         const f = kd ? a.sinifSecenek.filter(s => { const n = +(/\d+/.exec(s) || [0])[0]; return n && (n < kd[0] || n > kd[1]) && !new RegExp('\\b' + n + '\\b').test(gir); }) : [];
         if (f.length) x.sorunlar.push(['liste', 'Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: ' + f.join(', ')]); }
       a.notlar.forEach(n => x.sorunlar.push([/iki kez/.test(n) ? 'liste' : 'secenek', n]));
-      if (i.s === null) { x.durum = 'uygulamada yok'; }
+      if (i.kapali) { // bu kademede bilerek kapalı evrak: açılmamalı, önerilmemeli, asistan bulamadığını söylemeli
+        x.durum = 'kademede kapalı'; const oneri = await p.$$eval('[data-sb]', l => l.map(e => e.getAttribute('data-sb')));
+        if (!a.bulunamadi) x.sorunlar.push(['hata', '“' + i.soz + '” yazınca “Bunu bulamadım” demedi, çıkan: ' + (a.yanlis || []).join(', ')]);
+        else if (oneri.some(s => i.kapali.includes(s))) x.sorunlar.push(['hata', '“' + i.soz + '” yazınca kademede kapalı evrak öneriliyor']);
+      }
+      else if (i.s === null) { x.durum = 'uygulamada yok'; }
       else if (i.s[0] === '#') { x.durum = a.acildi ? 'açıldı' : 'bulunamadı'; if (!a.acildi) x.sorunlar.push(['hata', '“' + i.soz + '” yazınca sayfa açılmadı: ' + a.yerine]); else x.metin = await R.metin(p, '#icerik'); }
       else {
         if (!a.hazir) {
