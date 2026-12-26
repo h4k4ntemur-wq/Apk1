@@ -569,3 +569,6 @@ button, input, select, textarea { font-family: inherit; }
 .gunsaat .gs-bas .gs-saat { width: 78px; justify-content: center; }
 .gunsaat .gs-bas .gs-ara { visibility: hidden; }
 .gunsaat .gs-bas .gs-sil { width: 32px; }
+.ogr-satir { display: flex; gap: 6px; align-items: flex-start; }
+.ogr-satir .ogr-sube { flex: 0 0 86px; width: 86px; padding-left: 10px; padding-right: 4px; }
+.ogr-satir .ogr-ad { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
