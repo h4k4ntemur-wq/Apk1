@@ -49,6 +49,8 @@
     { b: '2. okul temelli planlama haftası', m: 'Öğrenme çıktılarının pekiştirilmesine yönelik etkinlikler\nÖğrenci ürünlerinin sergilenmesi' }];
   var AB = ['ay', 'ders', 'sinif', '_plan'];
   // Sınıf öğretmeninin "Sınıf" diye bir dersi yok: ilk gerçek dersi (Türkçe) gelir
+  // Başlıktaki ders adı: okul öncesinde ders yoktur ("okul öncesi eğitim"), sınıf öğretmenliği ders adı değildir
+  function dersBaslik(d) { d = String(d || '').trim(); return /^okul öncesi/i.test(d) ? 'okul öncesi eğitim' : /^sınıf( öğret)?/i.test(d) ? '' : d ? d + ' dersi' : ''; }
   function dersEs(p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); }
   function ayHaftalari(v) { return mebHaftalar(v).filter(function (w) { return w.h.ay === v.ay; }); }
   // Aylık raporda "5A, 6A" gibi birden çok sınıf düzeyi: her düzeyin planı ayrı okunur
@@ -79,7 +81,7 @@
     ],
     olustur: function (v, p) {
       return [
-        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi ' + bos(v.ay, '') + ' ayı maarif modeli uygulama raporu') },
+        { t: 'baslik', m: Y.ustBaslik(p, dersBaslik(v.ders) + ' ' + bos(v.ay, '') + ' ayı maarif modeli uygulama raporu') },
         bilgiTablosu([['Ders', bos(v.ders)], ['Sınıf / şubeler', bos(v.sinif)], ['Ay', bos(v.ay)], ['Öğretmen', bos(p.ogretmen)]]),
         { t: 'tablo', solBaslik: true, g: [35, 65], s: [
           ['Tema / ünite', bos(v.tema)], ['Öğrenme çıktıları', bos(v.ciktilar)], ['Beceriler', bos(v.beceriler)],
@@ -111,7 +113,7 @@
     ],
     olustur: function (v, p) {
       return [
-        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi ' + bos(v.sinif, '') + ' okul temelli planlama') },
+        { t: 'baslik', m: Y.ustBaslik(p, dersBaslik(v.ders) + ' ' + bos(v.sinif, '') + ' okul temelli planlama') },
         { t: 'p', m: bos(v.gerekce), ind: true },
         maddeTablosu(['Hafta', 'Planlanan Çalışmalar'], v.haftalar),
         { t: 'imza', k: Y.kisiler(v.zumre), kolon: 3 }, Y.onay(p, v.tarih)
@@ -170,7 +172,7 @@
     [/müzik/i, 'Müziksel dinleme\nMüziksel söyleme ve çalma\nMüziksel yaratıcılık\nMüzik kültürü'],
     [/görsel|sanat/i, 'Sanatsal gözlem\nSanatsal üretim\nSanat eleştirisi ve estetik\nKültürel miras'],
     [/bilişim|teknoloji|tasarım|yazılım/i, 'Bilgi işlemsel düşünme\nAlgoritma tasarlama\nTasarım odaklı düşünme\nDijital ürün geliştirme'],
-    [/felsefe|sosyoloji|psikoloji|mantık/i, 'Felsefi sorgulama\nKavramsal analiz\nArgüman oluşturma ve değerlendirme'],
+    [/felsefe|sosyoloji|psikoloji(?!k)|mantık/i, 'Felsefi sorgulama\nKavramsal analiz\nArgüman oluşturma ve değerlendirme'],
     [/din|ahlak|kur/i, 'Dinî ve ahlaki sorgulama\nDeğerlendirme\nDinî kavramları yorumlama']
   ];
   function alanBecerisi(d) { for (var i = 0; i < ALAN_BEC.length; i++) if (ALAN_BEC[i][0].test(d || '')) return ALAN_BEC[i][1]; return 'Sorgulama\nProblem çözme\nİletişim'; }
@@ -184,6 +186,8 @@
   // Öğrenme çıktısı kodu: "BTY.5.2.6 …", "ENG.9.2.L1." (tek başına), "SB.5.2.3.Yaşadığı" (boşluksuz), "MÜZ. 5.1.6." (boşluklu), "9.2.2. …" (yalnız sayı)
   function ciktiKodu(l) {
     var s = String(l || '').trim().replace(/^["“”']+/, '');
+    // Lise edebiyatında "A.2. 1." gibi harf + iki numara: alt numara da koda girer (A.2.1)
+    var e = s.match(/^([A-ZÇĞİÖŞÜ]\.\s?\d+\.\s?\d+)\.(?:\s|$)/); if (e) return e[1].replace(/\s+/g, '');
     var m = s.match(/^([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]{0,5}\d*(?:\.\s?|\s)(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ])|\.?(?=[a-zçğ]\)))/) ||
       s.match(/^(\d{1,2}\.(?:[A-Z]\.)?\d+(?:\.\d+){0,2})(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/);
     return m ? m[1].replace(/\s+/g, '') : '';
@@ -290,7 +294,7 @@
       var rows = [['Aşama', 'Öğrenme-Öğretme Uygulamaları']];
       (v.uygulama || []).forEach(function (m) { rows.push([m.b, m.m || '']); });
       return [
-        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi günlük planı') },
+        { t: 'baslik', m: Y.ustBaslik(p, dersBaslik(v.ders) + ' günlük planı') },
         bilgiTablosu([['Ders / sınıf', bos(v.ders) + ' / ' + bos(v.sinif)], ['Tarih / süre', tarih(v.gunu) + ' / ' + bos(v.sure)], ['Tema / ünite', bos(v.tema)], ['Konu', bos(v.konu)]]),
         bilgiTablosu([['Öğrenme çıktıları ve süreç bileşenleri', bos(v.cikti)], ['Alan becerileri', bos(v.alanBec)], ['Kavramsal beceriler', bos(v.kavBec)],
           ['Eğilimler', bos(v.egilim)], ['Sosyal-duygusal öğrenme becerileri', bos(v.sdo)], ['Değerler', bos(v.deger)], ['Okuryazarlık becerileri', bos(v.okur)],
@@ -486,7 +490,7 @@
       var temalar = prog.filter(function (t) { return !v.kapsam || v.kapsam === 'Tüm temalar' || v.kapsam.indexOf(t.no + '. tema') === 0; });
       var toplam = 0; prog.forEach(function (t) { if (temalar.indexOf(t) >= 0) toplam += t.saat; });
       var tarihler = iyepTarihleri(v, toplam), ti = 0;
-      var bl = [{ t: 'ayar', yatay: true }, { t: 'baslik', m: Y.ustBaslik(p, 'İlkokullarda Yetiştirme Programı (İYEP) ' + bos(v.ders, '') + ' dersi planı') },
+      var bl = [{ t: 'ayar', yatay: true }, { t: 'baslik', m: Y.ustBaslik(p, 'İlkokullarda Yetiştirme Programı (İYEP) ' + dersBaslik(v.ders) + ' planı') },
         { t: 'p', m: 'Ders günleri ve saatleri: ' + bos(v.gunler) + (tarihler.length ? ' · Program ' + Y.tarih(isoG(tarihler[0])) + ' - ' + Y.tarih(isoG(tarihler[tarihler.length - 1])) + ' tarihleri arasında uygulanır.' : '') }];
       if (!temalar.length) bl.push({ t: 'p', m: 'İYEP programı yüklenemedi.' });
       temalar.forEach(function (t) {
@@ -525,14 +529,7 @@
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', duzeyler: [3, 4], v: function (p) { return iyepSinifV(p).replace(/ İYEP.*$/, ''); } },
       { k: 'ders', l: 'Ders', tip: 'secim', se: IYEP_DERS.concat(['Türkçe ve Matematik']), v: iyepDersV, hatirla: 'iyep_ders' },
       { k: 'baslangic', l: 'Programa başlama tarihi', tip: 'tarih', v: bugun },
-      { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (tarama sonucu)', tip: 'metin', bagli: ['ders'], v: function (p, v) {
-        var IP = window.IYEP_PROGRAM || {}, out = [];
-        ['Türkçe', 'Matematik'].forEach(function (d) {
-          if ((v.ders || '').indexOf(d) < 0) return;
-          (IP[d] || []).forEach(function (t) { satirlar(t.cikti).forEach(function (l) { if (/^(İ\.|T\.[DKOY]\.)/.test(l) && out.indexOf(l) < 0) out.push(l); }); });
-        });
-        return out.join('\n');
-      } },
+      { k: 'tespit', l: 'Tespit edilen eksik öğrenmeler (tarama sonucu)', tip: 'metin', v: '', ipucu: 'Tarama testinde öğrencinin gerçekleştiremediği çıktıları yaz.' },
       { k: 'moduller', l: 'Çalışılacak modüller / hedefler', tip: 'maddeler', baslikEtiketi: 'Modül', v: [{ b: '1. modül', m: '' }, { b: '2. modül', m: '' }] },
       { k: 'ilerleme', l: 'İlerleme notları', tip: 'metin', v: '' },
       { k: 'sonuc', l: 'Sonuç', tip: 'secim', se: ['Devam ediyor', 'Modülleri tamamladı', 'Programdan çıkarıldı'], v: 'Devam ediyor' },
@@ -624,7 +621,7 @@
       var c = satirlar(v.ciktilar); if (!c.length) c = ['', '', '', '', ''];
       c.forEach(function (s, i) { rows.push([String(i + 1), s, '', '', '']); });
       return [
-        { t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi kaba değerlendirme formu') },
+        { t: 'baslik', m: Y.ustBaslik(p, dersBaslik(v.ders) + ' kaba değerlendirme formu') },
         bilgiTablosu([['Öğrenci', bos(v.ogrenci)], ['Sınıfı', bos(v.sinif)], ['Tarih', tarih(v.tarih)]]),
         { t: 'tablo', bas: true, g: [7, 39, 18, 21, 15], s: rows }, ogretmenImza(p)
       ];
@@ -656,7 +653,8 @@
       { k: 'alan', l: 'Yetenek alanı', tip: 'secim', se: ['Genel zihinsel yetenek', 'Resim', 'Müzik'], v: 'Genel zihinsel yetenek' },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
-      { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', bagli: ['alan'], v: function (p, v) { return ZEP_GUCLU[v.alan] || ZEP_GUCLU['Genel zihinsel yetenek']; } },
+      // Öğrenciyi tanımadan hazır cümle yazılmaz; yetenek alanına göre örnek yalnız alanın altında gösterilir
+      { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', v: '', ipucu: 'Öğrenciyi gözlemine göre yaz. Örnek: ' + ZEP_GUCLU['Genel zihinsel yetenek'] },
       { k: 'hedefler', l: 'Zenginleştirme hedefleri ve etkinlikleri', tip: 'maddeler', baslikEtiketi: 'Hedef', bagli: ['ders', 'sinif', 'alan', 'tarih', '_plan'], v: zepHedefler },
       { k: 'urun', l: 'Beklenen ürün / proje', tip: 'metin', bagli: ['alan', 'ders'], v: function (p, v) { return v.alan === 'Resim' ? 'Konuyla ilgili özgün resim çalışması ve kısa sergi sunumu' : v.alan === 'Müzik' ? 'Konuyla ilgili beste, düzenleme ya da topluluk önünde icra' : bos(v.ders, 'Ders') + ' konularıyla ilgili araştırma projesi, poster ve sınıf sunumu'; } },
       { k: 'degerlendirme', l: 'Değerlendirme', tip: 'metin', v: 'Ürün dosyası ve dereceli puanlama anahtarı ile değerlendirilecektir.' }
@@ -756,7 +754,7 @@
     alanlar: [
       { k: 'alan', l: 'Egzersiz alanı', tip: 'secim', se: Object.keys(EGZ), v: egzAlanV, hatirla: 'egz_alan' },
       { k: 'brans', l: 'Dalı / çalışma adı', tip: 'secim', serbest: true, bagli: ['alan'], se: function (p, v) { return (EGZ[(v && v.alan) || 'Spor'] || EGZ.Spor).dal; }, v: function (p, v) { return (EGZ[v.alan] || EGZ.Spor).dal[0]; }, hatirla: 'egz_dal' },
-      { k: 'grup', l: 'Öğrenci grubu (ör. 5-6. sınıflar, küçük erkek)', tip: 'yazi', v: function (p) { var g = []; Y.siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; }, hatirla: 'egz_grup' },
+      { k: 'grup', l: 'Öğrenci grubu (ör. 5-6. sınıflar, küçük erkek)', tip: 'yazi', v: function (p) { var g = []; Y.siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? (Y.kademeTur(p) === 'okuloncesi' ? g.join(', ') + ' yaş grubu' : g.join(', ') + '. sınıflar') : ''; }, hatirla: 'egz_grup' },
       { k: 'gunSaat', l: 'Çalışma günleri ve saatleri', tip: 'gunsaat', v: 'Salı 15:00-16:20, Perşembe 15:00-16:20', hatirla: 'egz_gun', sor: true, oneri: ['Salı 15:00-16:20, Perşembe 15:00-16:20', 'Cumartesi 10:00-11:20', 'Çarşamba 15:00-16:20'] },
       { k: 'gunlukSaat', l: 'Bir günde kaç ders saati', tip: 'sayi', bagli: ['gunSaat'], v: function (p, v) { return egzGunSaat(v.gunSaat); }, sorma: true },
       { k: 'baslangic', l: 'Çalışma başlangıç tarihi', tip: 'tarih', v: function () { var b = bugun(); return b < '2026-10-01' ? '2026-10-01' : b; } },
@@ -869,7 +867,7 @@
         'Derse giriş ve dikkat çekme', 'Öğrenme çıktılarının paylaşılması', 'Öğrencilerin aktif katılımı', 'Yöntem-teknik ve materyal kullanımı',
         'Beceri ve değerlerle ilişkilendirme', 'Farklılaştırma', 'Sınıf yönetimi ve iletişim', 'Zaman yönetimi', 'Ölçme-değerlendirme ve dönüt', 'Dersin kapanışı'
       ].map(function (b) { return { b: b, m: '' }; }) },
-      { k: 'genel', l: 'Genel değerlendirme ve öneriler', tip: 'metin', v: 'Ders, öğrenme çıktısına uygun olarak planlanmış ve öğrenci merkezli yürütülmüştür. Öğrenci katılımını artırmak için farklılaştırılmış etkinliklere ve somut materyallere daha fazla yer verilmesi önerilir.' }
+      { k: 'genel', l: 'Genel değerlendirme ve öneriler', tip: 'metin', v: '', ipucu: 'Gözlemden sonra kendi değerlendirmeni yaz.' }
     ],
     olustur: function (v, p) {
       var rows = [['Ölçüt', 'Gözlem Notu']];
@@ -981,12 +979,12 @@
     ],
     olustur: function (v, p) {
       var o = v.olcutler || [], ogr = satirlar(v.ogrenciler);
-      var bl = [{ t: 'baslik', m: Y.ustBaslik(p, bos(v.ders, '') + ' dersi ' + bos(v.gorev, '') + ' değerlendirme ölçeği') },
+      var bl = [{ t: 'baslik', m: Y.ustBaslik(p, dersBaslik(v.ders) + ' ' + bos(v.gorev, '') + ' değerlendirme ölçeği') },
         bilgiTablosu([['Ders', bos(v.ders)], ['Sınıf', bos(v.sinif)], ['Görev / etkinlik', bos(v.gorev)], ['Tarih', tarih(v.tarih)]])];
       var t = 0, rows = [['Ölçüt', 'Puan', 'Çok iyi', 'İyi', 'Orta', 'Geliştirilmeli']];
       o.forEach(function (m) { t += parseFloat(m.m) || 0; rows.push([m.b, m.m || '', '', '', '', '']); });
       rows.push(['TOPLAM', String(t), '', '', '', '']);
-      bl.push({ t: 'tablo', bas: true, g: [40, 10, 12, 12, 12, 14], s: rows });
+      bl.push({ t: 'tablo', bas: true, g: [33, 9, 13, 13, 13, 19], s: rows }); // "Geliştirilmeli" sütunu dar kalıp kelime bölünmesin
       if (ogr.length) {
         var h = ['Öğrenci'].concat(o.map(function (m, i) { return 'Ö' + (i + 1); })).concat(['Toplam']);
         var r2 = [h]; ogr.forEach(function (s) { var r = [s]; for (var i = 0; i <= o.length; i++) r.push(''); r2.push(r); });
@@ -1013,14 +1011,20 @@
           B.filter(function (b) { return b.sablon === 'yillik-plan'; }).forEach(function (b) { var_[(App.dersEslestir(b.degerler.ders) || '') + '|' + ((String(b.degerler.sinif).match(/\d+/) || [''])[0])] = 1; });
           var dersler = App.benimDerslerim ? App.benimDerslerim() : [], pg = Y.siniflar(p).map(function (x) { return (x.match(/\d+/) || [''])[0]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
           dersler.forEach(function (d) { var ds = App.dersSiniflari ? App.dersSiniflari(d).map(String) : pg, gs = pg.filter(function (g) { return ds.indexOf(g) >= 0; }); (gs.length ? gs : pg).forEach(function (g) { gerek.push(App.dersEslestir(d) + '|' + g); }); });
+          gerek = gerek.filter(function (k, i, a) { return a.indexOf(k) === i; }); // aynı ders iki kez yazılmaz
           var eks = gerek.filter(function (k) { return !var_[k]; });
           if (!gerek.length) return durum(['yillik-plan']);
           return eks.length ? 'Eksik: ' + eks.map(function (k) { var x = k.split('|'); return x[0] + ' ' + x[1] + '. sınıf'; }).join(', ') : 'Hazır (' + gerek.length + ' plan)';
         })();
+        // Zümre: her toplantı ayrı sayılır; yalnız biri varken hepsi "Hazır" görünmez
+        var zDon = Y.kademeLise(p) ? ['Sene başı', '1. dönem (Kasım)', '2. dönem başı', '2. dönem (Nisan)', 'Sene sonu'] : ['Sene başı', '2. dönem başı', 'Sene sonu'];
+        var zVar = B.filter(function (b) { return b.sablon === 'zumre'; }).map(function (b) { return String((b.degerler || {}).donem || ''); });
+        var zH = zDon.filter(function (d) { return zVar.indexOf(d) >= 0; }), zE = zDon.filter(function (d) { return zVar.indexOf(d) < 0; });
+        var zumreDurum = !zH.length ? 'Eksik' : !zE.length ? 'Hazır (' + zH.length + ' tutanak)' : 'Hazır: ' + zH.join(', ') + ' · Eksik: ' + zE.join(', ');
         var prog = App.oku ? App.oku('oe_program', null) : null, progVar = prog && prog.hucre && Object.keys(prog.hucre).some(function (k) { return String(prog.hucre[k] || '').trim(); });
         var a = [
-          ['Yıllık planlar (tüm dersler/sınıflar)', yp],
-          ['Zümre toplantı tutanakları (sene başı, 2. dönem, sene sonu)', durum(['zumre'])],
+          oo ? ['Aylık eğitim planları (okul öncesi)', durum(['oo-aylik-plan'])] : ['Yıllık planlar (tüm dersler/sınıflar)', yp],
+          ['Zümre toplantı tutanakları (' + zDon.join(', ').toLocaleLowerCase('tr-TR') + ')', zumreDurum],
           kucuk ? null : ['Şube öğretmenler kurulu tutanakları', durum(['sok'])],
           ['Veli toplantısı tutanakları ve katılım listeleri', durum(['veli-toplanti', 'veli-katilim'])],
           ['Veli ve öğrenci görüşme formları', durum(['veli-gorusme', 'ogrenci-gorusme'], 'Görüşme yapıldıysa ekle')],
@@ -1036,7 +1040,7 @@
           ['Nöbet çizelgesi ve ders programı', progVar || say(['nobet-cizelgesi']) ? 'Hazır' : 'Eksik']
         ].filter(Boolean);
         if (Y.kademeKucuk(p)) a.push(['Okuma-yazma takip / İYEP evrakları', durum(['iyep-plan', 'iyep-ders-plan'], 'İYEP sınıfı varsa hazırla')]);
-        if (Y.kademeTur(p) === 'okuloncesi') a.push(['Gelişim raporları (okul öncesi)', 'Eksik']);
+        if (Y.kademeTur(p) === 'okuloncesi') a.push(['Gelişim / beceri edinim raporları (okul öncesi)', durum(['oo-beceri-raporu'])]);
         return a.map(function (x) { return { b: x[0], m: x[1] }; });
       } },
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: bugun }

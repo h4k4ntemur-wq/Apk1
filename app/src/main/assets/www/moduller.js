@@ -66,7 +66,7 @@
       { ik: 'olcek', ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
       { ik: 'kalem', ad: 'Yazılı Sınav ve Karne Görüşü', alt: 'Sınav kâğıdı, cevap anahtarı, konu soru dağılımı', git: g('sinav'), ktDegil: ['okuloncesi'] },
       { ik: 'sinif', ad: 'Oturma Planı', git: f('oturma-plani') },
-      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi'] },
+      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi', 'ilkokul'] },
       { ik: 'kupa', ad: 'Performans ve Proje Takibi', alt: 'Konu, veriliş ve teslim tarihi, puan', git: '#/gorev', ktDegil: ['okuloncesi'] },
       { ik: 'grafik', ad: 'Gelişim Raporu Yardımcısı', alt: 'Ünite sonu e-Okul gelişim raporu', git: '#/gelisim', ktDegil: ['okuloncesi'] },
       { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
@@ -320,7 +320,7 @@
     if (meb) {
       meb.forEach(function (w) {
         if (w.tatil || dipnotSatiri(w)) return;
-        siradaki.push({ _t: haftaTarihi(w.hafta), _bos: !w.tema && !w.cikti && !w.konu, _otp: /OKUL TEMELL/i.test(w.hafta || '') || /OKUL TEMELL/i.test(w.tema || '') && !w.cikti, tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : String(w.tema || '').split('\n').filter(function (l, i, a) { return !/^\s*[\/|–-]+\s*$/.test(l) && (!i || l.trim() !== a[i - 1].trim()); }).join('\n'), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
+        siradaki.push({ _t: haftaTarihi(w.hafta), _bos: !w.tema && !w.cikti && !w.konu, _otp: !!w.otp || /OKUL TEMELL/i.test(w.hafta || '') || /OKUL TEMELL/i.test(w.tema || '') && !w.cikti, tema: w.otp && !w.cikti ? 'OKUL TEMELLİ PLANLAMA' : String(w.tema || '').split('\n').filter(function (l, i, a) { return !/^\s*[\/|–-]+\s*$/.test(l) && (!i || l.trim() !== a[i - 1].trim()); }).join('\n'), konu: toparla(w.konu), icerik: toparla(w.cikti, true), surec: toparla(w.surec),
           olcme: w.olcme || '', sdb: w.sdb || '', deger: w.deger || '', okur: w.okur || '', gun: w.gun || '', saat: w.saat || '', otp: !!w.otp, yontem: w.yontem || '' });
       });
     } else {
