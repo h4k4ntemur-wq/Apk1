@@ -474,7 +474,7 @@
     acik: 'Sene başı, 2. dönem başı ve sene sonu zümre toplantıları için. Gündem döneme göre otomatik dolar.',
     alanlar: [
       { k: 'donem', l: 'Toplantı', tip: 'secim', se: function (p) { return kademeLise(p) ? ['Sene başı', '1. dönem (Kasım)', '2. dönem başı', '2. dönem (Nisan)', 'Sene sonu'] : ['Sene başı', '2. dönem başı', 'Sene sonu']; }, v: function (p) { var m = ayNo(); if (kademeLise(p) && m === 11) return '1. dönem (Kasım)'; if (kademeLise(p) && m === 4) return '2. dönem (Nisan)'; return m >= 7 && m <= 10 ? 'Sene başı' : (m >= 11 || m <= 3) ? '2. dönem başı' : 'Sene sonu'; } },
-      { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'ilkokul' && /sınıf öğret/i.test(p.brans || '')) return 'Sınıf öğretmenliği'; return p.brans && window.App && App.dersEslestir ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); } },
+      { k: 'ders', l: 'Ders / zümre', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'ilkokul' && /^sınıf/i.test(String(p.brans || '').trim())) return 'Sınıf öğretmenliği'; return p.brans && window.App && App.dersEslestir ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); } },
       { k: 'sinifDuzeyi', l: 'Sınıf düzeyleri (ör. 5, 6, 7, 8. sınıflar)', tip: 'yazi', v: function (p) { if (kademeTur(p) === 'okuloncesi') { var y = []; siniflar(p).forEach(function (x) { var m = x.match(/(\d)\s*ya[şs]/i); if (m && y.indexOf(m[1]) < 0) y.push(m[1]); }); return y.length ? y.sort().join(', ') + ' yaş grupları' : '36-72 ay grupları'; } var g = []; siniflar(p).forEach(function (x) { var m = x.match(/\d+/); if (m && g.indexOf(m[0]) < 0) g.push(m[0]); }); g.sort(function (a, b) { return a - b; }); return g.length ? g.join(', ') + '. sınıflar' : ''; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['donem'] },
       { k: 'saat', l: 'Saat', tip: 'saat', v: '14:00' },
@@ -490,7 +490,7 @@
       if (id && !/^\.+$/.test(id.ad)) k = k.concat([{ ad: id.ad, unvan: id.unvan || 'Müdür Yardımcısı' }]);
       return [
         // İlkokulda zümre sınıf düzeyine göre kurulur: "2. SINIF ÖĞRETMENLERİ ZÜMRE..." (Eğitim Kurulları ve Zümreleri Yönergesi md. 12)
-        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || /sınıf öğret/i.test(p.brans || '')) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || /^sınıf/i.test(String(p.brans || '').trim())) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
         { t: 'tablo', solBaslik: true, g: [30, 70], s: [
           ['Toplantı tarihi', tarih(v.tarih) + (v.saat ? ' - ' + v.saat : '')],
           ['Toplantı yeri', bos(v.yer)],
