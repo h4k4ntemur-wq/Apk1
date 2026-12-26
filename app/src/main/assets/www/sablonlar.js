@@ -486,7 +486,7 @@
       { k: 'yer', l: 'Toplantı yeri', tip: 'yazi', v: 'Öğretmenler Odası' },
       { k: 'idareci', l: 'Toplantıya katılan idareci (Yönerge md. 12: müdür veya görevlendirdiği müdür yardımcısı)', tip: 'secim', serbest: true, se: idareciSecenek, v: idareciV, hatirla: 'zumre_idareci' },
       { k: 'katilimcilar', l: 'Katılan öğretmenler (her satıra "Ad Soyad - Görev"; ilk satır zümre başkanı)', tip: 'metin', v: zumreListesi },
-      { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem', 'katilimcilar', 'idareci'] },
+      { k: 'gundem', l: 'Gündem maddeleri ve görüşmeler', tip: 'maddeler', v: zumreGundem, bagli: ['donem', 'ders', 'katilimcilar', 'idareci'] },
       { k: 'kararlar', l: 'Alınan kararlar (her satıra bir)', tip: 'metin', v: zumreKararlar, bagli: ['donem'] }
     ],
     olustur: function (v, p) {
@@ -495,7 +495,7 @@
       if (id && !/^\.+$/.test(id.ad)) k = k.concat([{ ad: id.ad, unvan: id.unvan || 'Müdür Yardımcısı' }]);
       return [
         // İlkokulda zümre sınıf düzeyine göre kurulur: "2. SINIF ÖĞRETMENLERİ ZÜMRE..." (Eğitim Kurulları ve Zümreleri Yönergesi md. 12)
-        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || /^sınıf/i.test(String(p.brans || '').trim())) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
+        { t: 'baslik', m: ustBaslik(p, (kademeTur(p) === 'ilkokul' && (/^sınıf/i.test(v.ders || '') || (!String(v.ders || '').trim() && /^sınıf/i.test(String(p.brans || '').trim()))) ? (function () { var g = String(v.sinifDuzeyi || '').match(/\d+/g) || []; return (g.length === 1 ? g[0] + '. sınıf' : 'sınıf') + ' öğretmenleri '; })() : kademeKucuk(p) && /^(sınıf|okul öncesi)/i.test(v.ders || '') ? sinifUnvan(p).replace(/Öğretmeni$/, 'öğretmenliği') + ' ' : bos(v.ders, '') + ' dersi ') + (v.donem || '') + ' zümre öğretmenler toplantısı tutanağı') },
         { t: 'tablo', solBaslik: true, g: [30, 70], s: [
           ['Toplantı tarihi', tarih(v.tarih) + (v.saat ? ' - ' + v.saat : '')],
           ['Toplantı yeri', bos(v.yer)],

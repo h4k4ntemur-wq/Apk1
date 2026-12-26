@@ -677,7 +677,7 @@
       if (cift) return App.bildir(cift + ' iki öğrencide var. Puanları karışmasın diye düzeltip yeniden kaydet.');
       var eskiAd = s.ad, eskiL = s.ogrenciler.slice(); s.ad = $('#sAd').value.trim() || s.ad; s.ogrenciler = yeniL;
       if (!App.yaz('oe_siniflar', l)) { s.ad = eskiAd; s.ogrenciler = eskiL; return; }
-      ogrTasi(s.id, eskiL, yeniL); App.yaz('oe_sinif_taslak', null);
+      ogrTasi(s.id, eskiL, yeniL); try { localStorage.removeItem('oe_sinif_taslak'); } catch (e) { }
       if (s.ad !== eskiAd) profilSinif(eskiAd, s.ad); App.bildir(s.ogrenciler.length + ' öğrenci kaydedildi'); App.git('#/siniflar');
     };
     // 3: Kaydet'e basmadan çıkılırsa yazılanlar taslak olarak kalır, geri gelince sorulmadan yerine konur

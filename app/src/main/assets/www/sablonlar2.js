@@ -566,6 +566,12 @@
     }
   });
 
+  // Özel adın ilgi eki (Ali’nin, Mert’in, Deniz’in, Ayşe’nin, Ufuk’un)
+  function ilgiEki(ad) {
+    var a = String(ad || '').trim(), son = (a.toLocaleLowerCase('tr-TR').match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ['e'])[0];
+    var u = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[son];
+    return a + '’' + (/[aeıioöuü]$/i.test(a) ? 'n' : '') + u + 'n';
+  }
   // İYEP Yönergesi Ek-1: Veli İzin Belgesi (metin yönergeden aynen; program başlamadan önce alınır, md. 14/11)
   ekle({
     id: 'iyep-veli-izin', kat: 'Planlar', kt: ['ilkokul'], sinifSerbest: true, ad: 'İYEP Veli İzin Belgesi',
@@ -582,7 +588,7 @@
         { t: 'p', m: 'Sayın Veli, öğrencinizin İlkokullarda Yetiştirme Programına katılmasını istiyorsanız “izin veriyorum” kutucuğunu, istemiyorsanız “izin vermiyorum” kutucuğunu işaretleyiniz. Okul tarafından İlkokullarda Yetiştirme Programı hakkında tarafınıza bilgi verildiyse “bilgilendirildim” kutucuğunu, bilgi verilmediyse “bilgilendirilmedim” kutucuğunu işaretleyiniz.' },
         { t: 'p', m: '... / ... / 20...', h: 'r' },
         { t: 'p', m: (String(p.okul || '').trim() ? String(p.okul).trim().toLocaleUpperCase('tr-TR') : '………………………….. İLKOKULU') + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
-        { t: 'p', ind: true, m: 'Okulunuz ' + (v.sinif ? String(v.sinif).trim() : '……') + ' sınıfında okuyan ' + (String(v.no || '').trim() || '……') + ' numaralı ' + (String(v.ogrenci || '').trim() || '………………………………..') + '’nin okulunuzda açılacak olan İlkokullarda Yetiştirme Programına (İYEP) katılmasına,' },
+        { t: 'p', ind: true, m: 'Okulunuz ' + (v.sinif ? String(v.sinif).trim() : '……') + ' sınıfında okuyan ' + (String(v.no || '').trim() || '……') + ' numaralı ' + (String(v.ogrenci || '').trim() ? ilgiEki(v.ogrenci) : '………………………………..’nin') + ' okulunuzda açılacak olan İlkokullarda Yetiştirme Programına (İYEP) katılmasına,' },
         { t: 'p', m: '☐ izin veriyorum.\n☐ izin vermiyorum.', h: 'l', ind: true },
         { t: 'p', m: 'Gereğini arz ederim.', ind: true },
         { t: 'p', m: 'İmza\n\nVelinin Adı ve Soyadı', h: 'r' },
