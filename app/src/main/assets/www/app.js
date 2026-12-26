@@ -734,7 +734,7 @@
   // Asistandaki yarım iş uygulama kapanınca da kaybolmaz (2 gün saklanır)
   function shSakla() {
     if (!SH) return;
-    try { yaz('oe_asistan', { sablon: SH.sablon && SH.sablon.id, q: SH.i, cev: SH.cev, log: SH.log, sec: SH.sec, on: SH.onceden, dosya: !!SH.dosya, belgeId: SH.belgeId || null, zaman: Date.now() }); } catch (e) { }
+    try { yaz('oe_asistan', { sablon: SH.sablon && SH.sablon.id, q: SH.i, cev: SH.cev, log: SH.log, sec: SH.sec, on: SH.onceden, dosya: SH.dosya || false, belgeId: SH.belgeId || null, zaman: Date.now() }); } catch (e) { }
   }
   function shGeriGetir() {
     var g = oku('oe_asistan', null);
@@ -745,7 +745,7 @@
   function sohbetEkrani() {
     if (!SH) shGeriGetir();
     // Öğretmen Dosyası'ndan gelindiyse asistan doğrudan o evrakla başlar
-    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = !!hd.dosya; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
+    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = hd.dosya || false; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
     if (window.__shSoru) { var ilkSoru = window.__shSoru; window.__shSoru = null; shBaslat(); SH.gosterilen = 1; shYaziGeldi(ilkSoru); }
     ust('Asistana sor', true, '<button class="ust-arac" id="shYeni" aria-label="Baştan başla">' + window.ikonSvg('arti', 'ui') + '<span>Yeni</span></button>');
     var q = SH.sablon ? shSiradaki() : null, sec = '', bitti = SH.sablon && !q;
@@ -783,7 +783,7 @@
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
       // Öğretmen Dosyası'ndan gelindiyse indirme yok: evrak kaydedilir, kontrol listesinde işaretlenir
-      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + 'Kontrol listesine ekle</button>';
+      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + 'Dosyaya ekle</button>';
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
         '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
@@ -802,7 +802,7 @@
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
-    if ($('#shDosya')) $('#shDosya').onclick = function () { hazirla(); kaydet(); shBaslat(); git('#/dosya'); bildir('Kontrol listesine eklendi'); };
+    if ($('#shDosya')) $('#shDosya').onclick = function () { var dk = SH.dosya; hazirla(); kaydet(); if (typeof dk === 'string' && App.dosyaEkle && durum.belgeId) App.dosyaEkle(dk, durum.belgeId); shBaslat(); git('#/dosya'); bildir('Dosyaya eklendi'); };
     if ($('#shYeniSohbet')) $('#shYeniSohbet').onclick = function () { shBaslat(); sohbetEkrani(); window.scrollTo(0, 0); };
     if ($('#shGiris')) $('#shGiris').addEventListener('input', function () { if (!this._t) { shTepki(); this._t = setTimeout(function () { var g = $('#shGiris'); if (g) g._t = null; }, 1500); } });
     if ($('#shYaz')) $('#shYaz').onsubmit = function (e) { e.preventDefault(); var t = $('#shGiris').value; shYaziGeldi(t); yenile(); if ($('#shGiris')) $('#shGiris').focus(); return false; };
@@ -1528,6 +1528,7 @@
   function boyut(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
   function otoBoyut(r) { Array.prototype.forEach.call((r || document).querySelectorAll('textarea'), boyut); }
 
+  (window.App = window.App || {}).belgeAdi = function (b) { var sb = Sablonlar.bul(b.sablon); return b.ad || (sb ? belgeAdi(sb, b.degerler || {}) : b.sablon); };
   function belgeAdi(s, v) {
     var ek = v.ders && v.sinif && s.id === 'yillik-plan' ? v.ders + ' ' + v.sinif : [v.sinif, v.donem, v.kulup, v.ogrenci].filter(function (x) { return x && typeof x === 'string'; }).slice(0, 2).join(' · ');
     return s.ad + (ek ? ' - ' + ek : '');
