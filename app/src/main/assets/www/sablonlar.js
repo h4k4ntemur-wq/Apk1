@@ -176,7 +176,7 @@
 
   // ---------------- ZÜMRE ----------------
   function zumreGundem(p, v) {
-    var br = bos(p.brans, 'branş');
+    var br = bos(v.ders || p.brans, 'branş');
     var k = kademeKucuk(p), oo = kademeTur(p) === 'okuloncesi';
     var donem = v.donem || 'Sene başı';
     var baskan = (kisiler(v.katilimcilar)[0] || {}).ad || 'Zümre başkanı';

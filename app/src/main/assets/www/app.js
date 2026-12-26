@@ -1083,6 +1083,10 @@
       var ort = g.filter(function (x) { return pg.indexOf(x) >= 0; });
       if (sinifOgretmeniMi() && ort.length) g = ort;
       else if (g3.length) g = g3; else if (kendi) g = pg;
+    } else if (!kr) {
+      // Profilde sınıf yazılı değilse okulun kademesi (ortaokul rehber öğretmeninde 5-8)
+      var kt = { ilkokul: [1, 2, 3, 4], ortaokul: [5, 6, 7, 8], lise: [9, 10, 11, 12] }[Y.kademeTur(P)];
+      if (kt) { var g4 = g.filter(function (x) { return kt.indexOf(x) >= 0; }); if (g4.length) g = g4; }
     }
     return g;
   }
@@ -1103,7 +1107,7 @@
     var g = gecerliSiniflar(v.ders), gecerli = !v.sinif || g.indexOf(sinifNo(v.sinif)) >= 0, eski = v.sinif;
     if (a.coklu) gecerli = true;
     if (a.coklu) {
-      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf)/.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
+      var opc = sinifSecenekleri(v.ders, s), secc = cokluParca(v.sinif), kalan = secc.filter(function (x) { return opc.indexOf(x) >= 0 || !/^\d{1,2}\s*(?:[-\/.]?\s*[A-ZÇĞİÖŞÜ]\b|\.?\s*sınıf|yaş)/i.test(x) || g.indexOf(sinifNo(x)) >= 0; }); // elle yazılan sınıf olmayan metin kalır
       if (!kalan.length && opc.length) kalan = [opc[0]];
       v.sinif = kalan.join(', ');
       var gc = document.querySelector('.cip-grup.coklu[data-hedef="f_sinif"]'), ic = $('#f_sinif');
@@ -1346,12 +1350,15 @@
     if (!kutu) return;
     kutu.innerHTML = list.map(function (m, i) {
       return '<div class="madde"><div class="madde-ust"><span class="no">' + (i + 1) + '</span>' +
-        '<input data-i="' + i + '" data-p="b" value="' + esc(m.b) + '" placeholder="' + esc(a.baslikEtiketi || 'Başlık') + '">' +
+        // Başlık uzunsa kesilmesin: alt satıra kayan tek satırlık kutu (Enter yeni satır açmaz)
+        '<textarea class="madde-b" rows="1" data-i="' + i + '" data-p="b" placeholder="' + esc(a.baslikEtiketi || 'Başlık') + '">' + esc(m.b) + '</textarea>' +
         '<button type="button" class="sil" data-sil="' + i + '" aria-label="Sil">&times;</button></div>' +
         '<textarea data-i="' + i + '" data-p="m" rows="2" placeholder="Açıklama">' + esc(m.m) + '</textarea></div>';
     }).join('');
     Array.prototype.forEach.call(kutu.querySelectorAll('[data-p]'), function (el) {
+      if (el.classList.contains('madde-b')) el.onkeydown = function (e) { if (e.key === 'Enter') e.preventDefault(); };
       el.oninput = function () {
+        if (el.classList.contains('madde-b') && /\n/.test(el.value)) el.value = el.value.replace(/\n+/g, ' ');
         durum.degerler[a.k][+el.getAttribute('data-i')][el.getAttribute('data-p')] = el.value;
         durum.kirli[a.k] = true;
         if (el.tagName === 'TEXTAREA') boyut(el);
