@@ -21,7 +21,7 @@
     if (ek) { P.siniflar = pl.join(', '); yaz('oe_profil', P); }
     yaz('oe_sinif_aktarildi', true);
   })();
-  var BELGELER = okuT('oe_belgeler', []);
+  var BELGELER = okuT('oe_belgeler', []).filter(function (b) { return b && typeof b === 'object' && typeof b.sablon === 'string'; });
   var OZEL = okuT('oe_takvim', []);
   var AYAR = okuT('oe_ayar', { hatirlatma: true, izinIstendi: false });
 
@@ -2225,6 +2225,15 @@
           // Yazmadan önce denetle: geçersizse hiçbir kayda dokunulmaz
           if (!nesne(d) || !nesne(d.profil) || (d.belgeler != null && !Array.isArray(d.belgeler)) || (d.takvim != null && !Array.isArray(d.takvim)) ||
             (d.ayar != null && !nesne(d.ayar)) || (d.hatira != null && !nesne(d.hatira)) || (d.tum != null && !nesne(d.tum))) throw new Error();
+          // Belgeler gerçek belge kaydı olmalı; başka bir uygulamanın "profil" içeren dosyası bizim yedeğimiz sayılmaz
+          var belgeMi = function (b) { return nesne(b) && typeof b.sablon === 'string' && b.sablon !== ''; };
+          var dizi = function (x, f) { return x == null || (Array.isArray(x) && x.every(f)); };
+          if (!dizi(d.belgeler, belgeMi) || !dizi(d.takvim, nesne)) throw new Error();
+          var bizim = d.surum === 2 ? nesne(d.tum) && Object.keys(d.tum).some(function (k) { return /^oe_/.test(k); })
+            : Array.isArray(d.belgeler) && ['ogretmen', 'kademe', 'okul', 'brans', 'egitimYili', 'okullar'].some(function (k) { return k in d.profil; });
+          if (!bizim) throw new Error();
+          if (d.tum) { var t = d.tum, tt = { oe_profil: nesne, oe_ayar: nesne, oe_hatira: nesne, oe_belgeler: function (x) { return dizi(x, belgeMi); }, oe_takvim: function (x) { return dizi(x, nesne); } };
+            Object.keys(tt).forEach(function (k) { if (t[k] != null && !tt[k](t[k])) throw new Error(); }); }
           P = d.profil; BELGELER = d.belgeler || []; HATIRA = d.hatira || HATIRA; yaz('oe_hatira', HATIRA); OZEL = d.takvim || []; AYAR = d.ayar || AYAR;
           yaz('oe_profil', P); yaz('oe_belgeler', BELGELER); yaz('oe_takvim', OZEL); yaz('oe_ayar', AYAR);
           // Yeni yedeklerde bütün kayıtlar var; eski yedekler yukarıdaki dört kayıtla açılmaya devam eder
