@@ -126,7 +126,7 @@
     '1. dönem (Ekim)': '2026-10-16', '2. dönem (Şubat)': '2027-02-19', 'Ders yılı sonu (Haziran)': '2027-06-11',
     '1. dönem (Kasım)': '2026-11-13', '2. dönem (Nisan)': '2027-04-16',
     '1. dönem': '2026-10-23', '2. dönem': '2027-02-26',
-    'İlk toplantı (temsilci seçimi)': '2026-10-02', '1. dönem sonu değerlendirme toplantısı': '2027-01-15', 'Yıl sonu değerlendirme toplantısı': '2027-06-11'
+    'İlk toplantı (temsilci ve yönetim kurulu seçimi)': '2026-10-02', '1. dönem sonu değerlendirme toplantısı': '2027-01-15', 'Yıl sonu değerlendirme toplantısı': '2027-06-11'
   };
   function donemTarihi(p, v) {
     var d = TOPLANTI_TARIHI[(v && (v.donem || v.tur)) || ''], b = bugun();
@@ -825,10 +825,10 @@
 
   S.push({
     id: 'kulup-toplanti', kat: 'Kulüp Evrakları', ad: 'Kulüp Toplantı Tutanağı',
-    acik: 'Kulübün ilk toplantısı (temsilci seçimi) veya dönem toplantıları için. Başkan dışındaki görevler isteğe bağlıdır; boş bırakılan görev tutanağa yazılmaz.',
+    acik: 'Kulübün ilk toplantısı (temsilci ve yönetim kurulu seçimi) veya dönem toplantıları için. Başkan dışındaki görevler isteğe bağlıdır; boş bırakılan görev tutanağa yazılmaz.',
     alanlar: [
       kulupAlan,
-      { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu değerlendirme toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu değerlendirme toplantısı'; } },
+      { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci ve yönetim kurulu seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu değerlendirme toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci ve yönetim kurulu seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu değerlendirme toplantısı'; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['tur'] },
       { k: 'uyeler', hatirla: 'kulup_ogrenciler', l: 'Toplantıya katılan öğrenciler (her satıra: No Ad Soyad Sınıf)', tip: 'metin', v: '' },
       { k: 'baskan', hatirla: 'kulup_baskan', l: 'Seçilen başkan', tip: 'yazi', v: '' },
@@ -848,7 +848,7 @@
           { b: 'Gelecek yıl için öneriler', m: 'Üyelerin gelecek yıl kulüp çalışmalarına ilişkin önerileri alındı.' }, son];
         return [ac,
           { b: 'Kulübün amaç ve çalışma alanlarının tanıtılması', m: k + ' çalışmalarının amacı ve kapsamı üyelere açıklandı.' },
-          { b: 'Öğrenci kulübü temsilcisi seçimi', m: 'Yapılan seçim sonucunda öğrenci kulübü temsilcisi belirlendi.' },
+          { b: 'Öğrenci kulübü temsilcisi ve yönetim kurulu seçimi', m: 'Yapılan seçim sonucunda öğrenci kulübü temsilcisi ve yönetim kurulu belirlendi.' },
           { b: 'Yıllık çalışma planının görüşülmesi', m: 'Yıllık çalışma planı ve ' + th + ' görüşüldü.' + (kulupBaslica(v) ? ' Planlanan başlıca çalışmalar: ' + kulupBaslica(v) + '.' : '') }, son]; }, bagli: ['kulup', 'tur'] }
     ],
     olustur: function (v, p) {
@@ -861,7 +861,7 @@
       ].concat(maddeBloklari(v.gundem));
       var gor = [['Başkan (kulüp temsilcisi)', bos(v.baskan)]];
       [['Başkan yardımcısı', v.baskanYrd], ['Sekreter', v.sekreter], ['Sayman', v.sayman]].forEach(function (g) { if (String(g[1] || '').trim()) gor.push([g[0], String(g[1]).trim()]); });
-      if (!kulupOgrenciImzasiz(p)) { bl.push({ t: 'bas2', m: 'KULÜP GÖREVLİLERİ' }); bl.push({ t: 'tablo', solBaslik: true, g: [35, 65], s: gor }); }
+      if (!kulupOgrenciImzasiz(p)) { bl.push({ t: 'bas2', m: 'YÖNETİM KURULU' }); bl.push({ t: 'tablo', solBaslik: true, g: [35, 65], s: gor }); }
       if (uyeler.length) {
         var rows = [['S.No', 'Adı Soyadı', 'Sınıfı', 'İmza']];
         uyeler.forEach(function (u, i) { rows.push([String(i + 1), u.ad, u.sinif, '']); });
@@ -985,7 +985,7 @@
   }
   S.push({
     id: 'kulup-liste', kat: 'Kulüp Evrakları', ad: 'Kulüp Öğrenci Listesi ve Yönetim Kurulu',
-    acik: 'Kulübe kayıtlı öğrenciler ve imza listesi. Görevliler (başkan, başkan yardımcısı, sekreter, sayman) isteğe bağlıdır; boş bırakılırsa liste görevsiz çıkar. Öğrencileri her satıra “No Ad Soyad Sınıf” şeklinde yaz (ör. 245 Ayşe Kaya 6/A).',
+    acik: 'Kulübe kayıtlı öğrenciler ve imza listesi. Yönetim kurulu (başkan, başkan yardımcısı, sekreter, sayman) isteğe bağlıdır; boş bırakılırsa liste yönetim kurulu bölümü olmadan çıkar. Öğrencileri her satıra “No Ad Soyad Sınıf” şeklinde yaz (ör. 245 Ayşe Kaya 6/A).',
     alanlar: [
       kulupAlan,
       { k: 'tarih', l: 'Liste tarihi', tip: 'tarih', v: bugun },
@@ -1023,7 +1023,7 @@
         { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' öğrenci listesi') },
         { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Danışman öğretmen', bos(p.ogretmen)], ['Üye sayısı', String(ogr.length || '....')],
           ['Çalışma günü / saati', bos(v.gunSaat)]].concat(ykVar && v.secimTarihi ? [['Seçim tarihi', tarih(v.secimTarihi)]] : []) }]
-        .concat(ykVar ? [{ t: 'bas2', m: 'KULÜP GÖREVLİLERİ' }, { t: 'tablo', bas: true, solBaslik: true, g: [40, 60], s: yk }] : [])
+        .concat(ykVar ? [{ t: 'bas2', m: 'KULÜP YÖNETİM KURULU' }, { t: 'tablo', bas: true, solBaslik: true, g: [40, 60], s: yk }] : [])
         .concat([
         { t: 'bas2', m: 'KULÜP ÜYESİ ÖĞRENCİLER' },
         { t: 'tablo', bas: true, g: [7, 12, 33, 10, 20, 18], s: rows },
