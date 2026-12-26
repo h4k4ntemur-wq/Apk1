@@ -1,33 +1,38 @@
 [
  {
-  "id": "rastgele-04",
-  "ad": "Özgür Öz",
+  "id": "rastgele-07",
+  "ad": "Muhammed Emin Yıldırım",
   "unvan": "Öğretmeni",
   "telefon": "0500 000 00 00",
   "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2026-12-25T21:00:00",
-  "kademe": "Ortaokul",
-  "brans": "Fen Bilimleri",
+  "tarih": "2027-01-22T21:00:00",
+  "kademe": "İlkokul",
+  "brans": "Din Kültürü ve Ahlak Bilgisi",
   "dersler": [
-   "Görgü Kuralları ve Nezaket",
-   "Yaşayan Dil ve Lehçeler (Abazaca)"
+   "Türkçe"
   ],
-  "okul": "15 Temmuz Şehitleri Ortaokulu",
-  "il": "Trabzon",
-  "ilce": "Of",
-  "mudur": "Ali Güneş",
-  "mudurYrd": "",
-  "siniflar": "5/E, 8/E",
-  "rehber": "",
+  "okul": "Atatürk İlkokulu",
+  "il": "Şanlıurfa",
+  "ilce": "Siverek",
+  "mudur": "Gülşah Karaosmanoğlu",
+  "mudurYrd": "Fatma Zehra Çağlayangil",
+  "siniflar": "4A, 4B, 4C, 4D, 4E, 4F",
+  "rehber": "4C",
   "kulup": "",
   "gunler": [
    [
-    "insan hakları haftası",
-    "İnsan Hakları ve Demokrasi Haftası"
+    "istiklal marşının kabulü",
+    "İstiklâl Marşı’nın Kabulü ve Mehmet Akif Ersoy’u Anma Günü"
    ]
   ],
-  "zumre": "Özgür Öz - Fen Bilimleri Öğretmeni\nDoğukan İnce - Fen Bilimleri Öğretmeni\nİbrahim Üstündağ - Fen Bilimleri Öğretmeni\nNaz Yıldırım - Fen Bilimleri Öğretmeni\nÜmmügülsüm Güneş - Fen Bilimleri Öğretmeni",
+  "zumre": "Muhammed Emin Yıldırım - Din Kültürü ve Ahlak Bilgisi Öğretmeni\nÖzgür Güneş - Din Kültürü ve Ahlak Bilgisi Öğretmeni",
   "dersDuzey": {
+   "Beden Eğitimi ve Oyun": [
+    1,
+    2,
+    3,
+    4
+   ],
    "Görsel Sanatlar": [
     1,
     2,
@@ -41,6 +46,11 @@
     10,
     11,
     12
+   ],
+   "Hayat Bilgisi": [
+    1,
+    2,
+    3
    ],
    "Matematik": [
     1,
@@ -70,6 +80,11 @@
     11,
     12
    ],
+   "Serbest Etkinlikler": [
+    1,
+    2,
+    3
+   ],
    "Türkçe": [
     1,
     2,
@@ -94,21 +109,15 @@
     12
    ],
    "Fen Bilimleri": [
+    3,
+    4,
     5,
     6,
     7,
     8
    ],
    "Din Kültürü ve Ahlak Bilgisi": [
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
+    4
    ],
    "Sosyal Bilgiler": [
     4,
@@ -116,27 +125,11 @@
     6,
     7
    ],
-   "Beden Eğitimi ve Spor": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
+   "Trafik Güvenliği": [
+    4
    ],
-   "Bilişim Teknolojileri ve Yazılım": [
-    5,
-    6
-   ],
-   "Teknoloji ve Tasarım": [
-    7,
-    8
-   ],
-   "T.C. İnkılap Tarihi ve Atatürkçülük": [
-    8,
-    12
+   "İnsan Hakları, Vatandaşlık ve Demokrasi": [
+    4
    ],
    "Arapça": [
     2,
@@ -150,352 +143,38 @@
     10,
     11,
     12
-   ],
-   "Afet Bilinci": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Ahlak ve Vatandaşlık Eğitimi": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Almanca": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Dijital Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Düşünme Eğitimi": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Geleneksel Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Görgü Kuralları ve Nezaket": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Halk Oyunları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Hukuk ve Adalet": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Kur’an-ı Kerim": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Kültür ve Medeniyetimize Yön Verenler": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Masal ve Destanlarımız": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Matematik ve Bilim Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Medya Okuryazarlığı": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Okul Temelli Sosyal Sorumluluk Çalışmaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Okuma Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Drama)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Geleneksel Oyunlar)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Satranç)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Zekâ Oyunları)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Peygamberimizin Hayatı": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Proje Tasarımı ve Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Robotik Kodlama": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Seçmeli Müzik (Bağlama)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Genel Müzik Eğitimi)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Gitar)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Keman)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Piyano)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Türk Halk Müziği Koro)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Ud)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Spor ve Fiziki Etkinlikler": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Temel Dinî Bilgiler": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Temel Yaşam Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Türk Sosyal Hayatında Aile": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yapay Zekâ Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yazarlık ve Yazma Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Abazaca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Adigece)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Arnavutça)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Kurmancca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Lazca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Zazaca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Çevre Eğitimi ve İklim Değişikliği": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Şehrimiz (İl Adı)": [
-    5,
-    6,
-    7,
-    8
    ]
   },
-  "okul2": {
-   "okul": "Atatürk Ortaokulu",
-   "il": "İstanbul",
-   "ilce": "Üsküdar",
-   "mudur": "Ali Ağaoğlu",
-   "mudurYrd": ""
-  },
-  "dyk": "8. sınıf",
-  "degerKurul": true,
-  "egzersiz": true,
-  "bep": "5/E",
   "mufettis": true,
-  "baslik": "Fen Bilimleri, Ortaokul, 5/E, 8/E + Görgü Kuralları ve Nezaket, Yaşayan Dil ve Lehçeler (Abazaca), 2026-12-25"
+  "baslik": "Din Kültürü ve Ahlak Bilgisi, İlkokul, 4A, 4B, 4C, 4D, 4E, 4F + Türkçe, 2027-01-22"
  },
  {
-  "id": "rastgele-07",
-  "ad": "Şule İnce",
+  "id": "rastgele-13",
+  "ad": "Ali Güneş",
   "unvan": "Öğretmeni",
   "telefon": "0500 000 00 00",
   "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2026-09-25T08:00:00",
-  "kademe": "İlkokul",
-  "brans": "Beden Eğitimi ve Spor",
-  "dersler": [
-   "Fen Bilimleri",
-   "Türkçe"
-  ],
-  "okul": "Gazi İlkokulu",
-  "il": "Ankara",
-  "ilce": "Çankaya",
-  "mudur": "Muhammed Emin Şimşek",
-  "mudurYrd": "",
-  "siniflar": "1A, 2A, 4A",
-  "rehber": "4A",
-  "kulup": "Çevre Koruma Kulübü",
+  "tarih": "2026-12-07T21:00:00",
+  "kademe": "Okul Öncesi",
+  "brans": "Okul Öncesi",
+  "dersler": [],
+  "okul": "Yeşilova Köyü Anaokulu",
+  "il": "Iğdır",
+  "ilce": "Tuzluca",
+  "mudur": "Ümmügülsüm Üstündağ",
+  "mudurYrd": "Gülşah Er",
+  "siniflar": "5 Yaş F",
+  "rehber": "5 Yaş F",
+  "kulup": "",
   "gunler": [
    [
-    "29 ekim",
-    "29 Ekim Cumhuriyet Bayramı"
+    "10 kasım",
+    "Atatürk Haftası (10 Kasım Atatürk’ü Anma)"
    ]
   ],
-  "zumre": "Şule İnce - Beden Eğitimi ve Spor Öğretmeni\nDoğukan Çağlayangil - Beden Eğitimi ve Spor Öğretmeni\nFatma Zehra Ağaoğlu - Beden Eğitimi ve Spor Öğretmeni\nGülşah Üstündağ - Beden Eğitimi ve Spor Öğretmeni\nÇağrı Er - Beden Eğitimi ve Spor Öğretmeni",
+  "zumre": "",
   "dersDuzey": {
-   "Beden Eğitimi ve Oyun": [
-    1,
-    2,
-    3,
-    4
-   ],
-   "Görsel Sanatlar": [
+   "Okul Öncesi Eğitim Programı": [
     1,
     2,
     3,
@@ -508,6 +187,320 @@
     10,
     11,
     12
+   ],
+   "Türkçe Dil Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Matematik Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Fen ve Doğa Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Sanat Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Müzik Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Hareket ve Oyun": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Drama": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Okuma Yazmaya Hazırlık": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "mufettis": true,
+  "baslik": "Okul Öncesi, Okul Öncesi, 5 Yaş F, 2026-12-07"
+ },
+ {
+  "id": "rastgele-14",
+  "ad": "Iraz Yıldırım",
+  "unvan": "Öğretmeni",
+  "telefon": "0500 000 00 00",
+  "adres": "Deneme Mah. Test Sok. No: 1",
+  "tarih": "2027-03-18T08:00:00",
+  "kademe": "Okul Öncesi",
+  "brans": "Okul Öncesi",
+  "dersler": [],
+  "okul": "Yeşilova Köyü Anaokulu",
+  "il": "İzmir",
+  "ilce": "Karşıyaka",
+  "mudur": "İbrahim Üstündağ",
+  "mudurYrd": "Fatma Zehra İnce",
+  "siniflar": "4 Yaş A",
+  "rehber": "4 Yaş A",
+  "kulup": "",
+  "gunler": [
+   [
+    "öğretmenler günü programı",
+    "24 Kasım Öğretmenler Günü"
+   ]
+  ],
+  "zumre": "",
+  "dersDuzey": {
+   "Okul Öncesi Eğitim Programı": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Türkçe Dil Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Matematik Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Fen ve Doğa Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Sanat Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Müzik Etkinliği": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Hareket ve Oyun": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Drama": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "Okuma Yazmaya Hazırlık": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "ogrenciler": "101 Deniz Yılmaz\n102 Özgür Karaosmanoğlu\n103 Gülşah Çağlayangil\n104 Ümmügülsüm Ağaoğlu\n105 Ali Öz\n106 İbrahim Güneş\n107 Çağrı Şimşek\n108 Muhammed Emin Karaosmanoğlu\n109 Naz Ağaoğlu\n110 Şule Yıldırım\n111 Fatma Zehra Er\n112 Doğukan Şimşek\n113 Iraz Çağlayangil\n114 İbrahim Üstündağ\n115 Çağrı İnce\n116 Naz Öz\n117 Ali Güneş\n118 Ümmügülsüm Ağaoğlu\n119 Şule Yıldırım\n120 Özgür Er\n121 Iraz Çağlayangil\n122 Doğukan Öz",
+  "gezi": true,
+  "baslik": "Okul Öncesi, Okul Öncesi, 4 Yaş A, 2027-03-18, 22 öğrenci"
+ },
+ {
+  "id": "rastgele-09",
+  "ad": "Muhammed Emin Yıldırım",
+  "unvan": "Öğretmeni",
+  "telefon": "0500 000 00 00",
+  "adres": "Deneme Mah. Test Sok. No: 1",
+  "tarih": "2027-05-03T10:00:00",
+  "kademe": "İlkokul",
+  "brans": "Görsel Sanatlar",
+  "dersler": [
+   "Serbest Etkinlikler",
+   "Fen Bilimleri"
+  ],
+  "okul": "Çağdaş İlkokulu",
+  "il": "Muğla",
+  "ilce": "Fethiye",
+  "mudur": "Çağrı İnce",
+  "mudurYrd": "",
+  "siniflar": "1/E, 2/E, 3/E, 4/E",
+  "rehber": "1/E",
+  "kulup": "Engellilerle Dayanışma Kulübü",
+  "gunler": [
+   [
+    "bilim haftası",
+    "Bilim ve Teknoloji Haftası"
+   ]
+  ],
+  "zumre": "",
+  "dersDuzey": {
+   "Beden Eğitimi ve Oyun": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "Görsel Sanatlar": [
+    1,
+    2,
+    3,
+    4
    ],
    "Hayat Bilgisi": [
     1,
@@ -615,340 +608,30 @@
     12
    ]
   },
-  "ogrenciler": "101 Deniz Yılmaz\n102 Ümmügülsüm Güneş\n103 Şule Karaosmanoğlu\n104 Özgür Öz\n105 Muhammed Emin Şimşek\n106 Doğukan Yıldırım\n107 İbrahim Çağlayangil\n108 Naz İnce\n109 Ali Güneş\n110 Iraz İnce\n111 Şule Öz\n112 Fatma Zehra Şimşek\n113 Özgür Karaosmanoğlu\n114 Gülşah Çağlayangil\n115 Doğukan Er\n116 Muhammed Emin Üstündağ\n117 Ali Ağaoğlu\n118 Ümmügülsüm Yıldırım\n119 Çağrı İnce\n120 Iraz Karaosmanoğlu\n121 İbrahim Öz\n122 Naz Yıldırım\n123 Ümmügülsüm Üstündağ\n124 Iraz Ağaoğlu\n125 Fatma Zehra Er\n126 İbrahim Çağlayangil\n127 Doğukan Şimşek\n128 Ali Güneş\n129 Gülşah Üstündağ\n130 Özgür Şimşek\n131 Çağrı Çağlayangil\n132 Şule Er\n133 Naz Karaosmanoğlu\n134 Muhammed Emin Öz\n135 Ali İnce\n136 İbrahim Güneş\n137 Gülşah Ağaoğlu\n138 Şule Yıldırım\n139 Fatma Zehra İnce\n140 Ümmügülsüm Çağlayangil\n141 Doğukan Karaosmanoğlu\n142 Iraz Yıldırım\n143 Naz Güneş\n144 Çağrı Er\n145 Özgür Üstündağ",
-  "baslik": "Beden Eğitimi ve Spor, İlkokul, 1A, 2A, 4A + Fen Bilimleri, Türkçe, 2026-09-25, 45 öğrenci"
+  "ogrenciler": "101 Deniz Yılmaz",
+  "baslik": "Görsel Sanatlar, İlkokul, 1/E, 2/E, 3/E, 4/E + Serbest Etkinlikler, Fen Bilimleri, 2027-05-03, 1 öğrenci"
  },
  {
-  "id": "rastgele-13",
-  "ad": "Iraz Çağlayangil",
+  "id": "rastgele-19",
+  "ad": "Şule İnce",
   "unvan": "Öğretmeni",
   "telefon": "0500 000 00 00",
   "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2027-03-26T08:00:00",
-  "kademe": "Okul Öncesi",
-  "brans": "Okul Öncesi",
-  "dersler": [],
-  "okul": "15 Temmuz Şehitleri Anaokulu",
-  "il": "Afyonkarahisar",
-  "ilce": "Sinanpaşa",
-  "mudur": "Doğukan Yıldırım",
-  "mudurYrd": "Naz Şimşek",
-  "siniflar": "5 Yaş A",
-  "rehber": "5 Yaş A",
-  "kulup": "",
-  "gunler": [
-   [
-    "engelliler günü",
-    "Dünya Engelliler Günü"
-   ]
-  ],
-  "zumre": "",
-  "dersDuzey": {
-   "Okul Öncesi Eğitim Programı": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Türkçe Dil Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Matematik Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fen ve Doğa Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sanat Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Müzik Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Hareket ve Oyun": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Drama": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Okuma Yazmaya Hazırlık": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ]
-  },
-  "baslik": "Okul Öncesi, Okul Öncesi, 5 Yaş A, 2027-03-26"
- },
- {
-  "id": "rastgele-14",
-  "ad": "Fatma Zehra Er",
-  "unvan": "Öğretmeni",
-  "telefon": "0500 000 00 00",
-  "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2027-05-14T13:00:00",
-  "kademe": "Okul Öncesi",
-  "brans": "Okul Öncesi",
-  "dersler": [],
-  "okul": "Prof. Dr. İhsan Doğramacı Anaokulu",
-  "il": "İzmir",
-  "ilce": "Karşıyaka",
-  "mudur": "Şule İnce",
-  "mudurYrd": "",
-  "siniflar": "4 Yaş C, 3 Yaş D",
-  "rehber": "4 Yaş C",
-  "kulup": "",
-  "gunler": [
-   [
-    "çanakkale zaferi",
-    "18 Mart Şehitler Günü ve Çanakkale Zaferi"
-   ]
-  ],
-  "zumre": "",
-  "dersDuzey": {
-   "Okul Öncesi Eğitim Programı": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Türkçe Dil Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Matematik Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fen ve Doğa Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sanat Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Müzik Etkinliği": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Hareket ve Oyun": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Drama": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Okuma Yazmaya Hazırlık": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ]
-  },
-  "ogrenciler": "101 Deniz Yılmaz\n102 İbrahim Karaosmanoğlu\n103 İbrahim Üstündağ\n104 Ali Ağaoğlu\n105 Muhammed Emin Güneş\n106 Gülşah İnce\n107 Naz Şimşek\n108 Fatma Zehra Üstündağ\n109 Doğukan Yıldırım\n110 Şule Er\n111 Özgür Çağlayangil\n112 Ümmügülsüm Ağaoğlu",
-  "baslik": "Okul Öncesi, Okul Öncesi, 4 Yaş C, 3 Yaş D, 2027-05-14, 12 öğrenci"
- },
- {
-  "id": "rastgele-09",
-  "ad": "Muhammed Emin Şimşek",
-  "unvan": "Öğretmeni",
-  "telefon": "0500 000 00 00",
-  "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2027-05-20T21:00:00",
-  "kademe": "İlkokul",
-  "brans": "Müzik",
+  "tarih": "2027-01-20T10:00:00",
+  "kademe": "Özel Eğitim",
+  "brans": "Özel Eğitim",
   "dersler": [
-   "Görsel Sanatlar"
+   "Türkçe",
+   "Matematik"
   ],
-  "okul": "Ülkü İlkokulu",
-  "il": "İstanbul",
-  "ilce": "Üsküdar",
-  "mudur": "Ali Ağaoğlu",
+  "okul": "Atatürk Özel Eğitim Uygulama Okulu",
+  "il": "Ankara",
+  "ilce": "Çankaya",
+  "mudur": "Ali Yıldırım",
   "mudurYrd": "",
-  "siniflar": "1/A, 2/A, 3/A, 4/A",
-  "rehber": "2/A",
-  "kulup": "Bilişim ve İnternet Kulübü",
+  "siniflar": "8/C",
+  "rehber": "8/C",
+  "kulup": "",
   "gunler": [
    [
     "çevre haftası",
@@ -957,13 +640,17 @@
   ],
   "zumre": "",
   "dersDuzey": {
-   "Beden Eğitimi ve Oyun": [
+   "Türkçe": [
     1,
     2,
     3,
-    4
+    4,
+    5,
+    6,
+    7,
+    8
    ],
-   "Görsel Sanatlar": [
+   "Matematik": [
     1,
     2,
     3,
@@ -982,54 +669,6 @@
     2,
     3
    ],
-   "Matematik": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Müzik": [
-    1,
-    2,
-    3,
-    4
-   ],
-   "Serbest Etkinlikler": [
-    1,
-    2,
-    3
-   ],
-   "Türkçe": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "İngilizce": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
    "Fen Bilimleri": [
     3,
     4,
@@ -1038,75 +677,12 @@
     7,
     8
    ],
-   "Din Kültürü ve Ahlak Bilgisi": [
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
    "Sosyal Bilgiler": [
     4,
     5,
     6,
     7
    ],
-   "Trafik Güvenliği": [
-    4
-   ],
-   "İnsan Hakları, Vatandaşlık ve Demokrasi": [
-    4
-   ],
-   "Arapça": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ]
-  },
-  "ogrenciler": "101 Deniz Yılmaz",
-  "bep": "1/A",
-  "baslik": "Müzik, İlkokul, 1/A, 2/A, 3/A, 4/A + Görsel Sanatlar, 2027-05-20, 1 öğrenci"
- },
- {
-  "id": "rastgele-03",
-  "ad": "Fatma Zehra Şimşek",
-  "unvan": "Öğretmeni",
-  "telefon": "0500 000 00 00",
-  "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2027-06-23T21:00:00",
-  "kademe": "Ortaokul",
-  "brans": "Almanca",
-  "dersler": [
-   "Arapça"
-  ],
-  "okul": "Şehit Öğretmen Aybüke Yalçın Ortaokulu",
-  "il": "Afyonkarahisar",
-  "ilce": "Sinanpaşa",
-  "mudur": "Çağrı Ağaoğlu",
-  "mudurYrd": "",
-  "siniflar": "7F",
-  "rehber": "",
-  "kulup": "Bilim, Fen ve Teknoloji Kulübü",
-  "gunler": [
-   [
-    "istiklal marşının kabulü",
-    "İstiklâl Marşı’nın Kabulü ve Mehmet Akif Ersoy’u Anma Günü"
-   ]
-  ],
-  "zumre": "Fatma Zehra Şimşek - Almanca Öğretmeni\nŞule Karaosmanoğlu - Almanca Öğretmeni\nIraz Çağlayangil - Almanca Öğretmeni\nMuhammed Emin Er - Almanca Öğretmeni\nGülşah Yıldırım - Almanca Öğretmeni",
-  "dersDuzey": {
    "Görsel Sanatlar": [
     1,
     2,
@@ -1121,20 +697,6 @@
     11,
     12
    ],
-   "Matematik": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
    "Müzik": [
     1,
     2,
@@ -1149,422 +711,13 @@
     11,
     12
    ],
-   "Türkçe": [
+   "Beden Eğitimi ve Oyun": [
     1,
     2,
     3,
-    4,
-    5,
-    6,
-    7,
-    8
+    4
    ],
-   "İngilizce": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fen Bilimleri": [
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "Din Kültürü ve Ahlak Bilgisi": [
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sosyal Bilgiler": [
-    4,
-    5,
-    6,
-    7
-   ],
-   "Beden Eğitimi ve Spor": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Bilişim Teknolojileri ve Yazılım": [
-    5,
-    6
-   ],
-   "Teknoloji ve Tasarım": [
-    7,
-    8
-   ],
-   "T.C. İnkılap Tarihi ve Atatürkçülük": [
-    8,
-    12
-   ],
-   "Arapça": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Afet Bilinci": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Ahlak ve Vatandaşlık Eğitimi": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Almanca": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Dijital Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Düşünme Eğitimi": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Geleneksel Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Görgü Kuralları ve Nezaket": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Halk Oyunları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Hukuk ve Adalet": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Kur’an-ı Kerim": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Kültür ve Medeniyetimize Yön Verenler": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Masal ve Destanlarımız": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Matematik ve Bilim Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Medya Okuryazarlığı": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Okul Temelli Sosyal Sorumluluk Çalışmaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Okuma Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Drama)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Geleneksel Oyunlar)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Satranç)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Zekâ Oyunları)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Peygamberimizin Hayatı": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Proje Tasarımı ve Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Robotik Kodlama": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Seçmeli Müzik (Bağlama)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Genel Müzik Eğitimi)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Gitar)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Keman)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Piyano)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Türk Halk Müziği Koro)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Ud)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Spor ve Fiziki Etkinlikler": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Temel Dinî Bilgiler": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Temel Yaşam Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Türk Sosyal Hayatında Aile": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yapay Zekâ Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yazarlık ve Yazma Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Abazaca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Adigece)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Arnavutça)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Kurmancca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Lazca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Zazaca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Çevre Eğitimi ve İklim Değişikliği": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Şehrimiz (İl Adı)": [
-    5,
-    6,
-    7,
-    8
-   ]
-  },
-  "ogrenciler": "101 Deniz Yılmaz",
-  "tubitak": true,
-  "baslik": "Almanca, Ortaokul, 7F + Arapça, 2027-06-23, 1 öğrenci"
- },
- {
-  "id": "rastgele-17",
-  "ad": "Ümmügülsüm Üstündağ",
-  "unvan": "Öğretmeni",
-  "telefon": "0500 000 00 00",
-  "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2027-02-08T08:00:00",
-  "kademe": "İmam Hatip",
-  "brans": "Görsel Sanatlar",
-  "dersler": [
-   "Düşünme Eğitimi",
-   "Yaşayan Dil ve Lehçeler (Abazaca)",
-   "Dijital Sanatlar",
-   "Spor ve Fiziki Etkinlikler"
-  ],
-  "okul": "Gazi İmam Hatip Ortaokulu",
-  "il": "İstanbul",
-  "ilce": "Üsküdar",
-  "mudur": "Naz Güneş",
-  "mudurYrd": "İbrahim Öz",
-  "siniflar": "5A, 5F, 6A, 6C, 6F, 7A, 7F, 8A, 8C, 8F",
-  "rehber": "",
-  "kulup": "Felsefe ve Düşünce Kulübü",
-  "gunler": [
-   [
-    "yerli malı haftası",
-    "Tutum, Yatırım ve Türk Malları Haftası"
-   ]
-  ],
-  "zumre": "",
-  "dersDuzey": {
-   "Görsel Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Matematik": [
+   "Günlük Yaşam Becerileri": [
     1,
     2,
     3,
@@ -1578,7 +731,7 @@
     11,
     12
    ],
-   "Müzik": [
+   "Toplumsal Yaşam Becerileri": [
     1,
     2,
     3,
@@ -1592,638 +745,7 @@
     11,
     12
    ],
-   "Türkçe": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "İngilizce": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fen Bilimleri": [
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-   ],
-   "Din Kültürü ve Ahlak Bilgisi": [
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sosyal Bilgiler": [
-    4,
-    5,
-    6,
-    7
-   ],
-   "Beden Eğitimi ve Spor": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Bilişim Teknolojileri ve Yazılım": [
-    5,
-    6
-   ],
-   "Teknoloji ve Tasarım": [
-    7,
-    8
-   ],
-   "T.C. İnkılap Tarihi ve Atatürkçülük": [
-    8,
-    12
-   ],
-   "Biyoloji": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Coğrafya": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fizik": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Kimya": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Tarih": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Türk Dili ve Edebiyatı": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Felsefe": [
-    10,
-    11
-   ],
-   "Arapça": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Afet Bilinci": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Ahlak ve Vatandaşlık Eğitimi": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Almanca": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Dijital Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Düşünme Eğitimi": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Geleneksel Sanatlar": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Görgü Kuralları ve Nezaket": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Halk Oyunları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Hukuk ve Adalet": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Kur’an-ı Kerim": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Kültür ve Medeniyetimize Yön Verenler": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Masal ve Destanlarımız": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Matematik ve Bilim Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Medya Okuryazarlığı": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Okul Temelli Sosyal Sorumluluk Çalışmaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Okuma Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Drama)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Geleneksel Oyunlar)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Satranç)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Oyun ve Oyun Etkinlikleri (Zekâ Oyunları)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Peygamberimizin Hayatı": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Proje Tasarımı ve Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Robotik Kodlama": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Seçmeli Müzik (Bağlama)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Genel Müzik Eğitimi)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Gitar)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Keman)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Piyano)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Türk Halk Müziği Koro)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Seçmeli Müzik (Ud)": [
-    5,
-    6,
-    7,
-    8,
-    11,
-    12
-   ],
-   "Spor ve Fiziki Etkinlikler": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Temel Dinî Bilgiler": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Temel Yaşam Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Türk Sosyal Hayatında Aile": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yapay Zekâ Uygulamaları": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yazarlık ve Yazma Becerileri": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Abazaca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Adigece)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Arnavutça)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Kurmancca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Lazca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Yaşayan Dil ve Lehçeler (Zazaca)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Çevre Eğitimi ve İklim Değişikliği": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Şehrimiz (İl Adı)": [
-    5,
-    6,
-    7,
-    8
-   ],
-   "Astronomi ve Uzay Bilimleri": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Bilgi Kuramı": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Bilgisayar Bilimi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Bilim Uygulamaları": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Demokrasi ve İnsan Hakları": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Diksiyon ve Hitabet": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fransızca": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Girişimcilik": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Görsel Sanatlar (Seçmeli)": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Halk Kültürü": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Japonca": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Mantık": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Müzik (Seçmeli)": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Osmanlı Türkçesi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Proje Hazırlama": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Psikoloji": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Rusça": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sağlık Bilgisi ve Trafik Kültürü": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Seçmeli Beden Eğitimi ve Spor": [
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sosyal Bilim Çalışmaları": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Sosyoloji": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Türk Kültür ve Medeniyet Tarihi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Türk İşaret Dili": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Çağdaş Türk ve Dünya Tarihi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Çince": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İklim, Çevre ve Yenilikçi Çözümler": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İslam Bilim Tarihi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İspanyolca": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İtalyanca": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Kur’an-ı Kerim’in Anlam Dünyası": [
-    11,
-    12
-   ],
-   "Matematik Uygulamaları": [
-    11,
-    12
-   ],
-   "Seçmeli Biyoloji": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Seçmeli Coğrafya": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Seçmeli Felsefe": [
-    10,
-    11
-   ],
-   "Seçmeli Fizik": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Seçmeli Kimya": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Seçmeli Matematik": [
+   "İletişim Becerileri": [
     1,
     2,
     3,
@@ -2237,176 +759,7 @@
     11,
     12
    ],
-   "Seçmeli Tarih": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Seçmeli Türk Dili ve Edebiyatı": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Temel Matematik": [
-    11,
-    12
-   ],
-   "Din Eğitimi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Dinî Musiki": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Ebru": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fıkıh Okumaları": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Hadis Metinleri": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Hüsnühat": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Kur’an’ın Ana Konuları": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Mesleki Uygulama": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Tasavvuf Kültürü": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Tefsir Okumaları": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Tezhip": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İslam Ahlakı": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İslam Tarihi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "İslam’da Çocuk Eğitimi": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Fıkıh": [
-    10
-   ],
-   "Hadis": [
-    10
-   ],
-   "Siyer": [
-    10
-   ],
-   "Akaid": [
-    11
-   ],
-   "Arapça Metin Mukaleme": [
-    11
-   ],
-   "Hitabet ve Mesleki Uygulama": [
-    11
-   ],
-   "Mesleki Arapça": [
-    11,
-    12
-   ],
-   "Tefsir": [
-    11
-   ],
-   "İslam Felsefesi": [
-    11
-   ],
-   "Dinler Tarihi": [
-    12
-   ],
-   "Kelam": [
-    12
-   ],
-   "İslam Kültür ve Medeniyeti": [
-    12
-   ]
-  },
-  "ogrenciler": "101 Deniz Yılmaz\n102 Ümmügülsüm Karaosmanoğlu\n103 Gülşah Üstündağ\n104 Iraz Çağlayangil\n105 Şule Şimşek\n106 Muhammed Emin İnce\n107 Fatma Zehra Yıldırım\n108 Doğukan Er\n109 Ali Ağaoğlu\n110 Naz Karaosmanoğlu\n111 İbrahim Çağlayangil\n112 Çağrı Ağaoğlu\n113 Özgür Güneş\n114 Ali İnce\n115 İbrahim Şimşek\n116 Çağrı Öz\n117 Ümmügülsüm Üstündağ\n118 Doğukan Er\n119 Naz Yıldırım\n120 Gülşah Er\n121 Özgür Şimşek\n122 Şule Karaosmanoğlu\n123 Fatma Zehra Üstündağ\n124 Iraz Güneş\n125 Muhammed Emin Yıldırım\n126 Şule İnce\n127 Özgür Ağaoğlu\n128 Ümmügülsüm Öz",
-  "iho": true,
-  "baslik": "Görsel Sanatlar, İmam Hatip, 5A, 5F, 6A, 6C, 6F, 7A, 7F, 8A, 8C, 8F + Düşünme Eğitimi, Yaşayan Dil ve Lehçeler (Abazaca), Dijital Sanatlar, Spor ve Fiziki Etkinlikler, 2027-02-08, 28 öğrenci"
- },
- {
-  "id": "rastgele-20",
-  "ad": "İbrahim Öz",
-  "unvan": "Öğretmeni",
-  "telefon": "0500 000 00 00",
-  "adres": "Deneme Mah. Test Sok. No: 1",
-  "tarih": "2027-06-25T08:00:00",
-  "kademe": "Rehberlik (RAM / PDR)",
-  "brans": "Rehberlik ve Psikolojik Danışma",
-  "dersler": [],
-  "okul": "Prof. Dr. İhsan Doğramacı Ortaokulu",
-  "il": "İzmir",
-  "ilce": "Karşıyaka",
-  "mudur": "Şule Çağlayangil",
-  "mudurYrd": "Gülşah İnce",
-  "siniflar": "",
-  "rehber": "",
-  "kulup": "",
-  "gunler": [],
-  "zumre": "",
-  "dersDuzey": {
-   "Rehberlik ve Yönlendirme": [
-    9,
-    10,
-    11,
-    12
-   ],
-   "Rehberlik ve Kariyer Planlama": [
+   "Dil ve İletişim": [
     1,
     2,
     3,
@@ -2420,7 +773,7 @@
     11,
     12
    ],
-   "Sınıf Rehberlik Etkinlikleri": [
+   "Okuma Yazma": [
     1,
     2,
     3,
@@ -2434,7 +787,7 @@
     11,
     12
    ],
-   "Bireysel Görüşme": [
+   "İş Eğitimi": [
     1,
     2,
     3,
@@ -2448,7 +801,7 @@
     11,
     12
    ],
-   "Grup Çalışmaları": [
+   "Destek Eğitim Odası": [
     1,
     2,
     3,
@@ -2463,7 +816,9 @@
     12
    ]
   },
-  "pdr": true,
-  "baslik": "Rehberlik ve Psikolojik Danışma, Rehberlik (RAM / PDR), 2027-06-25"
+  "ozel": true,
+  "bep": "8/C",
+  "gezi": true,
+  "baslik": "Özel Eğitim, Özel Eğitim, 8/C + Türkçe, Matematik, 2027-01-20"
  }
 ]
