@@ -18,11 +18,6 @@
         android:supportsRtl="false"
         android:theme="@style/AppTheme">
 
-        <!-- Yazı tanıma modeli uygulama kurulunca Play Hizmetleri'nden indirilir -->
-        <meta-data
-            android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="ocr" />
-
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"

@@ -48,6 +48,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.12.1")
     // Fotoğraftan sınıf listesi: yazı tanıma telefonda, internetsiz (Latin alfabesi, Türkçe harfler dahil)
-    // Yazı tanıma modeli APK içinde değil, Google Play Hizmetleri üzerinden gelir (APK ~40 MB küçülür)
-    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
