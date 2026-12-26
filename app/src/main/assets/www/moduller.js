@@ -369,7 +369,7 @@
     id: 'yillik-plan', kat: 'Planlar', ad: 'Yıllık Plan',
     acik: 'Ders ve sınıfı seç: MEB’in 2026-2027 Maarif Modeli çerçeve yıllık planı (öğrenme çıktıları, süreç bileşenleri, ölçme, değerler, belirli gün ve haftalar) okul bilgilerinle hazır gelir. Planı olmayan dersler için “Kendi temalarım” seçeneğini kullan.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return p.brans ? (/^seçmeli /i.test(p.brans) ? p.brans : App.dersEslestir(p.brans)) : ''; } },
+      { k: 'ders', l: 'Ders', tip: 'secim', serbest: true, se: mebDersleri, v: function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return p.brans ? (/^seçmeli /i.test(p.brans) ? p.brans : (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans))) : ''; } },
       { k: 'sinif', l: 'Sınıf düzeyi', tip: 'secim', se: function (p, v) { if (ooYas(p, v)) return OO_YAS; return (App.gecerliSiniflar || App.dersSiniflari)(v && v.ders).map(function (g) { return g + '. sınıf'; }); }, v: function (p, v) { if (ooYas(p, v)) { var y = (Y.siniflar(p)[0] || '').match(/(\d)\s*ya[şs]/i); return y ? y[1] + ' yaş grubu' : OO_YAS[2]; } var g = (App.gecerliSiniflar || App.dersSiniflari)(v.ders), m = Y.siniflar(p).map(function (x) { return +(x.match(/\d+/) || [0])[0]; }).filter(function (x) { return g.indexOf(x) >= 0; })[0]; return (m || g[0]) + '. sınıf'; } },
       { k: 'kaynak', l: 'Plan içeriği', tip: 'secim', bagli: ['ders', 'sinif'],
         se: function (p, v) { return v && v.ders && v.sinif && !planAnahtar(v.ders, v.sinif) ? ['Kendi temalarım'] : ['MEB çerçeve planı', 'Kendi temalarım']; },

@@ -49,7 +49,7 @@
     { b: '2. okul temelli planlama haftası', m: 'Öğrenme çıktılarının pekiştirilmesine yönelik etkinlikler\nÖğrenci ürünlerinin sergilenmesi' }];
   var AB = ['ay', 'ders', 'sinif', '_plan'];
   // Sınıf öğretmeninin "Sınıf" diye bir dersi yok: ilk gerçek dersi (Türkçe) gelir
-  function dersEs(p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); }
+  function dersEs(p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); }
   function ayHaftalari(v) { return mebHaftalar(v).filter(function (w) { return w.h.ay === v.ay; }); }
   // Aylık raporda "5A, 6A" gibi birden çok sınıf düzeyi: her düzeyin planı ayrı okunur
   function ayDuzeyleri(v) { return tekil(String(v.sinif || '').split(/[,;]+/).filter(function (x) { return !/yaş|anasınıf/i.test(x); }).map(function (x) { var m = x.match(/\d+/); return m ? m[0] : ''; }).filter(Boolean)).sort(function (a, b) { return a - b; }); }
@@ -237,7 +237,7 @@
     id: 'gunluk-plan', kat: 'Planlar', ad: 'Günlük Plan (Maarif Modeli)',
     acik: 'Ders, sınıf ve tarihi seçince o haftanın tema, konu, öğrenme çıktıları, değerler ve ölçme bilgileri MEB çerçeve planından otomatik dolar. Diğer bölümler için hazır öneri metni gelir; istediğin gibi düzenleyebilirsin.',
     alanlar: [
-      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? App.dersEslestir(p.brans) : (p.brans || ''); } },
+      { k: 'ders', l: 'Ders', tip: 'yazi', v: function (p) { if (/^sınıf/i.test(String(p.brans || '').trim()) && Y.kademeKucuk(p)) return 'Türkçe'; return window.App && App.dersEslestir && p.brans ? (App.bransDersi ? App.bransDersi(p) : App.dersEslestir(p.brans)) : (p.brans || ''); } },
       { k: 'sinif', l: 'Sınıf', tip: 'sinif', v: sinifV },
       { k: 'gunu', l: 'Tarih', tip: 'tarih', v: bugun },
       { k: 'sure', l: 'Süre', tip: 'yazi', v: '40 dk' },
@@ -1006,7 +1006,7 @@
         var B = (window.App && App.belgeler) ? App.belgeler() : [];
         var say = function (ids) { return B.filter(function (b) { return ids.indexOf(b.sablon) >= 0; }).length; };
         var durum = function (ids, yoksa) { var n = say(ids); return n ? 'Hazır (' + n + ' belge)' : (yoksa || 'Eksik'); };
-        var kucuk = Y.kademeKucuk(p);
+        var kucuk = Y.kademeKucuk(p), oo = Y.kademeTur(p) === 'okuloncesi';
         var yp = (function () {
           var gerek = [], var_ = {};
           B.filter(function (b) { return b.sablon === 'yillik-plan'; }).forEach(function (b) { var_[(App.dersEslestir(b.degerler.ders) || '') + '|' + ((String(b.degerler.sinif).match(/\d+/) || [''])[0])] = 1; });
@@ -1026,7 +1026,7 @@
           ['Sınıf rehberlik planı ve yıl sonu raporu', p.rehberSinif || kucuk ? durum(['rehberlik-plan', 'rehberlik-rapor']) : 'Rehber sınıfı yok'],
           ['Kulüp yıllık planı, tutanaklar ve yıl sonu raporu', durum(['kulup-plan', 'kulup-liste', 'kulup-toplanti', 'kulup-aylik', 'kulup-rapor'])],
           kucuk ? null : ['Ortak sınav analizleri', (App.oku && (App.oku('oe_sinav', []) || []).length) ? 'Hazır' : 'Eksik'],
-          ['Performans görevi / proje ölçekleri ve puanları', durum(['surec-olcek'], 'Kontrol et')],
+          oo ? null : ['Performans görevi / proje ölçekleri ve puanları', durum(['surec-olcek'], 'Kontrol et')],
           ['Süreç değerlendirme ölçekleri', durum(['surec-olcek'])],
           ['BEP dosyaları (kaynaştırma öğrencisi varsa)', durum(['bep-plan'], 'Kaynaştırma öğrencisi varsa hazırla')],
           kucuk ? null : ['DYK planı ve yoklamaları (kurs varsa)', durum(['dyk-plan'], 'Kurs varsa hazırla')],
