@@ -793,6 +793,8 @@
 
   // ===== KULÜP =====
   function kulupOgrenciImzasiz(p) { var k = kademeTur(p); return k === 'okuloncesi' || k === 'ozel'; }
+  // Anaokulu ve özel eğitimde öğrenci görevlisi sorulmaz (belgeye de yazılmaz)
+  function kulupOgrenciGorevli() { return !kulupOgrenciImzasiz(window.App && App.okuT ? App.okuT('oe_profil', {}) : {}); }
   var kulupAlan = { k: 'kulup', l: 'Danışmanı olduğun kulüp', tip: 'secim', se: KULUPLER, serbest: true, hatirla: 'kulup', v: function (p) { return p.kulup || ''; } };
   S.push({
     id: 'kulup-plan', kat: 'Kulüp Evrakları', ad: 'Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı',
@@ -802,7 +804,7 @@
       { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
       { k: 'aylar', l: 'Aylara göre çalışmalar', tip: 'maddeler', v: kulupPlani, bagli: ['kulup'], baslikEtiketi: 'Ay' },
       { k: 'danismanlar', l: 'Danışman öğretmenler (her satıra bir)', tip: 'metin', v: function (p) { return bos(p.ogretmen, 'Ad Soyad') + ' - Danışman Öğretmen'; } },
-      { k: 'baskan', l: 'Öğrenci kulübü temsilcisi', tip: 'yazi', v: '', hatirla: 'kulup_baskan' },
+      { k: 'baskan', l: 'Öğrenci kulübü temsilcisi', tip: 'yazi', v: '', hatirla: 'kulup_baskan', goster: kulupOgrenciGorevli },
       { k: 'kurulBaskani', l: 'Sosyal etkinlikler kurulu başkanı (müdür veya görevlendirdiği müdür yardımcısı)', tip: 'yazi', v: function (p) { return String(p.mudurYrd || p.mudur || '').trim(); }, hatirla: 'sek_baskan' }
     ],
     olustur: function (v, p) {
@@ -831,10 +833,10 @@
       { k: 'tur', l: 'Toplantı', tip: 'secim', se: ['İlk toplantı (temsilci ve yönetim kurulu seçimi)', '1. dönem sonu değerlendirme toplantısı', 'Yıl sonu değerlendirme toplantısı'], v: function () { var m = ayNo(); return m >= 8 && m <= 11 ? 'İlk toplantı (temsilci ve yönetim kurulu seçimi)' : (m === 12 || m <= 2) ? '1. dönem sonu değerlendirme toplantısı' : 'Yıl sonu değerlendirme toplantısı'; } },
       { k: 'tarih', l: 'Toplantı tarihi', tip: 'tarih', v: donemTarihi, bagli: ['tur'] },
       { k: 'uyeler', hatirla: 'kulup_ogrenciler', l: 'Toplantıya katılan öğrenciler (her satıra: No Ad Soyad Sınıf)', tip: 'metin', v: '' },
-      { k: 'baskan', hatirla: 'kulup_baskan', l: 'Seçilen başkan', tip: 'yazi', v: '' },
-      { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı (isteğe bağlı)', tip: 'yazi', v: '' },
-      { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter (isteğe bağlı)', tip: 'yazi', v: '' },
-      { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman (isteğe bağlı)', tip: 'yazi', v: '' },
+      { k: 'baskan', hatirla: 'kulup_baskan', l: 'Seçilen başkan', tip: 'yazi', v: '', goster: kulupOgrenciGorevli },
+      { k: 'baskanYrd', hatirla: 'kulup_baskanYrd', l: 'Başkan yardımcısı (isteğe bağlı)', tip: 'yazi', v: '', goster: kulupOgrenciGorevli },
+      { k: 'sekreter', hatirla: 'kulup_sekreter', l: 'Sekreter (isteğe bağlı)', tip: 'yazi', v: '', goster: kulupOgrenciGorevli },
+      { k: 'sayman', hatirla: 'kulup_sayman', l: 'Sayman (isteğe bağlı)', tip: 'yazi', v: '', goster: kulupOgrenciGorevli },
       { k: 'gundem', l: 'Gündem ve görüşmeler', tip: 'maddeler', v: function (p, v) {
         var IKINCI = ['Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'];
         var k = v.kulup || 'Kulüp', th = thAd(p), ac = { b: 'Açılış ve yoklama', m: 'Toplantı danışman öğretmen tarafından açıldı, yoklama yapıldı.' }, son = { b: 'Dilek ve temenniler', m: 'Toplantı iyi dileklerle sona erdi.' };
@@ -944,13 +946,13 @@
       { k: 'sonraki', l: 'Gelecek ay yapılacak çalışmalar', tip: 'metin', bagli: ['ay', 'kulup'], v: function (p, v) {
         var i = AYLAR_OKUL.indexOf(v.ay || buAy()); return i >= 0 && i < AYLAR_OKUL.length - 1 ? ayPlani(p, v, AYLAR_OKUL[i + 1]) : 'Kulübün yıl sonu faaliyet raporunun okul idaresine teslim edilmesi\nGelecek yılın kulüp çalışmaları için önerilerin iletilmesi';
       } },
-      { k: 'baskan', hatirla: 'kulup_baskan', l: 'Kulüp başkanı (öğrenci)', tip: 'yazi', v: '' }
+      { k: 'baskan', hatirla: 'kulup_baskan', l: 'Kulüp başkanı (öğrenci)', tip: 'yazi', v: '', goster: kulupOgrenciGorevli }
     ],
     olustur: function (v, p) {
       var rows = [['S.No', 'Yapılan Çalışma', 'Açıklama / Sonuç']];
       (v.calismalar || []).forEach(function (m, i) { rows.push([String(i + 1), m.b || '', m.m || '']); });
       if (rows.length === 1) rows.push(['1', '', '']);
-      var imza = [{ ad: bos(v.baskan, ''), unvan: 'Kulüp Başkanı' }, { ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }];
+      var imza = (kulupOgrenciImzasiz(p) ? [] : [{ ad: bos(v.baskan, ''), unvan: 'Kulüp Başkanı' }]).concat([{ ad: bos(p.ogretmen, ''), unvan: 'Danışman Öğretmen' }]);
       return [
         { t: 'baslik', m: ustBaslik(p, bos(v.kulup, 'kulüp') + ' ' + U(v.ay || '') + ' ayı çalışma raporu') },
         { t: 'tablo', solBaslik: true, g: [40, 60], s: [['Kulüp', bos(v.kulup)], ['Rapor ayı', bos(v.ay)], ['Danışman öğretmen', bos(p.ogretmen)],
@@ -961,7 +963,7 @@
         { t: 'bas2', m: 'YAPILAMAYAN / AKSAYAN ÇALIŞMALAR' }, { t: 'p', m: bos(v.aksayan) },
         { t: 'bas2', m: 'GELECEK AY YAPILACAK ÇALIŞMALAR' }, { t: 'liste', m: satirlar(v.sonraki) },
         { t: 'bosluk' },
-        { t: 'imza', k: imza, kolon: 2 },
+        { t: 'imza', k: imza, kolon: imza.length },
         onay(p, v.tarih)
       ];
     }
