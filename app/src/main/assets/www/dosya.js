@@ -38,6 +38,9 @@
     if (!dersler.length) dersler = [p.brans || 'Dersim'];
     // Okul öncesinde yıllık ders planı yok ("5 Yaş" bir sınıf düzeyi değildir); sınıf öğretmeninin "Sınıf" dersi yerine ana dersleri gelir
     var ooKad = Y.kademeTur(p) === 'okuloncesi', sinifOgr = Y.kademeKucuk(p) && /^sınıf/i.test(String(p.brans || '').trim());
+    // Rehber öğretmenin (PDR) yıllık ders planı, ŞÖK'ü ve DYK'sı yok; yerine okul rehberlik programı
+    var pdr = /rehberlik/i.test(String(p.brans || ''));
+    if (pdr) { dersler = []; ek('Temel', { k: 'okulRehberlik', a: 'Okul rehberlik ve psikolojik danışma programı', s: 'okul-rehberlik-programi', bul: kayitVar('okul-rehberlik-programi') }); }
     if (ooKad) dersler = [];
     else if (sinifOgr) dersler = dersler.filter(function (d) { return !/^sınıf/i.test(d); }).concat(['Türkçe', 'Matematik', 'Hayat Bilgisi', 'Fen Bilimleri', 'Sosyal Bilgiler']).filter(function (d, i, a) { return a.indexOf(d) === i; });
     // Her ders ve her sınıf düzeyi için ayrı yıllık plan
@@ -51,13 +54,13 @@
       if (!gs.length) gs = pg.length ? pg : [''];
       gs.forEach(function (g) {
         ek('Temel', { k: 'yillik:' + d + ':' + g, a: 'Yıllık plan: ' + d + (g ? ' ' + g + '. sınıf' : ''), s: 'yillik-plan', on: g ? { ders: d, sinif: g + '. sınıf' } : { ders: d },
-          bul: kayitVar('yillik-plan', function (b) { return duz(dersEs(b.degerler.ders)) === duz(d) && (!g || gno(b.degerler.sinif) === g); }) });
+          bul: kayitVar('yillik-plan', function (b) { return duz(dersEs(b.degerler.ders)) === duz(dersEs(d)) && (!g || gno(b.degerler.sinif) === g); }) });
       });
     });
     [['Sene başı', 0], ['2. dönem başı', 5], ['Sene sonu', 9]].forEach(function (x) {
       ek('Toplantılar', { k: 'zumre:' + x[0], a: 'Zümre tutanağı: ' + x[0], s: 'zumre', on: { donem: x[0] }, ay: x[1], bul: kayitVar('zumre', function (b) { return b.degerler.donem === x[0]; }) });
     });
-    if (!Y.kademeKucuk(p)) (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
+    if (!Y.kademeKucuk(p) && !pdr) (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
       ek('Toplantılar', { k: 'sok:' + x[0], a: 'ŞÖK tutanağı: ' + x[0], s: 'sok', on: { donem: x[0] }, ay: x[1], bul: kayitVar('sok', function (b) { return b.degerler.donem === x[0]; }) });
     });
     var rehber = String(p.rehberSinif || '').trim() || ilk;
@@ -79,7 +82,7 @@
     ek('Etkinlikler', { k: 'sosyal', a: 'Sosyal etkinlik planı', s: 'sosyal-etkinlik', bul: kayitVar('sosyal-etkinlik') });
     if (ilk && !oo) ek('Duruma göre', { k: 'iyep', a: 'İYEP tema ve günlük ders planı (İYEP sınıfı varsa)', s: 'iyep-ders-plan', bul: kayitVar('iyep-ders-plan') });
     ek('Duruma göre', { k: 'bep', a: 'BEP planı (kaynaştırma öğrencisi varsa)', s: 'bep-plan', bul: kayitVar('bep-plan') });
-    if (!ilk) ek('Duruma göre', { k: 'dyk', a: 'DYK planı (kurs veriyorsan)', s: 'dyk-plan', bul: kayitVar('dyk-plan') });
+    if (!ilk && !pdr) ek('Duruma göre', { k: 'dyk', a: 'DYK planı (kurs veriyorsan)', s: 'dyk-plan', bul: kayitVar('dyk-plan') });
     ek('Duruma göre', { k: 'egzersiz', a: 'Egzersiz çalışma planı (egzersiz veriyorsan)', s: 'egzersiz-plan', bul: kayitVar('egzersiz-plan') });
     return out;
   }

@@ -8,7 +8,11 @@ function gozKur() {
   const bekle = ms => new Promise(r => setTimeout(r, ms));
   const ol = async (f, ms = 4000) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) return false; await bekle(4); } return true; };
   const duz = s => String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').trim();
-  const git = async h => { if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else { location.hash = h; } await bekle(8); };
+  // Yolda olan MEB planı dosyaları sayılır: plan gelince dolacak alan, boş hâliyle okunmamalı (yavaş makinede yanlış uyarı verir)
+  let planYolda = 0;
+  const planSay = () => { if (typeof App === 'undefined' || !App.planYukle || App.planYukle.sayan) return; const asil = App.planYukle;
+    App.planYukle = (k, cb) => { planYolda++; let bitti = false; return asil(k, () => { try { return cb(); } finally { if (!bitti) { bitti = true; planYolda--; } } }); }; App.planYukle.sayan = true; };
+  const git = async h => { planSay(); if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else { location.hash = h; } await bekle(8); };
   const alanlar = () => [...document.querySelectorAll('#form .alan')].filter(e => !e.hidden).map(e => {
     const sec = e.querySelector('select:not(.listeden-ekle)'), yaz = e.querySelector('input:not([hidden]),textarea');
     return { k: e.dataset.k, l: duz((e.querySelector('label') || {}).textContent), secim: !!sec, gizli: (() => { const h = sec && sec.classList.contains('serbest-sec') && document.getElementById(sec.dataset.hedef); return h && h.hidden && sec.value !== '__baska' && h.value !== sec.value ? h.value || '(boş)' : ''; })(), maddeli: !!e.querySelector('.maddeler'),
@@ -31,7 +35,7 @@ function gozKur() {
     return { ad, m: satir.filter(Boolean) };
   };
   // İnsan hızında bekleme: form, plan yüklenip yerine oturana kadar (yazılar art arda üç bakışta aynı kalana kadar) beklenir
-  const dur = async () => { let o = '', n = 0, t = performance.now(); while (n < 2 && performance.now() - t < 3000) { await bekle(14); const y = JSON.stringify(alanlar()); n = y === o ? n + 1 : 0; o = y; } };
+  const dur = async () => { planSay(); await ol(() => !planYolda, 8000); let o = '', n = 0, t = performance.now(); while (n < 2 && performance.now() - t < 3000) { await bekle(14); const y = JSON.stringify(alanlar()); n = y === o ? n + 1 : 0; o = y; } };
   window.__goz = { dur, bekle, ol, git, alanlar, secimler, sec, belge };
 }
 // Bir formu baştan sona gezer: başlangıç hâli, her listenin her seçeneği, başa dönüş
