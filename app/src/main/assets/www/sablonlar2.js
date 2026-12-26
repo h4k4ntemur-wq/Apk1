@@ -185,7 +185,7 @@
   function ciktiKodu(l) {
     var s = String(l || '').trim().replace(/^["“”']+/, '');
     var m = s.match(/^([A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]{0,5}\d*(?:\.\s?|\s)(?:[\dA-Z]+\.)*[A-Z]{0,2}\d+)(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ])|\.?(?=[a-zçğ]\)))/) ||
-      s.match(/^(\d{1,2}\.\d+(?:\.\d+){0,2})(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/);
+      s.match(/^(\d{1,2}\.(?:[A-Z]\.)?\d+(?:\.\d+){0,2})(?:\.{0,2}(?:\s|$)|\.(?=[A-ZÇĞİÖŞÜ]))/);
     return m ? m[1].replace(/\s+/g, '') : '';
   }
   window.ciktiKoduBul = ciktiKodu;
@@ -371,7 +371,10 @@
   function iyepToplamSaat(v) { var prog = ((window.IYEP_PROGRAM || {})[v.ders || 'Türkçe']) || [], n = 0; prog.forEach(function (t) { if (!v.kapsam || v.kapsam === 'Tüm temalar' || v.kapsam.indexOf(t.no + '. tema') === 0) n += t.saat; }); return n; }
   function iyepTarihleri(v, adet) {
     var gunler = String(v.gunler || '').split(/[,;\s]+/).map(function (g) { return g.toLocaleLowerCase('tr-TR'); }).filter(Boolean);
-    var idx = GUN_ADLARI.map(function (g, i) { return gunler.some(function (x) { return g.toLocaleLowerCase('tr-TR').indexOf(x) === 0; }) ? i : -1; }).filter(function (i) { return i >= 0; });
+    // Gün adı tam eşleşir ("pazar" Pazartesi'yi, "cuma" Cumartesi'yi getirmez); kısaltma yalnız tek güne uyuyorsa sayılır
+    var kucukG = GUN_ADLARI.map(function (g) { return g.toLocaleLowerCase('tr-TR'); }), idx = [];
+    gunler.forEach(function (x) { var i = kucukG.indexOf(x); if (i < 0) { var on = kucukG.filter(function (g) { return g.indexOf(x) === 0; }); if (on.length === 1) i = kucukG.indexOf(on[0]); } if (i >= 0 && idx.indexOf(i) < 0) idx.push(i); });
+    idx.sort();
     if (!idx.length) idx = [5, 6];
     var saat = Math.max(1, +v.gunlukSaat || 1);
     var tatilHaftalari = (window.App && App.okulHaftalari ? App.okulHaftalari() : []).filter(function (h) { return h.tatil; }).map(function (h) { return h.bas; });
@@ -603,7 +606,7 @@
       { k: 'ogrenci', l: 'Öğrencinin adı soyadı', tip: 'yazi', v: '' },
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },
-      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir; MEB planından gelir, gereksizleri sil)', tip: 'metin', bagli: PB, v: function (p, v) { return ciktiSatirlari(mebHaftalar(v)).filter(function (l) { return /^(?:[A-ZÇĞİÖŞÜa-zçğıöşü]{1,6}[. ]+)*[A-ZÇĞİÖŞÜa-zçğıöşü]{0,6}\d+\.\d/.test(l); /* ayırıcı zorunlu: uzun satırda katlanarak yavaşlamaz */ }).join('\n'); } },
+      { k: 'ciktilar', l: 'Öğrenme çıktıları (her satıra bir; MEB planından gelir, gereksizleri sil)', tip: 'metin', bagli: PB, v: function (p, v) { var l = ciktiSatirlari(mebHaftalar(v)).filter(function (x) { return !/\bbkz\.|\bEK\s*\d/i.test(x); }), k = l.filter(function (x) { return ciktiKodu(x); }); /* harfli (Mü.3.A.4.) ve boşluklu kodlar da tanınır; "bkz. EK 6" notu çıktı değildir; kodsuz planda (TKMT.) satırlar olduğu gibi */ return (k.length ? k : l.filter(function (x) { return x.length > 15; })).join('\n'); } },
       { k: 'tarih', l: 'Değerlendirme tarihi', tip: 'tarih', v: bugun }
     ],
     olustur: function (v, p) {
@@ -642,11 +645,11 @@
       { k: 'sinif', l: 'Sınıfı', tip: 'sinif', v: sinifV },
       { k: 'alan', l: 'Yetenek alanı', tip: 'secim', se: ['Genel zihinsel yetenek', 'Resim', 'Müzik'], v: 'Genel zihinsel yetenek' },
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersV },
+      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun },
       { k: 'guclu', l: 'Güçlü yönleri ve ilgi alanları', tip: 'metin', bagli: ['alan'], v: function (p, v) { return ZEP_GUCLU[v.alan] || ZEP_GUCLU['Genel zihinsel yetenek']; } },
       { k: 'hedefler', l: 'Zenginleştirme hedefleri ve etkinlikleri', tip: 'maddeler', baslikEtiketi: 'Hedef', bagli: ['ders', 'sinif', 'alan', 'tarih', '_plan'], v: zepHedefler },
       { k: 'urun', l: 'Beklenen ürün / proje', tip: 'metin', bagli: ['alan', 'ders'], v: function (p, v) { return v.alan === 'Resim' ? 'Konuyla ilgili özgün resim çalışması ve kısa sergi sunumu' : v.alan === 'Müzik' ? 'Konuyla ilgili beste, düzenleme ya da topluluk önünde icra' : bos(v.ders, 'Ders') + ' konularıyla ilgili araştırma projesi, poster ve sınıf sunumu'; } },
-      { k: 'degerlendirme', l: 'Değerlendirme', tip: 'metin', v: 'Ürün dosyası ve dereceli puanlama anahtarı ile değerlendirilecektir.' },
-      { k: 'tarih', l: 'Plan tarihi', tip: 'tarih', v: bugun }
+      { k: 'degerlendirme', l: 'Değerlendirme', tip: 'metin', v: 'Ürün dosyası ve dereceli puanlama anahtarı ile değerlendirilecektir.' }
     ],
     olustur: function (v, p) {
       return [
