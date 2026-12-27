@@ -760,3 +760,11 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .karakter-sec button img { height: 78px; width: auto; }
 .karakter-sec button span { align-self: center; font-size: 13px; color: var(--soluk); font-weight: 700; }
 .karakter-sec button.secili { border-color: var(--kirmizi); background: var(--acik); }
+
+/* 3D karakter (GLB): tuval yüklenene kadar küçük resim görünür */
+.karakter.k3d { width: 112px; height: 168px; right: 2px; bottom: -6px; }
+.karakter.k3d .kr-yedek { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .25)); }
+.karakter.k3d .kr-3d { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.karakter.k3d.k3d-hazir .kr-yedek { display: none; }
+.karakter-sec button { position: relative; }
+.karakter-sec .kr-rozet { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; background: var(--kirmizi); color: #fff; }
