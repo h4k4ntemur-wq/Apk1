@@ -145,16 +145,40 @@
   temaUygula();
 
   // ---------- Yan menü ----------
+  // Menüdeki karakter: ayakta hafifçe nefes alır, ara ara göz kırpar ve kendine özgü küçük bir hareket yapar. Yalnız menü açıkken çalışır
+  var KARAKTERLER = []; for (var ki = 1; ki <= 26; ki++) KARAKTERLER.push('k' + (ki < 10 ? '0' : '') + ki);
+  var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
+  var karakterZaman = null;
+  function karakterHtml() {
+    var k = AYAR.karakter; if (!k || KARAKTERLER.indexOf(k) < 0) return '';
+    return '<div class="karakter h-' + KARAKTER_HAREKET[(+k.slice(1) - 1) % KARAKTER_HAREKET.length] + '" aria-hidden="true"><div class="kr-govde">' +
+      '<img class="kr-acik" src="karakter/' + k + '.webp" alt=""><img class="kr-kapali" src="karakter/' + k + '-kapali.webp" alt=""></div></div>';
+  }
+  function karakterCanlandir(ac) {
+    clearTimeout(karakterZaman); karakterZaman = null;
+    var el = document.querySelector('#cekUst .karakter'); if (!ac || !el) return;
+    var kirp = function (sonra) { el.classList.add('kirp'); setTimeout(function () { el.classList.remove('kirp'); if (sonra) setTimeout(sonra, 160); }, 130); };
+    var dongu = function () {
+      var r = Math.random();
+      if (r < .15) kirp(function () { kirp(); }); else if (r < .75) kirp();
+      else { el.classList.remove('oyna'); void el.offsetWidth; el.classList.add('oyna'); }
+      karakterZaman = setTimeout(dongu, 2200 + Math.random() * 3200);
+    };
+    karakterZaman = setTimeout(dongu, 900);
+  }
   function cekmece(ac) {
     var b = document.body, acik = b.classList.contains('cek-acik');
     if (ac === acik) return;
     if (ac) cekmeceDoldur();
+    karakterCanlandir(ac);
     b.classList.toggle('cek-acik', ac);
     $('#cekmece').setAttribute('aria-hidden', ac ? 'false' : 'true');
   }
   function cekmeceDoldur() {
     var ad = P.ogretmen || 'Öğretmen', bas = ad.trim().charAt(0).toLocaleUpperCase('tr-TR') || 'Ö';
-    $('#cekUst').innerHTML = '<div class="avatar">' + esc(bas) + '</div><b>' + esc(ad) + '</b><span>' +
+    var kh = karakterHtml();
+    $('#cekUst').classList.toggle('karakterli', !!kh);
+    $('#cekUst').innerHTML = kh + '<div class="avatar">' + esc(bas) + '</div><b>' + esc(ad) + '</b><span>' +
       esc([P.brans, P.okul].filter(Boolean).join(' · ') || 'Profilini doldurmak için dokun') + '</span>';
     $('#cekUst').onclick = function () { git('#/profil'); };
     var l = [
@@ -2294,7 +2318,11 @@
     html += '<div class="grup"><h3>' + window.ikonSvg('gunluk') + 'Görünüm</h3><div class="tema-sec" id="temaSec">' +
       [['acik', 'Açık'], ['koyu', 'Koyu'], ['sistem', 'Telefona göre']].map(function (t) {
         return '<button type="button" data-tema="' + t[0] + '" class="' + ((AYAR.tema || 'acik') === t[0] ? 'secili' : '') + '"><i class="tema-ornek ' + t[0] + '"></i>' + t[1] + '</button>';
-      }).join('') + '</div><div style="height:14px"></div></div>';
+      }).join('') + '</div>' +
+      '<p class="grup-not">Menüde seni temsil eden karakter. Dokununca seçilir.</p><div class="karakter-sec" id="karakterSec">' +
+      '<button type="button" data-karakter="" class="' + (!AYAR.karakter ? 'secili' : '') + '" aria-label="Karakter yok"><span>Yok</span></button>' +
+      KARAKTERLER.map(function (k) { return '<button type="button" data-karakter="' + k + '" class="' + (AYAR.karakter === k ? 'secili' : '') + '" aria-label="Karakter ' + k.slice(1) + '"><img src="karakter/' + k + '.webp" alt="" loading="lazy"></button>'; }).join('') +
+      '</div><div style="height:14px"></div></div>';
     html += '</form><button class="birincil genis" id="pKaydet">' + (ilk ? 'Kaydet ve başla' : 'Kaydet') + '</button>' +
       '<div class="bolum">Yedekleme</div><div class="kart"><span>Telefon değişirse veya uygulamayı silersen bilgilerin kaybolmaması için yedek al.</span>' +
       '<div class="yanyana"><button class="ikincil" id="yedekAl">Yedek al</button><label class="ikincil dugme">Yedeği yükle<input type="file" id="yedekYukle" accept="application/json,.json" hidden></label></div></div>' +
@@ -2392,6 +2420,13 @@
       T.okullar.push({ okul: '', il: a.il, ilce: a.ilce, mudur: '', mudurYrd: '' }); okulCiz();
       $('#o_' + (T.okullar.length - 1) + '_okul').focus();
     };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (b) {
+      b.onclick = function () {
+        AYAR.karakter = b.getAttribute('data-karakter'); yaz('oe_ayar', AYAR);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (x) { x.classList.toggle('secili', x === b); });
+        bildir(AYAR.karakter ? 'Karakterin menüde' : 'Karakter kaldırıldı');
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tema]'), function (b) {
       b.onclick = function () {
         AYAR.tema = b.getAttribute('data-tema'); yaz('oe_ayar', AYAR); temaUygula();
