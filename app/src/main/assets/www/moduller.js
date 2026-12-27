@@ -92,6 +92,8 @@
     if (list.some(function (s) { return s.klasor; })) {
       var acik = okuG('oe_grup_acik', {}), kl = [];
       list.forEach(function (s) { if (s.klasor && kl.indexOf(s.klasor) < 0) kl.push(s.klasor); });
+      var KS = window.DILEKCE_KLASOR_SIRA || [], ks = function (k) { var i = KS.indexOf(k); return i < 0 ? 99 : i; };
+      kl.sort(function (a, b) { return ks(a) - ks(b); });
       $('#icerik').innerHTML = kl.map(function (k) {
         var ic = list.filter(function (s) { return s.klasor === k; }), alt = '';
         return '<details class="dosya-aile grup-klasor" data-klasor="' + App.esc(k) + '"' + (acik[k] ? ' open' : '') + '><summary><span class="ad">' + App.esc(k) + '<small>' + ic.length + ' dilekçe</small></span><i class="ok">▾</i></summary><div class="liste">' +

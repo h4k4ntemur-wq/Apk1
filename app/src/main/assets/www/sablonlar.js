@@ -426,12 +426,12 @@
   }
 
   // ---------------- DİLEKÇE ----------------
-  function dilekce(p, v, govde, ekler, il) {
-    // il: dilekçe il millî eğitim müdürlüğüne yazılır (askerdeyken atananlar)
+  function dilekce(p, v, govde, ekler, il, makam) {
+    // il: dilekçe il millî eğitim müdürlüğüne yazılır (askerdeyken atananlar); makam: başka bir makam (disiplin kurulu)
     var bl = [
       { t: 'bosluk', n: 2 },
-      il ? { t: 'p', m: U(bos(v.il || p.il, '..........')) + ' İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜNE', b: true, h: 'c' } : { t: 'p', m: U(bos(p.okul, 'OKUL')) + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
-      { t: 'p', m: il ? '' : U(bos(p.ilce, 'İLÇE')), b: true, h: 'r' },
+      makam ? { t: 'p', m: U(makam), b: true, h: 'c' } : il ? { t: 'p', m: U(bos(v.il || p.il, '..........')) + ' İL MİLLÎ EĞİTİM MÜDÜRLÜĞÜNE', b: true, h: 'c' } : { t: 'p', m: U(bos(p.okul, 'OKUL')) + ' MÜDÜRLÜĞÜNE', b: true, h: 'c' },
+      { t: 'p', m: il || makam ? '' : U(bos(p.ilce, 'İLÇE')), b: true, h: 'r' },
       { t: 'bosluk', n: 2 },
       { t: 'p', m: String(govde || '').replace(/(^|[^\d.])([.!?]\s+)([a-zçğıöşü])/g, function (m, o, a, b) { return o + a + b.toLocaleUpperCase('tr-TR'); }), ind: true },
       { t: 'p', m: 'Gereğini bilgilerinize arz ederim.', ind: true },
@@ -1052,7 +1052,13 @@
     'd-ucretsiz': { neden: ['Doğum sonrası çocuk bakımı', 'Yakınımın ağır hastalığı (refakat sonrası)', 'Kişisel nedenler (5 yıl hizmeti dolduran)', 'Diğer'], baslangic: [] },
     'd-adres': { yeniAdres: [] },
     'd-seminer': { etkinlik: [], baslangic: [], bitis: [] },
-    'd-gezi': { yer: [], gunu: [], sayi: [] }
+    'd-gezi': { yer: [], gunu: [], sayi: [] },
+    'd-dogum': { beklenen: [] }, 'd-sut': { dogum: [], saatler: ['Günün ilk 3 saati', 'Günün son 3 saati'] }, 'd-yarim-gun': { dogum: [] }, 'd-sozlesmeli-dogum-donus': { izinBitis: [] },
+    'd-refakat': { baslangic: GUN_ONERI, sure: ['3 ay', '1 ay', '15 gün'] }, 'd-engelli-cocuk': { baslangic: GUN_ONERI, gun: ['1', '2', '3'] }, 'd-tatil-adres': { tatilAdres: [] },
+    'd-aile-durumu': { olay: [] }, 'd-ders-programi': { istek: [], neden: [] }, 'd-lisansustu': { universite: [], gunler: [] }, 'd-alan-disi': { dersler: [] },
+    'd-ogrenim': { okul: [], mezuniyet: [] }, 'd-ozel-okul': { kurum: [], saat: [] }, 'd-ekders-duzeltme': { aciklama: [] },
+    'd-surekli-yolluk': { eski: [], baslama: [] }, 'd-gecici-yolluk': { yer: [], baslangic: [], bitis: [] }, 'd-ayliksiz-donus': { izinBas: [], donus: GUN_ONERI },
+    'd-savunma': { yazi: [], konu: [], savunma: [] }, 'd-disiplin-itiraz': { teblig: [], gerekce: [] }
   };
   var DILEKCE_SORU = {
     baslangic: 'İzin hangi gün başlıyor?', gun: 'Kaç gün?', neden: 'İzin nedeni ne?', gunu: 'Hangi gün?', saatler: 'Hangi saatler arasında?', sure: 'Ne kadar süre?',
@@ -1061,7 +1067,17 @@
     'd-ders-degisim.gunu': 'Değişiklik hangi gün?', 'd-ders-degisim.dersler': 'Hangi dersler değişecek (sınıf ve saat)?', 'd-ders-degisim.ogretmen': 'Dersleri değişeceğin öğretmen kim?',
     'd-evlilik.evlilik': 'Resmî nikâh tarihi ne?', 'd-ucretsiz.neden': 'Aylıksız izni hangi nedenle istiyorsun?', 'd-olum.yakin': 'Başın sağ olsun. Vefat eden yakının kim?', 'd-olum.tarih2': 'Vefat tarihi ne?', 'd-babalik.dogum': 'Doğum hangi tarihte oldu?',
     'd-adres.yeniAdres': 'Yeni adresin ne?', 'd-seminer.etkinlik': 'Seminer ya da kursun adı ne?', 'd-seminer.baslangic': 'Hangi gün başlıyor?', 'd-seminer.bitis': 'Hangi gün bitiyor?',
-    'd-gezi.yer': 'Gezi nereye?', 'd-gezi.gunu': 'Gezi hangi tarihte?', 'd-gezi.sayi': 'Kaç öğrenci katılacak?'
+    'd-gezi.yer': 'Gezi nereye?', 'd-gezi.gunu': 'Gezi hangi tarihte?', 'd-gezi.sayi': 'Kaç öğrenci katılacak?',
+    'd-dogum.beklenen': 'Beklenen doğum tarihi ne?', 'd-sut.dogum': 'Bebeğin doğum tarihi ne?', 'd-sut.saatler': 'Süt iznini hangi saatlerde kullanmak istiyorsun?', 'd-yarim-gun.dogum': 'Doğum tarihi ne?',
+    'd-sozlesmeli-dogum-donus.izinBitis': 'Doğum iznin hangi tarihte bitti?', 'd-refakat.sure': 'Raporda kaç gün ya da ay yazıyor?', 'd-tatil-adres.tatilAdres': 'Tatilde hangi adreste olacaksın?',
+    'd-aile-durumu.olay': 'Değişiklik hangi tarihte oldu?', 'd-ders-programi.istek': 'Ders programında ne istiyorsun?', 'd-ders-programi.neden': 'Nedeni ne?',
+    'd-lisansustu.universite': 'Hangi üniversite ve anabilim dalı?', 'd-lisansustu.gunler': 'Derslerin hangi gün ve saatlerde?', 'd-alan-disi.dersler': 'Hangi dersi okutmak istiyorsun?',
+    'd-ogrenim.okul': 'Hangi üniversite ve bölüm?', 'd-ogrenim.mezuniyet': 'Mezuniyet tarihin ne?', 'd-ozel-okul.kurum': 'Özel okulun adı ne?', 'd-ozel-okul.saat': 'Haftada kaç saat?',
+    'd-ekders-duzeltme.aciklama': 'Ek derste hata ne?', 'd-surekli-yolluk.eski': 'Önceki görev yerin neresiydi?', 'd-surekli-yolluk.baslama': 'Yeni okulunda hangi tarihte başladın?',
+    'd-gecici-yolluk.yer': 'Görevlendirme nereye?', 'd-gecici-yolluk.baslangic': 'Görev hangi gün başladı?', 'd-gecici-yolluk.bitis': 'Görev hangi gün bitti?',
+    'd-ayliksiz-donus.izinBas': 'Aylıksız izne hangi tarihte başladın?', 'd-ayliksiz-donus.donus': 'Hangi tarihte göreve başlamak istiyorsun?',
+    'd-savunma.yazi': 'Savunma istem yazısının tarihi ve sayısı ne?', 'd-savunma.konu': 'Hakkındaki iddia ne?', 'd-savunma.savunma': 'Savunmanı yaz.',
+    'd-disiplin-itiraz.teblig': 'Ceza sana hangi tarihte tebliğ edildi?', 'd-disiplin-itiraz.gerekce': 'İtiraz gerekçen ne?'
   };
   // o (isteğe bağlı): klasor (Dilekçeler sayfasındaki açılır başlık), alt (başlık içindeki ara başlık), ekler (hazır ekler), il, uyari, soz (asistanın tanıdığı sözler)
   function D(id, ad, acik, extra, govdeFn, o) {
@@ -1070,7 +1086,7 @@
     if (sor) extra.forEach(function (a) { if (sor[a.k]) { a.sor = true; a.oneri = sor[a.k]; a.soru = DILEKCE_SORU[id + '.' + a.k] || DILEKCE_SORU[a.k]; } });
     var x = {
       id: id, kat: 'Dilekçeler', ad: ad, acik: acik, alanlar: dilekceAlanlari(extra, o.ekler), klasor: o.klasor || DILEKCE_KLASOR[id] || '', alt: o.alt || '',
-      olustur: function (v, p) { return dilekce(p, v, govdeFn(v, p), v.ekler, o.il); }
+      olustur: function (v, p) { return dilekce(p, v, govdeFn(v, p), v.ekler, o.il, o.makam ? o.makam(v, p) : null); }
     };
     if (o.uyari) x.uyari = o.uyari;
     if (o.soz) x.soz = o.soz;
@@ -1078,14 +1094,22 @@
   }
   // Dilekçeler sayfasındaki açılır başlıklar (d-serbest başlıksız, en altta)
   var DILEKCE_KLASOR = {
-    'd-mazeret': 'İzinler', 'd-saatlik': 'İzinler', 'd-rapor': 'İzinler', 'd-evlilik': 'İzinler', 'd-babalik': 'İzinler', 'd-olum': 'İzinler', 'd-ucretsiz': 'İzinler',
-    'd-nobet': 'Okul İşleri', 'd-ders-degisim': 'Okul İşleri', 'd-seminer': 'Okul İşleri', 'd-gezi': 'Okul İşleri',
-    'd-gorev-yeri': 'Belge, Adres ve Tayin', 'd-hizmet': 'Belge, Adres ve Tayin', 'd-adres': 'Belge, Adres ve Tayin', 'd-tayin': 'Belge, Adres ve Tayin'
+    'd-mazeret': 'İzinler', 'd-saatlik': 'İzinler', 'd-rapor': 'İzinler', 'd-evlilik': 'İzinler', 'd-olum': 'İzinler', 'd-ucretsiz': 'İzinler', 'd-refakat': 'İzinler', 'd-engelli-cocuk': 'İzinler', 'd-tatil-adres': 'İzinler',
+    'd-babalik': 'Doğum ve Aile', 'd-dogum': 'Doğum ve Aile', 'd-sut': 'Doğum ve Aile', 'd-yarim-gun': 'Doğum ve Aile', 'd-sozlesmeli-dogum-donus': 'Doğum ve Aile', 'd-aile-durumu': 'Doğum ve Aile',
+    'd-nobet': 'Nöbet ve Ders', 'd-nobet-muaf': 'Nöbet ve Ders', 'd-ders-degisim': 'Nöbet ve Ders', 'd-ders-programi': 'Nöbet ve Ders', 'd-lisansustu': 'Nöbet ve Ders', 'd-alan-disi': 'Nöbet ve Ders',
+    'd-seminer': 'Okul İşleri', 'd-gezi': 'Okul İşleri',
+    'd-gorev-yeri': 'Özlük, Belge ve Tayin', 'd-hizmet': 'Özlük, Belge ve Tayin', 'd-adres': 'Özlük, Belge ve Tayin', 'd-tayin': 'Özlük, Belge ve Tayin', 'd-ogrenim': 'Özlük, Belge ve Tayin', 'd-kademe': 'Özlük, Belge ve Tayin', 'd-kimlik-karti': 'Özlük, Belge ve Tayin', 'd-ozel-okul': 'Özlük, Belge ve Tayin',
+    'd-ekders-duzeltme': 'Ücret ve Yolluk', 'd-surekli-yolluk': 'Ücret ve Yolluk', 'd-gecici-yolluk': 'Ücret ve Yolluk',
+    'd-istifa': 'Ayrılma ve Dönüş', 'd-emeklilik': 'Ayrılma ve Dönüş', 'd-ayliksiz-donus': 'Ayrılma ve Dönüş',
+    'd-savunma': 'Disiplin', 'd-disiplin-itiraz': 'Disiplin'
   };
+  // Dilekçeler sayfasında başlıkların sırası
+  window.DILEKCE_KLASOR_SIRA = ['İzinler', 'Doğum ve Aile', 'Nöbet ve Ders', 'Okul İşleri', 'Özlük, Belge ve Tayin', 'Ücret ve Yolluk', 'Ayrılma ve Dönüş', 'Disiplin', 'Askerlik'];
   var kimlik = function (p) { return 'Okulunuzda ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmaktayım. '; };
   // Sözleşmeli öğretmende evlilik, ölüm ve babalık izninin dayanağı 657 md. 104 değil, Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar md. 9'dur (süreler aynı)
   var STATU_ALAN = { k: 'statu', l: 'Kadro durumu', tip: 'secim', se: ['Kadrolu', 'Sözleşmeli'], v: 'Kadrolu', hatirla: 'kadro_durumu' };
-  var statuAlani = function () { return Object.assign({}, STATU_ALAN); };
+  // sorma: asistan sormaz (üç soru sınırı), formda seçilir; son seçim hatırlanır
+  var statuAlani = function (sorma) { return Object.assign({}, STATU_ALAN, sorma ? { sorma: true } : {}); };
   var izinKimlik = function (v, p) { return v.statu === 'Sözleşmeli' ? 'Okulunuzda sözleşmeli ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmaktayım. ' : kimlik(p); };
   var izinDayanak = function (v) { return v.statu === 'Sözleşmeli' ? 'Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar’ın 9. maddesi' : '657 sayılı Devlet Memurları Kanunu’nun 104. maddesi'; };
   // Aylıksız izin: süre ve fıkra nedene göre (657 md. 108)
@@ -1097,12 +1121,13 @@
   ];
   var aylNeden = function (v) { return AYLIKSIZ.filter(function (x) { return x.ad === v.neden; })[0] || AYLIKSIZ[3]; };
 
-  D('d-mazeret', 'Mazeret İzni Dilekçesi', '657 sayılı Kanun kapsamında mazeret izni talebi. Mazeret izni müdürün takdirindedir.', [
+  D('d-mazeret', 'Mazeret İzni Dilekçesi', 'Mazeret izni talebi (kadroluda 657 sayılı Kanun md. 104/C, sözleşmelide Sözleşmeli Personel Esasları md. 9). Mazeret izni müdürün takdirindedir.', [
     { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun },
     { k: 'gun', l: 'Gün sayısı', tip: 'sayi', v: '1' },
-    { k: 'neden', l: 'Mazeret', tip: 'metin', v: 'ailevi mazeretim' }
-  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle 657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (C) fıkrası gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün mazeret izni kullanmak istiyorum.'; },
-  { uyari: function (v) { return (+v.gun || 0) > 10 ? 'Mazeret izni yılda toplam en çok 10 gündür ve müdürün takdirindedir. Öğretmenlere ikinci 10 gün verilmez (MEB İzin Yönergesi md. 10).' : null; } });
+    { k: 'neden', l: 'Mazeret', tip: 'metin', v: 'ailevi mazeretim' },
+    statuAlani(true)
+  ], function (v, p) { return izinKimlik(v, p) + bos(v.neden) + ' nedeniyle ' + (v.statu === 'Sözleşmeli' ? izinDayanak(v) : '657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (C) fıkrası') + ' gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün mazeret izni kullanmak istiyorum.'; },
+  { uyari: function (v) { return (+v.gun || 0) > 10 ? (v.statu === 'Sözleşmeli' ? 'Sözleşmelide mazeret izni sözleşme döneminde toplam en çok 10 gündür ve müdürün takdirindedir.' : 'Mazeret izni yılda toplam en çok 10 gündür ve müdürün takdirindedir. Öğretmenlere ikinci 10 gün verilmez (MEB İzin Yönergesi md. 10).') : null; } });
 
   D('d-saatlik', 'Saatlik İzin Dilekçesi', 'Gün içinde birkaç saatlik izin talebi. Saatlik izin kanunda düzenlenmiş bir hak değildir, müdürün takdirindedir.', [
     { k: 'gunu', l: 'İzin günü', tip: 'tarih', v: bugun },
@@ -1172,7 +1197,7 @@
   ], function (v, p) { var eski = String(v.adres || p.adres || '').trim(); return kimlik(p) + 'Adresim değişmiştir.' + (eski && eski !== String(v.yeniAdres || '').trim() ? ' Eski adresim: ' + eski + '.' : '') + ' Yeni adresim: ' + bos(v.yeniAdres) + '. Kayıtlarımın güncellenmesini istiyorum.'; });
 
   var TAYIN_TUR = ['Aile birliği mazereti', 'Sağlık mazereti', 'Can güvenliği mazereti', 'Eşinin özür durumu', 'İl içi isteğe bağlı yer değiştirme', 'İller arası isteğe bağlı yer değiştirme'];
-  D('d-tayin', 'Yer Değiştirme (Tayin) Dilekçesi', 'Millî Eğitim Bakanlığına Bağlı Öğretmenlerin Atama ve Yer Değiştirme Yönetmeliği kapsamında mazerete bağlı ya da isteğe bağlı yer değiştirme talebi. Başvuru e-Personel’den de yapılır; bu dilekçe belgelerle birlikte okula verilir.', [
+  D('d-tayin', 'Yer Değiştirme (Tayin) Dilekçesi', 'Millî Eğitim Bakanlığına Bağlı Öğretmenlerin Atama ve Yer Değiştirme Yönetmeliği kapsamında mazerete bağlı ya da isteğe bağlı yer değiştirme talebi. Yer değiştirme başvurusu elektronik ortamda (e-Personel) yapılır; bu dilekçe yalnızca belgeleri okula verirken kullanılır.', [
     { k: 'tur', l: 'Yer değiştirme türü', tip: 'secim', se: TAYIN_TUR, v: TAYIN_TUR[0] },
     { k: 'hedef', l: 'Gitmek istediğin il / ilçe', tip: 'yazi', v: '' },
     { k: 'aciklama', l: 'Kısa açıklama (ör. eşimin görev yeri)', tip: 'metin', v: '' }
@@ -1197,6 +1222,197 @@
     { k: 'sayi', l: 'Öğrenci sayısı', tip: 'sayi', v: '' },
     { k: 'amac', l: 'Gezinin amacı', tip: 'metin', bagli: ['yer'], v: function (p, v) { return v.yer ? 'öğrencilerin ' + v.yer + ' hakkında yerinde gözlem yaparak öğrenmeleri ve sosyal-kültürel gelişimlerinin desteklenmesi' : ''; } }
   ], function (v, p) { return kimlik(p) + bos(v.amac) + ' amacıyla ' + tarih(v.gunu) + ' tarihinde ' + bos(sinifYazi(v.sinif)) + (/,/.test(sinifYazi(v.sinif)) ? ' sınıflarından ' : ' sınıfından ') + bos(v.sayi, '...') + ' öğrenci ile ' + bos(v.yer) + ' yerine Okul Dışı Eğitim ve Öğretim Faaliyetleri kapsamında gezi düzenlemek istiyorum. Gezi planı ve veli izin belgeleri ektedir.'; });
+
+  // ===== YENİ DİLEKÇELER (analist raporu 27.12.2026; dayanağı doğrulanmayan süre ve sayılar metne yazılmaz) =====
+  var KADROLU_SOZ = 'Kadrolu ve sözleşmeli öğretmen için.';
+  var dogumIzniDayanak = function (v) { return v.statu === 'Sözleşmeli' ? izinDayanak(v) : '657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (A) fıkrası'; };
+  D('d-dogum', 'Doğum (Analık) İzni Dilekçesi', 'Doğumdan önce 8, sonra 16 hafta, toplam 24 hafta analık izni (657 md. 104/A, 7578 sayılı Kanunla değişik; sözleşmelide Esaslar md. 9). Çoğul gebelikte doğum öncesine 2 hafta eklenir. ' + KADROLU_SOZ, [
+    { k: 'beklenen', l: 'Beklenen doğum tarihi', tip: 'tarih', v: '' },
+    { k: 'tur', l: 'İzin nasıl başlasın?', tip: 'secim', se: ['Doğumdan önce 8 hafta kala', 'Doktor raporuyla doğuma 2 hafta kalana kadar çalışmak istiyorum'], v: 'Doğumdan önce 8 hafta kala' },
+    { k: 'cogul', l: 'Çoğul gebelik', tip: 'secim', se: ['Hayır', 'Evet'], v: 'Hayır', sorma: true },
+    statuAlani()
+  ], function (v, p) {
+    var once = v.cogul === 'Evet' ? '10 (on)' : '8 (sekiz)', top = v.cogul === 'Evet' ? '26 (yirmi altı)' : '24 (yirmi dört)';
+    return izinKimlik(v, p) + 'Beklenen doğum tarihim ' + tarih(v.beklenen) + ' olup ' + dogumIzniDayanak(v) + ' gereğince doğumdan önce ' + once + ', doğumdan sonra 16 (on altı) hafta olmak üzere toplam ' + top + ' hafta analık izni kullanmak istiyorum.' +
+      (/rapor/i.test(v.tur || '') ? ' Ekteki doktor raporuna dayanarak doğumdan önceki 2 (iki) haftaya kadar görevime devam etmek ve çalıştığım sürenin doğum sonrası iznime eklenmesini istiyorum.' : '');
+  }, { ekler: 'Gebelik raporu', soz: ['doğum izni', 'analık izni', 'hamilelik izni', 'doğum öncesi izin'] });
+
+  D('d-sut', 'Süt İzni Dilekçesi', 'Analık izni bitince ilk 6 ay günde 3 saat, ikinci 6 ay günde 1,5 saat süt izni (657 md. 104/D; sözleşmelide Esaslar md. 9). Saatleri anne seçer. ' + KADROLU_SOZ, [
+    { k: 'dogum', l: 'Bebeğin doğum tarihi', tip: 'tarih', v: '' },
+    { k: 'saatler', l: 'Süt iznini kullanmak istediğin saatler', tip: 'yazi', v: '', ipucu: 'Ör. günün ilk üç saati ya da 13:00-16:00' },
+    statuAlani()
+  ], function (v, p) {
+    return izinKimlik(v, p) + tarih(v.dogum) + ' tarihinde doğum yaptım. ' + (v.statu === 'Sözleşmeli' ? izinDayanak(v) : '657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (D) fıkrası') + ' gereğince analık iznimin bitiminden itibaren ilk 6 (altı) ayda günde 3 (üç) saat, ikinci 6 (altı) ayda günde 1,5 (bir buçuk) saat süt izni kullanmak istiyorum.' +
+      (String(v.saatler || '').trim() ? ' Süt iznimi ' + String(v.saatler).trim() + ' olarak kullanmak istiyorum.' : '');
+  }, { ekler: 'Doğum belgesi', soz: ['süt izni', 'emzirme izni'], uyari: function () { return 'Doğum sonrası yarım gün çalışma (657 md. 104/F) kullanılırken süt izni verilmez.'; } });
+
+  D('d-yarim-gun', 'Doğum Sonrası Yarım Gün Çalışma Dilekçesi (Kadrolu)', 'Analık izni bitince ilk doğumda 2, ikincide 4, sonrakilerde 6 ay günlük çalışma süresinin yarısı kadar çalışma (657 md. 104/F). Çoğul doğumda her çocuk için 1 ay eklenir, engelli doğumda 12 ay. Bu sürede süt izni verilmez.', [
+    { k: 'dogum', l: 'Doğum tarihi', tip: 'tarih', v: '' },
+    { k: 'sira', l: 'Kaçıncı doğum?', tip: 'secim', se: ['İlk doğum (2 ay)', 'İkinci doğum (4 ay)', 'Üçüncü ve sonraki doğum (6 ay)', 'Engelli doğum (12 ay)'], v: 'İlk doğum (2 ay)' },
+    { k: 'cocuk', l: 'Çoğul doğumda çocuk sayısı (tek ise boş bırak)', tip: 'sayi', v: '' }
+  ], function (v, p) {
+    var ay = +((String(v.sira || '').match(/\((\d+) ay\)/) || [0, 2])[1]), n = +v.cocuk || 0;
+    if (n > 1 && ay !== 12) ay += n - 1;
+    return kimlik(p) + tarih(v.dogum) + ' tarihinde doğum yaptım. 657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (F) fıkrası gereğince analık iznimin bitiminden itibaren ' + ay + ' ay süreyle günlük çalışma süresinin yarısı kadar çalışmak istiyorum.';
+  }, { ekler: 'Doğum belgesi', soz: ['yarım gün çalışma', 'yarım zamanlı doğum', 'doğum sonrası yarım'], uyari: function () { return 'Yarım gün çalışırken süt izni kullanılmaz. Çalışma saatlerini okul belirler.'; } });
+
+  D('d-sozlesmeli-dogum-donus', 'Doğum Sonrası Yeniden Göreve Başlama Dilekçesi (Sözleşmeli)', 'Doğum nedeniyle ayrılan sözleşmeli öğretmen, doğum izni bitiminden en geç 2 yıl içinde yazılı olarak ister; 30 gün içinde yeniden işe alınır (Sözleşmeli Personel Esasları Ek md. 1).', [
+    { k: 'izinBitis', l: 'Doğum izninin bittiği tarih', tip: 'tarih', v: '' }
+  ], function (v, p) { return 'Okulunuzda sözleşmeli ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmakta iken doğum nedeniyle görevimden ayrıldım. Doğum iznim ' + tarih(v.izinBitis) + ' tarihinde sona ermiştir. Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar’ın Ek 1. maddesi gereğince yeniden göreve başlamak istiyorum.'; },
+  { ekler: 'Doğum belgesi', soz: ['doğumdan dönüş sözleşmeli'], uyari: function (v) {
+    if (!v.izinBitis) return null; var d = new Date(v.izinBitis + 'T00:00:00'); d.setFullYear(d.getFullYear() + 2); var son = isoT(d);
+    return son < bugun() ? 'Dikkat: doğum izni bitiminden itibaren 2 yıllık başvuru süresi geçmiş görünüyor (' + tarih(son) + ').' : 'Son başvuru günü: ' + tarih(son) + '.';
+  } });
+
+  var REFAKAT_YAKIN = ['annemin', 'babamın', 'eşimin', 'çocuğumun', 'kardeşimin'];
+  D('d-refakat', 'Refakat İzni Dilekçesi', 'Annesi, babası, eşi, çocuğu ya da kardeşinin ağır hastalığında sağlık kurulu raporuyla aylıklı refakat izni (657 md. 105; sözleşmelide Esaslar md. 9). Kadroluda 3 aya kadar, gerekirse 3 ay daha uzar; sözleşmelide 3 aya kadar.', [
+    { k: 'yakin', l: 'Refakat edilecek yakın', tip: 'secim', se: REFAKAT_YAKIN, v: REFAKAT_YAKIN[0] },
+    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun },
+    { k: 'sure', l: 'Süre (raporda yazan)', tip: 'yazi', v: '3 ay' },
+    statuAlani(true)
+  ], function (v, p) { return izinKimlik(v, p) + 'Bakmakla yükümlü olduğum ' + bos(v.yakin) + ' ağır hastalığı nedeniyle sağlık kurulu raporu ile refakatim gerekmektedir. ' + (v.statu === 'Sözleşmeli' ? izinDayanak(v) : '657 sayılı Devlet Memurları Kanunu’nun 105. maddesi') + ' gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.sure) + ' süreyle refakat izni kullanmak istiyorum.'; },
+  { ekler: 'Sağlık kurulu raporu', soz: ['refakat izni', 'refakat'] });
+
+  D('d-engelli-cocuk', 'Engelli ya da Süreğen Hasta Çocuk İçin İzin Dilekçesi', 'En az %70 engelli ya da süreğen hastalığı olan çocuğun hastalanmasında, ebeveynlerden yalnız birine yılda 10 güne kadar izin (657 md. 104/E; sözleşmelide Esaslar md. 9).', [
+    { k: 'durum', l: 'Çocuğun durumu', tip: 'secim', se: ['En az %70 engelli', 'Süreğen hastalığı olan'], v: 'En az %70 engelli' },
+    { k: 'baslangic', l: 'İzin başlangıcı', tip: 'tarih', v: bugun },
+    { k: 'gun', l: 'Gün sayısı', tip: 'sayi', v: '1' },
+    statuAlani(true)
+  ], function (v, p) { return izinKimlik(v, p) + bos(v.durum).toLocaleLowerCase('tr-TR') + ' çocuğumun hastalanması nedeniyle ' + (v.statu === 'Sözleşmeli' ? izinDayanak(v) : '657 sayılı Devlet Memurları Kanunu’nun 104. maddesinin (E) fıkrası') + ' gereğince ' + tarih(v.baslangic) + ' tarihinden itibaren ' + bos(v.gun, '...') + ' gün izin kullanmak istiyorum. Bu izni eşimin kullanmadığını beyan ederim.'; },
+  { ekler: 'Engelli sağlık kurulu raporu ya da süreğen hastalık raporu\nHastalandığını gösteren belge', soz: ['engelli çocuk izni', 'süreğen hastalık izni'], uyari: function (v) { return (+v.gun || 0) > 10 ? 'Bu izin yılda en çok 10 gündür.' : null; } });
+
+  D('d-tatil-adres', 'Tatil Adresi Bildirim Dilekçesi', 'Yarıyıl ya da yaz tatilinde bulunulacak adresin okul müdürlüğüne bildirilmesi (MEB İzin Yönergesi).', [
+    { k: 'donem', l: 'Tatil', tip: 'secim', se: ['Yarıyıl tatili', 'Yaz tatili'], v: function () { var m = new Date().getMonth(); return m >= 2 && m <= 7 ? 'Yaz tatili' : 'Yarıyıl tatili'; } },
+    { k: 'tatilAdres', l: 'Tatilde bulunacağın adres', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + bos(v.donem).toLocaleLowerCase('tr-TR') + ' süresince ' + bos(v.tatilAdres) + ' adresinde bulunacağımı, bu adres ve aşağıdaki telefon numaramdan bana ulaşılabileceğini bildiririm.'; },
+  { soz: ['tatil adresi', 'yaz tatili adres'] });
+
+  var AILE_DEGISIKLIK = ['Evlendim', 'Boşandım', 'Çocuğum oldu', 'Eşim işe başladı', 'Eşim işten ayrıldı', 'Bakmakla yükümlü olduğum bir yakınım vefat etti'];
+  D('d-aile-durumu', 'Aile Durumu Değişikliği Bildirim Dilekçesi', 'Evlenme, boşanma, doğum, ölüm ya da eşin işe girmesi veya işten ayrılmasının bildirilmesi. Aile yardımı bildirimi asıl olarak e-Devlet’ten yapılır; bu dilekçe üst yazıdır.', [
+    { k: 'degisiklik', l: 'Değişiklik', tip: 'secim', se: AILE_DEGISIKLIK, v: AILE_DEGISIKLIK[0] },
+    { k: 'olay', l: 'Değişikliğin tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) {
+    var m = { 'Evlendim': 'evlendim', 'Boşandım': 'boşandım', 'Çocuğum oldu': 'çocuğum dünyaya geldi', 'Eşim işe başladı': 'eşim işe başladı', 'Eşim işten ayrıldı': 'eşim işten ayrıldı', 'Bakmakla yükümlü olduğum bir yakınım vefat etti': 'bakmakla yükümlü olduğum yakınım vefat etti' }[v.degisiklik] || bos(v.degisiklik);
+    return kimlik(p) + tarih(v.olay) + ' tarihinde ' + m + '. Aile durumumdaki bu değişikliğe ilişkin aile yardımı bildirimimi e-Devlet üzerinden güncelledim. Özlük kayıtlarımın ve aile yardımı ödeneğimin buna göre düzenlenmesini istiyorum.';
+  }, { ekler: 'Aile Yardımı Bildirimi (e-Devlet çıktısı)', soz: ['aile yardımı', 'aile durumu bildirimi', 'evlendim bildirim'] });
+
+  var NOBET_NEDEN = ['Hizmet yılım', 'Hamileliğim', 'Doğum sonrası dönem', 'Engelliliğim', 'Engelli çocuğum ya da yakınım', 'Diğer'];
+  D('d-nobet-muaf', 'Nöbet Muafiyeti ya da Nöbet Günü Tercihi Dilekçesi', 'Hizmet yılı, hamilelik, doğum sonrası, engellilik gibi nedenlerle nöbetten muaf tutulma ya da nöbet günü tercihi. Süreler yönetmelikte yazar; dilekçe süre yazmaz.', [
+    { k: 'istek', l: 'İsteğin', tip: 'secim', se: ['Nöbetten muaf tutulmak', 'Nöbet günümün belirlenmesi'], v: 'Nöbetten muaf tutulmak' },
+    { k: 'neden', l: 'Nedeni', tip: 'secim', se: NOBET_NEDEN, v: NOBET_NEDEN[0] },
+    { k: 'aciklama', l: 'Nedeni yaz', tip: 'metin', v: '', bagli: ['neden'], goster: function (v) { return v.neden === 'Diğer'; } },
+    { k: 'gunTercih', l: 'Tercih ettiğin nöbet günü', tip: 'secim', se: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'], v: 'Pazartesi', bagli: ['istek'], goster: function (v) { return v.istek === 'Nöbet günümün belirlenmesi'; } }
+  ], function (v, p) {
+    var n = v.neden === 'Diğer' ? bos(v.aciklama) : { 'Hizmet yılım': 'hizmet yılımı doldurmuş olmam', 'Hamileliğim': 'hamileliğim', 'Doğum sonrası dönem': 'doğum sonrası dönemde olmam', 'Engelliliğim': 'engelliliğim', 'Engelli çocuğum ya da yakınım': 'bakımını üstlendiğim engelli çocuğum/yakınım' }[v.neden] || bos(v.neden);
+    var yon = kademeLise(p) ? 'Ortaöğretim Kurumları Yönetmeliği' : 'Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği';
+    return kimlik(p) + n + ' nedeniyle ' + yon + '’nin nöbet görevine ilişkin hükümleri gereğince ' + (v.istek === 'Nöbet günümün belirlenmesi' ? 'nöbet günümün ' + bos(v.gunTercih) + ' olarak belirlenmesini' : 'nöbet görevinden muaf tutulmamı') + ' istiyorum.';
+  }, { ekler: '', soz: ['nöbet muafiyeti', 'nöbetten muaf', 'nöbet tutmak istemiyorum', 'hamile nöbet'] });
+
+  D('d-ders-programi', 'Ders Programı İsteği Dilekçesi', 'Haftalık ders programı hazırlanırken gün ya da saat isteğinin bildirilmesi. Programı okul yönetimi yapar; isteğin dikkate alınması takdire bağlıdır.', [
+    { k: 'istek', l: 'İsteğin', tip: 'metin', v: '', ipucu: 'Ör. Cuma günü öğleden sonra dersim olmaması' },
+    { k: 'neden', l: 'Nedeni', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + bos(v.neden) + ' nedeniyle haftalık ders programım hazırlanırken ' + bos(v.istek) + ' hususunun dikkate alınmasını istiyorum.'; },
+  { soz: ['ders programı isteği', 'ders programına itiraz', 'boş gün isteği'] });
+
+  D('d-lisansustu', 'Lisansüstü Öğrenim İçin Ders Programı Kolaylığı Dilekçesi', 'Yüksek lisans ya da doktora yapan öğretmenin ders programının, görevi aksatmamak şartıyla öğrenim günlerine göre düzenlenmesi (MEB İzin Yönergesi). Sabit izin günü hakkı yoktur, takdire bağlıdır.', [
+    { k: 'program', l: 'Program', tip: 'secim', se: ['Yüksek lisans', 'Doktora'], v: 'Yüksek lisans' },
+    { k: 'universite', l: 'Üniversite ve anabilim dalı', tip: 'yazi', v: '' },
+    { k: 'gunler', l: 'Derslerinin olduğu gün ve saatler', tip: 'yazi', v: '' }
+  ], function (v, p) { return kimlik(p) + bos(v.universite) + ' ' + bos(v.program).toLocaleLowerCase('tr-TR') + ' programında öğrenimime devam etmekteyim. Derslerim ' + bos(v.gunler) + ' yapılmaktadır. Görevimi aksatmamak kaydıyla haftalık ders programımın bu günler dikkate alınarak düzenlenmesini istiyorum.'; },
+  { ekler: 'Öğrenci belgesi\nDers çizelgesi', soz: ['yüksek lisans', 'doktora', 'lisansüstü'] });
+
+  D('d-alan-disi', 'Alan Dışı Ders Okutma İsteği Dilekçesi', 'Program yapılırken alanı dışındaki bir dersi ek ders olarak okutma isteğinin bildirilmesi (Ders ve Ek Ders Saatlerine İlişkin Karar).', [
+    { k: 'dersler', l: 'Okutmak istediğin ders(ler)', tip: 'yazi', v: '' },
+    { k: 'aciklama', l: 'Açıklama (isteğe bağlı)', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + (String(v.aciklama || '').trim() ? String(v.aciklama).trim().replace(/[.\s]*$/, '. ') : '') + 'Millî Eğitim Bakanlığı Yönetici ve Öğretmenlerinin Ders ve Ek Ders Saatlerine İlişkin Karar hükümleri çerçevesinde ' + bos(v.dersler) + ' dersini/derslerini okutmaya istekliyim. Haftalık ders dağılımı yapılırken bu isteğimin dikkate alınmasını istiyorum.'; },
+  { soz: ['alan dışı ders', 'alan dışı ek ders'] });
+
+  D('d-ogrenim', 'Öğrenim Durumu Değişikliği ve İntibak Dilekçesi (Kadrolu)', 'Yüksek lisans, doktora ya da üst öğrenim bitirilince öğrenim bilgisinin işlenmesi ve intibak (657 md. 36).', [
+    { k: 'tur', l: 'Tamamlanan öğrenim', tip: 'secim', se: ['Yüksek lisans', 'Doktora', 'Lisans (üst öğrenim)'], v: 'Yüksek lisans' },
+    { k: 'okul', l: 'Üniversite ve bölüm', tip: 'yazi', v: '' },
+    { k: 'mezuniyet', l: 'Mezuniyet tarihi', tip: 'tarih', v: '' }
+  ], function (v, p) { return kimlik(p) + tarih(v.mezuniyet) + ' tarihinde ' + bos(v.okul) + ' ' + bos(v.tur).replace(/ \(.*\)$/, '').toLocaleLowerCase('tr-TR') + ' öğrenimimi tamamladım. Öğrenim durumumun özlük kayıtlarıma işlenmesini ve 657 sayılı Devlet Memurları Kanunu’nun 36. maddesi gereğince intibakımın yapılmasını istiyorum.'; },
+  { ekler: 'Diploma ya da mezuniyet belgesi', soz: ['intibak', 'öğrenim bilgisi', 'yüksek lisans bitirdim', 'mezuniyet işlenmesi'] });
+
+  D('d-kademe', '8 Yılda Bir Kademe İlerlemesi Dilekçesi (Kadrolu)', 'Kademe ilerlemesi kendiliğinden verilir (657 md. 64). Bu dilekçe yalnızca sisteme işlenmemişse kullanılır.', [
+    { k: 'aciklama', l: 'Açıklama (isteğe bağlı)', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + (String(v.aciklama || '').trim() ? String(v.aciklama).trim().replace(/[.\s]*$/, '. ') : '') + '657 sayılı Devlet Memurları Kanunu’nun 64. maddesi gereğince hak ettiğim kademe ilerlemesinin özlük kayıtlarıma işlenmediğini öğrendim. Durumumun incelenerek kademe ilerlememin işlenmesini istiyorum.'; },
+  { ekler: 'Hizmet belgesi', soz: ['8 yıl kademe', 'sekiz yıl kademe', 'kademe ilerlemesi'] });
+
+  D('d-kimlik-karti', 'Personel Kimlik Kartı Dilekçesi', 'Personel kimlik kartının ilk kez verilmesi, yenilenmesi ya da kaybedilince yeniden verilmesi. İl ya da ilçe MEM’in matbu formu varsa onu kullan.', [
+    { k: 'tur', l: 'İstek', tip: 'secim', se: ['İlk kez', 'Yenileme', 'Kayıp'], v: 'İlk kez' }
+  ], function (v, p) { return kimlik(p) + (v.tur === 'Kayıp' ? 'Personel kimlik kartımı kaybettim. Yeniden personel kimlik kartı' : v.tur === 'Yenileme' ? 'Personel kimlik kartımın yenilenmesini ve tarafıma yeni kart' : 'Tarafıma personel kimlik kartı') + ' düzenlenmesini istiyorum.'; },
+  { ekler: 'Vesikalık fotoğraf', soz: ['kimlik kartı', 'personel kimlik'], uyari: function (v) { return v.tur === 'Kayıp' ? 'Kayıpta kayıp beyanını ya da kayıp formunu da ekle.' : null; } });
+
+  D('d-ozel-okul', 'Özel Okulda Ders Verme İzni Dilekçesi (Kadrolu)', 'Yalnız özel okulda (kursta değil) ders vermek için izin (5580 md. 8). Haftalık saat, aylık karşılığı ders saatinin yarısını geçemez. Yönetici, rehber öğretmen ve aday öğretmen alamaz.', [
+    { k: 'kurum', l: 'Özel okulun adı', tip: 'yazi', v: '' },
+    { k: 'ders', l: 'Okutacağın ders', tip: 'yazi', v: function (p) { return p.brans || ''; } },
+    { k: 'saat', l: 'Haftalık ders saati', tip: 'sayi', v: '' }
+  ], function (v, p) { return kimlik(p) + bos(v.kurum) + ' bünyesinde haftada ' + bos(v.saat, '...') + ' saat ' + bos(v.ders) + ' dersi okutmam için 5580 sayılı Özel Öğretim Kurumları Kanunu’nun 8. maddesi gereğince izin verilmesini istiyorum. Aylık karşılığı ders saatimi doldurduğumu ve asıl görevimin aksamayacağını beyan ederim.'; },
+  { ekler: 'Özel okulun muvafakat yazısı (ders saatleri yazılı)', soz: ['özel okulda ders', 'özel okul izin'], uyari: function () { return 'Rehber öğretmen, yönetici ve aday öğretmen bu izni alamaz. Saat, aylık karşılığı ders saatinin yarısını geçemez.'; } });
+
+  D('d-ekders-duzeltme', 'Ek Ders Ücreti Düzeltme Dilekçesi', 'Eksik ya da hatalı ödenen ek ders ücretinin düzeltilmesi talebi.', [
+    { k: 'ay', l: 'Hangi ayın ek dersi?', tip: 'secim', se: ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos'], v: function () { return ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][(new Date().getMonth() + 11) % 12]; } },
+    { k: 'aciklama', l: 'Hata ne?', tip: 'metin', v: '', ipucu: 'Ör. 4 saat nöbet ücreti ödenmedi' }
+  ], function (v, p) { var ac = String(v.aciklama || '').trim(); return kimlik(p) + bos(v.ay) + ' ayına ait ek ders ücretimin hatalı hesaplandığını tespit ettim.' + (ac ? ' ' + ac.charAt(0).toLocaleUpperCase('tr-TR') + ac.slice(1).replace(/[.\s]*$/, '.') : '') + ' Ek ders çizelgemin incelenerek gerekli düzeltmenin yapılmasını istiyorum.'; },
+  { ekler: 'Ek ders çizelgesi\nHaftalık ders programı', soz: ['ek ders eksik', 'ek ders hatalı', 'ek ders düzeltme', 'ek ders ücreti'] });
+
+  D('d-surekli-yolluk', 'Sürekli Görev Yolluğu Dilekçesi', 'Atama ya da yer değiştirmede sürekli görev yolluğunun ödenmesi (6245 sayılı Harcırah Kanunu). İsteğe bağlı yer değiştirmede ödenip ödenmediğini okul idaresine sor.', [
+    { k: 'eski', l: 'Önceki görev yeri', tip: 'yazi', v: '' },
+    { k: 'baslama', l: 'Göreve başlama tarihi', tip: 'tarih', v: '' },
+    { k: 'aile', l: 'Birlikte gelen aile fertleri (isteğe bağlı)', tip: 'metin', v: '' }
+  ], function (v, p) { return bos(v.eski) + ' görev yerimden okulunuza atanarak ' + tarih(v.baslama) + ' tarihinde göreve başladım. ' + (String(v.aile || '').trim() ? 'Birlikte taşınan aile fertlerim: ' + String(v.aile).trim().replace(/\n+/g, ', ') + '. ' : '') + '6245 sayılı Harcırah Kanunu gereğince sürekli görev yolluğumun ödenmesini istiyorum.'; },
+  { ekler: 'Atama onayı\nAyrılış ve göreve başlama yazıları\nAile durum belgesi', soz: ['sürekli görev yolluğu', 'harcırah', 'tayin yolluğu'] });
+
+  D('d-gecici-yolluk', 'Geçici Görev Yolluğu Dilekçesi', 'Görevlendirme ile gidilen geçici görevin yolluğunun ödenmesi (6245 sayılı Harcırah Kanunu).', [
+    { k: 'yer', l: 'Görevlendirildiğin yer', tip: 'yazi', v: '' },
+    { k: 'baslangic', l: 'Görev başlangıcı', tip: 'tarih', v: '' },
+    { k: 'bitis', l: 'Görev bitişi', tip: 'tarih', v: '' },
+    { k: 'gorev', l: 'Görevin konusu', tip: 'yazi', v: '' }
+  ], function (v, p) { return kimlik(p) + tarih(v.baslangic) + ' - ' + tarih(v.bitis) + ' tarihleri arasında ' + bos(v.gorev) + ' amacıyla ' + bos(v.yer) + ' yerinde geçici görevle bulundum. 6245 sayılı Harcırah Kanunu gereğince geçici görev yolluğumun ödenmesini istiyorum.'; },
+  { ekler: 'Görevlendirme onayı\nYol ve konaklama belgeleri', soz: ['geçici görev yolluğu', 'görev yolluğu', 'yolluk'] });
+
+  D('d-istifa', 'Görevden Çekilme (İstifa) Dilekçesi', 'Kadroluda 657 md. 94 ve 97, sözleşmelide Sözleşmeli Personel Esasları. Geri dönüşü zor bir işlemdir; uyarıları oku.', [
+    statuAlani(),
+    { k: 'ayrilis', l: 'Ayrılmak istediğin tarih', tip: 'tarih', v: '', bagli: ['statu'], goster: function (v) { return v.statu === 'Sözleşmeli'; } }
+  ], function (v, p) {
+    if (v.statu === 'Sözleşmeli') return izinKimlik(v, p) + 'Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar hükümleri gereğince ' + tarih(v.ayrilis) + ' tarihinden geçerli olmak üzere sözleşmemi feshederek görevimden ayrılmak istiyorum.';
+    return kimlik(p) + '657 sayılı Devlet Memurları Kanunu’nun 94. maddesi gereğince görevimden çekilmek istiyorum. Çekilme isteğim kabul edilinceye ya da yerime atanan kişi gelinceye kadar görevime devam edeceğimi arz ederim.';
+  }, { soz: ['istifa', 'görevden çekilme', 'istifa etmek istiyorum'], uyari: function (v) {
+    return v.statu === 'Sözleşmeli' ? 'Sözleşmeli öğretmen ayrılmak istediğini 1 ay önceden yazılı bildirir. Sözleşmesini fesheden 1 yıl geçmeden yeniden sözleşmeli pozisyona atanamaz. Vermeden önce iyice düşün.'
+      : 'Kadrolu öğretmen kabul edilene ya da yerine biri gelene kadar en çok 1 ay göreve devam eder. Usule uygun çekilen 6 ay, uymayan 1 yıl, görevini devretmeden ayrılan 3 yıl yeniden memur olamaz (657 md. 97). Vermeden önce iyice düşün.';
+  } });
+
+  D('d-emeklilik', 'İsteğe Bağlı Emeklilik Dilekçesi (Kadrolu)', 'Öğretmenlerin emeklilik başvurusu Bakanlığın yıllık takvimine göre yapılır. Tarihleri ilçe millî eğitim müdürlüğünün duyurusundan kontrol et.', [
+    { k: 'aciklama', l: 'Açıklama (isteğe bağlı)', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + 'Emeklilik için gerekli şartları taşıdığımdan isteğe bağlı olarak emekliye ayrılmak istiyorum. ' + (String(v.aciklama || '').trim() ? String(v.aciklama).trim().replace(/[.\s]*$/, '. ') : '') + 'Emeklilik işlemlerimin başlatılmasını istiyorum.'; },
+  { ekler: 'Vesikalık fotoğraf\nDiploma fotokopisi\nTerhis belgesi (erkek öğretmen)\nMEBBİS ve HİTAP hizmet dökümü', soz: ['emeklilik', 'emekli olmak', 'emekliye ayrılma'] });
+
+  D('d-ayliksiz-donus', 'Aylıksız İzinden Dönüş Dilekçesi (Kadrolu)', 'Aylıksız izni bitmeden ya da bitince göreve başlama isteği (657 md. 108).', [
+    { k: 'izinBas', l: 'Aylıksız izne başladığın tarih', tip: 'tarih', v: '' },
+    { k: 'donus', l: 'Göreve başlamak istediğin tarih', tip: 'tarih', v: bugun }
+  ], function (v, p) { return 'Okulunuzda ' + bos(p.brans, '..........') + ' öğretmeni olarak görev yapmakta iken ' + tarih(v.izinBas) + ' tarihinden itibaren 657 sayılı Devlet Memurları Kanunu’nun 108. maddesi gereğince aylıksız izin kullanmaktayım. Aylıksız iznimi sona erdirerek ' + tarih(v.donus) + ' tarihinde göreve başlamak istiyorum.'; },
+  { soz: ['ücretsiz izinden dönüş', 'aylıksız izin dönüş', 'izinden dönüş'] });
+
+  D('d-savunma', 'Disiplin Savunması Dilekçesi', 'Savunma istem yazısına verilecek yazılı savunma (657 md. 130). Savunmanı yazıda verilen süre içinde teslim et; süresinde vermeyen savunma hakkından vazgeçmiş sayılır.', [
+    { k: 'yazi', l: 'Savunma istem yazısının tarihi ve sayısı', tip: 'yazi', v: '' },
+    { k: 'konu', l: 'Hakkındaki iddia (kısaca)', tip: 'yazi', v: '' },
+    { k: 'savunma', l: 'Savunman', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + bos(v.yazi) + ' yazınızla ' + bos(v.konu) + ' iddiasıyla ilgili savunmam istenmiştir. Bu konudaki savunmam aşağıdadır.\n' + bos(v.savunma) + '\nAçıkladığım nedenlerle hakkımda disiplin cezası verilmesine yer olmadığına karar verilmesini istiyorum.'; },
+  { ekler: '', soz: ['savunma', 'disiplin savunması', 'savunma istendi'] });
+
+  D('d-disiplin-itiraz', 'Disiplin Cezasına İtiraz Dilekçesi', 'Uyarma, kınama ve aylıktan kesme cezasına disiplin kuruluna, kademe ilerlemesinin durdurulmasına yüksek disiplin kuruluna itiraz (657 md. 135). Tebliğden sonra 7 gün içinde verilir.', [
+    { k: 'kurul', l: 'İtirazın yapılacağı kurul', tip: 'secim', se: ['Disiplin Kurulu', 'Yüksek Disiplin Kurulu'], v: 'Disiplin Kurulu', sorma: true, ipucu: 'Ceza yazısında itiraz yeri yazar; ona göre seç.' },
+    { k: 'ceza', l: 'Verilen ceza', tip: 'secim', se: ['Uyarma', 'Kınama', 'Aylıktan kesme', 'Kademe ilerlemesinin durdurulması'], v: 'Uyarma' },
+    { k: 'teblig', l: 'Cezanın sana tebliğ edildiği tarih', tip: 'tarih', v: '' },
+    { k: 'gerekce', l: 'İtiraz gerekçen', tip: 'metin', v: '' }
+  ], function (v, p) { return kimlik(p) + 'Hakkımda verilen ve ' + tarih(v.teblig) + ' tarihinde tarafıma tebliğ edilen ' + bos(v.ceza).toLocaleLowerCase('tr-TR') + ' cezasına 657 sayılı Devlet Memurları Kanunu’nun 135. maddesi gereğince itiraz ediyorum. İtiraz gerekçelerim şunlardır:\n' + bos(v.gerekce) + '\nAçıkladığım nedenlerle verilen cezanın kaldırılmasını istiyorum.'; },
+  { ekler: 'Ceza tebliğ yazısı', makam: function (v) { return (v.kurul || 'Disiplin Kurulu') + ' Başkanlığına'; }, soz: ['disiplin itiraz', 'cezaya itiraz', 'kınama itiraz', 'uyarma itiraz'], uyari: function (v) {
+    var u = [];
+    if (v.ceza === 'Kademe ilerlemesinin durdurulması' && v.kurul !== 'Yüksek Disiplin Kurulu') u.push('Kademe ilerlemesinin durdurulmasına itiraz yüksek disiplin kuruluna yapılır.');
+    if (v.teblig) { var d = new Date(v.teblig + 'T00:00:00'); d.setDate(d.getDate() + 7); var son = isoT(d); u.push(son < bugun() ? 'Dikkat: 7 günlük itiraz süresi geçmiş görünüyor (son gün ' + tarih(son) + ').' : 'Son itiraz günü: ' + tarih(son) + '.'); }
+    return u.join(' ') || null;
+  } });
 
   // ===== ASKERLİK DİLEKÇELERİ (657 sayılı DMK md. 81-84 ve 108, 7179 sayılı Askeralma Kanunu md. 20 ve 53, Sözleşmeli Personel Esasları Ek md. 1) =====
   var brOg = function (p) { return bos(p.brans, '..........') + ' öğretmeni'; };
