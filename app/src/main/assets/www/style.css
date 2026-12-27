@@ -602,3 +602,76 @@ button, input, select, textarea { font-family: inherit; }
 .dosya-soru p { margin: 4px 0 8px; font-size: 14px; }
 .dosya-soru .yanyana { margin-top: 10px; }
 .dosya-bir-daha { align-self: flex-start; min-height: 40px; margin-top: 2px; }
+
+/* ===== Okul teması (27.12.2026): MEB laciverti, kâğıt zemin, kırmızı kalem vurgusu. Yalnız görünüm; sayfa yapısı ve kimlikler aynı ===== */
+:root {
+  --ana: #1B2A44; --ana-koyu: #0F1A2E; --ana2: #C8102E; --acik: #E8EDF5; --kirmizi: #C8102E; --sari: #F2B705;
+  --zemin: #F6F1E6; --kart: #FFFFFF; --cizgi: #E3DACA; --yazi: #1B2A44; --soluk: #6B6556; --tehlike: #C8102E;
+  --golge: 0 1px 0 #E3DACA, 0 4px 14px rgba(27, 42, 68, .05);
+  --golge2: 0 10px 24px rgba(27, 42, 68, .22); --r: 16px;
+}
+.r0 { --t: #E6EEF8; --c: #2B6CB0; } .r1 { --t: #FBE7EA; --c: #C8102E; } .r2 { --t: #E5F3EC; --c: #2F855A; }
+.r3 { --t: #F8EFDF; --c: #B7791F; } .r4 { --t: #E8EDF5; --c: #1B2A44; }
+a { color: var(--ana); }
+header#ust { background: rgba(246, 241, 230, .9); }
+.birincil { background: var(--kirmizi); color: #fff; box-shadow: 0 8px 18px rgba(200, 16, 46, .25); }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(27, 42, 68, .12); }
+input, select, textarea { background: #FFFDF9; }
+.satir { border-top-color: #EFE8DA; }
+.ikon-btn { background: #EEF1F6; }
+.ust-arac.vurgu { background: rgba(27, 42, 68, .08); }
+.cek-ust { background: #1B2A44; }
+.cek-ust::after { background: rgba(255, 255, 255, .06); }
+.hosgeldin .logo { background: #1B2A44; }
+.tema-ornek.acik { background: linear-gradient(135deg, #F6F1E6 50%, #1B2A44 50%); }
+.dosya-cubuk i { background: linear-gradient(90deg, #1B2A44, #C8102E); }
+.dosya-ek input { accent-color: #1B2A44; }
+.rozet { background: #FBE7EA; color: #A50D26; }
+.rozet.gri { background: #EFE8DA; }
+.bolum { font-size: 16px; }
+.bolum a { color: var(--kirmizi); }
+.ara-link .ara-gonder { background: var(--kirmizi); }
+/* Okul yılı şeridi */
+.yil-serit { background: #1B2A44; color: #F6F1E6; border-radius: 16px; padding: 14px 14px 12px; margin: 4px 0 4px; animation: yukari .5s var(--egri) both; }
+.ys-ust { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; opacity: .85; }
+.ys-ust span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yil-serit h2 { margin: 4px 0 10px; font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
+.ys-aylar { display: flex; gap: 3px; text-decoration: none; }
+.ys-aylar i { flex: 1; min-width: 0; height: 30px; border-radius: 5px; background: rgba(246, 241, 230, .13); color: #F6F1E6; font-style: normal; font-size: 10px; font-weight: 700; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px; position: relative; }
+.ys-aylar i.gecti { background: rgba(246, 241, 230, .38); }
+.ys-aylar i.bu { background: #F6F1E6; color: #1B2A44; font-weight: 800; }
+.ys-aylar i.tatil::after, .ys-aylar i.sinav::after { content: ""; position: absolute; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: #F2B705; }
+.ys-aylar i.sinav::after { background: #FF6B6B; }
+.ys-lej { display: flex; gap: 14px; font-size: 11px; margin-top: 7px; opacity: .85; min-height: 4px; }
+.ys-lej span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: #F2B705; }
+.ys-lej span.sinav::before { background: #FF6B6B; }
+.ara.ara-link { margin: 12px 0 4px; border: 1.5px solid var(--cizgi); box-shadow: none; text-decoration: none; min-height: 52px; }
+/* "Şimdi hazırlaman gerekenler": sol kenarı kırmızı kalem çizgisi */
+.asistan .liste { border-left: 4px solid var(--kirmizi); border-radius: 6px var(--r) var(--r) 6px; }
+/* Klasörlerim */
+.klasorler { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; padding-top: 8px; }
+.klasor { position: relative; background: var(--kart); border-radius: 0 12px 12px 12px; padding: 20px 12px 12px; min-height: 88px; text-decoration: none; color: var(--yazi); box-shadow: var(--golge); border-top: 4px solid var(--kc); display: flex; flex-direction: column; justify-content: flex-end; }
+.klasor::before { content: ""; position: absolute; left: 0; top: -12px; width: 62%; height: 12px; border-radius: 8px 8px 0 0; background: var(--kart); border: 0; }
+.klasor .sekme { position: absolute; left: 10px; top: -9px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: var(--kc); }
+.klasor b { font-size: 15px; line-height: 1.2; }
+.klasor small { font-size: 12px; color: var(--soluk); margin-top: 3px; }
+.k-planlar { --kc: #2B6CB0; } .k-evraklar { --kc: #2F855A; } .k-dilekce { --kc: #B7791F; } .k-dosyam { --kc: #C8102E; }
+/* Alt sekme çubuğu */
+#altSekme { position: fixed; left: 0; right: 0; bottom: 0; z-index: 18; display: flex; background: rgba(255, 255, 255, .97); border-top: 1px solid var(--cizgi); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+#altSekme[hidden] { display: none; }
+#altSekme a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; justify-content: center; text-decoration: none; color: #8A8370; font-size: 11.5px; font-weight: 800; border-radius: 12px; }
+#altSekme a svg.ui { width: 24px; height: 24px; }
+#altSekme a.aktif { color: var(--ana); }
+#altSekme a.aktif svg.ui { color: var(--kirmizi); }
+body.alt-sekmeli main { padding-bottom: 96px; }
+body.alt-sekmeli #toast { bottom: 84px; }
+@media print { #altSekme { display: none !important; } }
+/* Koyu tema: lacivert gece */
+[data-tema=koyu] { --ana: #A9C1EA; --ana-koyu: #CFDDF5; --ana2: #FF6B7E; --kirmizi: #E0475E; --acik: #1E2A3E; --zemin: #111722; --kart: #1A2230; --cizgi: #2B3546; --yazi: #E8EDF5; --soluk: #9AA5B8; }
+[data-tema=koyu] header#ust { background: rgba(17, 23, 34, .9); }
+[data-tema=koyu] .yil-serit { background: #0B111B; border: 1px solid #2B3546; }
+[data-tema=koyu] #altSekme { background: rgba(26, 34, 48, .97); }
+[data-tema=koyu] #altSekme a { color: #7E8AA0; }
+[data-tema=koyu] input, [data-tema=koyu] select, [data-tema=koyu] textarea { background-color: #151C28; }
+[data-tema=koyu] .satir { border-top-color: #263042; }
+[data-tema=koyu] .rozet { background: #3A1A22; color: #FF9AA8; }
