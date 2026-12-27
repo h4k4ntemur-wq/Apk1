@@ -306,7 +306,7 @@
     var liste = App.dosyaDurumu().filter(function (o) { return o.d.d === 'hazir'; }), h0 = location.hash;
     var kayitlar = [], adlar = [], sabit = [], basili = [];
     liste.forEach(function (o) {
-      if (o.x.bloklar) { var bl = o.x.bloklar(); if (bl) sabit.push({ sira: kayitlar.length, ad: o.x.a, bl: bl }); return; }
+      if (o.x.bloklar) { var bl = o.x.bloklar(); if (bl) sabit.push({ sira: kayitlar.length, ad: o.x.a, bl: bl }); else basili.push(o.x.a); return; }
       var l = ekliKayitlar(o.x) || (o.x.bul.hepsi ? o.x.bul.hepsi() : []);
       // "Elimde var" işaretli evraklar içindekilerde basılı olarak yer alır
       if (!l.length) { basili.push(o.x.a); return; }
@@ -322,7 +322,7 @@
       sabit.slice().reverse().forEach(function (s) { parcalar.splice(s.sira, 0, { ad: s.ad, bl: s.bl, yatay: false }); });
       var P = App.profil() || {}, ks = Sablonlar.bul('ogretmen-dosyasi');
       // İçindekiler yalnız evrak adlarıdır: tahmin edilen sayfa numarası baskıda ve Word'de kayabildiği için yazılmaz (sayfa numarası her sayfanın altındadır)
-      var kapak = ks.olustur({ baslik: 'ÖĞRETMEN DOSYASI', tarih: Y.bugun(), _icerik: parcalar.map(function (x) { return x.ad; }).concat(basili.map(function (a) { return a + ' (basılı)'; })) }, P);
+      var kapak = ks.olustur({ baslik: 'ÖĞRETMEN DOSYASI', tarih: Y.bugun(), _icerik: parcalar.map(function (x) { return x.ad; }).concat(basili.map(function (a) { return String(a).replace(/\s*\([^)]*\)\s*$/, '') + ' (basılı)'; })) }, P);
       parcalar.unshift({ ad: 'Kapak ve içindekiler', bl: kapak, yatay: false });
       goster(parcalar, null, null, null, true);
     });
