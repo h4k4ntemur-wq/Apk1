@@ -157,14 +157,14 @@
   function karakterCanlandir(ac) {
     clearTimeout(karakterZaman); karakterZaman = null;
     var el = document.querySelector('#cekUst .karakter'); if (!ac || !el) return;
-    var kirp = function (sonra) { el.classList.add('kirp'); setTimeout(function () { el.classList.remove('kirp'); if (sonra) setTimeout(sonra, 160); }, 130); };
+    var kirp = function (sonra) { el.classList.add('kirp'); setTimeout(function () { el.classList.remove('kirp'); if (sonra) setTimeout(sonra, 160); }, 190); };
     var dongu = function () {
       var r = Math.random();
-      if (r < .15) kirp(function () { kirp(); }); else if (r < .75) kirp();
-      else { el.classList.remove('oyna'); void el.offsetWidth; el.classList.add('oyna'); }
-      karakterZaman = setTimeout(dongu, 2200 + Math.random() * 3200);
+      if (r < .5) { el.classList.remove('oyna'); void el.offsetWidth; el.classList.add('oyna'); }
+      if (r < .3) kirp(function () { kirp(); }); else kirp();
+      karakterZaman = setTimeout(dongu, 1800 + Math.random() * 2200);
     };
-    karakterZaman = setTimeout(dongu, 900);
+    karakterZaman = setTimeout(dongu, 500);
   }
   function cekmece(ac) {
     var b = document.body, acik = b.classList.contains('cek-acik');

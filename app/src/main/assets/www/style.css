@@ -728,23 +728,23 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .cek-ust.karakterli b, .cek-ust.karakterli span { position: relative; z-index: 1; max-width: calc(100% - 92px); }
 .cek-ust.karakterli span { display: block; }
 .karakter { position: absolute; right: 10px; bottom: -4px; height: 150px; width: 84px; z-index: 0; pointer-events: none; transform-origin: 50% 100%; }
-.kr-govde { position: absolute; inset: 0; transform-origin: 50% 100%; animation: krNefes 3.6s ease-in-out infinite; }
+.kr-govde { position: absolute; inset: 0; transform-origin: 50% 100%; animation: krNefes 3s ease-in-out infinite; }
 .karakter img { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .25)); }
 .karakter .kr-kapali { opacity: 0; }
 .karakter.kirp .kr-kapali { opacity: 1; }
-@keyframes krNefes { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.018); } }
+@keyframes krNefes { 0%, 100% { transform: scale(1, 1) rotate(0); } 25% { transform: scale(1.01, 1.035) rotate(-1.2deg); } 50% { transform: scale(1, 1) rotate(0); } 75% { transform: scale(1.01, 1.035) rotate(1.2deg); } }
 .karakter.oyna.h-salla { animation: krSalla 1.6s ease-in-out; }
 .karakter.oyna.h-zipla { animation: krZipla .9s ease-out; }
 .karakter.oyna.h-egil { animation: krEgil 2s ease-in-out; }
 .karakter.oyna.h-kitap { animation: krKitap 1.4s ease-in-out; }
 .karakter.oyna.h-bak { animation: krBak 2.2s ease-in-out; }
 .karakter.oyna.h-sek { animation: krSek 1.2s ease-in-out; }
-@keyframes krSalla { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-@keyframes krZipla { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.03, .96); } 45% { transform: translateY(-10px) scale(.98, 1.03); } 75% { transform: translateY(0) scale(1.03, .97); } }
-@keyframes krEgil { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-5deg) translateX(-3px); } }
-@keyframes krKitap { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px) rotate(1.5deg); } 60% { transform: translateY(0) rotate(-1deg); } }
-@keyframes krBak { 0%, 100% { transform: scaleX(1); } 35%, 65% { transform: scaleX(-1); } }
-@keyframes krSek { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px) translateY(-3px); } 40% { transform: translateX(-6px); } 60% { transform: translateX(-2px) translateY(-3px); } 80% { transform: translateX(0); } }
+@keyframes krSalla { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 45% { transform: rotate(6deg); } 70% { transform: rotate(-4deg); } }
+@keyframes krZipla { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.03, .96); } 45% { transform: translateY(-22px) scale(.97, 1.05); } 75% { transform: translateY(0) scale(1.03, .97); } }
+@keyframes krEgil { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-12deg) translateX(-8px); } }
+@keyframes krKitap { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-12px) rotate(4deg); } 50% { transform: translateY(0) rotate(-3deg); } 75% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes krBak { 0%, 100% { transform: translateX(0) rotate(0); } 25%, 45% { transform: translateX(-10px) rotate(-8deg); } 60%, 80% { transform: translateX(6px) rotate(6deg); } }
+@keyframes krSek { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-12px) translateY(-8px); } 40% { transform: translateX(-20px); } 60% { transform: translateX(-10px) translateY(-8px); } 80% { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .kr-govde, .karakter.oyna { animation: none !important; } }
 .karakter-sec { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; margin-top: 8px; }
 .karakter-sec button { height: 86px; min-height: 0; padding: 4px 0 0; border-radius: 14px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
