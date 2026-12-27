@@ -159,15 +159,18 @@
     return table(rows, { cizgisiz: true, ortala: true });
   }
 
+  var ALTBILGI = '';
   function sectPr(yatay) {
-    return yatay ? '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr>'
-      : '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+    return yatay ? '<w:sectPr>' + ALTBILGI + '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr>'
+      : '<w:sectPr>' + ALTBILGI + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
   }
   function yatayMi(blocks) { return blocks.some(function (b) { return b.t === 'ayar' && b.yatay; }); }
   // Tek belge: makeDocx(blocks). Birden çok belge tek dosyada: makeDocx([blocks1, blocks2, ...], true)
   // Her belge yeni sayfadan ve kendi sayfa yönüyle (dikey/yatay) başlar.
-  function makeDocx(blocks, coklu) {
-    var parcalar = coklu ? blocks : [blocks], body = '';
+  // opt.sayfaNo: her sayfanın altına ortalı sayfa numarası (PAGE alanı)
+  function makeDocx(blocks, coklu, opt) {
+    var parcalar = coklu ? blocks : [blocks], body = '', no = !!(opt && opt.sayfaNo);
+    ALTBILGI = no ? '<w:footerReference w:type="default" r:id="rId2"/>' : '';
     parcalar.forEach(function (bl, i) {
       var yatay = yatayMi(bl);
       TOPLAM = yatay ? 15138 : 9638;
@@ -184,6 +187,7 @@
       '<w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
       '</w:styles>';
+    ALTBILGI = '';
     var files = [
       { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -191,6 +195,7 @@
         '<Default Extension="xml" ContentType="application/xml"/>' +
         '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
         '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        (no ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '') +
         '</Types>' },
       { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -199,10 +204,14 @@
       { name: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        (no ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '') +
         '</Relationships>' },
       { name: 'word/document.xml', data: doc },
       { name: 'word/styles.xml', data: styles }
     ];
+    if (no) files.push({ name: 'word/footer1.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>' });
     return zip(files);
   }
 

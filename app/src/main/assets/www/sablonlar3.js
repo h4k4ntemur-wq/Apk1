@@ -65,7 +65,7 @@
     return list;
   }
   ekle({
-    id: 'yazili-sinav', sinifDuzey: true, kt: ['ortaokul', 'lise', 'ozel'], ozelIlkokulDegil: true, kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
+    id: 'yazili-sinav', sinifDuzey: true, kt: ['ortaokul', 'lise', 'ozel'], ozelIlkokulDegil: true, ortaSinifAcar: true, sinifAraligi: function (p) { if (Y.kademeTur(p) !== 'ilkokul') return null; var g = Y.siniflar(p).map(function (x) { return +((String(x).match(/\d+/) || [0])[0]); }).filter(function (n) { return n >= 5; }); return g.length ? g : [5, 6, 7, 8]; }, kat: 'Sınav Evrakları', ad: 'Yazılı Sınav Kâğıdı ve Cevap Anahtarı', planli: true,
     acik: 'Soruları yaz; sınav kâğıdı, cevap anahtarı ve konu soru dağılım tablosu birlikte hazırlanır. Puan yazmazsan 100 puan sorulara eşit dağıtılır.',
     alanlar: [
       { k: 'ders', l: 'Ders', tip: 'yazi', v: dersEs },

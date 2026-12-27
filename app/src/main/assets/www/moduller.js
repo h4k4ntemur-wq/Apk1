@@ -66,7 +66,7 @@
       { ik: 'olcek', ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
       { ik: 'kalem', ad: 'Yazılı Sınav ve Karne Görüşü', alt: 'Sınav kâğıdı, cevap anahtarı, konu soru dağılımı', git: g('sinav'), ktDegil: ['okuloncesi'] },
       { ik: 'sinif', ad: 'Oturma Planı', git: f('oturma-plani') },
-      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi', 'ilkokul'] },
+      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi', 'ilkokul'], ortaSinifAcar: true },
       { ik: 'kupa', ad: 'Performans ve Proje Takibi', alt: 'Konu, veriliş ve teslim tarihi, puan', git: '#/gorev', ktDegil: ['okuloncesi'] },
       { ik: 'grafik', ad: 'Gelişim Raporu Yardımcısı', alt: 'Ünite sonu e-Okul gelişim raporu', git: '#/gelisim', ktDegil: ['okuloncesi'] },
       { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },
@@ -92,6 +92,8 @@
     if (list.some(function (s) { return s.klasor; })) {
       var acik = okuG('oe_grup_acik', {}), kl = [];
       list.forEach(function (s) { if (s.klasor && kl.indexOf(s.klasor) < 0) kl.push(s.klasor); });
+      var KS = window.DILEKCE_KLASOR_SIRA || [], ks = function (k) { var i = KS.indexOf(k); return i < 0 ? 99 : i; };
+      kl.sort(function (a, b) { return ks(a) - ks(b); });
       $('#icerik').innerHTML = kl.map(function (k) {
         var ic = list.filter(function (s) { return s.klasor === k; }), alt = '';
         return '<details class="dosya-aile grup-klasor" data-klasor="' + App.esc(k) + '"' + (acik[k] ? ' open' : '') + '><summary><span class="ad">' + App.esc(k) + '<small>' + ic.length + ' dilekçe</small></span><i class="ok">▾</i></summary><div class="liste">' +
@@ -623,7 +625,7 @@
     var out = [];
     satirlar.forEach(function (t) {
       t = String(t || '').replace(/[|_]+/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!t || /ad[ıi]\s*soyad|okul\s*no|s\.?\s*no\b|sıra\s*no|cinsiyet|sınıf\s*listesi|şube|öğretmen|müdür|sayfa|e-?okul/.test(t.toLocaleLowerCase('tr-TR'))) return;
+      if (!t || /ad[ıi]\s*soyad|okul\s*no|s\.?\s*no\b|sıra\s*no|cinsiyet|sınıf\s*listesi|şube|öğretmen|müdür|sayfa|e-?okul|sayısı|toplam|\bmevcut\b/.test(t.toLocaleLowerCase('tr-TR'))) return;
       var nums = [], ad = [], adBasladi = false;
       t.split(' ').forEach(function (w) {
         var sade = w.replace(/^[.,;:()\-]+|[.,;:()\-]+$/g, '');
@@ -669,7 +671,7 @@
     $('#icerik').innerHTML = '<div class="alan"><label>Sınıf adı</label><input id="sAd" value="' + App.esc(s.ad) + '"></div>' +
       '<div class="alan"><label>Öğrenciler (her satıra "No Ad Soyad", ör. "125 Ali Yılmaz"). e-Okul listesinden kopyalayıp yapıştırabilirsin.</label><textarea id="sOgr" rows="12">' +
       App.esc(s.ogrenciler.map(function (o) { return (o.no ? o.no + ' ' : '') + o.ad; }).join('\n')) + '</textarea></div>' +
-      (window.Android && window.Android.fotoOku ? '<button class="ikincil genis" id="sFoto" style="margin-bottom:8px">Fotoğraftan al (e-Okul listesi ya da kâğıt liste)</button>' : '') +
+      (window.Android && window.Android.fotoOku ? '<button class="ikincil genis" id="sFoto" style="margin-bottom:8px">Fotoğraftan ya da PDF’den al (e-Okul listesi ya da kâğıt liste)</button>' : '') +
       '<div class="yanyana"><button class="birincil" id="sKaydet">Kaydet</button><button class="ikincil tehlike" id="sSil">Sınıfı sil</button></div>' +
       '<button class="ikincil genis" id="sListe">Sınıf listesini PDF/Word yap</button>';
     var ta = $('#sOgr'); ta.style.minHeight = '240px';
@@ -677,9 +679,9 @@
       window.onFotoHata = function (m) { App.bildir(m); };
       window.onFotoOkundu = function (json) {
         var l = []; try { l = App.fotoListe(JSON.parse(json)); } catch (e) { }
-        if (!l.length) return App.bildir('Fotoğrafta öğrenci satırı bulunamadı. Listeyi düz ve yakından çek.');
+        if (!l.length) return App.bildir('Fotoğrafta ya da PDF’te öğrenci satırı bulunamadı. Fotoğraf çekiyorsan listeyi düz ve yakından çek.');
         var eski = ta.value.trim(), yeni = l.map(function (o) { return (o.no ? o.no + ' ' : '') + o.ad; }).join('\n');
-        ta.value = eski ? eski + '\n' + yeni : yeni; ta.focus();
+        ta.value = eski ? eski + '\n' + yeni : yeni; if (App.otoBoyut) App.otoBoyut(ta.parentNode); ta.focus();
         App.bildir(l.length + ' öğrenci okundu. Kontrol edip Kaydet’e bas.');
       };
       window.Android.fotoOku();
@@ -1198,7 +1200,7 @@
     if (!d.hucre || typeof d.hucre !== 'object' || Array.isArray(d.hucre)) d.hucre = {};
     if (!Array.isArray(d.saatler)) d.saatler = ['08:30', '09:20', '10:10', '11:00', '11:50', '13:00', '13:50', '14:40', '15:30', '16:20'];
     var bugunIdx = (new Date().getDay() + 6) % 7;
-    var html = (taslak ? '<div class="kart vurgu"><b>Fotoğraftan okunan program</b><p>Henüz kaydedilmedi. Yanlış olan kutuyu düzelt, sonra Kaydet’e bas.</p><div class="yanyana"><button class="birincil" id="pTaslakKaydet">Kaydet</button><button class="ikincil" id="pTaslakIptal">Vazgeç</button></div></div>' : '') +
+    var html = (taslak ? '<div class="kart vurgu"><b>Fotoğraftan ya da PDF’den okunan program</b><p>Henüz kaydedilmedi. Yanlış olan kutuyu düzelt, sonra Kaydet’e bas.</p><div class="yanyana"><button class="birincil" id="pTaslakKaydet">Kaydet</button><button class="ikincil" id="pTaslakIptal">Vazgeç</button></div></div>' : '') +
       '<p class="acik">Her hücreye o saatte girdiğin sınıfı yaz (ör. 7/A).</p><div class="yatay"><table class="izgara program"><tr><th>Saat</th>' +
       GUNLER.map(function (g, i) { return '<th' + (i === bugunIdx ? ' class="bugun"' : '') + '>' + (GUN_KISA[i] || g.slice(0, 3)) + '</th>'; }).join('') + '</tr>';
     for (var s = 0; s < d.saat; s++) {

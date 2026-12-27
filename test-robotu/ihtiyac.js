@@ -76,7 +76,8 @@ module.exports = function ihtiyaclar(p) {
       ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı (ilkokulda kapalı)', soz: 'yazılı soruları cevap anahtarı', s: null, kapali: ['p:#/sinav', 's:yazili-sinav'], neden: 'İlkokulda yazılı sınav yapılmaz' });
     } else {
       ek('Ölçme', { k: 'sinav', ad: 'Yazılı sınav analizi', soz: 'sınav analizi', s: '#/sinav', neden: 'Zümre kararı' });
-      ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı ve cevap anahtarı', soz: 'yazılı soruları cevap anahtarı', s: 'yazili-sinav', cev: { ders: mebAdi(dersler[0], duzey[0]), sinif: subeVeyaDuzey(duzey[0]) }, plan: true, neden: 'Teftişte istenen sınav evrakı' });
+      const sd = ilkokul ? duzey.find(n => +n > 4) : duzey[0]; // ilkokul kadrolu öğretmenin sınavı ortaokul sınıfınadır
+      ek('Ölçme', { k: 'yazili', ad: 'Yazılı sınav kâğıdı ve cevap anahtarı', soz: 'yazılı soruları cevap anahtarı', s: 'yazili-sinav', cev: { ders: mebAdi(dersler[0], sd), sinif: subeVeyaDuzey(sd) }, sinavsiz: ilkokul, plan: true, neden: 'Teftişte istenen sınav evrakı' });
     }
     ek('Ölçme', { k: 'olcek', ad: 'Süreç değerlendirme ölçeği', soz: 'dereceli puanlama anahtarı', s: 'surec-olcek', cev: { ders: mebAdi(dersler[0], duzey[0]), sinif: siniflar[0] }, neden: 'Performans ve proje görevleri' });
     ek('Ölçme', { k: 'performans', ad: 'Performans/proje takip çizelgesi', soz: 'performans notu', s: '#/gorev', neden: 'Konu, teslim tarihi ve not girişi' });
