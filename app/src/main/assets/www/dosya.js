@@ -75,6 +75,15 @@
       ek('Sınıf rehberliği', { k: 'rehRapor', a: 'Sınıf rehberlik yıl sonu raporu', s: 'rehberlik-rapor', ay: 9, bul: kayitVar('rehberlik-rapor') });
     }
     var oo = Y.kademeTur(p) === 'okuloncesi';
+    // Okul öncesinde yıllık plan yerine aylık eğitim planı (her ay) ve dönem sonlarında beceri edinim raporu (Planlı Yürütülme Yönergesi md. 4)
+    if (oo) {
+      ['Eylül', 'Ekim', 'Kasım', 'Aralık', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'].forEach(function (ay, i) {
+        ek('Planlar', { k: 'ooAylik:' + ay, a: 'Aylık eğitim planı: ' + ay, s: 'oo-aylik-plan', on: { ay: ay }, ay: i, bul: kayitVar('oo-aylik-plan', function (b) { return b.degerler.ay === ay; }) });
+      });
+      [['1. dönem', 4], ['2. dönem', 9]].forEach(function (x) {
+        ek('Planlar', { k: 'ooBeceri:' + x[0], a: 'Beceri edinim raporu: ' + x[0], s: 'oo-beceri-raporu', on: { donem: x[0] }, ay: x[1], bul: kayitVar('oo-beceri-raporu', function (b) { return b.degerler.donem === x[0]; }) });
+      });
+    }
     if (!oo) ek('Etkinlikler', { k: 'kulupPlan', a: 'Kulüp yıllık çalışma planı', s: 'kulup-plan', bul: kayitVar('kulup-plan') });
     if (!oo) ek('Etkinlikler', { k: 'kulupListe', a: 'Kulüp öğrenci listesi ve yönetim kurulu', s: 'kulup-liste', bul: kayitVar('kulup-liste') });
     if (!oo) ek('Etkinlikler', { k: 'kulupRapor', a: 'Kulüp yıl sonu raporu', s: 'kulup-rapor', ay: 9, bul: kayitVar('kulup-rapor') });
@@ -202,7 +211,12 @@
     });
     if ($('#dosyaToplu')) $('#dosyaToplu').onclick = function () { App.git('#/dosya-toplu'); };
     if ($('#dosyaSiradaki')) $('#dosyaSiradaki').onclick = function () {
-      var ek = liste.filter(function (o) { return o.d.d === 'eksik'; }), s = ek.filter(function (o) { return o.x.grup !== 'Duruma göre'; })[0] || ek[0]; if (s) hazirla(s.x);
+      // Önce eksik evraklar (ders programı en sona: doldurulmadan dönülse de düğme öteki evraklara geçer), sonra yarım kalanlar
+      var ek = liste.filter(function (o) { return o.d.d === 'eksik'; }), asil = ek.filter(function (o) { return o.x.grup !== 'Duruma göre' && o.x.k !== 'program'; });
+      var s = asil[0] || ek.filter(function (o) { return o.x.k === 'program'; })[0] || ek[0];
+      if (s) return hazirla(s.x);
+      var y = liste.filter(function (o) { return o.d.d === 'yarim'; })[0];
+      if (y) App.git('#/form/' + y.d.b.sablon + '/' + y.d.b.id);
     };
   };
 
