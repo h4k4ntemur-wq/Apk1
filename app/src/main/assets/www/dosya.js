@@ -321,14 +321,8 @@
       if (parcalar.length === adlar.length) parcalar.forEach(function (x, i) { x.ad = adlar[i]; });
       sabit.slice().reverse().forEach(function (s) { parcalar.splice(s.sira, 0, { ad: s.ad, bl: s.bl, yatay: false }); });
       var P = App.profil() || {}, ks = Sablonlar.bul('ogretmen-dosyasi');
-      // Sayfa numaraları: her evrak A4'te kaç sayfa tutuyor ölçülür (kapak 1. sayfa)
-      var say = parcalar.map(function (x) { return sayfaSay(x.bl, x.yatay); });
-      var kapakYap = function (kapakS) {
-        var no = kapakS + 1, icerik = parcalar.map(function (x, i) { var r = { a: x.ad, s: no }; no += say[i]; return r; });
-        return ks.olustur({ baslik: 'ÖĞRETMEN DOSYASI', tarih: Y.bugun(), _icerik: icerik.concat(basili.map(function (a) { return { a: a, s: 'Basılı' }; })) }, P);
-      };
-      var kapak = kapakYap(1), ks2 = sayfaSay(kapak, false);
-      if (ks2 > 1) kapak = kapakYap(ks2);
+      // İçindekiler yalnız evrak adlarıdır: tahmin edilen sayfa numarası baskıda ve Word'de kayabildiği için yazılmaz (sayfa numarası her sayfanın altındadır)
+      var kapak = ks.olustur({ baslik: 'ÖĞRETMEN DOSYASI', tarih: Y.bugun(), _icerik: parcalar.map(function (x) { return x.ad; }).concat(basili.map(function (a) { return a + ' (basılı)'; })) }, P);
       parcalar.unshift({ ad: 'Kapak ve içindekiler', bl: kapak, yatay: false });
       goster(parcalar, null, null, null, true);
     });
@@ -565,15 +559,6 @@
     $('#tpWord').onclick = function () { hazirla('word'); };
     $('#tpPdf').onclick = function () { hazirla('pdf'); };
   };
-  // Bir evrakın A4'te kaç sayfa tuttuğu: baskı ölçüsünde (2 cm kenar boşluğu, yatayda 1,2 cm) görünmez bir kutuda ölçülür
-  function sayfaSay(bl, yatay) {
-    var d = document.createElement('div');
-    d.className = 'sayfa sayfa-olc' + (yatay ? ' yatay-sayfa' : '');
-    d.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;zoom:1;padding:0;min-height:0;font-size:11pt;width:' + (yatay ? 1032 : 643) + 'px';
-    d.innerHTML = App.bloklarHtml(bl); document.body.appendChild(d);
-    var h = d.scrollHeight; document.body.removeChild(d);
-    return Math.max(1, Math.ceil((h - 8) / (yatay ? 703 : 971)));
-  }
   function goster(parcalar, baslik, dosyaAdi, ozet, sayfaNo) {
     var A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     var P = App.profil() || {}, ad = dosyaAdi || ('Öğretmen Dosyası ' + (P.ogretmen || '') + ' ' + (P.egitimYili || '')).replace(/\s+/g, ' ').trim().replace(/[\\/:*?"<>|]/g, '-');

@@ -579,11 +579,13 @@
         if (eh) return [eh];
       }
       // "Kimlik kartımı kaybettim" ölüm izni değil, kimlik kartı dilekçesidir
-      if (/(kimli|kart)/.test(ny) && /(kayb|kayıp|kaybol|çalın|yıprand|yenile)/.test(ny)) {
+      if ((/kimli/.test(ny) || /(personel|kurum|memur) ?kart/.test(ny)) && !/(banka|kredi|okul kart|öğrenci kart)/.test(ny) && /(kayb|kayıp|kaybol|çalın|yıprand|yenile)/.test(ny)) {
         var kh = shHedefler().filter(function (h) { return h.id === 's:d-kimlik-karti'; })[0];
         if (kh) return [kh];
       }
-      for (var ni = 0; ni < NIYET.length; ni++) if (NIYET[ni][0].test(ny)) {
+      // "Kartımı, cüzdanımı kaybettim" bir eşyadır, yakın kaybı değil
+      var esya = /(kart|cüzdan|telefon|anahtar|belge|şifre|parola|para)/.test(ny) && !/(vefat|öldü|ölüm|cenaze|rahmet)/.test(ny);
+      for (var ni = 0; ni < NIYET.length; ni++) if (NIYET[ni][0].test(ny) && !(esya && NIYET[ni][1] === 'd-olum')) {
         var nh = shHedefler().filter(function (h) { return h.id === 's:' + NIYET[ni][1]; })[0];
         if (nh) return [nh];
       }
