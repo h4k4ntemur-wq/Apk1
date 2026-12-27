@@ -18,6 +18,7 @@ async function profilTest(tarayici, o) {
       if (a.sinifSecenek) { const kd = { 'İlkokul': [1, 4], 'Ortaokul': [5, 8], 'Lise': [9, 12], 'Meslek Lisesi': [9, 12], 'İmam Hatip': o.iho ? [5, 8] : [9, 12] }[o.kademe], gir = o.siniflar + (o.okul2 ? ', 5, 6' : '');
         const f = kd ? a.sinifSecenek.filter(s => { const n = +(/\d+/.exec(s) || [0])[0]; return n && (n < kd[0] || n > kd[1]) && !new RegExp('\\b' + n + '\\b').test(gir); }) : [];
         if (f.length) x.sorunlar.push(['liste', 'Sınıf sorusunda öğretmenin kademesinde olmayan sınıflar çıkıyor: ' + f.join(', ')]); }
+      if (i.sinavsiz) { const f = (a.sinifSecenek || []).filter(s => { const n = +(/\d+/.exec(s) || [9])[0]; return n < 5; }); if (f.length) x.sorunlar.push(['liste', 'Sınav evrakında ilkokul sınıfı seçiliyor: ' + f.join(', ')]); }
       a.notlar.forEach(n => x.sorunlar.push([/iki kez/.test(n) ? 'liste' : 'secenek', n]));
       if (i.kapali) { // bu kademede bilerek kapalı evrak: açılmamalı, önerilmemeli, asistan bulamadığını söylemeli
         x.durum = 'kademede kapalı'; const oneri = await p.$$eval('[data-sb]', l => l.map(e => e.getAttribute('data-sb')));
