@@ -157,7 +157,7 @@
   function karakterHtml() {
     var k = AYAR.karakter; if (!k || KARAKTERLER.indexOf(k) < 0) return '';
     // Baş ayrı katmandır: resmin boyun çizgisinin üstü kesilip boyundan döndürülür (başı eğme, onaylama, bakma); göz kırpma bu katmanda olur
-    if (KARAKTER_3D[k]) return '<div class="karakter k3d" aria-hidden="true"><img class="kr-yedek" src="karakter/' + k + '.webp" alt=""></div>';
+    if (KARAKTER_3D[k]) return '<div class="karakter k3d" data-alt="60" aria-hidden="true"><img class="kr-yedek" src="karakter/' + k + '.webp" alt=""></div>';
     var b = KARAKTER_BAS[k] || [55, 18], src = 'karakter/' + k;
     return '<div class="karakter h-' + KARAKTER_HAREKET[(+k.slice(1) - 1) % KARAKTER_HAREKET.length] + '" aria-hidden="true" style="--bx:' + b[0] + '%;--by:' + b[1] + '%"><div class="kr-govde"><div class="kr-resim">' +
       '<img class="kr-tum" src="' + src + '.webp" alt=""><div class="kr-bas"><img class="kr-acik" src="' + src + '.webp" alt=""><img class="kr-kapali" src="' + src + '-kapali.webp" alt=""></div></div></div></div>';

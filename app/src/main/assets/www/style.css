@@ -768,3 +768,6 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .karakter.k3d.k3d-hazir .kr-yedek { display: none; }
 .karakter-sec button { position: relative; }
 .karakter-sec .kr-rozet { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; background: var(--kirmizi); color: #fff; }
+.karakter.k3d.k3d-hazir { width: 124px; height: auto; top: 4px; bottom: -60px; right: 0; }
+.cek-ust.k3d-ust { overflow: visible; z-index: 2; }
+.cek-ust.k3d-ust::after { display: none; }
