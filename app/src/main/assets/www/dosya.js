@@ -550,9 +550,17 @@
     };
     // Seçilen planlar kaydedilir ve dosyadaki ders/sınıf başlığına eklenir (başlıkta zaten belge varsa dokunulmaz)
     $('#tpDosya').onclick = function () {
-      var n = 0; this.disabled = true;
-      sec.forEach(function (k) { var a = k.split('|'), b = tpKayit(a[0], a[1]), y = b && App.dosyaYeri(b.id); if (y && !y.ekli) { App.dosyaEkle(y.k, b.id); n++; } });
-      App.bildir(n ? n + ' plan Öğretmen Dosyası’na eklendi' : 'Seçilen planlar zaten dosyada'); this.disabled = false;
+      // Dosya başlıkları bir kez çıkarılır; kayıtlar tek tek açılır ki çok plan seçilince uygulama donmasın
+      var btn = this, n = 0, h0 = location.hash, ek = ekliler(), basliklar = {};
+      evraklar().forEach(function (x) { if (x.s === 'yillik-plan') basliklar[x.k] = 1; });
+      btn.disabled = true;
+      (function sonraki(i) {
+        if (location.hash !== h0) return;
+        if (i >= sec.length) { App.bildir(n ? n + ' plan Öğretmen Dosyası’na eklendi' : 'Seçilen planlar zaten dosyada ya da dosyada başlığı yok'); btn.disabled = false; return; }
+        var a = sec[i].split('|'), k = 'yillik:' + a[0] + ':' + a[1];
+        if (basliklar[k] && !Object.keys(ek[k] || {}).length) { var b = tpKayit(a[0], a[1]); if (b) { App.dosyaEkle(k, b.id); ek[k] = {}; ek[k][b.id] = true; n++; } }
+        setTimeout(function () { sonraki(i + 1); }, 0);
+      })(0);
     };
     $('#tpWord').onclick = function () { hazirla('word'); };
     $('#tpPdf').onclick = function () { hazirla('pdf'); };
