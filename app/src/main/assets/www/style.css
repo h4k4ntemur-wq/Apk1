@@ -594,3 +594,11 @@ button, input, select, textarea { font-family: inherit; }
 /* Ders programında bugünün sütunu (koyu temada da okunur) */
 .izgara th.bugun, table th.bugun { background: #CFE0F5; color: #1E2A44; }
 [data-tema=koyu] th.bugun { background: #2E4A70; color: #fff; }
+/* Öğretmen Dosyası: satır simgesine dokununca açılan seçenekler ve ilk girişteki "Hangileri sende var?" */
+.dosya-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px 50px; }
+.dosya-menu button { min-height: 40px; }
+.dosya-aile .dosya-menu { margin-left: 72px; }
+.dosya-soru { padding: 16px; }
+.dosya-soru p { margin: 4px 0 8px; font-size: 14px; }
+.dosya-soru .yanyana { margin-top: 10px; }
+.dosya-bir-daha { align-self: flex-start; min-height: 40px; margin-top: 2px; }

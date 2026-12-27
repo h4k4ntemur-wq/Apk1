@@ -66,13 +66,16 @@
     });
     var rehber = String(p.rehberSinif || '').trim() || ilk;
     if (rehber) {
+      // Rehber sınıfı profilden gelir, asistan yeniden sormaz (formda değiştirilebilir). Sınıf öğretmeninin tek sınıfı varsa o sınıf
+      var tekSinif = Y.siniflar(p).filter(function (x) { return !/yaş/i.test(x); }), rs = String(p.rehberSinif || '').trim() || (tekSinif.length === 1 ? tekSinif[0] : '');
+      var rOn = function (o) { o = o || {}; if (rs) o.sinif = rs; return Object.keys(o).length ? o : undefined; };
       [['1. dönem', 1], ['2. dönem', 5]].forEach(function (x) {
-        ek('Sınıf rehberliği', { k: 'veli:' + x[0], a: 'Veli toplantısı tutanağı: ' + x[0], s: 'veli-toplanti', on: { donem: x[0] }, ay: x[1], bul: kayitVar('veli-toplanti', function (b) { return b.degerler.donem === x[0]; }) });
+        ek('Sınıf rehberliği', { k: 'veli:' + x[0], a: 'Veli toplantısı tutanağı: ' + x[0], s: 'veli-toplanti', on: rOn({ donem: x[0] }), ay: x[1], bul: kayitVar('veli-toplanti', function (b) { return b.degerler.donem === x[0]; }) });
       });
-      ek('Sınıf rehberliği', { k: 'veliKatilim', a: 'Veli toplantısı katılım listesi', s: 'veli-katilim', ay: 1, bul: kayitVar('veli-katilim') });
-      ek('Sınıf rehberliği', { k: 'rehPlan', a: 'Sınıf rehberlik yıllık çalışma planı', s: 'rehberlik-plan', bul: kayitVar('rehberlik-plan') });
-      ek('Sınıf rehberliği', { k: 'risk', a: 'Sınıf risk haritası', s: 'risk-haritasi', ay: 1, bul: kayitVar('risk-haritasi') });
-      ek('Sınıf rehberliği', { k: 'degerYillik', a: 'Değerler eğitimi yıllık planı', s: 'deger-yillik', bul: kayitVar('deger-yillik') });
+      ek('Sınıf rehberliği', { k: 'veliKatilim', a: 'Veli toplantısı katılım listesi', s: 'veli-katilim', on: rOn(), ay: 1, bul: kayitVar('veli-katilim') });
+      ek('Sınıf rehberliği', { k: 'rehPlan', a: 'Sınıf rehberlik yıllık çalışma planı', s: 'rehberlik-plan', on: rOn(), bul: kayitVar('rehberlik-plan') });
+      ek('Sınıf rehberliği', { k: 'risk', a: 'Sınıf risk haritası', s: 'risk-haritasi', on: rOn(), ay: 1, bul: kayitVar('risk-haritasi') });
+      ek('Sınıf rehberliği', { k: 'degerYillik', a: 'Değerler eğitimi yıllık planı', s: 'deger-yillik', on: rOn(), bul: kayitVar('deger-yillik') });
       ek('Sınıf rehberliği', { k: 'rehRapor', a: 'Sınıf rehberlik yıl sonu raporu', s: 'rehberlik-rapor', ay: 9, bul: kayitVar('rehberlik-rapor') });
     }
     var oo = Y.kademeTur(p) === 'okuloncesi';
@@ -143,11 +146,50 @@
     return l.map(function (x) { var d = durumu(x, isaret); return { x: x, d: d }; });
   };
 
-  // Asistanı belirli bir evrakla başlatır; bitince dosyaya dönüş düğmesi çıkar
-  function hazirla(x) {
+  // Asistanı belirli bir evrakla başlatır; bitince dosyaya ekleme düğmesi çıkar. yerine: "Yeniden hazırla"da dosyadaki eski belge
+  // yenisiyle değişir (eski belge Belgelerim'de kalır)
+  function hazirla(x, yerine) {
     if (x.git && !x.s) return App.git(x.git);
-    window.__shHedef = { id: 's:' + x.s, on: x.on || null, dosya: x.k };
+    window.__shHedef = { id: 's:' + x.s, on: x.on || null, dosya: x.k, yerine: yerine || null };
     App.git('#/asistan');
+  }
+  // "Şimdilik geç" denen evraklar bu oturumda sıradaki listesine gelmez
+  var DS = { gec: {}, menu: null, soruSonra: false };
+  function siradaki(liste, haric) {
+    var uy = function (o) { return !DS.gec[o.x.k] && o.x.k !== haric; };
+    // Önce eksik evraklar (ders programı en sona: doldurulmadan dönülse de düğme öteki evraklara geçer), sonra yarım kalanlar
+    var ek = liste.filter(function (o) { return o.d.d === 'eksik' && uy(o); }), asil = ek.filter(function (o) { return o.x.grup !== 'Duruma göre' && o.x.k !== 'program'; });
+    return asil[0] || ek.filter(function (o) { return o.x.k === 'program'; })[0] || ek[0] || liste.filter(function (o) { return o.d.d === 'yarim' && uy(o); })[0] || null;
+  }
+  function ac(o) { if (o.d.d === 'yarim') return App.git('#/form/' + o.d.b.sablon + '/' + o.d.b.id); hazirla(o.x); }
+  App.dosyaSiradakiVar = function (haric) { return !!siradaki(App.dosyaDurumu(), haric); };
+  // Asistandan: o evrakı geçip (ya da ekleyip) sıradaki eksiğe gider; kalmadıysa listeye döner
+  App.dosyaSiradaki = function (haric, gec) {
+    if (gec && haric) DS.gec[haric] = 1;
+    var o = siradaki(App.dosyaDurumu(), haric);
+    if (o) { App.bildir((gec ? 'Geçildi. ' : '') + 'Sıradaki: ' + o.x.a); return ac(o); }
+    App.git('#/dosya');
+  };
+  // Bir belge dosyada hangi başlığa girer (önizlemedeki "Dosyaya ekle" için)
+  App.dosyaYeri = function (id) {
+    var ek = ekliler(), adaylar = evraklar().filter(function (x) { return x.s && x.bul.hepsi && x.bul.hepsi().some(function (b) { return b.id === id; }); });
+    if (!adaylar.length) return null;
+    var ekli = adaylar.filter(function (x) { return (ek[x.k] || {})[id]; })[0];
+    if (ekli) return { k: ekli.k, a: ekli.a, ekli: true };
+    var bos = adaylar.filter(function (x) { return !Object.keys(ek[x.k] || {}).length; })[0];
+    return bos ? { k: bos.k, a: bos.a, ekli: false } : null;
+  };
+  // Tek düğmeyle hazırlanabilen planlar: yıllık planlar, sınıf rehberlik planı, değerler eğitimi planı
+  var TOPLU_PLAN = ['yillik-plan', 'rehberlik-plan', 'deger-yillik'];
+  function topluPlanlar(liste) { return liste.filter(function (o) { return TOPLU_PLAN.indexOf(o.x.s) >= 0 && (o.d.d === 'eksik' || o.d.d === 'zamani') && !o.d.ekli.length; }); }
+  function planlariHazirla(l) {
+    var n = 0, yeni = 0;
+    l.forEach(function (o) {
+      var b = o.d.aday[0] || null;
+      if (!b) { b = App.belgeEkle(o.x.s, o.x.on || {}); if (b) yeni++; }
+      if (b) { App.dosyaEkle(o.x.k, b.id); n++; }
+    });
+    return { n: n, yeni: yeni };
   }
 
   E.dosya = function () {
@@ -156,14 +198,24 @@
     var say = function (d) { return liste.filter(function (o) { return o.d.d === d; }).length; };
     var hazir = say('hazir'), eksik = say('eksik') + say('yarim'), zaman = say('zamani'), toplam = liste.length - say('gerekmez');
     var topluN = liste.filter(function (o) { return o.d.d === 'hazir' && (o.d.ekli.length || (!o.x.s && o.x.bul()) || o.x.bloklar); }).length;
-    var yuzde = toplam ? Math.round(hazir * 100 / toplam) : 0;
+    var yuzde = toplam ? Math.round(hazir * 100 / toplam) : 0, tp = topluPlanlar(liste);
     var IK = { hazir: '✓', eksik: '○', yarim: '◐', zamani: '◷', gerekmez: '–' };
     var gruplar = [];
     liste.forEach(function (o) { if (gruplar.indexOf(o.x.grup) < 0) gruplar.push(o.x.grup); });
-    var html = '<div class="kart dosya-ozet"><div class="dosya-sayi"><b>' + hazir + '/' + toplam + '</b><span>evrak hazır</span></div>' +
+    // İlk girişte duruma bağlı evraklar sorulur: işaretlenmeyenler "Gerekmiyor" olur (sonra satırdan değiştirilebilir)
+    var SORU = [['kulup', 'Kulüp danışmanlığı', ['kulupPlan', 'kulupListe', 'kulupRapor'], true], ['bep', 'Kaynaştırma öğrencisi (BEP)', ['bep']], ['dyk', 'DYK kursu', ['dyk']], ['egzersiz', 'Egzersiz çalışması', ['egzersiz']], ['iyep', 'İYEP sınıfı', ['iyep']]];
+    var varK = function (k) { return liste.some(function (o) { return o.x.k === k; }); };
+    var soru = SORU.filter(function (x) { return x[2].some(varK); });
+    var soruGoster = soru.length && !App.oku('oe_dosya_soru', null) && !DS.soruSonra;
+    var html = (soruGoster ? '<div class="kart dosya-soru"><b>Hangileri sende var?</b><p>İşaretlemediklerin listede “Gerekmiyor” olur, sonra değiştirebilirsin.</p>' + soru.map(function (x, i) {
+      var hazirMi = x[2].some(function (k) { return liste.some(function (o) { return o.x.k === k && o.d.d === 'hazir'; }); });
+      return '<label class="dosya-ek"><input type="checkbox" data-soru="' + i + '"' + (x[3] || hazirMi || x[2].some(function (k) { return isaret[k] === 'var'; }) ? ' checked' : '') + '><span>' + esc(x[1]) + '</span></label>';
+    }).join('') + '<div class="yanyana"><button class="birincil" id="soruKaydet">Kaydet</button><button class="ikincil" id="soruSonra">Sonra</button></div></div>' : '') +
+      '<div class="kart dosya-ozet"><div class="dosya-sayi"><b>' + hazir + '/' + toplam + '</b><span>evrak hazır</span></div>' +
       '<div class="dosya-cubuk"><i style="width:' + yuzde + '%"></i></div>' +
       '<p>' + (eksik ? eksik + ' evrak eksik' : 'Şu an eksik evrak yok') + (zaman ? ', ' + zaman + ' evrakın zamanı henüz gelmedi.' : '.') + '</p>' +
-      (eksik ? '<button class="birincil genis" id="dosyaSiradaki">Sıradaki eksiği hazırla</button>' : '') +
+      (tp.length ? '<button class="birincil genis" id="dosyaPlanlar">Planlarımı hazırla (' + tp.length + ' plan)</button>' : '') +
+      (eksik ? '<button class="' + (tp.length ? 'ikincil' : 'birincil') + ' genis" id="dosyaSiradaki">Sıradaki eksiği hazırla</button>' : '') +
       (topluN ? '<button class="' + (eksik ? 'ikincil' : 'birincil') + ' genis" id="dosyaToplu">Dosyayı tek Word ve PDF olarak al (' + topluN + ' evrak)</button>' : '') + '</div>';
     gruplar.forEach(function (g) {
       // Aynı türden birden çok evrak (her ders ve sınıfın yıllık planı, dönem dönem zümre ve ŞÖK) tek açılır başlıkta toplanır
@@ -171,14 +223,19 @@
       var aile = function (o) { var f = String(o.x.k).split(':'); return f.length > 1 && AILE[f[0]] ? f[0] : ''; };
       var acik = App.oku('oe_dosya_acik', {});
       var yap = function (o, i) {
-        return '<div class="satir dosya-satir d-' + o.d.d + '"><button class="dosya-ik" data-isaret="' + i + '" aria-label="Durumu değiştir">' + IK[o.d.d] + '</button>' +
+        var m = isaret[o.x.k], dosyada = o.d.ekli.length || (!o.x.s && o.x.bul());
+        var menu = DS.menu === o.x.k ? '<div class="dosya-menu" role="group" aria-label="' + esc(o.x.a) + '">' +
+          (o.x.s || o.x.git ? '<button class="kucuk" data-hazirla="' + i + '">' + (dosyada ? (o.x.git ? 'Düzenle' : 'Yeniden hazırla') : 'Hazırla') + '</button>' : '') +
+          (dosyada ? '' : '<button class="kucuk" data-isaretle="' + i + '" data-m="var"' + (m === 'var' ? ' disabled' : '') + '>Elimde var</button><button class="kucuk" data-isaretle="' + i + '" data-m="yok"' + (m === 'yok' ? ' disabled' : '') + '>Gerekmiyor</button>' +
+            (m ? '<button class="kucuk" data-isaretle="' + i + '" data-m="">İşareti kaldır</button>' : '')) + '</div>' : '';
+        return '<div class="satir dosya-satir d-' + o.d.d + '"><button class="dosya-ik" data-isaret="' + i + '" aria-label="Seçenekler: hazırla, elimde var, gerekmiyor" aria-expanded="' + (DS.menu === o.x.k) + '">' + IK[o.d.d] + '</button>' +
           '<span class="ad">' + esc(o.x.a) + '<small>' + esc(o.d.not) + '</small></span>' +
           (o.d.d === 'hazir' && !o.x.bul() ? '' : o.d.d === 'yarim' ? '<a class="kucuk dugme" href="#/form/' + esc(o.d.b.sablon) + '/' + esc(o.d.b.id) + '">Tamamla</a>' :
             !o.d.ekli.length && o.d.aday.length && o.d.d !== 'gerekmez' ? '<button class="kucuk" data-dosya-ekle="' + i + '">Dosyaya ekle</button>' :
             '<button class="kucuk" data-hazirla="' + i + '" data-dosya-hazirla="' + esc(o.x.k) + '">' + (o.d.d === 'hazir' ? (o.x.git ? 'Düzenle' : 'Yeniden hazırla') : 'Hazırla') + '</button>') + '</div>' +
           (o.d.ekli.length + o.d.aday.length && o.d.d !== 'gerekmez' ? '<div class="dosya-ekler" data-dosya-baslik="' + esc(o.x.k) + '">' + o.d.ekli.concat(o.d.aday).map(function (b) {
             return '<label class="dosya-ek"><input type="checkbox" data-dosya-ek="' + esc(b.id) + '" data-i="' + i + '"' + (o.d.ekli.indexOf(b) >= 0 ? ' checked' : '') + '><span>' + esc(App.belgeAdi ? App.belgeAdi(b) : (b.ad || b.sablon)) + '<small>' + (b.guncel ? Y.tarih(new Date(b.guncel).toISOString().slice(0, 10)) + (o.d.ekli.concat(o.d.aday).filter(function (y) { return App.belgeAdi(y) === App.belgeAdi(b); }).length > 1 ? ' ' + new Date(b.guncel).toTimeString().slice(0, 5) : '') : '') + (o.d.ekli.indexOf(b) >= 0 ? (yarimAlanlar(b).length ? ' · dosyada, ' + yarimAlanlar(b)[0].toLocaleLowerCase('tr-TR') + ' boş olduğu için Word’e girmez' : ' · dosyada') : ' · dosyada değil') + '</small></span></label>';
-          }).join('') + '</div>' : '');
+          }).join('') + (o.d.ekli.length && o.x.s ? '<button class="kucuk dosya-bir-daha" data-bir-daha="' + i + '">+ Bir tane daha ekle</button>' : '') + '</div>' : '') + menu;
       };
       var ici = liste.map(function (o, i) { return { o: o, i: i }; }).filter(function (z) { return z.o.x.grup === g; }), yapildi = {};
       html += '<div class="bolum">' + esc(g) + '</div><div class="liste dosya-liste">' + ici.map(function (z) {
@@ -191,10 +248,35 @@
       }).join('') + '</div>';
     });
     html += '<a class="bilgi-cip" href="#/form/ogretmen-dosyasi/yeni">' + window.ikonSvg('klasor', 'ui') + '<span><b>Yalnız kapak ve içindekiler</b>Dosyanın kapağını ve içindekiler sayfasını ayrı hazırla</span></a>';
-    html += App.profilNotu() + '<p class="ipucu">Her başlıkta önce “Hazırla” de, bitince “Dosyaya ekle” ile buraya işlenir. Daha önce hazırladıkların başlığın altında kutucukla görünür: işaretlediğin dosyaya girer, işareti kaldırırsan belge silinmez, yalnız dosyadan çıkar. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki işarete dokunarak “Elimde var” veya “Gerekmiyor” yapabilirsin.</p>';
+    html += App.profilNotu() + '<p class="ipucu">Her başlıkta önce “Hazırla” de, bitince “Dosyaya ekle” ile buraya işlenir. Daha önce hazırladıkların başlığın altında kutucukla görünür: işaretlediğin dosyaya girer, işareti kaldırırsan belge silinmez, yalnız dosyadan çıkar. Hepsi bitince yukarıdaki düğmeyle kapak ve içindekilerle birlikte tek Word ve tek PDF dosyası alırsın. Basılı olarak elinde olan ya da sana gerekmeyen bir evrakın solundaki yuvarlağa dokun, “Elimde var” veya “Gerekmiyor” de.</p>';
     $('#icerik').innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll('.dosya-aile'), function (d) { d.addEventListener('toggle', function () { var a = App.oku('oe_dosya_acik', {}); a[d.getAttribute('data-aile')] = d.open; App.yaz('oe_dosya_acik', a); }); });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-hazirla]'), function (b) { b.onclick = function () { hazirla(liste[+b.getAttribute('data-hazirla')].x); }; });
+    // Yeniden hazırla: dosyadaki eski belgenin yerine geçer. Bir tane daha: eskisi de dosyada kalır
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hazirla]'), function (b) { b.onclick = function () { var o = liste[+b.getAttribute('data-hazirla')]; DS.menu = null; hazirla(o.x, o.d.ekli.length === 1 ? o.d.ekli[0].id : null); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bir-daha]'), function (b) { b.onclick = function () { hazirla(liste[+b.getAttribute('data-bir-daha')].x); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-isaretle]'), function (b) {
+      b.onclick = function () {
+        var o = liste[+b.getAttribute('data-isaretle')], m = b.getAttribute('data-m');
+        if (m) isaret[o.x.k] = m; else delete isaret[o.x.k];
+        DS.menu = null; App.yaz('oe_dosya', isaret); App.bildir(m === 'var' ? 'Elimde var olarak işaretlendi' : m === 'yok' ? 'Gerekmiyor olarak işaretlendi' : 'İşaret kaldırıldı'); E.dosya();
+      };
+    });
+    if ($('#dosyaPlanlar')) $('#dosyaPlanlar').onclick = function () {
+      this.disabled = true;
+      var r = planlariHazirla(tp);
+      App.bildir(r.n + ' plan dosyaya eklendi' + (r.yeni ? ', ' + r.yeni + ' tanesi yeni hazırlandı' : ''));
+      E.dosya();
+    };
+    if ($('#soruKaydet')) $('#soruKaydet').onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-soru]'), function (c) {
+        soru[+c.getAttribute('data-soru')][2].forEach(function (k) {
+          if (!varK(k)) return;
+          if (c.checked) { if (isaret[k] === 'yok') delete isaret[k]; } else if (!liste.some(function (o) { return o.x.k === k && o.d.ekli.length; })) isaret[k] = 'yok';
+        });
+      });
+      App.yaz('oe_dosya', isaret); App.yaz('oe_dosya_soru', 1); App.bildir('Kaydedildi'); E.dosya();
+    };
+    if ($('#soruSonra')) $('#soruSonra').onclick = function () { DS.soruSonra = true; E.dosya(); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-dosya-ekle]'), function (b) {
       b.onclick = function () { var o = liste[+b.getAttribute('data-dosya-ekle')]; App.dosyaEkle(o.x.k, o.d.aday[0].id); App.bildir('Dosyaya eklendi'); E.dosya(); };
     });
@@ -203,21 +285,17 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-isaret]'), function (b) {
       b.onclick = function () {
-        var o = liste[+b.getAttribute('data-isaret')], k = o.x.k;
-        if (o.d.ekli.length || (!o.x.s && o.x.bul())) return App.bildir('Bu evrak dosyada. Çıkarmak için altındaki kutunun işaretini kaldır');
-        isaret[k] = !isaret[k] ? 'var' : isaret[k] === 'var' ? 'yok' : undefined;
-        if (!isaret[k]) delete isaret[k];
-        App.yaz('oe_dosya', isaret); E.dosya();
+        // Simgeye dokununca seçenekler açılır: Hazırla / Elimde var / Gerekmiyor
+        var k = liste[+b.getAttribute('data-isaret')].x.k;
+        DS.menu = DS.menu === k ? null : k; E.dosya();
+        var mn = document.querySelector('.dosya-menu'); if (mn && mn.scrollIntoView) mn.scrollIntoView({ block: 'nearest' });
       };
     });
     if ($('#dosyaToplu')) $('#dosyaToplu').onclick = function () { App.git('#/dosya-toplu'); };
     if ($('#dosyaSiradaki')) $('#dosyaSiradaki').onclick = function () {
-      // Önce eksik evraklar (ders programı en sona: doldurulmadan dönülse de düğme öteki evraklara geçer), sonra yarım kalanlar
-      var ek = liste.filter(function (o) { return o.d.d === 'eksik'; }), asil = ek.filter(function (o) { return o.x.grup !== 'Duruma göre' && o.x.k !== 'program'; });
-      var s = asil[0] || ek.filter(function (o) { return o.x.k === 'program'; })[0] || ek[0];
-      if (s) return hazirla(s.x);
-      var y = liste.filter(function (o) { return o.d.d === 'yarim'; })[0];
-      if (y) App.git('#/form/' + y.d.b.sablon + '/' + y.d.b.id);
+      // Listeden basılınca "şimdilik geç" denenler de yeniden sıraya girer
+      DS.gec = {};
+      var o = siradaki(liste); if (o) ac(o);
     };
   };
 
@@ -225,18 +303,34 @@
   E['dosya-toplu'] = function () {
     App.ust('Toplu Dosya', true);
     $('#icerik').innerHTML = '<p class="bos">Evraklar birleştiriliyor…</p>';
-    var liste = App.dosyaDurumu().filter(function (o) { return o.d.d === 'hazir'; });
-    var kayitlar = [], sabit = [];
+    var liste = App.dosyaDurumu().filter(function (o) { return o.d.d === 'hazir'; }), h0 = location.hash;
+    var kayitlar = [], adlar = [], sabit = [], basili = [];
     liste.forEach(function (o) {
       if (o.x.bloklar) { var bl = o.x.bloklar(); if (bl) sabit.push({ sira: kayitlar.length, ad: o.x.a, bl: bl }); return; }
-      (ekliKayitlar(o.x) || (o.x.bul.hepsi ? o.x.bul.hepsi() : [])).forEach(function (b) { kayitlar.push(b); });
+      var l = ekliKayitlar(o.x) || (o.x.bul.hepsi ? o.x.bul.hepsi() : []);
+      // "Elimde var" işaretli evraklar içindekilerde basılı olarak yer alır
+      if (!l.length) { basili.push(o.x.a); return; }
+      // İçindekilerde dosyadaki başlık adı yazar; aynı başlıkta birden çok belge varsa hangi gün, konu ya da sınıf olduğu eklenir
+      l.forEach(function (b) {
+        var v = b.degerler || {}, ayirt = l.length > 1 ? [v.gun, v.konu, v.ogrenci, v.sinif, v.tarih ? Y.tarih(v.tarih) : ''].filter(function (x) { return x && typeof x === 'string'; })[0] : '';
+        kayitlar.push(b); adlar.push(o.x.a + (ayirt ? ' (' + String(ayirt).split('\n')[0] + ')' : ''));
+      });
     });
     App.topluHazirla(kayitlar, function (parcalar) {
+      if (location.hash !== h0) return;
+      if (parcalar.length === adlar.length) parcalar.forEach(function (x, i) { x.ad = adlar[i]; });
       sabit.slice().reverse().forEach(function (s) { parcalar.splice(s.sira, 0, { ad: s.ad, bl: s.bl, yatay: false }); });
       var P = App.profil() || {}, ks = Sablonlar.bul('ogretmen-dosyasi');
-      var kapak = ks.olustur({ baslik: 'ÖĞRETMEN DOSYASI', tarih: Y.bugun(), _icerik: parcalar.map(function (x) { return x.ad; }) }, P);
+      // Sayfa numaraları: her evrak A4'te kaç sayfa tutuyor ölçülür (kapak 1. sayfa)
+      var say = parcalar.map(function (x) { return sayfaSay(x.bl, x.yatay); });
+      var kapakYap = function (kapakS) {
+        var no = kapakS + 1, icerik = parcalar.map(function (x, i) { var r = { a: x.ad, s: no }; no += say[i]; return r; });
+        return ks.olustur({ baslik: 'ÖĞRETMEN DOSYASI', tarih: Y.bugun(), _icerik: icerik.concat(basili.map(function (a) { return { a: a, s: 'Basılı' }; })) }, P);
+      };
+      var kapak = kapakYap(1), ks2 = sayfaSay(kapak, false);
+      if (ks2 > 1) kapak = kapakYap(ks2);
       parcalar.unshift({ ad: 'Kapak ve içindekiler', bl: kapak, yatay: false });
-      goster(parcalar);
+      goster(parcalar, null, null, null, true);
     });
   };
   // Bütün yıllık planlar: eksik ders ve sınıf planlarını varsayılanlarla oluşturur, hepsini tek dosyada gösterir
@@ -420,8 +514,9 @@
         }).join('') + '</div></div>';
       }).join('') +
       App.profilNotu() + (tumDers.length ? '<select id="tpEkle"><option value="">+ Başka ders ekle</option>' + tumDers.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join('') + '</select>' : '') +
-      '<div class="tp-alt"><button type="button" class="birincil" id="tpWord"></button><button type="button" id="tpPdf">PDF</button></div>';
-    var sayac = function () { var n = sec.length, w = $('#tpWord'), pd = $('#tpPdf'); w.textContent = n ? 'Seçilen ' + n + ' planı tek Word yap' : 'Plan seç'; w.disabled = pd.disabled = !n; };
+      '<div class="tp-alt"><button type="button" class="birincil" id="tpWord"></button><button type="button" id="tpPdf">PDF</button></div>' +
+      '<button type="button" class="ikincil genis" id="tpDosya">Seçilenleri Öğretmen Dosyası’na ekle</button>';
+    var sayac = function () { var n = sec.length, w = $('#tpWord'), pd = $('#tpPdf'); w.textContent = n ? 'Seçilen ' + n + ' planı tek Word yap' : 'Plan seç'; w.disabled = pd.disabled = $('#tpDosya').disabled = !n; };
     sayac();
     $('#icerik').onclick = function (e) {
       var b = e.target.closest('[data-ders]'); if (!b) return;
@@ -453,17 +548,34 @@
         var btn = $(tur === 'pdf' ? '#tPdf' : '#tWord'); if (btn && window.Android) btn.click();
       }); };
     };
+    // Seçilen planlar kaydedilir ve dosyadaki ders/sınıf başlığına eklenir (başlıkta zaten belge varsa dokunulmaz)
+    $('#tpDosya').onclick = function () {
+      var n = 0; this.disabled = true;
+      sec.forEach(function (k) { var a = k.split('|'), b = tpKayit(a[0], a[1]), y = b && App.dosyaYeri(b.id); if (y && !y.ekli) { App.dosyaEkle(y.k, b.id); n++; } });
+      App.bildir(n ? n + ' plan Öğretmen Dosyası’na eklendi' : 'Seçilen planlar zaten dosyada'); this.disabled = false;
+    };
     $('#tpWord').onclick = function () { hazirla('word'); };
     $('#tpPdf').onclick = function () { hazirla('pdf'); };
   };
-  function goster(parcalar, baslik, dosyaAdi, ozet) {
+  // Bir evrakın A4'te kaç sayfa tuttuğu: baskı ölçüsünde (2 cm kenar boşluğu, yatayda 1,2 cm) görünmez bir kutuda ölçülür
+  function sayfaSay(bl, yatay) {
+    var d = document.createElement('div');
+    d.className = 'sayfa sayfa-olc' + (yatay ? ' yatay-sayfa' : '');
+    d.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;zoom:1;padding:0;min-height:0;font-size:11pt;width:' + (yatay ? 1032 : 643) + 'px';
+    d.innerHTML = App.bloklarHtml(bl); document.body.appendChild(d);
+    var h = d.scrollHeight; document.body.removeChild(d);
+    return Math.max(1, Math.ceil((h - 8) / (yatay ? 703 : 971)));
+  }
+  function goster(parcalar, baslik, dosyaAdi, ozet, sayfaNo) {
     var A = window.Android || null, MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     var P = App.profil() || {}, ad = dosyaAdi || ('Öğretmen Dosyası ' + (P.ogretmen || '') + ' ' + (P.egitimYili || '')).replace(/\s+/g, ' ').trim().replace(/[\\/:*?"<>|]/g, '-');
     var B = function (id, ik, yazi, cls) { return '<button class="ust-arac' + (cls ? ' ' + cls : '') + '" id="' + id + '" aria-label="' + yazi + '">' + window.ikonSvg(ik, 'ui') + '<span>' + yazi + '</span></button>'; };
     App.ust(baslik || 'Toplu Dosya', true, '<div class="ust-araclar">' + B('tPdf', 'pdf', 'PDF', 'vurgu') + B('tWord', 'word', 'Word', 'vurgu') + B('tPay', 'paylas', 'Paylaş') + '</div>');
     var ps = document.getElementById('sayfaYonu');
     if (!ps) { ps = document.createElement('style'); ps.id = 'sayfaYonu'; document.head.appendChild(ps); }
-    ps.textContent = '@media print { @page { size: A4 portrait; margin: 2cm; } @page yatay { size: A4 landscape; margin: 1.2cm; } .toplu .yatay-sayfa { page: yatay; } .toplu .sayfa-kap + .sayfa-kap { break-before: page; page-break-before: always; } }';
+    // Öğretmen dosyasında sayfaların altına sayfa numarası basılır (içindekilerdeki numaralarla aynı)
+    var no = sayfaNo ? ' @bottom-center { content: counter(page); font-size: 10pt; }' : '';
+    ps.textContent = '@media print { @page { size: A4 portrait; margin: 2cm;' + no + ' } @page yatay { size: A4 landscape; margin: 1.2cm;' + no + ' } .toplu .yatay-sayfa { page: yatay; } .toplu .sayfa-kap + .sayfa-kap { break-before: page; page-break-before: always; } }';
     $('#icerik').innerHTML = '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(ad) + '</b>' + (ozet || parcalar.length + ' bölüm · kapak ve içindekiler dahil') + '</span></div>' +
       '<div class="toplu">' + parcalar.map(function (x, i) {
         return '<div class="sayfa-kap"><div class="sayfa' + (x.yatay ? ' yatay-sayfa' : '') + '">' + App.bloklarHtml(x.bl) + '</div></div>';
@@ -471,7 +583,7 @@
       '<p class="ipucu">Her evrak yeni sayfadan başlar; yatay evraklar yatay sayfada kalır. PDF için yazdırma ekranında “PDF olarak kaydet”i seç.</p>';
     var olc = function () { Array.prototype.forEach.call(document.querySelectorAll('.toplu .sayfa'), function (s) { s.dataset.taban = s.style.zoom = Math.min(1, s.parentNode.clientWidth / (s.classList.contains('yatay-sayfa') ? 1123 : 794)); }); };
     olc();
-    var docx = function () { return Docx.toBase64(Docx.make(parcalar.map(function (x) { return x.bl; }), true)); };
+    var docx = function () { return Docx.toBase64(Docx.make(parcalar.map(function (x) { return x.bl; }), true, sayfaNo ? { sayfaNo: true } : null)); };
     $('#tPdf').onclick = function () {
       // Bütün parçalar aynı yöndeyse yazdırma o yönde açılır; karışıksa her parça kendi @page kuralıyla basılır
       var yt = parcalar.filter(function (x) { return x.yatay; }).length;
@@ -491,10 +603,12 @@
       { k: 'tarih', l: 'Tarih', tip: 'tarih', v: Y.bugun }
     ],
     olustur: function (v, p) {
-      var l = v._icerik ? v._icerik.map(function (a) { return { x: { a: a }, d: { d: 'hazir' } }; }) :
+      // Toplu dosyada _icerik: [{a: ad, s: sayfa no ya da "Basılı"}]; tek başına kapakta durum listesinden
+      var l = v._icerik ? v._icerik.map(function (a) { return typeof a === 'string' ? { x: { a: a }, d: { d: 'hazir' } } : { x: { a: a.a }, d: { d: 'hazir' }, s: a.s }; }) :
         (App.dosyaDurumu ? App.dosyaDurumu() : []).filter(function (o) { return o.d.d !== 'gerekmez'; });
-      var goster = v.durumGoster === 'Evet, yazsın', rows = [goster ? ['S.No', 'Evrak', 'Durum'] : ['S.No', 'Evrak']];
-      l.forEach(function (o, i) { var r = [String(i + 1), o.x.a]; if (goster) r.push(o.d.d === 'hazir' ? 'Var' : o.d.d === 'zamani' ? 'Zamanı gelmedi' : 'Eksik'); rows.push(r); });
+      var sayfa = l.some(function (o) { return o.s != null; });
+      var goster = !sayfa && v.durumGoster === 'Evet, yazsın', rows = [sayfa ? ['S.No', 'Evrak', 'Sayfa'] : goster ? ['S.No', 'Evrak', 'Durum'] : ['S.No', 'Evrak']];
+      l.forEach(function (o, i) { var r = [String(i + 1), o.x.a]; if (sayfa) r.push(String(o.s != null ? o.s : '')); else if (goster) r.push(o.d.d === 'hazir' ? 'Var' : o.d.d === 'zamani' ? 'Zamanı gelmedi' : 'Eksik'); rows.push(r); });
       var sinif = Y.siniflar(p).join(', ');
       return [
         { t: 'bosluk' },
@@ -502,7 +616,7 @@
         { t: 'bosluk' },
         { t: 'tablo', solBaslik: true, g: [35, 65], s: [['Adı Soyadı', Y.bos(p.ogretmen)], ['Branşı', Y.bos(p.brans)], ['Sınıfları', Y.bos(sinif)], ['Rehber öğretmeni olduğu sınıf', Y.bos(p.rehberSinif, '-')], ['Okul müdürü', Y.bos(p.mudur)]] },
         { t: 'bas2', m: 'İÇİNDEKİLER' },
-        { t: 'tablo', bas: true, g: goster ? [10, 65, 25] : [10, 90], s: rows }
+        { t: 'tablo', bas: true, g: sayfa ? [10, 72, 18] : goster ? [10, 65, 25] : [10, 90], s: rows }
       ];
     }
   });

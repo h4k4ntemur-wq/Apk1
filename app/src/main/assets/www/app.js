@@ -831,18 +831,18 @@
   // Asistandaki yarım iş uygulama kapanınca da kaybolmaz (2 gün saklanır)
   function shSakla() {
     if (!SH) return;
-    try { yaz('oe_asistan', { sablon: SH.sablon && SH.sablon.id, q: SH.i, cev: SH.cev, log: SH.log, sec: SH.sec, on: SH.onceden, dosya: SH.dosya || false, belgeId: SH.belgeId || null, zaman: Date.now() }); } catch (e) { }
+    try { yaz('oe_asistan', { sablon: SH.sablon && SH.sablon.id, q: SH.i, cev: SH.cev, log: SH.log, sec: SH.sec, on: SH.onceden, dosya: SH.dosya || false, yerine: SH.dosyaYerine || null, belgeId: SH.belgeId || null, zaman: Date.now() }); } catch (e) { }
   }
   function shGeriGetir() {
     var g = oku('oe_asistan', null);
     shBaslat();
     if (!g || !g.log || !g.log.length || Date.now() - (g.zaman || 0) > 2 * 86400000) return;
-    SH.sablon = g.sablon ? Sablonlar.bul(g.sablon) : null; SH.q = SH.sablon ? shSorular(SH.sablon) : []; SH.i = g.q || 0; SH.cev = g.cev || {}; SH.log = g.log; SH.sec = g.sec; SH.onceden = g.on; SH.dosya = g.dosya; SH.belgeId = g.belgeId; SH.gosterilen = g.log.length;
+    SH.sablon = g.sablon ? Sablonlar.bul(g.sablon) : null; SH.q = SH.sablon ? shSorular(SH.sablon) : []; SH.i = g.q || 0; SH.cev = g.cev || {}; SH.log = g.log; SH.sec = g.sec; SH.onceden = g.on; SH.dosya = g.dosya; SH.dosyaYerine = g.yerine || null; SH.belgeId = g.belgeId; SH.gosterilen = g.log.length;
   }
   function sohbetEkrani() {
     if (!SH) shGeriGetir();
     // Öğretmen Dosyası'ndan gelindiyse asistan doğrudan o evrakla başlar
-    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = hd.dosya || false; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
+    if (window.__shHedef) { var hd = window.__shHedef, hb = shHedefBul(hd.id); window.__shHedef = null; shBaslat(); SH.dosya = hd.dosya || false; SH.dosyaYerine = hd.yerine || null; SH.gosterilen = 1; if (hb) shHedefSec(Object.assign({}, hb, hd.on ? { on: hd.on } : {})); }
     if (window.__shSoru) { var ilkSoru = window.__shSoru; window.__shSoru = null; shBaslat(); SH.gosterilen = 1; shYaziGeldi(ilkSoru); }
     ust('Asistana sor', true, '<button class="ust-arac" id="shYeni" aria-label="Baştan başla">' + window.ikonSvg('arti', 'ui') + '<span>Yeni</span></button>');
     var q = SH.sablon ? shSiradaki() : null, sec = '', bitti = SH.sablon && !q;
@@ -875,12 +875,18 @@
       var vars = q.a ? varsayilan(q.a, shDegerler()) : '';
       sec = shSecenekHtml(li, vars);
       sec += '<div class="sh-alt">' +
-        (SH.i > 0 && q.k !== 'ders' && q.k !== '_dk' && q.k !== 'sinif' ? '<button type="button" class="kucuk" id="shGec">Gerisini sen doldur</button>' : '') + '</div>';
+        (SH.i > 0 && q.k !== 'ders' && q.k !== '_dk' && q.k !== 'sinif' ? '<button type="button" class="kucuk" id="shGec">Gerisini sen doldur</button>' : '') +
+        (typeof SH.dosya === 'string' && App.dosyaSiradaki ? '<button type="button" class="kucuk" id="shDosyaGec">Şimdilik geç</button>' : '') + '</div>';
     } else {
       var bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shOnizle">' + window.ikonSvg('indir', 'ui') + 'Önizle ve indir</button>',
         bFo = '<button class="' + (SH.eksik && SH.eksik.length ? 'birincil' : 'ikincil') + '" id="shForm">' + window.ikonSvg('duzenle', 'ui') + (SH.eksik && SH.eksik.length ? 'Formu aç, eksikleri yaz' : 'Formda düzenle') + '</button>';
       // Öğretmen Dosyası'ndan gelindiyse indirme yok: evrak kaydedilir, kontrol listesinde işaretlenir
-      if (SH.dosya) bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + 'Dosyaya ekle</button>';
+      // Sıradaki eksik varsa ekleyince doğrudan ona geçilir; "listeye dön" ayrı düğme
+      if (SH.dosya) {
+        var sonraVar = typeof SH.dosya === 'string' && App.dosyaSiradakiVar && App.dosyaSiradakiVar(SH.dosya);
+        bOn = '<button class="' + (SH.eksik && SH.eksik.length ? 'ikincil' : 'birincil') + '" id="shDosya">' + window.ikonSvg('onay', 'ui') + (sonraVar ? 'Dosyaya ekle, sıradakine geç' : 'Dosyaya ekle') + '</button>' +
+          (sonraVar ? '<button class="ikincil" id="shDosyaDon">' + window.ikonSvg('onay', 'ui') + 'Dosyaya ekle, listeye dön</button>' : '');
+      }
       sec = '<div class="sh-son">' + (SH.eksik && SH.eksik.length ? bFo + bOn : bOn + bFo) +
         '<button class="ikincil sh-yeni-sohbet" id="shYeniSohbet">' + window.ikonSvg('arti', 'ui') + 'Yeni sohbet başlat</button></div>';
     }
@@ -899,7 +905,16 @@
     if ($('#shGec')) $('#shGec').onclick = function () { shKaydet(); shSen('Gerisini sen doldur'); SH.i = SH.q.length; yenile(); };
     if ($('#shGeri')) $('#shGeri').onclick = function () { shGeriAl(); SH.bittiYazildi = false; yenile(); };
     $('#shYeni').onclick = function () { shBaslat(); yenile(); };
-    if ($('#shDosya')) $('#shDosya').onclick = function () { var dk = SH.dosya; hazirla(); kaydet(); if (typeof dk === 'string' && App.dosyaEkle && durum.belgeId) App.dosyaEkle(dk, durum.belgeId); shBaslat(); git('#/dosya'); bildir('Dosyaya eklendi'); };
+    // "Yeniden hazırla"da dosyadaki eski belge çıkar, yenisi girer (eskisi Belgelerim'de kalır)
+    var dosyayaEkle = function (sonraki) {
+      var dk = SH.dosya, yr = SH.dosyaYerine; hazirla(); kaydet();
+      if (typeof dk === 'string' && App.dosyaEkle && durum.belgeId) { if (yr && yr !== durum.belgeId) App.dosyaEkle(dk, yr, false); App.dosyaEkle(dk, durum.belgeId); }
+      shBaslat(); bildir(yr ? 'Dosyadaki eski belgenin yerine eklendi' : 'Dosyaya eklendi');
+      if (sonraki && App.dosyaSiradaki) App.dosyaSiradaki(dk); else git('#/dosya');
+    };
+    if ($('#shDosya')) $('#shDosya').onclick = function () { dosyayaEkle(!!$('#shDosyaDon')); };
+    if ($('#shDosyaDon')) $('#shDosyaDon').onclick = function () { dosyayaEkle(false); };
+    if ($('#shDosyaGec')) $('#shDosyaGec').onclick = function () { var dk = SH.dosya; shBaslat(); App.dosyaSiradaki(dk, true); };
     if ($('#shYeniSohbet')) $('#shYeniSohbet').onclick = function () { shBaslat(); sohbetEkrani(); window.scrollTo(0, 0); };
     if ($('#shGiris')) $('#shGiris').addEventListener('input', function () { if (!this._t) { shTepki(); this._t = setTimeout(function () { var g = $('#shGiris'); if (g) g._t = null; }, 1500); } });
     if ($('#shYaz')) $('#shYaz').onsubmit = function (e) { e.preventDefault(); var t = $('#shGiris').value; shYaziGeldi(t); yenile(); if ($('#shGiris')) $('#shGiris').focus(); return false; };
@@ -1894,6 +1909,12 @@
       '<div class="onizle-ust">' + window.ikonSvg('goz', 'ui') + '<span><b>' + esc(belgeAdi(durum.sablon, dv)) + '</b>A4 ' + (yatay ? 'yatay' : 'dikey') + ' · ' + Y.tarih(dv.tarih) + '</span></div>' +
       (function () { var b = durum.sablon.id === '_ozel' || durum.bosGizle === durum.belgeId ? [] : bosAlanlar(durum.sablon, dv); durum.ilkBos = b.length ? b[0].k : null; return b.length ? '<div class="bilgi-cip uyari" id="bosUyari">' + window.ikonSvg('bilgi', 'ui') + '<span><b>Boş kalan ' + b.length + ' alan</b>' + esc(b.slice(0, 4).map(function (x) { return x.l; }).join(', ') + (b.length > 4 ? '…' : '')) + '</span><a href="javascript:void 0" id="bosDoldur">Doldur</a><a href="javascript:void 0" id="bosGec">Böyle indir</a></div>' : ''; })() +
       '<div class="cipler yon-cipler" role="radiogroup" aria-label="Sayfa yönü"><button type="button" role="radio" class="cip' + (!yatay ? ' secili' : '') + '" aria-checked="' + !yatay + '" data-yon="dikey">Dikey yazdır</button><button type="button" role="radio" class="cip' + (yatay ? ' secili' : '') + '" aria-checked="' + yatay + '" data-yon="yatay">Yatay yazdır</button></div>' +
+      (function () {
+        // Belge Öğretmen Dosyası'ndaki bir başlığa uyuyor ve henüz dosyada değilse
+        var y = durum.belgeId && App.dosyaYeri ? App.dosyaYeri(durum.belgeId) : null;
+        if (!y || y.ekli) return '';
+        return '<div class="bilgi-cip" id="onzDosya">' + window.ikonSvg('klasor', 'ui') + '<span><b>Öğretmen Dosyası’na eklensin mi?</b>' + esc(y.a) + '</span><a href="javascript:void 0" id="onzDosyaEkle" data-k="' + esc(y.k) + '">Ekle</a></div>';
+      })() +
       formUyarilari(durum.sablon, dv).map(function (x) { return '<div class="bilgi-cip uyari tarih-uyari">' + window.ikonSvg('bilgi', 'ui') + '<span>' + esc(x.m) + '</span></div>'; }).join('') +
       '<div class="sayfa-kap" id="sayfaKap"><div id="sayfa" class="sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div></div>' +
       '<p class="ipucu">İncelemek için iki parmakla yakınlaştırabilir ya da çift dokunarak büyütebilirsin. Belge doğru görünüyorsa sağ üstten indir. PDF için yazdırma ekranında “PDF olarak kaydet”i seç. Word dosyası Word, WPS veya Google Dokümanlar ile düzenlenebilir.</p>';
@@ -1902,6 +1923,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-yon]'), function (b) {
       b.onclick = function () { var y = oku('oe_yon', {}); y[durum.sablon.yonId || durum.sablon.id] = b.getAttribute('data-yon'); yaz('oe_yon', y); onizleEkrani(); };
     });
+    if ($('#onzDosyaEkle')) $('#onzDosyaEkle').onclick = function () { App.dosyaEkle(this.getAttribute('data-k'), durum.belgeId); $('#onzDosya').remove(); bildir('Öğretmen Dosyası’na eklendi'); };
     if ($('#bosGec')) $('#bosGec').onclick = function () { durum.bosGizle = durum.belgeId; $('#bosUyari').remove(); };
     if ($('#bosDoldur')) $('#bosDoldur').onclick = function () { var k = durum.ilkBos; $('#duzenleBtn').click(); setTimeout(function () { var el = document.getElementById('f_' + k), sel = document.querySelector('[data-hedef="f_' + k + '"]'); var h = el && !el.hidden ? el : sel || el; if (h) { h.scrollIntoView({ block: 'center' }); h.focus(); } }, 350); };
     var docx = function () { return Docx.toBase64(Docx.make(bl)); };
