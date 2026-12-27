@@ -50,7 +50,7 @@ async function profilTest(tarayici, o) {
   }
   // Müfettiş gözüyle: Öğretmen Dosyası bu öğretmene ne diyor?
   await R.git(p, '#/dosya'); son.dosyaSon = await R.metin(p, '#icerik'); await p.screenshot({ path: path.join(klasor, '_dosya.png'), fullPage: true });
-  await R.git(p, '#/belgeler'); son.belgelerim = await p.locator('.satir.belge').allInnerTexts();
+  await R.git(p, '#/belgeler'); await p.evaluate(() => document.querySelectorAll('details.belge-klasor').forEach(d => { d.open = true; })); son.belgelerim = await p.locator('.satir.belge').allInnerTexts();
   await R.git(p, '#/takvim'); son.takvim = await R.metin(p, '#icerik');
   await ctx.close();
   // Word dosyaları gerçekten açılıyor mu, kaç sayfa?

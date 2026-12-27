@@ -1,4 +1,4 @@
-/* Öğretmen Dosyası: profile göre olması gereken evrakları listeler, Belgelerim'deki kayıtlardan hazır olanları
+/* Öğretmen Dosyası: profile göre olması gereken evrakları listeler, Evraklarım'daki kayıtlardan hazır olanları
    otomatik işaretler, eksikleri asistanla tek tek hazırlatır; kapak ve içindekiler sayfası üretir. */
 (function () {
   'use strict';
@@ -107,7 +107,7 @@
       var d = v[a.k]; return d == null || (typeof d === 'string' && !d.trim());
     }).map(function (a) { return a.l.replace(/\s*\(.*\)\s*$/, ''); });
   }
-  // Dosyaya eklenen kayıtlar: oe_dosya_ek = { evrakAnahtarı: { belgeId: true } }. Belgelerim'de kayıtlı olmak tek başına "hazır" saymaz;
+  // Dosyaya eklenen kayıtlar: oe_dosya_ek = { evrakAnahtarı: { belgeId: true } }. Evraklarım'da kayıtlı olmak tek başına "hazır" saymaz;
   // öğretmen "Dosyaya ekle" der ya da kutuyu işaretler. İşareti kaldırmak kaydı silmez, yalnız dosyadan çıkarır
   function ekliler() { return App.oku('oe_dosya_ek', {}); }
   function ekliKayitlar(x, ek) {
@@ -147,7 +147,7 @@
   };
 
   // Asistanı belirli bir evrakla başlatır; bitince dosyaya ekleme düğmesi çıkar. yerine: "Yeniden hazırla"da dosyadaki eski belge
-  // yenisiyle değişir (eski belge Belgelerim'de kalır)
+  // yenisiyle değişir (eski belge Evraklarım'da kalır)
   function hazirla(x, yerine) {
     if (x.git && !x.s) return App.git(x.git);
     window.__shHedef = { id: 's:' + x.s, on: x.on || null, dosya: x.k, yerine: yerine || null };
@@ -281,7 +281,7 @@
       b.onclick = function () { var o = liste[+b.getAttribute('data-dosya-ekle')]; App.dosyaEkle(o.x.k, o.d.aday[0].id); App.bildir('Dosyaya eklendi'); E.dosya(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-dosya-ek]'), function (c) {
-      c.onchange = function () { var o = liste[+c.getAttribute('data-i')]; App.dosyaEkle(o.x.k, c.getAttribute('data-dosya-ek'), c.checked); App.bildir(c.checked ? 'Dosyaya eklendi' : 'Dosyadan çıkarıldı, belge Belgelerim’de duruyor'); E.dosya(); };
+      c.onchange = function () { var o = liste[+c.getAttribute('data-i')]; App.dosyaEkle(o.x.k, c.getAttribute('data-dosya-ek'), c.checked); App.bildir(c.checked ? 'Dosyaya eklendi' : 'Dosyadan çıkarıldı, belge Evraklarım’da duruyor'); E.dosya(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-isaret]'), function (b) {
       b.onclick = function () {
@@ -536,7 +536,7 @@
       })(0);
       var bitir = function () { App.topluHazirla(kayitlar, function (parcalar) {
         if (location.hash !== h0) return;
-        if (yeni) App.bildir(yeni + ' yeni plan Belgelerim’e kaydedildi');
+        if (yeni) App.bildir(yeni + ' yeni plan Evraklarım’a kaydedildi');
         var P = App.profil() || {};
         goster(parcalar, 'Yıllık Planlarım', ('Yıllık planlar ' + (P.ogretmen || '') + ' ' + (P.egitimYili || '')).replace(/\s+/g, ' ').trim().replace(/[\\/:*?"<>|]/g, '-'), parcalar.length + ' plan');
         var btn = $(tur === 'pdf' ? '#tPdf' : '#tWord'); if (btn && window.Android) btn.click();

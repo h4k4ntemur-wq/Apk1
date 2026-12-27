@@ -714,3 +714,12 @@ body.alt-sekmeli #toast { bottom: 84px; }
 [data-tema=koyu] .asistan .bolum .rozet { background: #FF8F9F; color: #111722; }
 [data-tema=koyu] .etk-bas span { color: var(--ana); }
 @media (max-width: 420px) { body.onizleme-modu:not(.onizle-ekrani) header#ust h1 { font-size: 16px; } body.onizleme-modu:not(.onizle-ekrani) .ust-arac { width: 44px; } body.onizleme-modu:not(.onizle-ekrani) .ust-arac span { font-size: 10px; } }
+/* Evraklarım: konu klasörleri */
+.belge-klasor { background: var(--kart); border-radius: var(--r); box-shadow: var(--golge); margin: 0 0 10px; overflow: hidden; }
+.belge-klasor summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px; cursor: pointer; }
+.belge-klasor summary::-webkit-details-marker { display: none; }
+.belge-klasor summary b { flex: 1; font-size: 15.5px; }
+.belge-klasor summary svg.ui { color: var(--kirmizi); }
+.belge-klasor summary::after { content: "›"; font-size: 22px; color: var(--soluk); transition: transform .2s; }
+.belge-klasor[open] summary::after { transform: rotate(90deg); }
+.belge-klasor .liste { box-shadow: none; border-radius: 0; border-top: 1px solid var(--cizgi); }

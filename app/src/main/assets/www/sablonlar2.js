@@ -1056,7 +1056,7 @@
     acik: 'Denetim öncesi öğretmen dosyasında bulunması gereken evrakların kontrol listesi.',
     alanlar: [
       { k: 'liste', l: 'Evraklar (başlık: evrak, açıklama: durum / not)', tip: 'maddeler', baslikEtiketi: 'Evrak', v: function (p) {
-        // Durum, Belgelerim'deki gerçek kayıtlardan hesaplanır; hazırlanmamış evrak "Hazır" görünmez
+        // Durum, Evraklarım'daki gerçek kayıtlardan hesaplanır; hazırlanmamış evrak "Hazır" görünmez
         var B = (window.App && App.belgeler) ? App.belgeler() : [];
         var say = function (ids) { return B.filter(function (b) { return ids.indexOf(b.sablon) >= 0; }).length; };
         var durum = function (ids, yoksa) { var n = say(ids); return n ? 'Hazır (' + n + ' belge)' : (yoksa || 'Eksik'); };
