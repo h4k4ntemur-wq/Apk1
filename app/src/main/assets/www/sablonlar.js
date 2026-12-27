@@ -1056,7 +1056,7 @@
     'd-adres': { yeniAdres: [] },
     'd-seminer': { etkinlik: [], baslangic: [], bitis: [] },
     'd-gezi': { yer: [], gunu: [], sayi: [] },
-    'd-dogum': { beklenen: [] }, 'd-sut': { dogum: [], saatler: ['Günün ilk 3 saati', 'Günün son 3 saati'] }, 'd-yarim-gun': { dogum: [] }, 'd-yarim-zamanli': { durum: [], dogum: [], calisma: ['Pazartesi, Salı, Çarşamba 08.30-12.30', 'Pazartesi, Çarşamba, Cuma 08.30-12.30', 'Pazartesi, Salı, Çarşamba, Perşembe 09.00-12.00'] }, 'd-normal-calisma': { baslama: [] }, 'd-sozlesmeli-dogum-donus': { izinBitis: [] },
+    'd-dogum': { beklenen: [] }, 'd-sut': { dogum: [], saatler: ['Günün ilk 3 saati', 'Günün son 3 saati'] }, 'd-yarim-gun': { dogum: [] }, 'd-yarim-zamanli': { durum: [], dogum: [], calisma: [] }, 'd-normal-calisma': { baslama: [] }, 'd-sozlesmeli-dogum-donus': { izinBitis: [] },
     'd-refakat': { baslangic: GUN_ONERI, sure: ['3 ay', '1 ay', '15 gün'] }, 'd-engelli-cocuk': { baslangic: GUN_ONERI, gun: ['1', '2', '3'] }, 'd-tatil-adres': { tatilAdres: [] },
     'd-aile-durumu': { olay: [] }, 'd-ders-programi': { istek: [], neden: [] }, 'd-lisansustu': { universite: [], gunler: [] }, 'd-alan-disi': { dersler: [] },
     'd-ogrenim': { okul: [], mezuniyet: [] }, 'd-ozel-okul': { kurum: [], saat: [] }, 'd-ekders-duzeltme': { aciklama: [] },
@@ -1266,7 +1266,7 @@
   D('d-yarim-zamanli', 'Yarım Zamanlı Çalışma Dilekçesi (Kadrolu)', 'Doğum ya da evlat edinme sonrası, çocuk ilkokula başlayana kadar haftalık çalışma süresinin yarısı kadar çalışma (657 Ek md. 43). Haftada en az 3 gün, günde 3 ile 8 saat arası; kurum en geç 1 ayda sonuçlandırır (Yönetmelik md. 8, 9).', [
     { k: 'durum', l: 'Durumun', tip: 'secim', se: ['Doğum yaptım', 'Eşim doğum yaptı', 'Çocuk evlat edindim'], v: 'Doğum yaptım' },
     { k: 'dogum', l: 'Çocuğun doğum tarihi (evlat edinmede teslim tarihi)', tip: 'tarih', v: '' },
-    { k: 'calisma', l: 'Çalışmak istediğin gün ve saatler', tip: 'yazi', v: '', ipucu: 'Ör. Pazartesi, Salı, Çarşamba 08.30-12.30. En az 3 gün, günde 3-8 saat.' }
+    { k: 'calisma', l: 'Çalışmak istediğin gün ve saatler', tip: 'yazi', v: '', ipucu: 'Ör. Pazartesi, Salı, Çarşamba ve Perşembe 08.30-13.30. Haftalık çalışma sürenin yarısı kadar olmalı; en az 3 gün, günde 3-8 saat.' }
   ], function (v, p) {
     var o = { 'Doğum yaptım': 'doğum yaptım', 'Eşim doğum yaptı': 'eşim doğum yaptı', 'Çocuk evlat edindim': 'evlat edindiğim çocuk tarafıma teslim edildi' }[v.durum] || 'doğum yaptım';
     return kimlik(p) + tarih(v.dogum) + ' tarihinde ' + o + '. 657 sayılı Devlet Memurları Kanunu’nun Ek 43. maddesi ve ' + YZ_YON + ' gereğince, çocuğumun mecburi ilköğretim çağının başladığı tarihi takip eden ay başına kadar yarım zamanlı çalışmak istiyorum. Yönetmeliğin 7. maddesi gereğince haftalık çalışma gün ve saat tercihim: ' + bos(v.calisma, '..............................') + '.';
@@ -1274,14 +1274,15 @@
     var u = ['Bu hak 657 sayılı Kanun’un 4/A maddesindeki kadrolu memurlar içindir; sözleşmeli ve ücretli öğretmen yararlanamaz (Yönetmelik md. 2). Aylık ve ödemelerin, başladığın tarihi izleyen ay başından itibaren yarı esas alınarak ödenir (md. 12). Gün ve saatleri, isteğini de dikkate alarak okul müdürün belirler (md. 8).'];
     var t = String(v.calisma || '').toLocaleLowerCase('tr-TR');
     if (t.trim()) {
-      var g = YZ_GUN.filter(function (x) { return t.indexOf(x) >= 0; }).length;
+      var kel = t.split(/[^a-zçğıöşü]+/), g = YZ_GUN.filter(function (x) { return kel.indexOf(x) >= 0; }).length;
       if (g && g < 3) u.push('Haftada en az 3 gün çalışılır (md. 9).');
-      var m = t.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
+      var m = t.match(/(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/);
       if (m) { var sa = (+m[3] * 60 + +m[4] - +m[1] * 60 - +m[2]) / 60; if (sa > 0 && (sa < 3 || sa > 8)) u.push('Günde 3 saatten az, 8 saatten çok çalışılamaz (md. 9).'); }
     }
+    if (v.dogum && v.dogum > bugun()) u.push('Çocuğun doğum tarihi ileri bir tarih görünüyor, kontrol et.');
     return u.join(' ');
   } });
-  D('d-normal-calisma', 'Normal Çalışmaya Dönüş Dilekçesi (Yarım Zamanlı Çalışanlar)', 'Yarım zamanlı çalışan memurun tam zamanlı çalışmaya dönme isteği. Dönüş, dilekçe tarihini izleyen ay başından geçerli olur (Yönetmelik md. 15).', [
+  D('d-normal-calisma', 'Normal Çalışmaya Dönüş Dilekçesi', 'Yarım zamanlı çalışan memurun tam zamanlı çalışmaya dönme isteği. Dönüş, dilekçe tarihini izleyen ay başından geçerli olur (Yönetmelik md. 15).', [
     { k: 'baslama', l: 'Yarım zamanlı çalışmaya başladığın tarih', tip: 'tarih', v: '' }
   ], function (v, p) {
     return kimlik(p) + tarih(v.baslama) + ' tarihinden itibaren ' + YZ_YON + ' gereğince yarım zamanlı çalışmaktayım. Yönetmeliğin 15. maddesi gereğince normal zamanlı çalışmaya dönmek istiyorum.';
