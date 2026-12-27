@@ -148,11 +148,15 @@
   // Menüdeki karakter: ayakta hafifçe nefes alır, ara ara göz kırpar ve kendine özgü küçük bir hareket yapar. Yalnız menü açıkken çalışır
   var KARAKTERLER = []; for (var ki = 1; ki <= 26; ki++) KARAKTERLER.push('k' + (ki < 10 ? '0' : '') + ki);
   var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
+  // Her karakterde başın dönme noktası (boyun): resmin genişliğine ve boyuna göre yüzde
+  var KARAKTER_BAS = { k01: [69.7, 17.0], k02: [66.7, 16.7], k03: [68.8, 16.2], k04: [62.0, 18.3], k05: [52.1, 17.5], k06: [61.2, 17.2], k07: [58.8, 18.0], k08: [54.5, 16.2], k09: [71.4, 16.7], k10: [64.3, 16.3], k11: [61.8, 16.5], k12: [62.3, 19.8], k13: [62.5, 16.2], k14: [65.1, 16.8], k15: [64.3, 18.5], k16: [51.9, 17.2], k17: [74.4, 17.8], k18: [61.5, 18.3], k19: [57.7, 17.8], k20: [44.6, 18.5], k21: [72.9, 17.8], k22: [58.1, 18.3], k23: [57.4, 19.0], k24: [54.3, 18.3], k25: [42.6, 21.7], k26: [45.2, 18.3] };
   var karakterZaman = null;
   function karakterHtml() {
     var k = AYAR.karakter; if (!k || KARAKTERLER.indexOf(k) < 0) return '';
-    return '<div class="karakter h-' + KARAKTER_HAREKET[(+k.slice(1) - 1) % KARAKTER_HAREKET.length] + '" aria-hidden="true"><div class="kr-govde">' +
-      '<img class="kr-acik" src="karakter/' + k + '.webp" alt=""><img class="kr-kapali" src="karakter/' + k + '-kapali.webp" alt=""></div></div>';
+    // Baş ayrı katmandır: resmin boyun çizgisinin üstü kesilip boyundan döndürülür (başı eğme, onaylama, bakma); göz kırpma bu katmanda olur
+    var b = KARAKTER_BAS[k] || [55, 18], src = 'karakter/' + k;
+    return '<div class="karakter h-' + KARAKTER_HAREKET[(+k.slice(1) - 1) % KARAKTER_HAREKET.length] + '" aria-hidden="true" style="--bx:' + b[0] + '%;--by:' + b[1] + '%"><div class="kr-govde"><div class="kr-resim">' +
+      '<img class="kr-tum" src="' + src + '.webp" alt=""><div class="kr-bas"><img class="kr-acik" src="' + src + '.webp" alt=""><img class="kr-kapali" src="' + src + '-kapali.webp" alt=""></div></div></div></div>';
   }
   function karakterCanlandir(ac) {
     clearTimeout(karakterZaman); karakterZaman = null;

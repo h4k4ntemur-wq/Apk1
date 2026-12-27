@@ -729,7 +729,16 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .cek-ust.karakterli span { display: block; }
 .karakter { position: absolute; right: 10px; bottom: -4px; height: 150px; width: 84px; z-index: 0; pointer-events: none; transform-origin: 50% 100%; }
 .kr-govde { position: absolute; inset: 0; transform-origin: 50% 100%; animation: krNefes 3s ease-in-out infinite; }
-.karakter img { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; width: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .25)); }
+.kr-resim { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .25)); }
+.kr-resim img { display: block; height: 100%; width: auto; }
+.kr-resim > .kr-tum { -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--by) - 3%), #000 calc(var(--by) - 1.5%)); mask-image: linear-gradient(to bottom, transparent calc(var(--by) - 3%), #000 calc(var(--by) - 1.5%)); }
+.kr-bas { position: absolute; inset: 0; transform-origin: var(--bx) var(--by); -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--by) - 1.5%), transparent calc(var(--by) + .5%)); mask-image: linear-gradient(to bottom, #000 calc(var(--by) - 1.5%), transparent calc(var(--by) + .5%)); animation: krBasEgil 5.5s ease-in-out infinite; }
+.kr-bas img { position: absolute; top: 0; left: 0; }
+.karakter.oyna.h-bak .kr-bas, .karakter.oyna.h-egil .kr-bas { animation: krBasBak 2.2s ease-in-out; }
+.karakter.oyna.h-kitap .kr-bas, .karakter.oyna.h-sek .kr-bas { animation: krBasOnay 1.4s ease-in-out; }
+@keyframes krBasEgil { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
+@keyframes krBasBak { 0%, 100% { transform: rotate(0) translateX(0); } 25%, 45% { transform: rotate(-9deg) translateX(-2%); } 60%, 80% { transform: rotate(8deg) translateX(2%); } }
+@keyframes krBasOnay { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(1.2%) rotate(2deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(1.2%) rotate(-2deg); } }
 .karakter .kr-kapali { opacity: 0; }
 .karakter.kirp .kr-kapali { opacity: 1; }
 @keyframes krNefes { 0%, 100% { transform: scale(1, 1) rotate(0); } 25% { transform: scale(1.01, 1.035) rotate(-1.2deg); } 50% { transform: scale(1, 1) rotate(0); } 75% { transform: scale(1.01, 1.035) rotate(1.2deg); } }
