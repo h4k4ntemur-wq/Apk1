@@ -51,11 +51,12 @@ async function formaBak({ id, A, B }) {
       const cb = S.alanlar.find(x => /cikti/i.test(x.k) && x.bagli && acik(x.k) && document.getElementById('f_' + x.k)); if (cb && !v.some(n => !ic(n)) && !deger(cb.k).trim() && !await oncekiHaftaDolu(cb.k)) y.push('Ders ' + k + ' ' + ders + ' yapılınca öğrenme çıktıları boş geliyor');
       if (S.planli && ss && sl.filter(x => dz(x).every(ic)).length > 1) { const u = sl.filter(x => dz(x).every(ic)), once = kod(); await sec('sinif', u[u.length - 1] === deger('sinif') ? u[0] : u[u.length - 1]); await bekle(900); if (/[A-ZÇĞİÖŞÜ\d]\.\d+\.\d/.test(once) && kod() === once) y.push('Ders ' + k + ' iken sınıf değişince içerik değişmiyor'); } } }
   await ac();
-  // 21-25 Haziran 2027 okul temelli planlama haftası: o haftanın öğrenme çıktısı yok. Çıktının geldiğine bir önceki haftada bakılır
+  // 18-22 Ocak ve 21-25 Haziran 2027 okul temelli planlama haftaları: o haftaların öğrenme çıktısı yok. Çıktının geldiğine bir önceki haftada bakılır
   async function oncekiHaftaDolu(k) {
     const g = S.alanlar.find(x => /^(tarih|gunu)$/.test(x.k) && acik(x.k) && (document.getElementById('f_' + x.k) || {}).type === 'date'), t = g && deger(g.k);
-    if (!t || t < '2027-06-21' || t > '2027-06-25') return false;
-    await yaz(g.k, '2027-06-16'); await bekle(900); const dolu = !!deger(k).trim(); await yaz(g.k, t); await bekle(900); return dolu;
+    const onceki = [['2027-01-18', '2027-01-22', '2027-01-13'], ['2027-06-21', '2027-06-25', '2027-06-16']].find(h => t && t >= h[0] && t <= h[1]);
+    if (!onceki) return false;
+    await yaz(g.k, onceki[2]); await bekle(900); const dolu = !!deger(k).trim(); await yaz(g.k, t); await bekle(900); return dolu;
   }
   // 6. Bitiş başlangıçtan önce olamaz
   const T = k => { const e = document.getElementById('f_' + k); return e && acik(k) ? e.type : ''; };
