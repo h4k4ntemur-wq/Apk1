@@ -477,7 +477,7 @@ body.asistan-ekr .sh-sahne:has(.sh-form[data-tip=D]), body.asistan-ekr .sh-sahne
 .etk-kart ol { margin: 6px 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.5; }
 
 /* Dar ekranda önizleme başlığı yer kaplamasın (belge adı sayfada zaten yazıyor) */
-@media (max-width: 420px) { body.onizleme-modu header#ust h1 { visibility: hidden; } }
+@media (max-width: 420px) { body.onizle-ekrani header#ust h1 { visibility: hidden; } }
 
 /* Öğretmen Dosyası */
 .dosya-ozet { padding: 16px; }
@@ -696,3 +696,16 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .canli-kap { padding: 0 10px 12px; max-height: 460px; overflow-y: auto; overflow-x: hidden; }
 .canli-sayfa { padding: 56px 64px !important; font-size: 14.5px; border: 1px solid var(--cizgi); min-height: 0; }
 @media print { .form-ilerleme, .canli-onizleme { display: none !important; } }
+
+/* 1.0.122 denemesinden düzeltmeler */
+[data-tema=koyu] .birincil { background: var(--kirmizi); box-shadow: 0 10px 22px rgba(0, 0, 0, .4); }
+[data-tema=koyu] .cip.secili { color: #111722; }
+[data-tema=koyu] .ikon-btn { background: #243044; }
+[data-tema=koyu] .ust-arac.vurgu { background: rgba(169, 193, 234, .12); }
+.ys-ust span:last-child { white-space: nowrap; flex: none; }
+.canli-sayfa { margin: 0 auto; }
+#dosyaPlanlar + #dosyaSiradaki { margin-top: 10px; }
+#kaydetBtn { flex: 0 0 auto; padding-left: 18px; padding-right: 18px; }
+#onizleBtn { white-space: nowrap; }
+[data-tema=koyu] { --golge: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25); --golge2: 0 14px 34px rgba(0, 0, 0, .45); --tehlike: #FF6B7E; }
+[data-tema=koyu] .satir { border-top-color: #263042; }

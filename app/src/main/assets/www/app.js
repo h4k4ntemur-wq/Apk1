@@ -101,6 +101,7 @@
     var ic = document.getElementById('icerik');
     ic.className = ''; void ic.offsetWidth; ic.className = 'anim-' + yon;
     document.body.classList.toggle('onizleme-modu', ekran === 'onizle' || ekran === 'dosya-toplu' || ekran === 'tum-planlar');
+    document.body.classList.toggle('onizle-ekrani', ekran === 'onizle');
     document.body.classList.toggle('asistan-ekr', ekran === 'asistan');
     cekmeceIsaretle(h);
     try { altSekme(ekran); } catch (e) { }
@@ -268,7 +269,7 @@
     if (!n) { n = document.createElement('nav'); n.id = 'altSekme'; n.setAttribute('aria-label', 'Ana bölümler'); document.body.appendChild(n); }
     var goster = ['', 'belgeler', 'dosya', 'takvim', 'bolum', 'grup', 'siniflar', 'gunler'].indexOf(ekran) >= 0;
     document.body.classList.toggle('alt-sekmeli', goster);
-    n.hidden = !goster; if (!goster) return;
+    n.hidden = !goster;
     n.innerHTML = ALT_SEKME.map(function (x) { return '<a href="#/' + x[0] + '"' + (x[0] === ekran ? ' class="aktif" aria-current="page"' : '') + '>' + window.ikonSvg(x[1], 'ui') + '<span>' + x[2] + '</span></a>'; }).join('');
   }
   function anaEkran() {
@@ -576,6 +577,11 @@
       if (/ek ?ders (ü|u)cret/.test(ny) && !/(düzelt|duzelt|hata|yanlış|yanlis|eksik|dilek|itiraz)/.test(ny)) {
         var eh = shHedefler().filter(function (h) { return h.id === 'p:#/ekders'; })[0];
         if (eh) return [eh];
+      }
+      // "Kimlik kartımı kaybettim" ölüm izni değil, kimlik kartı dilekçesidir
+      if (/(kimli|kart)/.test(ny) && /(kayb|kayıp|kaybol|çalın|yıprand|yenile)/.test(ny)) {
+        var kh = shHedefler().filter(function (h) { return h.id === 's:d-kimlik-karti'; })[0];
+        if (kh) return [kh];
       }
       for (var ni = 0; ni < NIYET.length; ni++) if (NIYET[ni][0].test(ny)) {
         var nh = shHedefler().filter(function (h) { return h.id === 's:' + NIYET[ni][1]; })[0];
@@ -1163,8 +1169,10 @@
     var al = Array.prototype.filter.call(document.querySelectorAll('#form > .alan'), function (el) { return !el.hidden && el.offsetParent !== null; });
     if (al.length < 2) { k.innerHTML = ''; return; }
     var u = document.getElementById('ust'); if (u) k.style.top = u.offsetHeight + 'px';
+    // İsteğe bağlı alanlar (ekler, "varsa" diye sorulanlar, boşsa bugünün tarihi yazılanlar) boş kalsa da tamam sayılır
+    var bos = {}; try { bosAlanlar(s, durum.degerler || {}).forEach(function (b) { bos[b.k] = 1; }); } catch (e) { }
     var dolu = 0, parca = al.map(function (el) {
-      var d = doluMu((durum.degerler || {})[el.getAttribute('data-k')]); if (d) dolu++;
+      var kk = el.getAttribute('data-k'), d = doluMu((durum.degerler || {})[kk]) || !bos[kk]; if (d) dolu++;
       return '<i class="' + (d ? 'dolu' : '') + '" data-git="' + esc(el.getAttribute('data-k')) + '"></i>';
     }).join('');
     k.innerHTML = '<div class="fi-yazi"><b>' + dolu + ' / ' + al.length + '</b> soru dolu' + (dolu === al.length ? ' · belge hazır' : '') + '</div><div class="fi-cubuk">' + parca + '</div>';
@@ -1182,7 +1190,7 @@
       var dv = tamamla(durum.degerler), bl = yonUygula(s.olustur(dv, aktifP(dv)), s.yonId || s.id);
       var yatay = bl.some(function (b) { return b.t === 'ayar' && b.yatay; }), gen = yatay ? 1123 : 794;
       k.innerHTML = '<div class="sayfa canli-sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div>';
-      var sf = k.firstChild; sf.style.width = gen + 'px'; sf.style.zoom = Math.min(1, (k.clientWidth - 2) / gen);
+      var sf = k.firstChild; sf.style.width = gen + 'px'; sf.style.zoom = Math.min(1, (k.clientWidth - 22) / gen);
     } catch (e) { k.innerHTML = '<p class="not">Önizleme şu an çizilemedi. “Önizle ve İndir” ile tam hâlini görebilirsin.</p>'; }
   }
 

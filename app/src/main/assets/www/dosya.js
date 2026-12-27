@@ -514,7 +514,7 @@
         }).join('') + '</div></div>';
       }).join('') +
       App.profilNotu() + (tumDers.length ? '<select id="tpEkle"><option value="">+ Başka ders ekle</option>' + tumDers.map(function (d) { return '<option>' + esc(d) + '</option>'; }).join('') + '</select>' : '') +
-      '<div class="tp-alt"><button type="button" class="birincil" id="tpWord"></button><button type="button" id="tpPdf">PDF</button></div>' +
+      '<div class="tp-alt"><button type="button" class="birincil" id="tpWord"></button><button type="button" class="ikincil" id="tpPdf">PDF</button></div>' +
       '<button type="button" class="ikincil genis" id="tpDosya">Seçilenleri Öğretmen Dosyası’na ekle</button>';
     var sayac = function () { var n = sec.length, w = $('#tpWord'), pd = $('#tpPdf'); w.textContent = n ? 'Seçilen ' + n + ' planı tek Word yap' : 'Plan seç'; w.disabled = pd.disabled = $('#tpDosya').disabled = !n; };
     sayac();
