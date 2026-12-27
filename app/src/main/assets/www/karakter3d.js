@@ -146,13 +146,16 @@
       var gun = new U.DirectionalLight(0xffffff, 1.6); gun.position.set(1.5, 3, 4); sahne.add(gun);
       var sar = new U.Group(); sar.add(md.mesh); sahne.add(sar);
       // Kamera: y=0 (ayakların bastığı yer) başlığın alt çizgisine denk gelir, altında menüye sarkacak yer kalır
-      var fov = 26, birim = (boy - altPay) * .86, yukseklik = boy / birim;
+      var fov = 26, birim = Math.min((boy - altPay) * .86, 150), yukseklik = boy / birim;
       var altY = -altPay / birim, merkez = altY + yukseklik / 2;
       var kam = new U.PerspectiveCamera(fov, en / boy, .1, 50);
       var mesafe = yukseklik / (2 * Math.tan(fov * Math.PI / 360));
       kam.position.set(0, merkez, mesafe); kam.lookAt(0, merkez, 0);
       durum.r = r; durum.cv = cv;
       kap.appendChild(cv);
+      // Bağlam kaybolursa (telefon belleği boşaltınca) karakter silinmesin, küçük resme dön
+      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (etkin === durum) kapat(); });
+      var azHareket = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       var s = { otur: 0, basY: 0, basX: 0, kol: 0, govdeY: -.25 }, h = Object.assign({}, s);
       var adim = 0, adimBas = performance.now(), onceki = performance.now(), t0 = onceki;
@@ -189,6 +192,8 @@
         // Kol: şişeyi kaldırıp hafifçe sallar
         K.kol.rotation.set(-.6 * s.kol + .015 * nefes, 0, md.kolTaraf * (-.2 * s.kol) + s.kol * .08 * Math.sin(t * 6));
         r.render(sahne, kam);
+        // "Animasyonları azalt" açıksa ilk duruşta kalır, 2D karakterler gibi
+        if (azHareket) { if (s.otur < .001 && simdi - t0 > 1500) return; }
         durum.raf = requestAnimationFrame(kare);
       }
       durum.raf = requestAnimationFrame(kare);
