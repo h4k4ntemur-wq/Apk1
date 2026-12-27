@@ -163,7 +163,7 @@ body.cek-acik .cek-liste a { animation: kalk .45s var(--egri) both; }
 @keyframes titre { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 13px 14px; border: 1.5px solid var(--cizgi); border-radius: 15px; background: #fff; color: var(--yazi); transition: border-color .2s, box-shadow .25s; -webkit-appearance: none; appearance: none; }
 select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%237B7389' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 20px; padding-right: 40px; }
-textarea { resize: none; line-height: 1.45; overflow: hidden; }
+textarea { resize: none; line-height: 1.45; overflow-y: auto; overscroll-behavior: contain; }
 input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--ana); box-shadow: 0 0 0 4px rgba(90, 63, 214, .13); }
 .madde { background: var(--kart); border-radius: 18px; padding: 12px; margin-bottom: 10px; box-shadow: var(--golge); animation: kalk .35s var(--egri) both; }
 .madde-ust { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }

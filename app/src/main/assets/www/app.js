@@ -103,6 +103,8 @@
     document.body.classList.toggle('onizleme-modu', ekran === 'onizle' || ekran === 'dosya-toplu' || ekran === 'tum-planlar');
     document.body.classList.toggle('asistan-ekr', ekran === 'asistan');
     cekmeceIsaretle(h);
+    // Uzun yazı kutuları (sınıf listesi, notlar) içeriği kadar uzar: kutunun içinde kaydırma gerekmez, sayfa kayar
+    setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('#icerik textarea'), function (t) { if (t.offsetParent && t.scrollHeight > t.clientHeight + 2) boyut(t); }); }, 0);
     if (ekran === 'gunler') return gunlerEkrani();
     if (ekran === 'asistan') return sohbetEkrani();
     if (ekran === 'form') return formEkrani(parca[1], parca[2], parca[3]);
@@ -1718,6 +1720,8 @@
 
   function boyut(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
   function otoBoyut(r) { Array.prototype.forEach.call((r || document).querySelectorAll('textarea'), boyut); }
+  (window.App = window.App || {}).otoBoyut = otoBoyut;
+  document.addEventListener('input', function (e) { if (e.target && e.target.tagName === 'TEXTAREA' && e.target.offsetParent) boyut(e.target); });
 
   // Listede görünen ad dersle başlar ("Bilişim Tekn. ve Yaz. · Zümre Toplantı Tutanağı · Sene başı"); uzun ders adı kısalır.
   // Kayıttaki ad değil, kaydın değerlerinden her açılışta yeniden kurulur: eski kayıtlar da yeni adla görünür. Belge içinde ve Word dosya adında ders tam yazar
