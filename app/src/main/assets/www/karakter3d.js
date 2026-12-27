@@ -142,21 +142,29 @@
       var U = x[0], md = x[1], K = md.k;
       var ust = kap.closest('.cek-ust'); if (ust) ust.classList.add('k3d-ust');
       kap.classList.add('k3d-hazir');
-      var en = kap.clientWidth || 120, boy = kap.clientHeight || 220, altPay = +(kap.getAttribute('data-alt') || 60);
+      var altPay = +(kap.getAttribute('data-alt') || 60), en = 0, boy = 0;
       var r = new U.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-      r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.setSize(en, boy);
+      r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       r.outputColorSpace = U.SRGBColorSpace;
       var cv = r.domElement; cv.className = 'kr-3d';
       var sahne = new U.Scene();
       sahne.add(new U.HemisphereLight(0xffffff, 0x8a8f9c, 2.2));
       var gun = new U.DirectionalLight(0xffffff, 1.6); gun.position.set(1.5, 3, 4); sahne.add(gun);
       var sar = new U.Group(); sar.add(md.mesh); sahne.add(sar);
-      // Kamera: y=0 (ayakların bastığı yer) başlığın alt çizgisine denk gelir, altında menüye sarkacak yer kalır
-      var fov = 26, birim = Math.min((boy - altPay) * .86, 150), yukseklik = boy / birim;
-      var altY = -altPay / birim, merkez = altY + yukseklik / 2;
-      var kam = new U.PerspectiveCamera(fov, en / boy, .1, 50);
-      var mesafe = yukseklik / (2 * Math.tan(fov * Math.PI / 360));
-      kam.position.set(0, merkez, mesafe); kam.lookAt(0, merkez, 0);
+      // Kamera: y=0 (ayakların bastığı yer) başlığın alt çizgisine denk gelir, altında menüye sarkacak yer kalır.
+      // Kutu çekmece açılırken son ölçüsüne geç gelebilir; ölçü her karede denetlenir, değişince yeniden kurulur.
+      var fov = 26, kam = new U.PerspectiveCamera(fov, 1, .1, 50);
+      function boyutla() {
+        var e = kap.clientWidth || 120, b = kap.clientHeight || 220;
+        if (e === en && b === boy) return false;
+        en = e; boy = b; r.setSize(en, boy);
+        var birim = Math.min((boy - altPay) * .86, 150), yukseklik = boy / birim;
+        var merkez = -altPay / birim + yukseklik / 2, mesafe = yukseklik / (2 * Math.tan(fov * Math.PI / 360));
+        kam.aspect = en / boy; kam.updateProjectionMatrix();
+        kam.position.set(0, merkez, mesafe); kam.lookAt(0, merkez, 0);
+        return true;
+      }
+      boyutla();
       durum.r = r; durum.cv = cv;
       kap.appendChild(cv);
       // Bağlam kaybolursa (telefon belleği boşaltınca) karakter silinmesin, küçük resme dön
@@ -196,9 +204,10 @@
         K.bacakB.rotation.set(1.5 * o + sal * .32 * Math.sin(t * salHiz + 2.4), 0, 0);
         // Kol: şişeyi kaldırıp hafifçe sallar
         K.kol.rotation.set(-.6 * s.kol + .015 * nefes, 0, md.kolTaraf * (-.2 * s.kol) + s.kol * .08 * Math.sin(t * 6));
+        var yeni = boyutla();
         r.render(sahne, kam);
         // "Animasyonları azalt" açıksa ilk duruşta kalır, 2D karakterler gibi
-        if (azHareket && simdi - t0 > 1500) return;
+        if (azHareket && simdi - t0 > 1500 && !yeni) { durum.raf = 0; window.addEventListener('resize', function yb() { window.removeEventListener('resize', yb); if (!durum.bitti && !durum.raf) durum.raf = requestAnimationFrame(kare); }); return; }
         durum.raf = requestAnimationFrame(kare);
       }
       durum.raf = requestAnimationFrame(kare);
