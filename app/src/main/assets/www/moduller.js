@@ -66,7 +66,7 @@
       { ik: 'olcek', ad: 'Süreç Değerlendirme Ölçekleri', git: f('surec-olcek') },
       { ik: 'kalem', ad: 'Yazılı Sınav ve Karne Görüşü', alt: 'Sınav kâğıdı, cevap anahtarı, konu soru dağılımı', git: g('sinav'), ktDegil: ['okuloncesi'] },
       { ik: 'sinif', ad: 'Oturma Planı', git: f('oturma-plani') },
-      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi', 'ilkokul'] },
+      { ik: 'grafik', ad: 'Sınav Analizi', git: '#/sinav', ktDegil: ['okuloncesi', 'ilkokul'], ortaSinifAcar: true },
       { ik: 'kupa', ad: 'Performans ve Proje Takibi', alt: 'Konu, veriliş ve teslim tarihi, puan', git: '#/gorev', ktDegil: ['okuloncesi'] },
       { ik: 'grafik', ad: 'Gelişim Raporu Yardımcısı', alt: 'Ünite sonu e-Okul gelişim raporu', git: '#/gelisim', ktDegil: ['okuloncesi'] },
       { ik: 'pusula', ad: 'Rehberlik Araçları', git: g('rehberlikArac') },

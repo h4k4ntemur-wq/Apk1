@@ -97,9 +97,12 @@
     return 'ortaokul';
   }
   // Evrak bu öğretmene uygun mu: kademe (kt/ktDegil), imam hatip (iho), meslek lisesi (meslek), branş (brans: düzenli ifade)
+  // İlkokul kadrolu olup 5. sınıf ve üstüne de giren öğretmen (ör. İngilizce 2-6)
+  function ustSinifVar(p) { return siniflar(p || {}).some(function (x) { return !/yaş|anasınıf/i.test(x) && +((String(x).match(/\d+/) || [0])[0]) >= 5; }); }
   function sablonUygun(s, p) {
     p = p || {}; var kt = kademeTur(p), okul = ((p.kademe || '') + ' ' + (p.okul || '')).toLocaleLowerCase('tr-TR');
-    if (s.kt && s.kt.indexOf(kt) < 0) return false;
+    // ortaSinifAcar: ortaokul evrakı (sınav), ilkokul kadrolu öğretmenin 5. sınıf ve üstü sınıfları varsa açılır
+    if (s.kt && s.kt.indexOf(kt) < 0 && !(s.ortaSinifAcar && kt === 'ilkokul' && ustSinifVar(p))) return false;
     if (s.ktDegil && s.ktDegil.indexOf(kt) >= 0) return false;
     if (s.iho && !/imam hatip/.test(okul)) return false;
     // Özel eğitim okulunun ilkokul kademesinde (sınıf düzeyleri 1-4 ya da branşı Sınıf) sınav yapılmaz (RG 14.11.2026)
@@ -1508,6 +1511,6 @@
     bul: function (id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; },
     kategoriler: ['Toplantılar', 'Görüşme Formları', 'Sınıf Rehberliği', 'Kulüp Evrakları', 'Dilekçeler'],
     ekle: function (x) { sinifOnce(x); S.push(x); },
-    yardimci: { IKINCI_DONEM: IKINCI_DONEM, zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
+    yardimci: { ustSinifVar: ustSinifVar, IKINCI_DONEM: IKINCI_DONEM, zumreListesi: zumreListesi, sablonUygun: sablonUygun, kademeTur: kademeTur, meslekiGun: meslekiGun, sinifDuzelt: sinifDuzelt, sinifNorm: sinifNorm, kayitliSiniflar: kayitliSiniflar, kayitliSinif: kayitliSinif, ogrenciSatirlari: ogrenciSatirlari, tarih: tarih, bugun: bugun, kapaliGun: kapaliGun, okulGunu: okulGunu, donemIciTarih: donemIciTarih, ayRaporTarihi: ayRaporTarihi, ayBasiTarihi: ayBasiTarihi, yilSonuTarihi: yilSonuTarihi, satirlar: satirlar, siniflar: siniflar, KULUPLER: KULUPLER, bos: bos, U: U, ustBaslik: ustBaslik, onay: onay, maddeBloklari: maddeBloklari, gundemListesi: gundemListesi, kisiler: kisiler, kademeLise: kademeLise, kademeKucuk: kademeKucuk, sinifUnvan: sinifUnvan }
   };
 })();
