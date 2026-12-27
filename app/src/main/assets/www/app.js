@@ -572,6 +572,11 @@
       var ny = String(yazi || '').toLocaleLowerCase('tr-TR');
       var NIYET = [[/(vefat|öldü|ölüm|cenaze|rahmet|kaybett)/, 'd-olum'], [/(düğün|evlen|nikah|nikâh)/, 'd-evlilik'], [/(taşındım|taşınd|taşın|adresim|yeni ev|ev değiş)/, 'd-adres'],
         [/(eşim doğum|bebeğim|çocuğum oldu|baba oldum|babalık)/, 'd-babalik'], [/(rapor ald|doktor rapor|sağlık rapor|hastane rapor)/, 'd-rapor']];
+      // "Ek ders ücreti" hesaplama sayfasıdır; düzeltme dilekçesi yalnız hata, eksik ya da dilekçe denince açılır
+      if (/ek ?ders (ü|u)cret/.test(ny) && !/(düzelt|duzelt|hata|yanlış|yanlis|eksik|dilek|itiraz)/.test(ny)) {
+        var eh = shHedefler().filter(function (h) { return h.id === 'p:#/ekders'; })[0];
+        if (eh) return [eh];
+      }
       for (var ni = 0; ni < NIYET.length; ni++) if (NIYET[ni][0].test(ny)) {
         var nh = shHedefler().filter(function (h) { return h.id === 's:' + NIYET[ni][1]; })[0];
         if (nh) return [nh];
@@ -1083,9 +1088,11 @@
     var html = (s.acik ? '<p class="acik">' + esc(s.acik) + '</p>' : '') + profilCipi() +
       (s.id === 'gunluk-plan' && (!belgeId || belgeId === 'yeni') ? '<a class="bilgi-cip" href="#/gunluk-toplu">' + window.ikonSvg('kitap', 'ui') + '<span><b>Birden çok haftayı indir</b>Haftaları işaretle, tek Word ya da her hafta ayrı Word</span>' + CHEV + '</a>' : '') +
       (tp && tp.toplam > 0 ? '<a class="bilgi-cip" href="#/tum-planlar">' + window.ikonSvg('kitap', 'ui') + '<span><b>Bütün yıllık planlarım</b>Ders ve sınıf seç, tek Word ya da PDF al</span>' + CHEV + '</a>' : '') +
+      '<div id="formIlerleme" class="form-ilerleme" aria-live="polite"></div>' +
       '<div id="formUyari"></div><form id="form" onsubmit="return false" class="kademeli">';
     s.alanlar.forEach(function (a) { html += alanHtml(a, v2[a.k]); });
-    html += '</form><div class="altbar"><button class="ikincil" id="kaydetBtn">' + window.ikonSvg('kaydet', 'ui') + 'Kaydet</button>' +
+    html += '</form>' + (s.id === '_ozel' ? '' : '<details id="canliOnizleme" class="canli-onizleme"><summary>' + window.ikonSvg('goz', 'ui') + '<span><b>Canlı önizleme</b>Yazdıkça belgenin son hâli burada görünür</span></summary><div class="canli-kap"></div></details>') +
+      '<div class="altbar"><button class="ikincil" id="kaydetBtn">' + window.ikonSvg('kaydet', 'ui') + 'Kaydet</button>' +
       '<button class="birincil" id="onizleBtn">' + window.ikonSvg('indir', 'ui') + 'Önizle ve İndir</button></div>';
     $('#icerik').innerHTML = html;
 
@@ -1120,8 +1127,16 @@
       });
     };
     // Her değişiklikte taslak saklanır
-    var tz = null, sakla = function () { if (durum.sablon !== s) return; if (JSON.stringify(durum.degerler) !== ilk) taslakKaydet(); clearTimeout(tz); tz = setTimeout(function () { if (durum.sablon === s) uyariCiz(s); }, 250); };
+    var tz = null, sakla = function () { if (durum.sablon !== s) return; if (JSON.stringify(durum.degerler) !== ilk) taslakKaydet(); clearTimeout(tz); tz = setTimeout(function () { if (durum.sablon === s) { uyariCiz(s); formAdim(s); canliCiz(s); } }, 350); };
     uyariCiz(s);
+    // Otomatik dolan alanlar "Hazır geldi" etiketi taşır; kişi o alanı değiştirince etiket kalkar
+    s.alanlar.forEach(function (a) {
+      var el = document.querySelector('#form .alan[data-k="' + a.k + '"]'), dg = v2[a.k];
+      if (el && typeof a.v === 'function' && !durum.kirli[a.k] && dg != null && String(dg).trim() && !Array.isArray(dg)) el.classList.add('hazir-geldi');
+    });
+    $('#form').addEventListener('input', function (e) { var al = e.target.closest && e.target.closest('.alan'); if (al) al.classList.remove('hazir-geldi'); });
+    formAdim(s);
+    var co = $('#canliOnizleme'); if (co) co.addEventListener('toggle', function () { canliCiz(s); });
     $('#form').addEventListener('input', sakla); $('#form').addEventListener('change', sakla); $('#form').addEventListener('click', sakla);
     if (taslakVar) {
       var tb = document.createElement('div'); tb.className = 'bilgi-cip taslak-cip';
@@ -1139,6 +1154,36 @@
       ac();
     };
     otoBoyut();
+  }
+
+  // Formun tepesindeki ilerleme çubuğu: görünen her soru bir adım, dolanlar renkli. Bir adıma dokununca o soruya gider
+  function doluMu(v) { return Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== ''; }
+  function formAdim(s) {
+    var k = $('#formIlerleme'); if (!k || durum.sablon !== s) return;
+    var al = Array.prototype.filter.call(document.querySelectorAll('#form > .alan'), function (el) { return !el.hidden && el.offsetParent !== null; });
+    if (al.length < 2) { k.innerHTML = ''; return; }
+    var u = document.getElementById('ust'); if (u) k.style.top = u.offsetHeight + 'px';
+    var dolu = 0, parca = al.map(function (el) {
+      var d = doluMu((durum.degerler || {})[el.getAttribute('data-k')]); if (d) dolu++;
+      return '<i class="' + (d ? 'dolu' : '') + '" data-git="' + esc(el.getAttribute('data-k')) + '"></i>';
+    }).join('');
+    k.innerHTML = '<div class="fi-yazi"><b>' + dolu + ' / ' + al.length + '</b> soru dolu' + (dolu === al.length ? ' · belge hazır' : '') + '</div><div class="fi-cubuk">' + parca + '</div>';
+    k.onclick = function (e) {
+      var g = e.target.getAttribute && e.target.getAttribute('data-git'); if (!g) return;
+      var el = document.querySelector('#form .alan[data-k="' + g + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  }
+  // Canlı önizleme: açıksa yazdıkça belgenin küçültülmüş hâli çizilir. MEB planı yüklenen evraklarda Önizle düğmesi kullanılır
+  function canliCiz(s) {
+    var d = $('#canliOnizleme'); if (!d || !d.open || durum.sablon !== s) return;
+    var k = d.querySelector('.canli-kap');
+    if (s.hazirla) { k.innerHTML = '<p class="not">Bu evrakın içeriği MEB planından geliyor. Tam hâlini görmek için “Önizle ve İndir”e bas.</p>'; return; }
+    try {
+      var dv = tamamla(durum.degerler), bl = yonUygula(s.olustur(dv, aktifP(dv)), s.yonId || s.id);
+      var yatay = bl.some(function (b) { return b.t === 'ayar' && b.yatay; }), gen = yatay ? 1123 : 794;
+      k.innerHTML = '<div class="sayfa canli-sayfa' + (yatay ? ' yatay-sayfa' : '') + '">' + bloklarHtml(bl) + '</div>';
+      var sf = k.firstChild; sf.style.width = gen + 'px'; sf.style.zoom = Math.min(1, (k.clientWidth - 2) / gen);
+    } catch (e) { k.innerHTML = '<p class="not">Önizleme şu an çizilemedi. “Önizle ve İndir” ile tam hâlini görebilirsin.</p>'; }
   }
 
   // Profilden gelen sabit bilgiler formda sorulmaz, yalnızca özet gösterilir
