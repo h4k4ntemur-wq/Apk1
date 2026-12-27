@@ -1290,12 +1290,12 @@
   ], function (v, p) { return kimlik(p) + bos(v.donem).toLocaleLowerCase('tr-TR') + ' süresince ' + bos(v.tatilAdres) + ' adresinde bulunacağımı, bu adres ve aşağıdaki telefon numaramdan bana ulaşılabileceğini bildiririm.'; },
   { soz: ['tatil adresi', 'yaz tatili adres'] });
 
-  var AILE_DEGISIKLIK = ['Evlendim', 'Boşandım', 'Çocuğum oldu', 'Eşim işe başladı', 'Eşim işten ayrıldı', 'Bakmakla yükümlü olduğum bir yakınım vefat etti'];
+  var AILE_DEGISIKLIK = ['Evlendim', 'Boşandım', 'Çocuğum dünyaya geldi', 'Eşim işe başladı', 'Eşim işten ayrıldı', 'Bakmakla yükümlü olduğum bir yakınım vefat etti'];
   D('d-aile-durumu', 'Aile Durumu Değişikliği Bildirim Dilekçesi', 'Evlenme, boşanma, doğum, ölüm ya da eşin işe girmesi veya işten ayrılmasının bildirilmesi. Aile yardımı bildirimi asıl olarak e-Devlet’ten yapılır; bu dilekçe üst yazıdır.', [
     { k: 'degisiklik', l: 'Değişiklik', tip: 'secim', se: AILE_DEGISIKLIK, v: AILE_DEGISIKLIK[0] },
     { k: 'olay', l: 'Değişikliğin tarihi', tip: 'tarih', v: '' }
   ], function (v, p) {
-    var m = { 'Evlendim': 'evlendim', 'Boşandım': 'boşandım', 'Çocuğum oldu': 'çocuğum dünyaya geldi', 'Eşim işe başladı': 'eşim işe başladı', 'Eşim işten ayrıldı': 'eşim işten ayrıldı', 'Bakmakla yükümlü olduğum bir yakınım vefat etti': 'bakmakla yükümlü olduğum yakınım vefat etti' }[v.degisiklik] || bos(v.degisiklik);
+    var m = { 'Evlendim': 'evlendim', 'Boşandım': 'boşandım', 'Çocuğum dünyaya geldi': 'çocuğum dünyaya geldi', 'Eşim işe başladı': 'eşim işe başladı', 'Eşim işten ayrıldı': 'eşim işten ayrıldı', 'Bakmakla yükümlü olduğum bir yakınım vefat etti': 'bakmakla yükümlü olduğum yakınım vefat etti' }[v.degisiklik] || bos(v.degisiklik);
     return kimlik(p) + tarih(v.olay) + ' tarihinde ' + m + '. Aile durumumdaki bu değişikliğe ilişkin aile yardımı bildirimimi e-Devlet üzerinden güncelledim. Özlük kayıtlarımın ve aile yardımı ödeneğimin buna göre düzenlenmesini istiyorum.';
   }, { ekler: 'Aile Yardımı Bildirimi (e-Devlet çıktısı)', soz: ['aile yardımı', 'aile durumu bildirimi', 'evlendim bildirim'] });
 
