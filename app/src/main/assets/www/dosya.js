@@ -57,7 +57,8 @@
           bul: kayitVar('yillik-plan', function (b) { return duz(dersEs(b.degerler.ders)) === duz(dersEs(d)) && (!g || gno(b.degerler.sinif) === g); }) });
       });
     });
-    [['Sene başı', 0], ['2. dönem başı', 5], ['Sene sonu', 9]].forEach(function (x) {
+    // Zümre: her kademede yıl başı, 2. dönem başı, yıl sonu; ortaöğretimde ayrıca Kasım ve Nisan (Eğitim Kurulları ve Zümreleri Yönergesi md. 12/4)
+    (lise ? [['Sene başı', 0], ['1. dönem (Kasım)', 2], ['2. dönem başı', 5], ['2. dönem (Nisan)', 7], ['Sene sonu', 9]] : [['Sene başı', 0], ['2. dönem başı', 5], ['Sene sonu', 9]]).forEach(function (x) {
       ek('Toplantılar', { k: 'zumre:' + x[0], a: 'Zümre tutanağı: ' + x[0], s: 'zumre', on: { donem: x[0] }, ay: x[1], bul: kayitVar('zumre', function (b) { return b.degerler.donem === x[0]; }) });
     });
     if (!Y.kademeKucuk(p) && !pdr) (lise ? [['1. dönem (Kasım)', 2], ['2. dönem (Nisan)', 7]] : [['1. dönem (Ekim)', 1], ['2. dönem (Şubat)', 5], ['Ders yılı sonu (Haziran)', 9]]).forEach(function (x) {
