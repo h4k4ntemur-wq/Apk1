@@ -148,7 +148,15 @@
   // Menüdeki karakter: ayakta hafifçe nefes alır, ara ara göz kırpar ve kendine özgü küçük bir hareket yapar. Yalnız menü açıkken çalışır
   var KARAKTERLER = []; for (var ki = 1; ki <= 26; ki++) KARAKTERLER.push('k' + (ki < 10 ? '0' : '') + ki);
   // 3D karakterler (Meshy GLB): seçicide küçük resmi, çekmecede modeli gösterilir
-  var KARAKTER_3D = { m01: 'karakter/3d/m01.glb' };
+  // kalca, diz, boyun: modelin eklem yükseklikleri (boyun yüzdesi); kol: eli yukarıda tutan bir kolu var mı; otur: oturabilir mi
+  var KARAKTER_3D = {
+    m01: { yol: 'karakter/3d/m01.glb', kalca: .47, diz: .27, boyun: .80, kol: true },
+    m02: { yol: 'karakter/3d/m02.glb', kalca: .49, diz: .28, boyun: .815, kol: false },
+    m03: { yol: 'karakter/3d/m03.glb', kalca: .40, diz: .20, boyun: .76, kol: false },
+    m04: { yol: 'karakter/3d/m04.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
+    // Bacakları çapraz duruyor, bacaklar ayrılamadığı için oturmaz
+    m05: { yol: 'karakter/3d/m05.glb', kalca: .52, diz: .27, boyun: .83, kol: false, otur: false }
+  };
   KARAKTERLER = Object.keys(KARAKTER_3D).concat(KARAKTERLER);
   var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
   // Her karakterde başın dönme noktası (boyun): resmin genişliğine ve boyuna göre yüzde

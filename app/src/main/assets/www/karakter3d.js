@@ -22,15 +22,17 @@
   function ss(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
   // GLB'yi yükle, boyu 1 birim olacak, ayakları y=0'da kalacak şekilde ölçekle ve iskelet kur
-  function modelYukle(U, yol) {
+  function modelYukle(U, ayar) {
+    var yol = ayar.yol;
     if (!modeller[yol]) modeller[yol] = new Promise(function (coz, red) {
       new U.GLTFLoader().load(yol, function (g) {
-        try { coz(iskeletKur(U, g.scene)); } catch (e) { red(e); }
+        try { coz(iskeletKur(U, g.scene, ayar)); } catch (e) { red(e); }
       }, null, function (e) { delete modeller[yol]; red(e); });
     }).catch(function (e) { delete modeller[yol]; throw e; });
     return modeller[yol];
   }
-  function iskeletKur(U, kok) {
+  // ayar: modelin oranları, boyun yüzdesi olarak (kalca, diz, boyun); kol: elini kaldırabilen bir kolu var mı
+  function iskeletKur(U, kok, ayar) {
     var kaynak = null;
     kok.updateMatrixWorld(true);
     kok.traverse(function (o) { if (o.isMesh && !kaynak) kaynak = o; });
@@ -53,9 +55,9 @@
       for (var k = 0; k < n; k++) { var yy = p.getY(k), xx = p.getX(k); if (yy > y1 && yy < y2 && (xx < ayir) === sol) { sx += xx; sz += p.getZ(k); c++; } }
       return c ? [sx / c, sz / c] : [sol ? -.06 : .06, 0];
     }
-    var KALCA = .47, DIZ = .27, OMUZ = .72, BOYUN = .80;
+    var KALCA = ayar.kalca || .47, DIZ = ayar.diz || .27, BOYUN = ayar.boyun || .8;
+    var BEL = KALCA + (BOYUN - KALCA) * .4, OMUZ = KALCA + (BOYUN - KALCA) * .76;
     var dzA = ort(.08, .2, true), dzB = ort(.08, .2, false);
-    var kol = { x: -.13, y: OMUZ, z: 0 };
     // Kol: omuz hizasında gövdeden en çok taşan taraf, yani eli yukarıda tutan kol (bu modelde şişeli el)
     var solUc = 0, sagUc = 0;
     for (i = 0; i < n; i++) { y = p.getY(i); if (y > .72 && y < .79) { x = p.getX(i); if (x < solUc) solUc = x; if (x > sagUc) sagUc = x; } }
@@ -71,7 +73,7 @@
     }
     kemik('kok', null, [0, 0, 0]);
     kemik('kalca', 'kok', [0, KALCA, 0]);
-    kemik('bel', 'kalca', [0, .6, 0]);
+    kemik('bel', 'kalca', [0, BEL, 0]);
     kemik('gogus', 'bel', [0, OMUZ - .02, 0]);
     kemik('bas', 'gogus', [0, BOYUN, -.01]);
     kemik('kol', 'gogus', [kolTaraf * .13, OMUZ, 0]);
@@ -86,7 +88,7 @@
       x = p.getX(i); y = p.getY(i); z = p.getZ(i);
       var w = {};
       // Gövde zinciri
-      var tKalca = ss(.42, .5, y), tBel = ss(.52, .6, y), tGogus = ss(.62, .7, y), tBas = ss(BOYUN - .025, BOYUN + .015, y);
+      var tKalca = ss(KALCA - .05, KALCA + .03, y), tBel = ss(BEL - .08, BEL, y), tGogus = ss(OMUZ - .1, OMUZ - .02, y), tBas = ss(BOYUN - .025, BOYUN + .015, y);
       var ust = tKalca;
       w.kalca = ust * (1 - tBel);
       w.bel = ust * tBel * (1 - tGogus);
@@ -100,7 +102,7 @@
       w.uylukB = alt * (1 - tA) * (1 - tDiz); w.bacakB = alt * (1 - tA) * tDiz;
       // Kol: gövdenin dışında kalan, bel ile boyun arasındaki kısım
       var dis = kolTaraf < 0 ? ss(-govdeEn + .005, -govdeEn - .025, x) : ss(govdeEn - .005, govdeEn + .025, x);
-      var tKol = dis * ss(.46, .52, y) * (1 - ss(BOYUN - .02, BOYUN + .01, y));
+      var tKol = ayar.kol === false ? 0 : dis * ss(.46, .52, y) * (1 - ss(BOYUN - .02, BOYUN + .01, y));
       if (tKol > 0) { for (var a in w) w[a] *= (1 - tKol); w.kol = tKol; }
       var liste = Object.keys(w).map(function (a) { return [I[a], w[a]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
       var top = liste.reduce(function (s, e) { return s + e[1]; }, 0) || 1;
@@ -112,7 +114,7 @@
     m.frustumCulled = false;
     m.add(kemikler[0]);
     m.bind(new U.Skeleton(kemikler));
-    return { mesh: m, k: ad, kolTaraf: kolTaraf };
+    return { mesh: m, k: ad, kolTaraf: kolTaraf, kol: ayar.kol !== false };
   }
 
   function kapat() {
@@ -128,16 +130,17 @@
   // otururken kalça başlık çizgisindedir, uyluklar öne uzanır, baldırlar menünün üstüne sarkıp sallanır.
   // Duruşun içinde küçük hareketler (bakma, şişeyi kaldırma, onaylama) rastgele sırayla ve aralıkla gelir.
   var HAREKETLER = [['bak', 2.6], ['el', 2.4], ['onay', 1.6]];
-  function rastgeleHareket(onceki) {
-    var secenek = HAREKETLER.filter(function (h) { return h[0] !== onceki; });
+  function rastgeleHareket(onceki, kolVar) {
+    var secenek = HAREKETLER.filter(function (h) { return h[0] !== onceki && (kolVar || h[0] !== 'el'); });
     if (Math.random() < .35) return ['dur', 1.5 + Math.random() * 2.5];
     return secenek[Math.floor(Math.random() * secenek.length)];
   }
-  function ac(kap, yol) {
+  function ac(kap, ayar) {
     kapat();
-    if (!kap || !yol || !webglVar()) return Promise.resolve(false);
+    if (typeof ayar === 'string') ayar = { yol: ayar };
+    if (!kap || !ayar || !ayar.yol || !webglVar()) return Promise.resolve(false);
     var durum = { bitti: false, kap: kap }; etkin = durum;
-    return ucYukle().then(function (U) { return modelYukle(U, yol).then(function (md) { return [U, md]; }); }).then(function (x) {
+    return ucYukle().then(function (U) { return modelYukle(U, ayar).then(function (md) { return [U, md]; }); }).then(function (x) {
       if (durum.bitti) return false;
       var U = x[0], md = x[1], K = md.k;
       var ust = kap.closest('.cek-ust'); if (ust) ust.classList.add('k3d-ust');
@@ -171,7 +174,8 @@
       cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (etkin === durum) kapat(); });
       var azHareket = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      var oturuyor = window.__k3dOtur != null ? !!window.__k3dOtur : Math.random() < .5;
+      // otur: false olan modeller (ör. bacak bacak üstüne atmış duranlar) hep ayakta kalır
+      var oturuyor = ayar.otur === false ? false : window.__k3dOtur != null ? !!window.__k3dOtur : Math.random() < .5;
       var s = { otur: oturuyor ? 1 : 0, basY: 0, basX: 0, kol: 0, govdeY: oturuyor ? -.75 : -.25 }, h = Object.assign({}, s);
       var cur = ['dur', 1 + Math.random() * 2], adimBas = performance.now(), onceki = performance.now(), t0 = onceki;
       var salHiz = 2.6 + Math.random() * 1.2;
@@ -180,7 +184,7 @@
         var dt = Math.min(.05, (simdi - onceki) / 1000); onceki = simdi;
         var t = (simdi - t0) / 1000;
         var zorla = window.__k3dDurum;
-        if (!zorla && (simdi - adimBas) / 1000 > cur[1]) { cur = cur[0] === 'dur' ? rastgeleHareket('dur') : ['dur', 1.5 + Math.random() * 3]; adimBas = simdi; }
+        if (!zorla && (simdi - adimBas) / 1000 > cur[1]) { cur = cur[0] === 'dur' ? rastgeleHareket('dur', md.kol) : ['dur', 1.5 + Math.random() * 3]; adimBas = simdi; }
         var ad = zorla || cur[0], yer = (simdi - adimBas) / 1000;
         // Hedefler
         h.kol = ad === 'el' ? 1 : 0;
