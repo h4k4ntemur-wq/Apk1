@@ -132,11 +132,38 @@
   // otururken kalça başlık çizgisindedir, uyluklar öne uzanır, baldırlar menünün üstüne sarkıp sallanır.
   // Duruşun içinde küçük hareketler (bakma, şişeyi kaldırma, onaylama) rastgele sırayla ve aralıkla gelir.
   var HAREKETLER = [['bak', 2.6], ['el', 2.4], ['onay', 1.6]];
-  function rastgeleHareket(onceki, kolVar) {
+  function rastgeleHareket(onceki, kolVar, ozel) {
     var secenek = HAREKETLER.filter(function (h) { return h[0] !== onceki && (kolVar || h[0] !== 'el'); });
-    if (Math.random() < .35) return ['dur', 1.5 + Math.random() * 2.5];
+    if (ozel && OZEL[ozel] && Math.random() < .4) return ['ozel', OZEL[ozel].s];
+    if (Math.random() < .3) return ['dur', 1.5 + Math.random() * 2.5];
     return secenek[Math.floor(Math.random() * secenek.length)];
   }
+  // Her karakterin kendine özgü hareketi (ayar.ozel). y: hareketin başından beri geçen süre, o: oturma (0..1).
+  // Dönen değerler duruşa eklenir: kokY (zıplama), kalcaZ, belX, gogusY (omuz kaldırma), basX/basY/basZ, kol/kolZ, baldir (otururken bacak).
+  var OZEL = {
+    // Deney şişesini havaya kaldırıp çalkalar, başını kaldırıp ona bakar
+    sise: { s: 3.2, f: function (y, o, kt) { return { kol: 1.5, kolZ: .12 * Math.sin(y * 14), basY: kt * .42, basX: -.18, belX: -.04 }; } },
+    // Elindeki kitaba/dosyaya eğilip satırları okur
+    kitap: { s: 3.4, f: function (y) { return { basX: .38, basY: .14 * Math.sin(y * 3.2) - .12, belX: .06 }; } },
+    // Omuz silker: "bilmem ki"
+    omuz: { s: 1.8, f: function (y) { var u = Math.max(0, Math.sin(y * Math.PI * 2 / 1.8 * 2)); return { gogusY: .018 * u, basZ: .16 * u, basX: -.05 * u }; } },
+    // Topuklarında sallanır; otururken iki bacağını birden sallar
+    topuk: { s: 2.2, f: function (y, o) { var d = Math.sin(y * 5.7); return o > .5 ? { baldir: -.45 * Math.max(0, d) } : { kokY: .014 * Math.max(0, d), belX: -.05 * d }; } },
+    // Küçük bir selam: öne eğilip doğrulur
+    egil: { s: 2, f: function (y) { var u = Math.sin(Math.min(1, y / 2) * Math.PI); return { belX: .32 * u, basX: .18 * u }; } },
+    // Sevinçle zıplar
+    zipla: { s: 1.5, f: function (y, o) { var u = Math.abs(Math.sin(y * Math.PI * 2 / 1.5 * 1.5)); return o > .5 ? { gogusY: .02 * u, baldir: -.3 * u } : { kokY: .07 * u, basX: -.08 * u }; } },
+    // Kedi: başını yana yatırıp merakla bakar, gerinir
+    kedi: { s: 3, f: function (y) { var u = Math.sin(Math.min(1, y / 3) * Math.PI); return { basZ: .38 * Math.sin(y * 2.1) * u, basX: -.1 * u, kalcaZ: .05 * Math.sin(y * 2.1) * u }; } },
+    // Kahkaha atar: göğsü sarsılır, başı geriye gider
+    gul: { s: 2, f: function (y) { var u = Math.sin(Math.min(1, y / 2) * Math.PI); return { gogusY: .008 * Math.abs(Math.sin(y * 16)) * u, basX: -.22 * u, belX: -.06 * u }; } },
+    // Kalçasını sağa sola oynatarak küçük bir dans
+    dans: { s: 2.6, f: function (y) { var d = Math.sin(y * 6); return { kalcaZ: .09 * d, basZ: -.12 * d, kokY: .01 * Math.abs(d), basY: .15 * Math.sin(y * 3) }; } },
+    // Kafasında bir şarkıyla başını ritimle sallar
+    ritim: { s: 2.6, f: function (y) { return { basX: .14 * Math.max(0, Math.sin(y * 9)), basZ: .06 * Math.sin(y * 4.5), gogusY: .004 * Math.abs(Math.sin(y * 9)) }; } },
+    // Esneyip gerinir
+    esne: { s: 2.8, f: function (y) { var u = Math.sin(Math.min(1, y / 2.8) * Math.PI); return { belX: -.16 * u, basX: -.3 * u, gogusY: .015 * u }; } }
+  };
   function ac(kap, ayar) {
     kapat();
     if (typeof ayar === 'string') ayar = { yol: ayar };
@@ -179,14 +206,16 @@
       // otur: false olan modeller (ör. bacak bacak üstüne atmış duranlar) hep ayakta kalır
       var oturuyor = ayar.otur === false ? false : window.__k3dOtur != null ? !!window.__k3dOtur : Math.random() < .5;
       var s = { otur: oturuyor ? 1 : 0, basY: 0, basX: 0, kol: 0, govdeY: oturuyor ? -.75 : -.25 }, h = Object.assign({}, s);
-      var cur = ['dur', 1 + Math.random() * 2], adimBas = performance.now(), onceki = performance.now(), t0 = onceki;
+      var cur = ['dur', 1 + Math.random() * 2], ilkOzel = !!ayar.ozel, adimBas = performance.now(), onceki = performance.now(), t0 = onceki;
       var salHiz = 2.6 + Math.random() * 1.2;
       function kare(simdi) {
         if (durum.bitti) return;
         var dt = Math.min(.05, (simdi - onceki) / 1000); onceki = simdi;
         var t = (simdi - t0) / 1000;
         var zorla = window.__k3dDurum;
-        if (!zorla && (simdi - adimBas) / 1000 > cur[1]) { cur = cur[0] === 'dur' ? rastgeleHareket('dur', md.kol) : ['dur', 1.5 + Math.random() * 3]; adimBas = simdi; }
+        if (zorla !== durum.sonZorla) { durum.sonZorla = zorla; adimBas = simdi; }
+        // Menü açıldıktan kısa süre sonra önce karakterin kendi hareketi gelir, sonra hareketler rastgele sıralanır
+        if (!zorla && (simdi - adimBas) / 1000 > cur[1]) { cur = cur[0] !== 'dur' ? ['dur', 1.5 + Math.random() * 3] : ilkOzel ? ['ozel', OZEL[ayar.ozel].s] : rastgeleHareket('dur', md.kol, ayar.ozel); ilkOzel = false; adimBas = simdi; }
         var ad = zorla || cur[0], yer = (simdi - adimBas) / 1000;
         // Hedefler
         h.kol = ad === 'el' ? 1 : 0;
@@ -195,21 +224,30 @@
         var a = 1 - Math.exp(-dt * 4.2);
         for (var k in h) s[k] += (h[k] - s[k]) * a;
         var o = s.otur, nefes = Math.sin(t * 2.1);
+        // Özel hareket: başta ve sonda yumuşakça girip çıkar
+        var E = {}, oz = ad === 'ozel' && OZEL[ayar.ozel];
+        if (oz) {
+          var zarf = Math.min(1, yer / .35, Math.max(0, (oz.s - yer) / .35));
+          var ham = oz.f(yer, o, md.kolTaraf); for (var e in ham) E[e] = ham[e] * zarf;
+        }
+        function ek(a) { return E[a] || 0; }
         // Kök: oturunca kalça y=0'a iner, ayakta hafif ağırlık aktarma
-        K.kok.position.set(Math.sin(t * .7) * .006 * (1 - o), -md.kalca * o + .004 * nefes * (1 - o), 0);
+        K.kok.position.set(Math.sin(t * .7) * .006 * (1 - o), -md.kalca * o + .004 * nefes * (1 - o) + ek('kokY'), 0);
         sar.rotation.y = s.govdeY;
-        K.kalca.rotation.set(0, 0, Math.sin(t * .7) * .025 * (1 - o));
-        K.bel.rotation.set(.02 * nefes - .06 * o, 0, -Math.sin(t * .7) * .02 * (1 - o));
+        K.kalca.rotation.set(0, 0, Math.sin(t * .7) * .025 * (1 - o) + ek('kalcaZ'));
+        K.bel.rotation.set(.02 * nefes - .06 * o + ek('belX'), 0, -Math.sin(t * .7) * .02 * (1 - o));
         K.gogus.rotation.set(.015 * nefes, 0, 0);
-        K.bas.rotation.set(s.basX + .03 * Math.sin(t * 1.3), s.basY, -.04 * Math.sin(t * .8));
+        if (!K.gogus.userData.y0) K.gogus.userData.y0 = K.gogus.position.y;
+        K.gogus.position.y = K.gogus.userData.y0 + ek('gogusY');
+        K.bas.rotation.set(s.basX + .03 * Math.sin(t * 1.3) + ek('basX'), s.basY + ek('basY'), -.04 * Math.sin(t * .8) + ek('basZ'));
         // Uyluklar öne (-90°), dizler aşağı; otururken baldırlar sırayla sallanır
         var sal = o * o;
         K.uylukA.rotation.set(-1.5 * o, .08 * o, .05 * o);
         K.uylukB.rotation.set(-1.5 * o, -.08 * o, -.05 * o);
-        K.bacakA.rotation.set(1.5 * o + sal * .32 * Math.sin(t * salHiz), 0, 0);
-        K.bacakB.rotation.set(1.5 * o + sal * .32 * Math.sin(t * salHiz + 2.4), 0, 0);
+        K.bacakA.rotation.set(1.5 * o + sal * .32 * Math.sin(t * salHiz) + ek('baldir'), 0, 0);
+        K.bacakB.rotation.set(1.5 * o + sal * .32 * Math.sin(t * salHiz + 2.4) + ek('baldir'), 0, 0);
         // Kol: şişeyi kaldırıp hafifçe sallar
-        K.kol.rotation.set(-.6 * s.kol + .015 * nefes, 0, md.kolTaraf * (-.2 * s.kol) + s.kol * .08 * Math.sin(t * 6));
+        K.kol.rotation.set(-.6 * (s.kol + ek('kol')) + .015 * nefes, 0, md.kolTaraf * (-.2 * (s.kol + ek('kol'))) + s.kol * .08 * Math.sin(t * 6) + ek('kolZ'));
         var yeni = boyutla();
         r.render(sahne, kam);
         // "Animasyonları azalt" açıksa ilk duruşta kalır, 2D karakterler gibi
