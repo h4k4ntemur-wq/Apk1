@@ -2355,7 +2355,7 @@
       }).join('') + '</div>' +
       '<p class="grup-not">Menüde seni temsil eden karakter. Dokununca seçilir.</p><div class="karakter-sec" id="karakterSec">' +
       '<button type="button" data-karakter="" class="' + (!AYAR.karakter ? 'secili' : '') + '" aria-label="Karakter yok"><span>Yok</span></button>' +
-      KARAKTERLER.map(function (k) { return '<button type="button" data-karakter="' + k + '" class="' + (AYAR.karakter === k ? 'secili' : '') + '" aria-label="' + (KARAKTER_3D[k] ? '3D karakter' : 'Karakter ' + k.slice(1)) + '"><img src="karakter/' + k + '.webp" alt="" loading="lazy">' + (KARAKTER_3D[k] ? '<i class="kr-rozet">3D</i>' : '') + '</button>'; }).join('') +
+      KARAKTERLER.map(function (k) { return '<button type="button" data-karakter="' + k + '" class="' + (AYAR.karakter === k ? 'secili' : '') + '" aria-label="' + (KARAKTER_3D[k] ? '3D karakter ' + (+k.slice(1)) : 'Karakter ' + (+k.slice(1))) + '"><img src="karakter/' + k + '.webp" alt="" loading="lazy">' + (KARAKTER_3D[k] ? '<i class="kr-rozet">3D</i>' : '') + '</button>'; }).join('') +
       '</div><div style="height:14px"></div></div>';
     html += '</form><button class="birincil genis" id="pKaydet">' + (ilk ? 'Kaydet ve başla' : 'Kaydet') + '</button>' +
       '<div class="bolum">Yedekleme</div><div class="kart"><span>Telefon değişirse veya uygulamayı silersen bilgilerin kaybolmaması için yedek al.</span>' +
