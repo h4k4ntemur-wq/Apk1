@@ -148,7 +148,31 @@
   // Menüdeki karakter: ayakta hafifçe nefes alır, ara ara göz kırpar ve kendine özgü küçük bir hareket yapar. Yalnız menü açıkken çalışır
   var KARAKTERLER = []; for (var ki = 1; ki <= 26; ki++) KARAKTERLER.push('k' + (ki < 10 ? '0' : '') + ki);
   // 3D karakterler (Meshy GLB): seçicide küçük resmi, çekmecede modeli gösterilir
-  var KARAKTER_3D = { m01: 'karakter/3d/m01.glb' };
+  // kalca, diz, boyun: modelin eklem yükseklikleri (boyun yüzdesi); kol: eli yukarıda tutan bir kolu var mı; otur: oturabilir mi
+  var KARAKTER_3D = {
+    m01: { yol: 'karakter/3d/m01.glb', kalca: .47, diz: .27, boyun: .80, kol: true },
+    m02: { yol: 'karakter/3d/m02.glb', kalca: .49, diz: .28, boyun: .815, kol: false },
+    m03: { yol: 'karakter/3d/m03.glb', kalca: .40, diz: .20, boyun: .76, kol: false },
+    m04: { yol: 'karakter/3d/m04.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
+    // Bacakları çapraz duruyor, bacaklar ayrılamadığı için oturmaz
+    m05: { yol: 'karakter/3d/m05.glb', kalca: .52, diz: .27, boyun: .83, kol: false, otur: false },
+    m06: { yol: 'karakter/3d/m06.glb', kalca: .48, diz: .27, boyun: .81, kol: false },
+    m07: { yol: 'karakter/3d/m07.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
+    m08: { yol: 'karakter/3d/m08.glb', kalca: .48, diz: .26, boyun: .81, kol: false },
+    m09: { yol: 'karakter/3d/m09.glb', kalca: .51, diz: .28, boyun: .81, kol: false },
+    m10: { yol: 'karakter/3d/m10.glb', kalca: .49, diz: .27, boyun: .82, kol: false },
+    m11: { yol: 'karakter/3d/m11.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
+    m12: { yol: 'karakter/3d/m12.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    m13: { yol: 'karakter/3d/m13.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
+    m14: { yol: 'karakter/3d/m14.glb', kalca: .47, diz: .27, boyun: .82, kol: false },
+    m15: { yol: 'karakter/3d/m15.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    // Kedi: insan gibi oturmaz, küçük boyda başını çevirir
+    m16: { yol: 'karakter/3d/m16.glb', kalca: .3, diz: .1, boyun: .47, basX: -.12, kol: false, otur: false, hayvan: true, olcek: .55 },
+    m17: { yol: 'karakter/3d/m17.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    m18: { yol: 'karakter/3d/m18.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
+    m19: { yol: 'karakter/3d/m19.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
+    m20: { yol: 'karakter/3d/m20.glb', kalca: .50, diz: .27, boyun: .79, kol: false }
+  };
   KARAKTERLER = Object.keys(KARAKTER_3D).concat(KARAKTERLER);
   var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
   // Her karakterde başın dönme noktası (boyun): resmin genişliğine ve boyuna göre yüzde
