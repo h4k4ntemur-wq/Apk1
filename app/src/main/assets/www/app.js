@@ -159,7 +159,9 @@
     m06: { yol: 'karakter/3d/m06.glb', kalca: .48, diz: .27, boyun: .81, kol: false },
     m07: { yol: 'karakter/3d/m07.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
     m08: { yol: 'karakter/3d/m08.glb', kalca: .48, diz: .26, boyun: .81, kol: false },
-    m09: { yol: 'karakter/3d/m09.glb', kalca: .51, diz: .28, boyun: .81, kol: false }
+    m09: { yol: 'karakter/3d/m09.glb', kalca: .51, diz: .28, boyun: .81, kol: false },
+    m10: { yol: 'karakter/3d/m10.glb', kalca: .49, diz: .27, boyun: .82, kol: false },
+    m11: { yol: 'karakter/3d/m11.glb', kalca: .50, diz: .27, boyun: .81, kol: false }
   };
   KARAKTERLER = Object.keys(KARAKTER_3D).concat(KARAKTERLER);
   var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
