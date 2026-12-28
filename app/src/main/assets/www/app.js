@@ -114,6 +114,7 @@
     if (ekran === 'belgeler') return belgelerEkrani();
     if (ekran === 'takvim') return takvimEkrani();
     if (ekran === 'profil') return profilEkrani();
+    if (ekran === 'karakter') return karakterEkrani(parca[1] === 'ilk');
     if (ekran === 'bolum') return bolumEkrani(+parca[1] || 0);
     if (App.ekranlar[ekran]) return App.ekranlar[ekran](parca);
     return anaEkran();
@@ -148,30 +149,30 @@
   // Menüdeki karakter: ayakta hafifçe nefes alır, ara ara göz kırpar ve kendine özgü küçük bir hareket yapar. Yalnız menü açıkken çalışır
   var KARAKTERLER = []; for (var ki = 1; ki <= 26; ki++) KARAKTERLER.push('k' + (ki < 10 ? '0' : '') + ki);
   // 3D karakterler (Meshy GLB): seçicide küçük resmi, çekmecede modeli gösterilir
-  // kalca, diz, boyun: modelin eklem yükseklikleri (boyun yüzdesi); kol: eli yukarıda tutan bir kolu var mı; otur: oturabilir mi
+  // kalca, diz, boyun: modelin eklem yükseklikleri (boyun yüzdesi); kol: eli yukarıda tutan bir kolu var mı; otur: oturabilir mi; ozel: kendine özgü hareketi (karakter3d.js OZEL)
   var KARAKTER_3D = {
-    m01: { yol: 'karakter/3d/m01.glb', kalca: .47, diz: .27, boyun: .80, kol: true },
-    m02: { yol: 'karakter/3d/m02.glb', kalca: .49, diz: .28, boyun: .815, kol: false },
-    m03: { yol: 'karakter/3d/m03.glb', kalca: .40, diz: .20, boyun: .76, kol: false },
-    m04: { yol: 'karakter/3d/m04.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
+    m01: { ozel: 'sise', yol: 'karakter/3d/m01.glb', kalca: .47, diz: .27, boyun: .80, kol: true },
+    m02: { ozel: 'kitap', yol: 'karakter/3d/m02.glb', kalca: .49, diz: .28, boyun: .815, kol: false },
+    m03: { ozel: 'dans', yol: 'karakter/3d/m03.glb', kalca: .40, diz: .20, boyun: .76, kol: false },
+    m04: { ozel: 'omuz', yol: 'karakter/3d/m04.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
     // Bacakları çapraz duruyor, bacaklar ayrılamadığı için oturmaz
-    m05: { yol: 'karakter/3d/m05.glb', kalca: .52, diz: .27, boyun: .83, kol: false, otur: false },
-    m06: { yol: 'karakter/3d/m06.glb', kalca: .48, diz: .27, boyun: .81, kol: false },
-    m07: { yol: 'karakter/3d/m07.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
-    m08: { yol: 'karakter/3d/m08.glb', kalca: .48, diz: .26, boyun: .81, kol: false },
-    m09: { yol: 'karakter/3d/m09.glb', kalca: .51, diz: .28, boyun: .81, kol: false },
-    m10: { yol: 'karakter/3d/m10.glb', kalca: .49, diz: .27, boyun: .82, kol: false },
-    m11: { yol: 'karakter/3d/m11.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
-    m12: { yol: 'karakter/3d/m12.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
-    m13: { yol: 'karakter/3d/m13.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
-    m14: { yol: 'karakter/3d/m14.glb', kalca: .47, diz: .27, boyun: .82, kol: false },
-    m15: { yol: 'karakter/3d/m15.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    m05: { ozel: 'egil', yol: 'karakter/3d/m05.glb', kalca: .52, diz: .27, boyun: .83, kol: false, otur: false },
+    m06: { ozel: 'topuk', yol: 'karakter/3d/m06.glb', kalca: .48, diz: .27, boyun: .81, kol: false },
+    m07: { ozel: 'kitap', yol: 'karakter/3d/m07.glb', kalca: .53, diz: .28, boyun: .80, kol: false },
+    m08: { ozel: 'gul', yol: 'karakter/3d/m08.glb', kalca: .48, diz: .26, boyun: .81, kol: false },
+    m09: { ozel: 'dans', yol: 'karakter/3d/m09.glb', kalca: .51, diz: .28, boyun: .81, kol: false },
+    m10: { ozel: 'ritim', yol: 'karakter/3d/m10.glb', kalca: .49, diz: .27, boyun: .82, kol: false },
+    m11: { ozel: 'topuk', yol: 'karakter/3d/m11.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
+    m12: { ozel: 'gul', yol: 'karakter/3d/m12.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    m13: { ozel: 'kitap', yol: 'karakter/3d/m13.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
+    m14: { ozel: 'zipla', yol: 'karakter/3d/m14.glb', kalca: .47, diz: .27, boyun: .82, kol: false },
+    m15: { ozel: 'egil', yol: 'karakter/3d/m15.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
     // Kedi: insan gibi oturmaz, küçük boyda başını çevirir
-    m16: { yol: 'karakter/3d/m16.glb', kalca: .3, diz: .1, boyun: .47, basX: -.12, kol: false, otur: false, hayvan: true, olcek: .55 },
-    m17: { yol: 'karakter/3d/m17.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
-    m18: { yol: 'karakter/3d/m18.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
-    m19: { yol: 'karakter/3d/m19.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
-    m20: { yol: 'karakter/3d/m20.glb', kalca: .50, diz: .27, boyun: .79, kol: false }
+    m16: { ozel: 'kedi', yol: 'karakter/3d/m16.glb', kalca: .3, diz: .1, boyun: .47, basX: -.12, kol: false, otur: false, hayvan: true, olcek: .55 },
+    m17: { ozel: 'esne', yol: 'karakter/3d/m17.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    m18: { ozel: 'omuz', yol: 'karakter/3d/m18.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
+    m19: { ozel: 'gul', yol: 'karakter/3d/m19.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
+    m20: { ozel: 'ritim', yol: 'karakter/3d/m20.glb', kalca: .50, diz: .27, boyun: .79, kol: false }
   };
   KARAKTERLER = Object.keys(KARAKTER_3D).concat(KARAKTERLER);
   var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
@@ -212,7 +213,7 @@
     var ad = P.ogretmen || 'Öğretmen', bas = ad.trim().charAt(0).toLocaleUpperCase('tr-TR') || 'Ö';
     var kh = karakterHtml();
     $('#cekUst').classList.toggle('karakterli', !!kh);
-    $('#cekUst').innerHTML = kh + '<div class="avatar">' + esc(bas) + '</div><b>' + esc(ad) + '</b><span>' +
+    $('#cekUst').innerHTML = kh + (kh ? '' : '<div class="avatar">' + esc(bas) + '</div>') + '<b>' + esc(ad) + '</b><span>' +
       esc([P.brans, P.okul].filter(Boolean).join(' · ') || 'Profilini doldurmak için dokun') + '</span>';
     $('#cekUst').onclick = function () { git('#/profil'); };
     var l = [
@@ -2320,6 +2321,26 @@
       liste.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
   }
 
+  // Karakter seçme sayfası: ilk kurulumda profil bilgilerinden sonra gelir, sonra Profil'deki düğmeyle açılır
+  function karakterEkrani(ilk) {
+    ust('Karakter seç', !ilk);
+    var html = '<p class="grup-not">Menüyü açınca seni karşılayan karakter. Dokununca seçilir, istediğin zaman Profil’den değiştirebilirsin.</p>' +
+      '<div class="karakter-sec genis-sec" id="karakterSec">' +
+      '<button type="button" data-karakter="" class="' + (!AYAR.karakter ? 'secili' : '') + '" aria-label="Karakter yok"><span>Yok</span></button>' +
+      KARAKTERLER.map(function (k) { return '<button type="button" data-karakter="' + k + '" class="' + (AYAR.karakter === k ? 'secili' : '') + '" aria-label="' + (KARAKTER_3D[k] ? '3D karakter ' + (+k.slice(1)) : 'Karakter ' + (+k.slice(1))) + '"><img src="karakter/' + k + '.webp" alt="" loading="lazy">' + (KARAKTER_3D[k] ? '<i class="kr-rozet">3D</i>' : '') + '</button>'; }).join('') +
+      '</div><button class="birincil genis" id="karakterTamam">' + (ilk ? 'Başla' : 'Tamam') + '</button>';
+    $('#icerik').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (b) {
+      b.onclick = function () {
+        AYAR.karakter = b.getAttribute('data-karakter'); yaz('oe_ayar', AYAR);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (x) { x.classList.toggle('secili', x === b); });
+        bildir(AYAR.karakter ? 'Karakterin menüde' : 'Karakter kaldırıldı');
+      };
+    });
+    $('#karakterTamam').onclick = function () {
+      if (ilk || yigin.length < 2) { yigin = []; location.replace('#/'); } else history.back();
+    };
+  }
   function profilEkrani() {
     var ilk = !profilTamam();
     ust(ilk ? 'Hoş geldin' : 'Profil ve okul bilgileri', !ilk);
@@ -2353,10 +2374,11 @@
       [['acik', 'Açık'], ['koyu', 'Koyu'], ['sistem', 'Telefona göre']].map(function (t) {
         return '<button type="button" data-tema="' + t[0] + '" class="' + ((AYAR.tema || 'acik') === t[0] ? 'secili' : '') + '"><i class="tema-ornek ' + t[0] + '"></i>' + t[1] + '</button>';
       }).join('') + '</div>' +
-      '<p class="grup-not">Menüde seni temsil eden karakter. Dokununca seçilir.</p><div class="karakter-sec" id="karakterSec">' +
-      '<button type="button" data-karakter="" class="' + (!AYAR.karakter ? 'secili' : '') + '" aria-label="Karakter yok"><span>Yok</span></button>' +
-      KARAKTERLER.map(function (k) { return '<button type="button" data-karakter="' + k + '" class="' + (AYAR.karakter === k ? 'secili' : '') + '" aria-label="' + (KARAKTER_3D[k] ? '3D karakter ' + (+k.slice(1)) : 'Karakter ' + (+k.slice(1))) + '"><img src="karakter/' + k + '.webp" alt="" loading="lazy">' + (KARAKTER_3D[k] ? '<i class="kr-rozet">3D</i>' : '') + '</button>'; }).join('') +
-      '</div><div style="height:14px"></div></div>';
+      '<div style="height:14px"></div></div>' +
+      '<div class="grup"><h3>' + window.ikonSvg('profil') + 'Karakterin</h3><p class="grup-not">Menüyü açınca seni karşılayan karakter.</p>' +
+      '<button type="button" class="ikincil genis karakter-dugme" id="karakterSecBtn">' +
+      (AYAR.karakter && KARAKTERLER.indexOf(AYAR.karakter) >= 0 ? '<img src="karakter/' + AYAR.karakter + '.webp" alt="">' : '') + 'Karakterini seç</button>' +
+      '<div style="height:14px"></div></div>';
     html += '</form><button class="birincil genis" id="pKaydet">' + (ilk ? 'Kaydet ve başla' : 'Kaydet') + '</button>' +
       '<div class="bolum">Yedekleme</div><div class="kart"><span>Telefon değişirse veya uygulamayı silersen bilgilerin kaybolmaması için yedek al.</span>' +
       '<div class="yanyana"><button class="ikincil" id="yedekAl">Yedek al</button><label class="ikincil dugme">Yedeği yükle<input type="file" id="yedekYukle" accept="application/json,.json" hidden></label></div></div>' +
@@ -2454,13 +2476,6 @@
       T.okullar.push({ okul: '', il: a.il, ilce: a.ilce, mudur: '', mudurYrd: '' }); okulCiz();
       $('#o_' + (T.okullar.length - 1) + '_okul').focus();
     };
-    Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (b) {
-      b.onclick = function () {
-        AYAR.karakter = b.getAttribute('data-karakter'); yaz('oe_ayar', AYAR);
-        Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (x) { x.classList.toggle('secili', x === b); });
-        bildir(AYAR.karakter ? 'Karakterin menüde' : 'Karakter kaldırıldı');
-      };
-    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tema]'), function (b) {
       b.onclick = function () {
         AYAR.tema = b.getAttribute('data-tema'); yaz('oe_ayar', AYAR); temaUygula();
@@ -2468,6 +2483,7 @@
       };
     });
 
+    $('#karakterSecBtn').onclick = function () { git('#/karakter'); };
     $('#pKaydet').onclick = function () {
       okulOku();
       P.ogretmen = $('#p_ogretmen').value.trim();
@@ -2493,6 +2509,8 @@
         return;
       }
       bildir('Kaydedildi. Bilgilerin evraklara otomatik yazılacak.');
+      // İlk kurulumda bilgilerden sonra karakter seçme sayfası gelir; sonraki kayıtlarda gelmez
+      if (ilk) { ilkKurulum = false; yigin = []; location.replace('#/karakter/ilk'); return; }
       if (ilkKurulum || yigin.length < 2) { ilkKurulum = false; yigin = []; location.replace('#/'); } else history.back();
     };
     $('#yedekAl').onclick = function () {

@@ -771,3 +771,7 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .karakter.k3d.k3d-hazir { width: 150px; height: auto; top: 4px; bottom: -60px; right: 0; }
 .cek-ust.k3d-ust { overflow: visible; z-index: 2; }
 .cek-ust.k3d-ust::after { display: none; }
+.karakter-dugme { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; overflow: hidden; }
+.karakter-dugme img { height: 34px; width: auto; }
+.karakter-sec.genis-sec { margin: 6px 0 16px; }
+.cek-ust.karakterli { padding-top: 99px; }
