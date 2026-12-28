@@ -75,7 +75,7 @@
     kemik('kalca', 'kok', [0, KALCA, 0]);
     kemik('bel', 'kalca', [0, BEL, 0]);
     kemik('gogus', 'bel', [0, OMUZ - .02, 0]);
-    kemik('bas', 'gogus', [0, BOYUN, -.01]);
+    kemik('bas', 'gogus', [ayar.basX || 0, BOYUN, -.01]);
     kemik('kol', 'gogus', [kolTaraf * .13, OMUZ, 0]);
     kemik('uylukA', 'kalca', [dzA[0], KALCA, dzA[1]]);
     kemik('bacakA', 'uylukA', [dzA[0], DIZ, dzA[1]]);
@@ -104,6 +104,8 @@
       var dis = kolTaraf < 0 ? ss(-govdeEn + .005, -govdeEn - .025, x) : ss(govdeEn - .005, govdeEn + .025, x);
       var tKol = ayar.kol === false ? 0 : dis * ss(.46, .52, y) * (1 - ss(BOYUN - .02, BOYUN + .01, y));
       if (tKol > 0) { for (var a in w) w[a] *= (1 - tKol); w.kol = tKol; }
+      // Hayvan (ör. kedi): insan iskeleti uymaz, yalnızca gövde ve baş ayrı oynar
+      if (ayar.hayvan) w = { kalca: 1 - tBas, bas: tBas };
       var liste = Object.keys(w).map(function (a) { return [I[a], w[a]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
       var top = liste.reduce(function (s, e) { return s + e[1]; }, 0) || 1;
       for (var k = 0; k < 4; k++) { var e = liste[k] || [0, 0]; idx[i * 4 + k] = e[0]; agr[i * 4 + k] = e[1] / top; }
@@ -114,7 +116,7 @@
     m.frustumCulled = false;
     m.add(kemikler[0]);
     m.bind(new U.Skeleton(kemikler));
-    return { mesh: m, k: ad, kolTaraf: kolTaraf, kol: ayar.kol !== false };
+    return { mesh: m, k: ad, kolTaraf: kolTaraf, kol: ayar.kol !== false, olcek: ayar.olcek || 1, kalca: KALCA };
   }
 
   function kapat() {
@@ -153,7 +155,7 @@
       var sahne = new U.Scene();
       sahne.add(new U.HemisphereLight(0xffffff, 0x8a8f9c, 2.2));
       var gun = new U.DirectionalLight(0xffffff, 1.6); gun.position.set(1.5, 3, 4); sahne.add(gun);
-      var sar = new U.Group(); sar.add(md.mesh); sahne.add(sar);
+      var sar = new U.Group(); sar.add(md.mesh); sahne.add(sar); sar.scale.setScalar(md.olcek);
       // Kamera: y=0 (ayakların bastığı yer) başlığın alt çizgisine denk gelir, altında menüye sarkacak yer kalır.
       // Kutu çekmece açılırken son ölçüsüne geç gelebilir; ölçü her karede denetlenir, değişince yeniden kurulur.
       var fov = 26, kam = new U.PerspectiveCamera(fov, 1, .1, 50);
@@ -194,7 +196,7 @@
         for (var k in h) s[k] += (h[k] - s[k]) * a;
         var o = s.otur, nefes = Math.sin(t * 2.1);
         // Kök: oturunca kalça y=0'a iner, ayakta hafif ağırlık aktarma
-        K.kok.position.set(Math.sin(t * .7) * .006 * (1 - o), -.47 * o + .004 * nefes * (1 - o), 0);
+        K.kok.position.set(Math.sin(t * .7) * .006 * (1 - o), -md.kalca * o + .004 * nefes * (1 - o), 0);
         sar.rotation.y = s.govdeY;
         K.kalca.rotation.set(0, 0, Math.sin(t * .7) * .025 * (1 - o));
         K.bel.rotation.set(.02 * nefes - .06 * o, 0, -Math.sin(t * .7) * .02 * (1 - o));

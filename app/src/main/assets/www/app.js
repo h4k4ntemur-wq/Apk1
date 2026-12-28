@@ -166,7 +166,12 @@
     m13: { yol: 'karakter/3d/m13.glb', kalca: .50, diz: .27, boyun: .81, kol: false },
     m14: { yol: 'karakter/3d/m14.glb', kalca: .47, diz: .27, boyun: .82, kol: false },
     m15: { yol: 'karakter/3d/m15.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
-    m17: { yol: 'karakter/3d/m17.glb', kalca: .49, diz: .27, boyun: .81, kol: false }
+    // Kedi: insan gibi oturmaz, küçük boyda başını çevirir
+    m16: { yol: 'karakter/3d/m16.glb', kalca: .3, diz: .1, boyun: .47, basX: -.12, kol: false, otur: false, hayvan: true, olcek: .55 },
+    m17: { yol: 'karakter/3d/m17.glb', kalca: .49, diz: .27, boyun: .81, kol: false },
+    m18: { yol: 'karakter/3d/m18.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
+    m19: { yol: 'karakter/3d/m19.glb', kalca: .50, diz: .27, boyun: .80, kol: false },
+    m20: { yol: 'karakter/3d/m20.glb', kalca: .50, diz: .27, boyun: .79, kol: false }
   };
   KARAKTERLER = Object.keys(KARAKTER_3D).concat(KARAKTERLER);
   var KARAKTER_HAREKET = ['salla', 'zipla', 'egil', 'kitap', 'bak', 'sek'];
