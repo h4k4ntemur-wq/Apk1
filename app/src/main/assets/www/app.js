@@ -76,6 +76,8 @@
     if (document.body.classList.contains('cek-acik')) { cekmece(false); return true; }
     var h = location.hash || '#/';
     if (h === '#/' || h === '#') return false;
+    // İlk kurulumdaki karakter sayfasının arkasında sayfa yok: geri tuşu ana sayfaya götürür
+    if (h === '#/karakter/ilk') { yigin = []; location.replace('#/'); return true; }
     history.back();
     return true;
   };
@@ -2328,13 +2330,12 @@
       '<div class="karakter-sec genis-sec" id="karakterSec">' +
       '<button type="button" data-karakter="" class="' + (!AYAR.karakter ? 'secili' : '') + '" aria-label="Karakter yok"><span>Yok</span></button>' +
       KARAKTERLER.map(function (k) { return '<button type="button" data-karakter="' + k + '" class="' + (AYAR.karakter === k ? 'secili' : '') + '" aria-label="' + (KARAKTER_3D[k] ? '3D karakter ' + (+k.slice(1)) : 'Karakter ' + (+k.slice(1))) + '"><img src="karakter/' + k + '.webp" alt="" loading="lazy">' + (KARAKTER_3D[k] ? '<i class="kr-rozet">3D</i>' : '') + '</button>'; }).join('') +
-      '</div><button class="birincil genis" id="karakterTamam">' + (ilk ? 'Başla' : 'Tamam') + '</button>';
+      '</div><div class="karakter-alt"><button class="birincil genis" id="karakterTamam">' + (ilk ? 'Başla' : 'Tamam') + '</button></div>';
     $('#icerik').innerHTML = html;
     Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (b) {
       b.onclick = function () {
         AYAR.karakter = b.getAttribute('data-karakter'); yaz('oe_ayar', AYAR);
         Array.prototype.forEach.call(document.querySelectorAll('[data-karakter]'), function (x) { x.classList.toggle('secili', x === b); });
-        bildir(AYAR.karakter ? 'Karakterin menüde' : 'Karakter kaldırıldı');
       };
     });
     $('#karakterTamam').onclick = function () {

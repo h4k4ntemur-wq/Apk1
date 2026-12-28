@@ -775,3 +775,6 @@ body.alt-sekmeli #toast { bottom: 84px; }
 .karakter-dugme img { height: 34px; width: auto; }
 .karakter-sec.genis-sec { margin: 6px 0 16px; }
 .cek-ust.karakterli { padding-top: 99px; }
+/* Karakter sayfasında Başla/Tamam düğmesi hep görünür kalır */
+.karakter-alt { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(to bottom, transparent, var(--zemin) 30%); z-index: 3; }
+.karakter-sec button img { max-width: 100%; object-fit: contain; }
